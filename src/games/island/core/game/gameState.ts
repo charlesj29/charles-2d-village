@@ -13,9 +13,15 @@ import { approach } from '@/shared/engine/math';
 import { createRng, type Rng } from '@/shared/engine/random';
 import type { IslandConfig } from '../config';
 import { createPlayer, type Player } from '../entities/player';
-import { bumpsInto, createVillager, type Errand, type Villager } from '../entities/villager';
+import {
+  bumpsInto,
+  createVillager,
+  RANCHER_LOOK,
+  type Errand,
+  type Villager,
+} from '../entities/villager';
 import { villageHouses, villagerSpawns, wanderTiles } from '../world/village';
-import type { World } from '../world/world';
+import { getDoorFrontTile, type World } from '../world/world';
 import { updatePlayerAnimation } from '../systems/animation';
 import { readMovementIntent, type IslandAction, type MovementIntent } from '../systems/controls';
 import { advanceTimeOfDay, dayPhase, duringTimes } from '../systems/dayNight';
@@ -181,10 +187,19 @@ function createVillagers(world: World, roam: ReadonlySet<number>, tileSizePx: nu
   const bakery = villageHouses(world).findIndex((house) => house.kind === 'house_bakery');
   const baker = looks.indexOf(BAKER_LOOK);
   if (bakery >= 0 && baker >= 0) [looks[bakery], looks[baker]] = [BAKER_LOOK, looks[bakery] ?? 0];
-  return villagerSpawns(world).map((spawn, id) => {
+  const villagers = villagerSpawns(world).map((spawn, id) => {
     const look = looks[id] ?? id % VILLAGER_LOOKS;
     return createVillager(id, look, spawn, home, tileSizePx, roleFor(look), roam);
   });
+  // Old Tom lives in the farmhouse by the chicken run (outside the village).
+  const farmhouse = world.objects.find((object) => object.kind === 'farmhouse');
+  if (farmhouse) {
+    const door = getDoorFrontTile(farmhouse);
+    villagers.push(
+      createVillager(villagers.length, RANCHER_LOOK, door, home, tileSizePx, 'rancher', roam),
+    );
+  }
+  return villagers;
 }
 
 /** The villagers out and about (not indoors for the night), if the player is out there too. */

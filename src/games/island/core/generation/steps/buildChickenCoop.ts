@@ -51,6 +51,52 @@ export const RUN_LAYOUTS: readonly {
 ];
 /** The run's bounding box (tiles), the same for every layout. */
 export const CHICKEN_RUN = { width: 7, height: 7 } as const;
+
+/**
+ * The farm: the run with Old Tom's farmhouse (H) beside it, to the right or (where only that
+ * fits) to the left, along its top, with a one-tile path between (where he stands to reach over
+ * the fence to the trough and the dish, or to the nesting box).
+ */
+export interface FarmLayout {
+  readonly rows: readonly string[];
+  readonly pieces: readonly Piece[];
+  /** The run's top-left within the farm. */
+  readonly runX: number;
+  /** The tile before the farmhouse door (it must be open). */
+  readonly doorFront: { readonly x: number; readonly y: number };
+}
+
+const HOUSE = OBJECT_REGISTRY.farmhouse;
+const PATH_TILES = 1;
+
+function farmLayout(run: (typeof RUN_LAYOUTS)[number], side: 'left' | 'right'): FarmLayout {
+  const { width, height } = HOUSE.footprint;
+  const runX = side === 'left' ? width + PATH_TILES : 0;
+  const houseX = side === 'left' ? 0 : CHICKEN_RUN.width + PATH_TILES;
+  const farmWidth = CHICKEN_RUN.width + PATH_TILES + width;
+  const rows = run.rows.map((row, y) => {
+    const line = Array<string>(farmWidth).fill(' ');
+    [...row].forEach((cell, x) => (line[runX + x] = cell));
+    if (y < height) for (let x = 0; x < width; x++) line[houseX + x] = 'H';
+    return line.join('');
+  });
+  const door = HOUSE.door ?? { x: 2, y: height - 1 };
+  return {
+    rows,
+    pieces: [
+      ...run.pieces.map((piece) => ({ ...piece, x: piece.x + runX })),
+      { kind: 'farmhouse', x: houseX, y: 0 },
+    ],
+    runX,
+    doorFront: { x: houseX + door.x, y: door.y + 1 },
+  };
+}
+
+/** Every way the farm can be laid out: each run shape, with the house to its right or left. */
+export const FARM_LAYOUTS: readonly FarmLayout[] = RUN_LAYOUTS.flatMap((run) => [
+  farmLayout(run, 'right'),
+  farmLayout(run, 'left'),
+]);
 /** A clear ring of walkable ground round the fence, so the run never cuts anyone's way. */
 const MARGIN = 1;
 /** Among the few best spots, one is picked at random. */
@@ -74,12 +120,12 @@ const NATURAL: ReadonlySet<ObjectCategory> = new Set([
 /** The run stands on open land: grass or sand (never a trail, never water). */
 const LAND = new Set<number>([TileId.Grass, TileId.Sand]);
 
-type Layout = (typeof RUN_LAYOUTS)[number];
+type Layout = FarmLayout;
 
-/** What a tile of a layout is: 'F', 'G', '.' or ' ' (outside). */
+/** What a tile of a layout is: 'F', 'G', '.', 'H' (the farmhouse) or ' ' (outside). */
 const cellAt = (layout: Layout, dx: number, dy: number): string => layout.rows[dy]?.[dx] ?? ' ';
 
-/** The gate of a layout, from the run's top-left. */
+/** The gate of a layout, from the farm's top-left. */
 function gateOf(layout: Layout): { x: number; y: number } {
   const y = layout.rows.findIndex((row) => row.includes('G'));
   return { x: layout.rows[y]?.indexOf('G') ?? 0, y };
@@ -133,14 +179,16 @@ function findSpots(context: GenerationContext, homesGap: number): Spot[] {
     return OBJECT_REGISTRY[object.kind].blocksMovement ? 1 : 0;
   };
   const spots: Spot[] = [];
-  for (let top = MARGIN; top + CHICKEN_RUN.height + MARGIN <= size.height; top++) {
-    for (let left = MARGIN; left + CHICKEN_RUN.width + MARGIN <= size.width; left++) {
-      for (const layout of RUN_LAYOUTS) {
+  for (const layout of FARM_LAYOUTS) {
+    const w = layout.rows[0]?.length ?? 0;
+    const h = layout.rows.length;
+    for (let top = MARGIN; top + h + MARGIN <= size.height; top++) {
+      for (let left = MARGIN; left + w + MARGIN <= size.width; left++) {
         let cleared = 0;
         let nearest = Infinity;
         let ok = true;
-        for (let y = top - MARGIN; ok && y < top + CHICKEN_RUN.height + MARGIN; y++) {
-          for (let x = left - MARGIN; x < left + CHICKEN_RUN.width + MARGIN; x++) {
+        for (let y = top - MARGIN; ok && y < top + h + MARGIN; y++) {
+          for (let x = left - MARGIN; x < left + w + MARGIN; x++) {
             const i = toIndex(size, x, y);
             const pen = cellAt(layout, x - left, y - top) !== ' ';
             const tile = terrain[i] ?? 0;
@@ -161,7 +209,8 @@ function findSpots(context: GenerationContext, homesGap: number): Spot[] {
           }
         }
         if (!ok) continue;
-        const cx = left + CHICKEN_RUN.width / 2;
+        // Measured from the run (the farmhouse is beside it).
+        const cx = left + layout.runX + CHICKEN_RUN.width / 2;
         const cy = top + CHICKEN_RUN.height / 2;
         const score = Math.hypot(cx - anchor.x, cy - anchor.y) + CLEARING_COST * cleared;
         spots.push({ x: left, y: top, layout, score, near: nearest <= NEAR_VILLAGE_TILES });
@@ -181,8 +230,10 @@ function areaOf(
 } {
   const run = new Set<number>();
   const ring = new Set<number>();
-  for (let y = spot.y - MARGIN; y < spot.y + CHICKEN_RUN.height + MARGIN; y++) {
-    for (let x = spot.x - MARGIN; x < spot.x + CHICKEN_RUN.width + MARGIN; x++) {
+  const w = spot.layout.rows[0]?.length ?? 0;
+  const h = spot.layout.rows.length;
+  for (let y = spot.y - MARGIN; y < spot.y + h + MARGIN; y++) {
+    for (let x = spot.x - MARGIN; x < spot.x + w + MARGIN; x++) {
       const pen = cellAt(spot.layout, x - spot.x, y - spot.y) !== ' ';
       (pen ? run : ring).add(toIndex(size, x, y));
     }
@@ -191,9 +242,9 @@ function areaOf(
 }
 
 /**
- * A chicken run just outside the village: an L-shaped fenced pen with a gate, a
- * little hen house, a feed trough, a water dish and a straw patch, with a clear
- * walkway all round, well away from the cottage and the workspace, as near the
+ * A farm just outside the village: an L-shaped chicken run (fence, gate, a
+ * little hen house, a feed trough, a water dish, a straw patch) with Old Tom's
+ * farmhouse beside it, a clear walkway all round, well away from the cottage and the workspace, as near the
  * bakery as it can be. Where trees, bushes or rocks stand in the way it clears a
  * little glade (spots that clear less are preferred); anything built (fences,
  * houses, trails) never moves. Spots near the village come first; only if none
@@ -215,10 +266,15 @@ export const buildChickenCoop: GenerationStep = (context) => {
         .sort((a, b) => a.score - b.score)
         .slice(0, CONNECTED_CHECKS)
         .filter((s) => {
-          // The gate's front is reachable, and the run cuts nobody off.
+          // The gate's front and the farmhouse door are reachable, and the farm cuts nobody off.
           const gate = gateOf(s.layout);
           const front = toIndex(size, s.x + gate.x, s.y + gate.y + 1);
-          return reached[front] === 1 && staysConnected(context, reached, areaOf(s, size).run);
+          const door = toIndex(size, s.x + s.layout.doorFront.x, s.y + s.layout.doorFront.y);
+          return (
+            reached[front] === 1 &&
+            reached[door] === 1 &&
+            staysConnected(context, reached, areaOf(s, size).run)
+          );
         })
         .slice(0, BEST_CHOICES);
       if (chosen.length > 0) break;

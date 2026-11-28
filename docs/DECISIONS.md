@@ -997,3 +997,15 @@ _Superseded by D79._
   edges still land on device pixels). Everything else keeps whole art pixels.
 - **Consequences:** `CharacterSprite` takes `followed`; the scale comes from the camera's zoom
   times the device pixel ratio.
+
+## D81 — Old Tom: a farmhouse placed with the chicken run, a villager outside the village
+
+- **Context:** the user wants someone who looks after the animals (the chickens now; a cow, sheep
+  or a llama later), with his own look, not the keeper (the old farmer).
+- **Decision:** the farmhouse is part of the chicken run's step (one farm, the house beside the run
+  with a path between), so it sits with the run (near the village, away from the cottage and the
+  workspace) and later animals can join the farm. It is a building but not a village house (the
+  village's own houses, outfits and wandering stay as they were). Old Tom is a fourth look with
+  his own role; he works from outside the fence, so the run stays closed and nobody gets stuck in it.
+- **Consequences:** the run moved on islands where the house needed room (re-baked); every seed
+  still gets its farm. Part 2 ties the chickens to his chores.

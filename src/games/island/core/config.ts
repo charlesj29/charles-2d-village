@@ -461,7 +461,10 @@ export interface IslandConfig {
     readonly fishJumpHeightPx: number;
   };
   readonly villagerDay: Readonly<
-    Record<'baker' | 'keeper' | 'owl', readonly (readonly [start: number, activity: string])[]>
+    Record<
+      'baker' | 'keeper' | 'owl' | 'rancher',
+      readonly (readonly [start: number, activity: string])[]
+    >
   >;
   /** Clear spells and gentle rain showers (seconds of real time). */
   readonly weather: {
@@ -989,6 +992,19 @@ export const ISLAND_CONFIG: IslandConfig = {
       [0.48, 'read'],
       [0.55, 'soak'],
       [0.72, 'owl'],
+    ],
+    // Old Tom: the hen house at dawn, feeding, water, eggs, watching, eggs to the stall,
+    // the gathering, closing the hen house once the birds are in, home.
+    rancher: [
+      [0.22, 'coopOpen'],
+      [0.25, 'feed'],
+      [0.32, 'refill'],
+      [0.36, 'eggs'],
+      [0.42, 'watch'],
+      [0.55, 'eggRun'],
+      [0.68, 'gather'],
+      [0.85, 'coopClose'],
+      [0.88, 'home'],
     ],
   },
   weather: {

@@ -69,6 +69,7 @@ export const OBJECT_KINDS = [
   'house_log',
   'house_thatch',
   'house_bakery',
+  'farmhouse',
 ] as const;
 
 export type ObjectKind = (typeof OBJECT_KINDS)[number];
@@ -361,6 +362,13 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
   house_stone: house('house_stone', 'Stone house', '#7c8496'),
   house_log: house('house_log', 'Log cabin', '#7a5230'),
   house_thatch: house('house_thatch', 'Thatched house', '#c8a050'),
+  // Old Tom's, by the chicken run (outside the village, so not one of the village houses).
+  farmhouse: house(
+    'farmhouse',
+    "Old Tom's farmhouse",
+    '#a8402e',
+    "Old Tom's farmhouse. It smells of fresh hay.",
+  ),
   house_bakery: house(
     'house_bakery',
     "Baker's shop",

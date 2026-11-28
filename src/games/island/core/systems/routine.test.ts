@@ -128,6 +128,23 @@ describe('the village day', () => {
     );
   });
 
+  it('Old Tom lives in the farmhouse and goes about his chores at the chicken run', () => {
+    const feeding = villageAt(0.26);
+    const tom = byRole(feeding, 'rancher');
+    const house = feeding.world.objects.find((o) => o.kind === 'farmhouse');
+    const trough = feeding.world.objects.find((o) => o.kind === 'feed_trough');
+    if (!house || !trough) throw new Error('no farm');
+    wait(feeding, 60);
+    expect(tom.activity).toBe('feed');
+    expect(tom.atErrand).toBe(true);
+    expect(Math.floor(tom.x / TILE)).toBe(trough.x + 2);
+    expect(Math.floor(tom.y / TILE)).toBe(trough.y);
+    // At night he is home, in the farmhouse.
+    const night = villageAt(0.95);
+    wait(night, 90);
+    expect(byRole(night, 'rancher').hidden).toBe(true);
+  });
+
   it('keeps the held night of the day/night button', () => {
     const state = villageAt(0.3);
     setHeldTime(state, MIDNIGHT);

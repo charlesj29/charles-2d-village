@@ -15,6 +15,13 @@ export const ACTIVITY_GREETINGS: Readonly<Record<string, string>> = {
   gather: "Lovely evening, isn't it? The lights are coming on.",
   soak: 'Ahh... nothing like a warm soak before the evening. Hop in!',
   laundry: 'The washing will not hang itself! Or take itself in, for that matter.',
+  coopOpen: 'Up you get, girls! Morning!',
+  feed: 'Breakfast time. Look at them come running!',
+  refill: 'Fresh water for the hens. They are fussy about it.',
+  eggs: 'Let us see what the hens left me this morning...',
+  watch: 'I could watch them all day. Some days I do.',
+  eggRun: 'Fresh eggs for the market stall!',
+  coopClose: 'All in? One, two, three... good night, hens.',
 };
 
 /** By the part of the day: for wandering villagers, and the night owl after dark. */
@@ -68,6 +75,16 @@ export const VILLAGER_TALKS: readonly (readonly (readonly string[])[])[] = [
       'Come and sit with us when the sun goes down. There is always a seat for you!',
     ],
     ['Come back for a cinnamon roll sometime.'],
+  ],
+  // Old Tom, who keeps the animals.
+  [
+    [
+      'Old Tom. I look after the hens, the farm and anything with feathers.',
+      'The run is just over there, by my farmhouse. Mind the rooster, he thinks he owns the place.',
+      'Looking for Charles? His workspace is {studio} of here. Full of apps, that place.',
+    ],
+    ['Up before the rooster every day. Well, nearly every day.'],
+    ['One day I will have a cow here. Maybe some sheep. A llama, even. Why not?'],
   ],
 ];
 

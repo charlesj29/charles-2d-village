@@ -19,6 +19,8 @@ export const CHORE_KEYS = {
   bobber: 'chore_bobber',
   book: 'chore_book',
   basket: 'chore_basket',
+  scoop: 'chore_scoop',
+  eggs: 'chore_eggs',
 } as const;
 export const BROOM_FRAME_COUNT = 4;
 /** The broom sprite (side view, facing right): the hands hold the top-left corner. */
@@ -36,6 +38,8 @@ const C: Readonly<Record<string, Rgba>> = {
   b: hexToRgba('#fff6e0'), // bobber white, book pages
   c: hexToRgba('#4f7fc0'), // book cover
   u: hexToRgba('#d8c8a0'), // a puff of dust
+  e: hexToRgba('#fbf3e2'), // an egg
+  g: hexToRgba('#e8c46a'), // grain
 };
 
 function fromRows(rows: readonly string[]): PixelCanvas {
@@ -102,6 +106,12 @@ const BOBBER = ['.rr.', 'rrrr', 'bbbb', '.bb.'];
 /** A wicker laundry basket heaped with folded washing. */
 const BASKET = ['..bbccbb..', '.obbccbbo.', 'osdsdsdsdo', 'odsdsdsdso', 'osdsdsdsdo', '.oooooooo.'];
 // prettier-ignore
+/** A tin scoop of grain, held by its handle (left). */
+const SCOOP = ['....gggo', 'hhoggggo', '..ommmmo', '...oooo.'];
+// prettier-ignore
+/** A small wicker basket with eggs in it. */
+const EGGS = ['.eeee.', 'osdsdo', 'odsdso', '.oooo.'];
+// prettier-ignore
 const BOOK = ['.bbbb.', 'cbbbbc', 'cbbbbc', 'cccccc'];
 
 export function paintChorePropSprites(): SpriteSource[] {
@@ -114,5 +124,7 @@ export function paintChorePropSprites(): SpriteSource[] {
     { key: CHORE_KEYS.bobber, frames: [fromRows(BOBBER)] },
     { key: CHORE_KEYS.book, frames: [fromRows(BOOK)] },
     { key: CHORE_KEYS.basket, frames: [fromRows(BASKET)] },
+    { key: CHORE_KEYS.scoop, frames: [fromRows(SCOOP)] },
+    { key: CHORE_KEYS.eggs, frames: [fromRows(EGGS)] },
   ];
 }

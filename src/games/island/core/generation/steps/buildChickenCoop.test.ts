@@ -77,6 +77,23 @@ describe('the chicken run', () => {
     },
   );
 
+  it.each([46, 1, 2, 7])(
+    "Old Tom's farmhouse stands beside the run, its door open (seed %i)",
+    (seed) => {
+      const world = generateValidWorld(seed);
+      const coop = world.objects.find((o) => o.kind === 'chicken_coop');
+      const house = world.objects.find((o) => o.kind === 'farmhouse');
+      if (!coop || !house) throw new Error('no farm');
+      const runLeft = coop.x - 1;
+      const { width } = OBJECT_REGISTRY.farmhouse.footprint;
+      // Along the run's top, a one-tile path away, on its right or its left.
+      expect(house.y).toBe(coop.y - 1);
+      expect([runLeft + CHICKEN_RUN.width + 1, runLeft - 1 - width]).toContain(house.x);
+      const door = { x: house.x + 2, y: house.y + 3 };
+      expect(world.blocked[toIndex(world, door.x, door.y)]).toBe(0);
+    },
+  );
+
   it('is added last: elsewhere nothing moves; in its glade only nature makes way', () => {
     // Up to the run (steps after it, like the hot spring, may then pick other spots).
     const upToRun = GENERATION_STEPS.slice(0, GENERATION_STEPS.indexOf(buildChickenCoop) + 1);
@@ -85,11 +102,13 @@ describe('the chicken run', () => {
     const withRun = upToRun.reduce((c, step) => step(c), createInitialContext(46, ISLAND_CONFIG));
     const coop = withRun.objects.find((o) => o.kind === 'chicken_coop');
     if (!coop) throw new Error('no chicken run');
-    // The run and the walkway round it (big trees reaching in from one tile further).
+    // The farm (the run, and the farmhouse to its right or left) and the walkway round it (big
+    // trees reaching in from one tile further).
+    const house = OBJECT_REGISTRY.farmhouse.footprint.width + 1;
     const nearRun = (o: { x: number; y: number }): boolean =>
-      o.x >= coop.x - 3 &&
+      o.x >= coop.x - 3 - house &&
       o.y >= coop.y - 2 &&
-      o.x <= coop.x - 1 + CHICKEN_RUN.width &&
+      o.x <= coop.x - 1 + CHICKEN_RUN.width + house &&
       o.y <= coop.y - 1 + CHICKEN_RUN.height;
     const where = (objects: readonly { kind: string; x: number; y: number }[]): string[] =>
       objects.map((o) => `${o.kind}@${String(o.x)},${String(o.y)}`);

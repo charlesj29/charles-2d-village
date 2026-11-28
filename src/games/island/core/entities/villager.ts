@@ -22,6 +22,15 @@ export type Activity =
   | 'soak'
   /** Taking the washing in, or hanging it out (the keeper). */
   | 'laundry'
+  /** Old Tom's farm chores: opening the hen house, feeding, refilling the water, the eggs,
+   * watching the birds, taking eggs to the stall, closing the hen house. */
+  | 'coopOpen'
+  | 'feed'
+  | 'refill'
+  | 'eggs'
+  | 'watch'
+  | 'eggRun'
+  | 'coopClose'
   | 'owl'
   | 'home'
   /** Out of the rain under the market stall's awning. */
@@ -91,7 +100,10 @@ export interface Villager extends Player {
 /** What a villager's speech bubble shows. */
 export type BubbleKind = 'dots' | 'smile' | 'note' | 'wave' | 'fish' | 'heart';
 
-export type VillagerRole = 'baker' | 'keeper' | 'owl';
+export type VillagerRole = 'baker' | 'keeper' | 'owl' | 'rancher';
+
+/** Old Tom's outfit (the fourth look; the village houses take turns among the first three). */
+export const RANCHER_LOOK = 3;
 
 export function createVillager(
   id: number,

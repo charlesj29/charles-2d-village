@@ -74,6 +74,8 @@ function ChorePropsOf({ villager, atlas, lighting }: ChorePropsOfProps): JSX.Ele
       bobber: atlas.frame(CHORE_KEYS.bobber),
       book: atlas.frame(CHORE_KEYS.book),
       basket: atlas.frame(CHORE_KEYS.basket),
+      scoop: atlas.frame(CHORE_KEYS.scoop),
+      eggs: atlas.frame(CHORE_KEYS.eggs),
     }),
     [atlas],
   );
@@ -88,6 +90,8 @@ function ChorePropsOf({ villager, atlas, lighting }: ChorePropsOfProps): JSX.Ele
       bobber: createSpriteGeometry(frames.bobber),
       book: createSpriteGeometry(frames.book),
       basket: createSpriteGeometry(frames.basket),
+      scoop: createSpriteGeometry(frames.scoop),
+      eggs: createSpriteGeometry(frames.eggs),
     }),
     [atlas, frames],
   );
@@ -106,6 +110,8 @@ function ChorePropsOf({ villager, atlas, lighting }: ChorePropsOfProps): JSX.Ele
   const bobber = useRef<Mesh>(null);
   const book = useRef<Mesh>(null);
   const basket = useRef<Mesh>(null);
+  const scoop = useRef<Mesh>(null);
+  const eggs = useRef<Mesh>(null);
 
   useFrame(({ clock }) => {
     const working = villager.atErrand && !villager.hidden;
@@ -127,9 +133,10 @@ function ChorePropsOf({ villager, atlas, lighting }: ChorePropsOfProps): JSX.Ele
       }
     }
     if (bucket.current) {
-      bucket.current.visible = doing === 'water';
-      if (doing === 'water')
-        placeTopLeft(bucket.current, frames.bucket, x + 5, y - 7, z + IN_FRONT);
+      // The keeper's water, and Old Tom refilling the hens' dish.
+      const carryingWater = doing === 'water' || doing === 'refill';
+      bucket.current.visible = carryingWater;
+      if (carryingWater) placeTopLeft(bucket.current, frames.bucket, x + 5, y - 7, z + IN_FRONT);
     }
     const fishing = doing === 'fish';
     if (rod.current && bobber.current) {
@@ -171,6 +178,20 @@ function ChorePropsOf({ villager, atlas, lighting }: ChorePropsOfProps): JSX.Ele
         placeTopLeft(basket.current, frames.basket, x + side, y - BASKET_ABOVE_FEET_PX, depth);
       }
     }
+    if (scoop.current) {
+      // Old Tom scattering grain over the trough.
+      scoop.current.visible = doing === 'feed';
+      if (doing === 'feed') placeTopLeft(scoop.current, frames.scoop, x - 9, y - 9, z + IN_FRONT);
+    }
+    if (eggs.current) {
+      // The eggs: gathered at the nesting box, then carried to the market stall.
+      const withEggs = !villager.hidden && (doing === 'eggs' || villager.activity === 'eggRun');
+      eggs.current.visible = withEggs;
+      if (withEggs) {
+        const side = villager.facing === 'left' ? -7 : villager.facing === 'down' ? -3 : 2;
+        placeTopLeft(eggs.current, frames.eggs, x + side, y - 8, z + IN_FRONT);
+      }
+    }
     if (book.current) {
       const reading = (doing === 'read' || doing === 'owl') && villager.sitting !== null;
       book.current.visible = reading;
@@ -188,6 +209,8 @@ function ChorePropsOf({ villager, atlas, lighting }: ChorePropsOfProps): JSX.Ele
       <mesh ref={bobber} geometry={geometries.bobber} material={material} visible={false} />
       <mesh ref={book} geometry={geometries.book} material={material} visible={false} />
       <mesh ref={basket} geometry={geometries.basket} material={material} visible={false} />
+      <mesh ref={scoop} geometry={geometries.scoop} material={material} visible={false} />
+      <mesh ref={eggs} geometry={geometries.eggs} material={material} visible={false} />
     </group>
   );
 }

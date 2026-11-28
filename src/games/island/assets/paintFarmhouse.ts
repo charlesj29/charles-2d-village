@@ -1,0 +1,107 @@
+// Old Tom's farmhouse by the chicken run (80×80 over a 5×3 footprint, like the
+// village houses): barn-red board walls with white trim under a gambrel roof (a
+// barn's two-pitch roof), a wide barn door with a white cross-brace, the front
+// door, a window, a stone chimney and a little hay by the wall. Glass glows at
+// night. Light from the top-left, like everything else.
+import { createPixelCanvas, fillRect, hexToRgba, setPixel } from '@/shared/render/pixelCanvas';
+import {
+  O,
+  paintedWall,
+  plankDoor,
+  shingleRows,
+  stoneBase,
+  stoneChimney,
+  wallEdges,
+  windowAt,
+  type Box,
+} from './paintHouseParts';
+import { PALETTE } from './palette';
+import type { PixelCanvas } from '@/shared/render/pixelCanvas';
+
+const SIZE = 80;
+/** The front door is on the footprint's middle tile, matching the registry's door. */
+const DOOR_X = 40;
+const WALL_BOTTOM = 73;
+const BASE = { top: 74, bottom: 77 } as const;
+
+const BARN = {
+  wall: hexToRgba('#a8402e'),
+  board: hexToRgba('#8a3022'),
+  fleck: hexToRgba('#bc5440'),
+  trim: hexToRgba('#f4eee0'),
+  trimShade: hexToRgba('#cfc6b2'),
+} as const;
+
+const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+
+/** A white-framed barn door with a cross-brace. */
+function barnDoor(c: PixelCanvas, box: Box): void {
+  const w = box.right - box.left + 1;
+  const h = box.bottom - box.top + 1;
+  fillRect(c, box.left - 1, box.top - 1, w + 2, h + 2, O);
+  fillRect(c, box.left, box.top, w, h, BARN.board);
+  for (let x = box.left + 2; x < box.right; x += 3) fillRect(c, x, box.top, 1, h, BARN.wall);
+  // The white frame and the X across it.
+  fillRect(c, box.left, box.top, w, 1, BARN.trim);
+  fillRect(c, box.left, box.bottom, w, 1, BARN.trimShade);
+  fillRect(c, box.left, box.top, 1, h, BARN.trim);
+  fillRect(c, box.right, box.top, 1, h, BARN.trimShade);
+  for (let i = 0; i < h; i++) {
+    const t = i / (h - 1);
+    setPixel(c, Math.round(lerp(box.left, box.right, t)), box.top + i, BARN.trim);
+    setPixel(c, Math.round(lerp(box.right, box.left, t)), box.top + i, BARN.trim);
+  }
+}
+
+export function farmhouse(): { canvas: PixelCanvas; chimneyTop: { x: number; y: number } } {
+  const c = createPixelCanvas(SIZE, SIZE);
+  const chimneyTop = stoneChimney(c, 60, 10, 18);
+  // The gambrel roof: steep at the eaves, gentler near the ridge.
+  const ridge = { y: 20, left: 22, right: 57 };
+  const knee = { y: 30, left: 6, right: 73 };
+  const eave = { y: 44, left: 1, right: 78 };
+  shingleRows(
+    c,
+    ridge.y,
+    eave.y,
+    (y) => {
+      if (y <= knee.y) {
+        const t = (y - ridge.y) / (knee.y - ridge.y);
+        return [
+          Math.round(lerp(ridge.left, knee.left, t)),
+          Math.round(lerp(ridge.right, knee.right, t)),
+        ];
+      }
+      const t = (y - knee.y) / (eave.y - knee.y);
+      return [
+        Math.round(lerp(knee.left, eave.left, t)),
+        Math.round(lerp(knee.right, eave.right, t)),
+      ];
+    },
+    PALETTE.slate,
+  );
+  fillRect(c, ridge.left, ridge.y - 1, ridge.right - ridge.left + 1, 1, PALETTE.slate.highlight);
+  fillRect(c, knee.left, knee.y, knee.right - knee.left + 1, 1, PALETTE.slate.light);
+  // Red board walls with white corner trim.
+  const wall = { left: 4, right: 75, top: 45, bottom: WALL_BOTTOM };
+  paintedWall(c, wall, BARN.wall, BARN.fleck);
+  for (let x = wall.left + 3; x < wall.right; x += 4) {
+    fillRect(c, x, wall.top, 1, wall.bottom - wall.top + 1, BARN.board);
+  }
+  wallEdges(c, wall);
+  fillRect(c, wall.left, wall.top, wall.right - wall.left + 1, 2, BARN.board); // eave shadow
+  for (const x of [wall.left, wall.right - 1]) {
+    fillRect(c, x, wall.top + 2, 2, wall.bottom - wall.top - 1, BARN.trim);
+  }
+  // A wide barn door on the left, the front door in the middle, a window on the right.
+  barnDoor(c, { left: 9, top: 53, right: 27, bottom: WALL_BOTTOM });
+  plankDoor(c, DOOR_X, BASE.top, { color: PALETTE.dock.dark });
+  windowAt(c, 56, 55, 10, { shutters: true });
+  // A little hay against the wall by the barn door.
+  for (let x = 28; x < 33; x++) {
+    setPixel(c, x, WALL_BOTTOM, PALETTE.thatch.light);
+    if (x % 2 === 0) setPixel(c, x, WALL_BOTTOM - 1, PALETTE.thatch.base);
+  }
+  stoneBase(c, 3, 76, BASE.top, BASE.bottom, DOOR_X);
+  return { canvas: c, chimneyTop };
+}

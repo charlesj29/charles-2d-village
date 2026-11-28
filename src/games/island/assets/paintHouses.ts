@@ -24,6 +24,7 @@ import {
   wallEdges,
   windowAt,
 } from './paintHouseParts';
+import { farmhouse } from './paintFarmhouse';
 import { PALETTE } from './palette';
 
 const SIZE = 80;
@@ -242,6 +243,8 @@ const PAINTERS: Readonly<Record<string, () => Painted>> = {
   house_log: logCabin,
   house_thatch: thatchedCottage,
   house_bakery: bakery,
+  // Old Tom's, by the chicken run (outside the village: see paintFarmhouse.ts).
+  farmhouse,
 };
 
 /** Where smoke leaves each house's chimney (sprite pixels from the top-left). */

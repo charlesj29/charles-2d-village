@@ -37,6 +37,23 @@ export interface RoutinePlaces {
   readonly spring: { readonly object: WorldObject; readonly spot: Spot } | null;
   /** Sitting round the campfire: one errand per seat (walk up in front of it, then sit). */
   readonly campfireSeats: readonly Errand[];
+  /** Old Tom's spots round the chicken run (null without one). */
+  readonly farm: FarmSpots | null;
+}
+
+/** Where Old Tom stands for each chore: outside the fence, reaching over it. */
+export interface FarmSpots {
+  /** Before the gate (opening and closing the hen house). */
+  readonly gate: Spot;
+  /** Beside the run, by the trough and by the water dish. */
+  readonly trough: Spot;
+  readonly dish: Spot;
+  /** Beside the run by the hen house (the nesting box). */
+  readonly nest: Spot;
+  /** Leaning on the fence, watching the birds. */
+  readonly watch: Spot;
+  /** In front of the market stall (the eggs for it), else the gate. */
+  readonly stall: Spot;
 }
 
 export interface Spot {
@@ -54,6 +71,13 @@ const ACTIVITIES: readonly Activity[] = [
   'gather',
   'soak',
   'laundry',
+  'coopOpen',
+  'feed',
+  'refill',
+  'eggs',
+  'watch',
+  'eggRun',
+  'coopClose',
   'owl',
   'home',
   'shelter',
@@ -264,6 +288,7 @@ export function routinePlaces(world: World, roam: ReadonlySet<number>): RoutineP
   const springSpots = springObject ? spotsAround(springObject, world, roam) : [];
   const springSpot = springSpots.find((s) => s.facing === 'up') ?? springSpots[0];
   const campfireSeats = campfireSeatErrands(world, roam);
+  const farm = farmSpots(world, roam, stall);
   return {
     stall: stall ? (spotsAround(stall, world, roam)[0] ?? null) : null,
     well: well ? (spotsAround(well, world, roam).find((s) => s.facing !== 'down') ?? null) : null,
@@ -274,6 +299,38 @@ export function routinePlaces(world: World, roam: ReadonlySet<number>): RoutineP
     gather,
     spring: springObject && springSpot ? { object: springObject, spot: springSpot } : null,
     campfireSeats,
+    farm,
+  };
+}
+
+/** Old Tom's spots by the chicken run (each falls back to the gate if it isn't open ground). */
+function farmSpots(
+  world: World,
+  roam: ReadonlySet<number>,
+  stall: WorldObject | undefined,
+): FarmSpots | null {
+  const find = (kind: string): WorldObject | undefined =>
+    world.objects.find((object) => object.kind === kind);
+  const gateObject = find('fence_gate');
+  const coop = find('chicken_coop');
+  const trough = find('feed_trough');
+  const dish = find('water_dish');
+  if (!gateObject || !coop || !trough || !dish) return null;
+  const gate: Spot = { tile: { x: gateObject.x, y: gateObject.y + 1 }, facing: 'up' };
+  if (!open(world, roam, gate.tile.x, gate.tile.y)) return null;
+  const spot = (x: number, y: number, facing: Direction): Spot =>
+    open(world, roam, x, y) ? { tile: { x, y }, facing } : gate;
+  // The trough and the dish stand by the right fence; the hen house by the left one.
+  const stallFront = stall
+    ? spotsAround(stall, world, roam).find((s) => s.facing === 'up')
+    : undefined;
+  return {
+    gate,
+    trough: spot(trough.x + 2, trough.y, 'left'),
+    dish: spot(dish.x + 2, dish.y, 'left'),
+    nest: spot(coop.x - 2, coop.y + 1, 'right'),
+    watch: spot(trough.x + 2, trough.y + 1, 'left'),
+    stall: stallFront ?? gate,
   };
 }
 
@@ -348,6 +405,19 @@ export function errandFor(
       return gatherSpot ? errandAt(gatherSpot) : null;
     case 'laundry':
       return null; // (the line to see to is handed in by the game)
+    case 'coopOpen':
+    case 'coopClose':
+      return places.farm ? errandAt(places.farm.gate) : null;
+    case 'feed':
+      return places.farm ? errandAt(places.farm.trough) : null;
+    case 'refill':
+      return places.farm ? errandAt(places.farm.dish) : null;
+    case 'eggs':
+      return places.farm ? errandAt(places.farm.nest) : null;
+    case 'watch':
+      return places.farm ? errandAt(places.farm.watch) : null;
+    case 'eggRun':
+      return places.farm ? errandAt(places.farm.stall) : null;
     case 'soak':
       // Walk up to the pool, then step in (it seats them like a bench).
       return places.spring

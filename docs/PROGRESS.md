@@ -96,12 +96,34 @@
 
 ## Session log
 
+### 2026-11-29 — Old Tom and his farmhouse (user request; part 1 of 2)
+
+- A new villager, Old Tom, who keeps the animals: a brown flat cap, a grey-brown beard, blue
+  overalls over a red shirt (front, back and side views, a dark green oilskin for the rain). He
+  lives in a red farmhouse with a white-braced barn door, built beside the chicken run as one farm
+  (to the run's right, or its left where only that fits, a one-tile path between). The run and the
+  farmhouse are placed together, just outside the village and away from the cottage and the
+  workspace (checked on 122 seeds: every island has its farm, none changes because of it). The
+  default island is re-baked.
+- His day: opens the hen house at dawn (0.22), feeds the hens at the trough (with a scoop), refills
+  the water (bucket), collects eggs at the nesting box (egg basket), leans on the fence watching
+  them, takes the eggs to the market stall, joins the evening gathering, closes the hen house
+  (0.85) and goes home (0.88). He works from outside the fence. In the rain he carries on in his
+  oilskin (only the gathering is called off). He has his own conversations (and points to the
+  workspace like everyone). Settings: `villagerDay.rancher`.
+- Next (part 2): the chickens' side: they wait for him to open the hen house, grain on the ground
+  draws them to the trough, the eggs (the hen house's words, the stall's sign).
+- **Verified:** typecheck, lint, tests (the farmhouse beside the run with its door open; Old Tom
+  at the trough feeding, home at night), build; 122 seeds; browser: the farm by the village with
+  Old Tom at the fence.
+
 ### 2026-11-29 — The keeper sees to the washing (user request)
 
 - The washing is out by day (from 0.30 to 0.64) and in at night. When it rains, the keeper
   hurries out in the rain to take it in, a piece at a time (full, half, empty), and carries the
-  basket home; once everything has dried, if it is still day, she hangs it out again (else next
-  morning). Every morning she hangs it out and late in the afternoon she takes it in. The line
+  basket home; once everything has dried, if it is still day, he hangs it out again (else next
+  morning). Every morning he hangs it out and late in the afternoon he takes it in. (The keeper is
+  the old farmer with the straw hat.) The line
   says what is happening when you look at it. New `laundry` settings.
 - Fixed on the way: a chick already in the hen house popped out again when a shower started
   during its early bedtime (it now stays in, whatever the weather).

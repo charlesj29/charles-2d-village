@@ -226,6 +226,14 @@ flowchart LR
   the side view mirrored when facing right). `render/ChimneySmoke` floats puffs
   from every chimney (positions from the cottage-style specs). The fireplace flickers
   (`FIRE_FRAME_COUNT`, its own material pair in `WorldObjects`).
+- **Old Tom (the rancher):** the farmhouse (`farmhouse`, a building outside the village, so not
+  one of `VILLAGE_HOUSE_KINDS`) is placed with the chicken run as one farm (`FARM_LAYOUTS` in
+  `buildChickenCoop.ts`: each run shape with the house to its right or left). `createVillagers`
+  adds him when there is a farmhouse (`RANCHER_LOOK`, role `rancher`, his door the farmhouse's).
+  `routinePlaces.farm` (`FarmSpots`: the gate, beside the trough, the dish and the hen house,
+  the fence, the stall front) and his activities (`coopOpen`, `feed`, `refill`, `eggs`, `watch`,
+  `eggRun`, `coopClose`) in `villagerDay.rancher`; rain only calls off his gathering.
+  `ChoreProps`: scoop, bucket, egg basket.
 - **Village day (D68):** `core/systems/routine.ts` (roles, `activityAt`, `routinePlaces`:
   stall, well, dock end, plaza bench, gathering spots; `updateRoutine` before `updateVillager`),
   errand routes via `planErrandRoute` in `wander.ts`, benches via `seat.ts`; greetings in
@@ -236,7 +244,7 @@ flowchart LR
   a shower), `laundryLines` (each line's stage 0/1/2 and where to stand), `laundryJob`,
   `workOnLaundry` (a piece every `laundry.pieceSeconds`). `gameState` hands the keeper the next
   line as an errand (`updateRoutine(..., laundry)`: activity `laundry`, hurrying in the rain), works
-  on it once she is there, and sets `carrying` (the basket) after taking washing in; while she is
+  on it once he is there, and sets `carrying` (the basket) after taking washing in; while he is
   home for the night the lines just match. `render/Laundry` draws the washing over each line (full
   or half, swaying unless it rains; the line itself is the posts and rope); `ChoreProps` the basket.
 - **Hot spring:** `generation/steps/placeHotSpring.ts` (after the coop, before the spawn: quiet

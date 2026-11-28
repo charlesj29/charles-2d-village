@@ -162,6 +162,55 @@ const BAKER_HEADS = {
   ],
 } as const;
 
+/** Old Tom, who keeps the animals: a brown flat cap, bushy brows, a grey-brown beard. */
+const TOM_HEADS = {
+  front: [
+    EMPTY_ROW,
+    EMPTY_ROW,
+    '.....oooooo.....',
+    '....oLLCCCCo....',
+    '...oLCCCCCCco...',
+    '...occcccccco...',
+    '..oooooooooooo..',
+    '...ohssssssho...',
+    '...oHHssssHHo...',
+    '...osossssoso...',
+    '...ohssSSssho...',
+    '...ohhhsshhho...',
+    '....ohhhhhho....',
+  ],
+  back: [
+    EMPTY_ROW,
+    EMPTY_ROW,
+    '.....oooooo.....',
+    '....oLLCCCCo....',
+    '...oLCCCCCCco...',
+    '...occcccccco...',
+    '...oooooooooo...',
+    '...ohhhhhhhho...',
+    '...ohHhhhhHho...',
+    '...ohhhhhhhho...',
+    '...oHhhhhhhHo...',
+    '....ohhhhhho....',
+    '.....oSssSo.....',
+  ],
+  side: [
+    EMPTY_ROW,
+    EMPTY_ROW,
+    '....oooooo......',
+    '...oLLCCCCo.....',
+    '...oLCCCCCCo....',
+    '...occcccccccco.',
+    '...ooooooooooo..',
+    '...ohhsssssso...',
+    '...ohhssHHssso..',
+    '...ohsssssosso..',
+    '...ohssssssSso..',
+    '...ohsshhhhhho..',
+    '....ohhhhhhho...',
+  ],
+} as const;
+
 // ── Bodies, derived from the explorer's torso shapes ────────────────────────
 
 const COLOURED = /[^.o]/;
@@ -294,6 +343,7 @@ export const VILLAGER_CHARACTERS: readonly VillagerCharacter[] = [
       k: '#3a2418',
     },
   },
+  // (Old Tom, below, is the fourth look: the village houses take turns among the first three.)
   {
     name: 'baker',
     maps: buildCharacterMaps(character(BAKER_HEADS, true)),
@@ -310,11 +360,37 @@ export const VILLAGER_CHARACTERS: readonly VillagerCharacter[] = [
       P: '#34343e',
     },
   },
+  {
+    name: 'Old Tom',
+    // Blue denim overalls (the bib, the straps and the legs) over a red shirt.
+    maps: buildCharacterMaps(character(TOM_HEADS, true)),
+    palette: {
+      ...BASE,
+      h: '#8a7a68',
+      H: '#62564a',
+      s: '#f0c09a',
+      S: '#cc9070',
+      L: '#a07a52',
+      C: '#7c5a3a',
+      c: '#5a4028',
+      J: '#c44a3a',
+      j: '#963226',
+      b: '#4a6ea8',
+      B: '#34508a',
+      a: '#4a6ea8',
+      A: '#34508a',
+      y: '#f0c840',
+      p: '#4a6ea8',
+      P: '#34508a',
+      k: '#4a3020',
+    },
+  },
 ];
 
 /**
  * Rainy-day outfits, by look: the girl (the night owl) in a yellow raincoat with the hood up
- * (her hair becomes the hood, so it frames her face the same way), no apron, and red boots.
+ * (her hair becomes the hood, so it frames her face the same way), no apron, and red boots; Old
+ * Tom in a dark green oilskin and black boots (cap on).
  */
 export const VILLAGER_RAINCOATS: ReadonlyMap<number, VillagerCharacter> = new Map([
   [
@@ -337,6 +413,31 @@ export const VILLAGER_RAINCOATS: ReadonlyMap<number, VillagerCharacter> = new Ma
         p: '#f2c230',
         P: '#c9951c',
         k: '#c2453a',
+      },
+    },
+  ],
+  [
+    3,
+    {
+      name: 'Old Tom in an oilskin',
+      maps: buildCharacterMaps(character(TOM_HEADS, false)),
+      palette: {
+        ...BASE,
+        h: '#8a7a68',
+        H: '#62564a',
+        s: '#f0c09a',
+        S: '#cc9070',
+        L: '#a07a52',
+        C: '#7c5a3a',
+        c: '#5a4028',
+        J: '#3e6a52',
+        j: '#2a4c3a',
+        b: '#3e6a52',
+        B: '#2a4c3a',
+        y: '#d8c070',
+        p: '#3e6a52',
+        P: '#2a4c3a',
+        k: '#2c2c2c',
       },
     },
   ],
