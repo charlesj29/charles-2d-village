@@ -96,6 +96,21 @@
 
 ## Session log
 
+### 2026-11-29 — Phones: a floating joystick (user request)
+
+- Drag anywhere and a joystick comes up under the thumb (a ring where it came down, a knob that
+  follows): the player walks the way it is dragged, eight ways (diagonals too), and runs when the
+  drag goes further. Let go and the joystick goes away. A tap still walks there (or up to a
+  person or thing to use it); a press that doesn't move is a tap however long it lasts (before,
+  holding a little long turned into steering, so taps sometimes didn't walk). Dragging while
+  sitting stands up. `core/systems/stick.ts`, `setStick`, `render/TapToWalk`; removed
+  `steer.ts` and the steering ring; `touch.deadZonePx` / `touch.runPx`.
+- Also: no pull-to-refresh or page bounce; a bigger interact button; the phone hint reads
+  "Tap: walk there · Drag: walk (far: run) · Tap people & things: interact".
+- **Verified:** typecheck, lint, tests (dead zone, eight ways, run, facing on diagonals, the
+  player moving diagonally, standing up), build; phone emulation: the joystick under a drag, a
+  long drag running down to the beach, a 600 ms still press walking to the spot; console clean.
+
 ### 2026-11-29 — Fix: no more rocking on the spot when walking to a tap (user report)
 
 - On phones the player sometimes zig-zagged on the spot instead of walking to a tapped place:

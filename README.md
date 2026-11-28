@@ -29,9 +29,9 @@ npm run dev      # then open http://localhost:5173/ — stop with Ctrl+C
 | R (or the dice)      | Visit a randomly generated island (Home goes back) |
 | F3 (dev server only) | Show / hide your tile position and the camera      |
 
-On phones: tap somewhere to walk there (or up to a villager, sign or door to use it); hold a
-finger down and the player follows it; the small button interacts; the gear holds the
-settings.
+On phones: tap somewhere to walk there (or up to a villager, sign or door to use it); drag
+anywhere and a joystick comes up under your thumb (drag further to run); the round button
+interacts; the gear holds the settings.
 
 ## Commands
 

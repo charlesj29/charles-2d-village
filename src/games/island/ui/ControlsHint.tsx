@@ -19,7 +19,8 @@ const KEYBOARD_CONTROLS: readonly Control[] = [
 ];
 
 const TOUCH_CONTROLS: readonly Control[] = [
-  { keys: 'Tap', action: 'Walk' },
+  { keys: 'Tap', action: 'Walk there' },
+  { keys: 'Drag', action: 'Walk (far: run)' },
   { keys: 'Tap people & things', action: 'Interact' },
 ];
 

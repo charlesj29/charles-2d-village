@@ -17,7 +17,7 @@ import { bumpsInto, createVillager, type Villager } from '../entities/villager';
 import { villageHouses, villagerSpawns, wanderTiles } from '../world/village';
 import type { World } from '../world/world';
 import { updatePlayerAnimation } from '../systems/animation';
-import { readMovementIntent, type IslandAction } from '../systems/controls';
+import { readMovementIntent, type IslandAction, type MovementIntent } from '../systems/controls';
 import { advanceTimeOfDay, dayPhase, duringTimes } from '../systems/dayNight';
 import {
   findLandmarks,
@@ -102,6 +102,8 @@ export interface GameState {
   overlayOpen: boolean;
   /** Walking to a tapped spot (touch or mouse), if any; keys take over at once. */
   autoWalk: AutoWalk | null;
+  /** The floating joystick on phones, while a finger drags it: the way to walk (else null). */
+  stick: MovementIntent | null;
   /** Fraction of a day (0 = midnight, 0.5 = noon); keeps running in every day/night mode. */
   timeOfDay: number;
   /** Days gone by since arriving (counts up at midnight): some evenings are campfire evenings. */
@@ -226,6 +228,7 @@ export function createGameState(world: World, config: IslandConfig): GameState {
     panel: null,
     overlayOpen: false,
     autoWalk: null,
+    stick: null,
     timeOfDay: config.dayNight.startTime,
     day: 0,
     heldTime: null,
@@ -307,18 +310,19 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
     if (consumePress(input, 'interact')) turnPage(state, state.dialog);
     player.moving = false;
   } else if (player.sitting) {
-    // Sitting on a bench: only Space stands up again (or a tap, on phones).
-    if (consumePress(input, 'interact')) standUp(player);
+    // Sitting on a bench: Space stands up again (on phones a tap, or a drag on the joystick).
+    if (consumePress(input, 'interact') || state.stick) standUp(player);
     player.moving = false;
     state.interactTarget = null;
   } else if (state.panel || state.overlayOpen) {
     // The panel or page has its own keys and buttons (UI); the game waits.
     player.moving = false;
   } else {
-    let intent = readMovementIntent(input);
+    // The joystick (phones) or the keys; either takes over from a walk to a tap.
+    let intent = state.stick ?? readMovementIntent(input);
     let interactNow = false;
     if (intent.facing) {
-      state.autoWalk = null; // the keyboard takes over from a tap
+      state.autoWalk = null;
     } else if (state.autoWalk) {
       const step = followWalk(state.autoWalk, player, stepSeconds, tileSizePx);
       if (step.kind === 'move') intent = step.intent;
@@ -618,6 +622,11 @@ export function closePortfolioPanel(state: GameState): void {
  * while a panel or page is open. With `canWalk` false (clicking to walk is
  * switched off) it only turns message pages.
  */
+/** The floating joystick moved (or let go: null). Set by the touch input, read by the next step. */
+export function setStick(state: GameState, intent: MovementIntent | null): void {
+  state.stick = intent;
+}
+
 export function tapAt(
   state: GameState,
   point: { readonly x: number; readonly y: number },

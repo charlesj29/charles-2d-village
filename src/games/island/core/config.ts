@@ -626,16 +626,16 @@ export interface IslandConfig {
     readonly mellowSeconds: number;
   };
   /**
-   * Phones and tablets (touch first, no keys): a quick tap walks there (or up to what you tapped,
-   * to use it); a finger held down (or slid) steers: the player walks towards it until it lets go.
+   * Phones and tablets (touch first, no keys): a tap walks there (or up to what you tapped, to
+   * use it); a drag anywhere brings up a joystick under the thumb that walks the player that way.
    */
   readonly touch: {
     /** The small interact button that pops up when something is in reach. */
     readonly controls: boolean;
-    /** Held this long (ms) without sliding, a touch steers instead of being a tap. */
-    readonly holdMs: number;
-    /** Steering stops this close to the finger (tiles). */
-    readonly stopTiles: number;
+    /** A drag shorter than this (CSS pixels) from where the finger came down does not move. */
+    readonly deadZonePx: number;
+    /** A drag at least this long (CSS pixels) runs. */
+    readonly runPx: number;
   };
   /** Clicking the screen to walk there (and on things, to walk up and use them). */
   readonly pointer: {
@@ -1070,7 +1070,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     mellowVolume: 0.7,
     mellowSeconds: 2.5,
   },
-  touch: { controls: true, holdMs: 180, stopTiles: 0.4 },
+  touch: { controls: true, deadZonePx: 10, runPx: 64 },
   pointer: { clickToWalk: false },
   debug: {
     fpsSmoothingSharpness: 3,

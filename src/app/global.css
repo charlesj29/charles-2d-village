@@ -26,6 +26,8 @@ body,
 #root {
   height: 100%;
   margin: 0;
+  /* No pull-to-refresh or rubber-band bounce: a drag on the island moves the player. */
+  overscroll-behavior: none;
 }
 
 a {

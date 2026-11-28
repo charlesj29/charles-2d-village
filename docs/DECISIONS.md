@@ -936,6 +936,8 @@ _Shape and placement updated by D77._
 
 ## D76 — Phones: follow your finger (the slide-stick is gone)
 
+_Superseded by D79._
+
 - **Context:** feedback that the fixed slide-stick was awkward; the user wanted the most natural
   phone controls.
 - **Decision:** two kinds of touch anywhere on the screen. A quick tap walks there (or up to the
@@ -970,3 +972,17 @@ _Shape and placement updated by D77._
   evening gathering start a little earlier so they last long enough to be seen.
 - **Consequences:** `Weather` counts its showers. About five minutes cover a whole island day
   (a simulated visit on the default island is in PROGRESS, 2026-11-28).
+
+## D79 — Phones: a floating joystick (and taps of any length)
+
+- **Context:** following the finger felt wrong (the target drifts as the camera follows, the
+  thumb hides the player), and a press held a little long became steering, so taps sometimes
+  didn't walk.
+- **Decision:** a press that hardly moves is a tap, whatever its length. A drag anywhere brings up
+  a joystick where the finger came down; the drag (relative, so camera moves don't matter) becomes
+  an eight-way intent (`core/systems/stick.ts`: dead zone, run beyond `touch.runPx`, facing kept
+  on diagonals), given to the game with `setStick` and used instead of the keys (diagonals use
+  the existing normalised movement; the keyboard stays four-way). Dragging stands a sitter up.
+- **Consequences:** `core/systems/steer.ts` and the steering ring are gone; `touch.holdMs` /
+  `stopTiles` became `deadZonePx` / `runPx`. The page has no overscroll (no pull-to-refresh)
+  and the interact button is bigger.

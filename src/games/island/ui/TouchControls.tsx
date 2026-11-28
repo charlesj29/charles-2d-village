@@ -7,8 +7,8 @@ import './touchControls.css';
 /**
  * Phones: a small interact button that pops up when something is in reach
  * (bottom right), quiet and see-through, so the island stays the main thing.
- * Walking needs no controls of its own: tap to walk there, or hold a finger
- * down and the player follows it (see `render/TapToWalk`). Messages continue
+ * Walking needs no controls of its own: tap to walk there, or drag anywhere and
+ * a joystick comes up under the thumb (see `render/TapToWalk`). Messages continue
  * with a tap on the screen; the button hides during the ambient tour.
  */
 export function TouchControls({ game }: { readonly game: GameState }): JSX.Element {

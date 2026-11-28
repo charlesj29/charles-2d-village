@@ -1,36 +1,32 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, type JSX } from 'react';
-import { Vector3, type Mesh } from 'three';
-import { pressKey, releaseKey } from '@/shared/engine/input';
+import { Vector3, type Camera, type Mesh } from 'three';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
-import { STEER_RING_KEY } from '../assets/paintUi';
+import { STICK_BASE_KEY, STICK_KNOB_KEY, STICK_RANGE_PX } from '../assets/paintUi';
 import { ISLAND_CONFIG } from '../core/config';
-import type { Direction } from '../core/entities/player';
-import { tapAt, type GameState } from '../core/game/gameState';
+import { setStick, tapAt, type GameState } from '../core/game/gameState';
 import { noteActivity } from '../core/game/idleTour';
-import { ISLAND_KEY_BINDINGS, TOUCH_KEYS } from '../core/systems/controls';
-import { steerDirection } from '../core/systems/steer';
+import { stickIntent } from '../core/systems/stick';
 import { createSpriteGeometry } from './spriteGeometry';
 import { createSpriteMaterial } from './spriteMaterial';
-import { GROUND_DECAL_Z, worldYFromMapPx } from './worldSpace';
+import { worldYFromMapPx } from './worldSpace';
 
-/** A press that moves less than this (CSS px) and is let go quickly is a tap. */
+/** A press that moves less than this (CSS px) is a tap, however long it is held. */
 const TAP_SLOP_PX = 12;
-const TAP_MAX_MS = 500;
+/** The joystick is drawn over everything (rain and mist included). */
+const STICK_Z = 70;
 
 interface Press {
   readonly id: number;
   readonly touch: boolean;
+  /** Where the finger came down (CSS px): the joystick's middle. */
   readonly startX: number;
   readonly startY: number;
-  readonly time: number;
   /** Where the finger is now (CSS px). */
   x: number;
   y: number;
-  /** Held or slid: walking towards the finger instead of a tap. */
-  steering: boolean;
-  /** The way the player is being walked now (a touch key held down), if any. */
-  held: Direction | null;
+  /** Dragged past a tap: the joystick is out. */
+  dragging: boolean;
 }
 
 interface TapToWalkProps {
@@ -38,43 +34,45 @@ interface TapToWalkProps {
   readonly atlas: SpriteAtlas;
 }
 
+/** The world point (x, y) under a screen point, for this camera. */
+function underScreen(canvas: HTMLCanvasElement, camera: Camera, x: number, y: number): Vector3 {
+  const rect = canvas.getBoundingClientRect();
+  return new Vector3(
+    ((x - rect.left) / rect.width) * 2 - 1,
+    -((y - rect.top) / rect.height) * 2 + 1,
+    0,
+  ).unproject(camera);
+}
+
 /**
- * Taps, clicks and held fingers on the canvas. A quick tap or click walks
- * there (or up to the thing tapped, to use it) or turns the page of an open
- * message. On phones, a finger held down or slid steers instead: the player
- * walks towards the point under it (following as it slides) and stops when
- * it lets go; a soft ring on the ground shows where. Steering presses the same
- * touch keys the arrows do, so it is the one input path.
+ * Taps, clicks and drags on the canvas. A tap or click (a press that hardly
+ * moves, however long) walks there, or up to the thing tapped to use it, or
+ * turns the page of an open message. On phones, a drag anywhere brings up a
+ * joystick where the finger came down: the player walks the way it is dragged
+ * (eight ways; further out runs) until the finger lets go.
  */
 export function TapToWalk({ state, atlas }: TapToWalkProps): JSX.Element {
   const canvas = useThree((three) => three.gl.domElement);
   const camera = useThree((three) => three.camera);
   const press = useRef<Press | null>(null);
-  const ring = useRef<Mesh>(null);
-  const ringGeometry = useMemo(() => createSpriteGeometry(atlas.frame(STEER_RING_KEY)), [atlas]);
-  const ringMaterial = useMemo(() => createSpriteMaterial(atlas.texture), [atlas]);
-  useEffect(() => () => ringGeometry.dispose(), [ringGeometry]);
-  useEffect(() => () => ringMaterial.dispose(), [ringMaterial]);
+  const base = useRef<Mesh>(null);
+  const knob = useRef<Mesh>(null);
+  const baseGeometry = useMemo(() => createSpriteGeometry(atlas.frame(STICK_BASE_KEY)), [atlas]);
+  const knobGeometry = useMemo(() => createSpriteGeometry(atlas.frame(STICK_KNOB_KEY)), [atlas]);
+  // Not darkened at night: the joystick is part of the screen, not the island.
+  const material = useMemo(() => createSpriteMaterial(atlas.texture), [atlas]);
+  useEffect(() => () => baseGeometry.dispose(), [baseGeometry]);
+  useEffect(() => () => knobGeometry.dispose(), [knobGeometry]);
+  useEffect(() => () => material.dispose(), [material]);
 
   useEffect(() => {
-    /** The map point under a screen point (world y is map y flipped, both ways). */
-    const toMap = (clientX: number, clientY: number): { x: number; y: number } => {
-      const rect = canvas.getBoundingClientRect();
-      const ndc = new Vector3(
-        ((clientX - rect.left) / rect.width) * 2 - 1,
-        -((clientY - rect.top) / rect.height) * 2 + 1,
-        0,
-      ).unproject(camera);
-      return { x: ndc.x, y: worldYFromMapPx(ndc.y) };
-    };
-    const stopSteering = (): void => {
-      const current = press.current;
-      if (current?.held) releaseKey(state.input, ISLAND_KEY_BINDINGS, TOUCH_KEYS[current.held]);
+    const letGo = (): void => {
       press.current = null;
+      setStick(state, null);
     };
     const onDown = (event: PointerEvent): void => {
       if (!event.isPrimary || event.button !== 0) return;
-      stopSteering();
+      letGo();
       const touch = event.pointerType === 'touch';
       if (touch) canvas.setPointerCapture(event.pointerId);
       press.current = {
@@ -82,11 +80,9 @@ export function TapToWalk({ state, atlas }: TapToWalkProps): JSX.Element {
         touch,
         startX: event.clientX,
         startY: event.clientY,
-        time: event.timeStamp,
         x: event.clientX,
         y: event.clientY,
-        steering: false,
-        held: null,
+        dragging: false,
       };
     };
     const onMove = (event: PointerEvent): void => {
@@ -94,75 +90,68 @@ export function TapToWalk({ state, atlas }: TapToWalkProps): JSX.Element {
       if (!current || event.pointerId !== current.id) return;
       current.x = event.clientX;
       current.y = event.clientY;
-      // A finger that slides is steering (taps barely move).
       const moved = Math.hypot(current.x - current.startX, current.y - current.startY);
-      if (current.touch && moved > TAP_SLOP_PX) current.steering = true;
+      if (current.touch && !current.dragging && moved > TAP_SLOP_PX) {
+        current.dragging = true;
+        noteActivity(state, ISLAND_CONFIG); // (brings the camera back from the tour)
+      }
     };
     const onUp = (event: PointerEvent): void => {
       const current = press.current;
       if (!current || event.pointerId !== current.id) return;
       const moved = Math.hypot(event.clientX - current.startX, event.clientY - current.startY);
-      const quick = event.timeStamp - current.time <= TAP_MAX_MS;
-      const wasSteering = current.steering;
-      stopSteering();
-      if (wasSteering || moved > TAP_SLOP_PX || !quick) return;
+      const dragged = current.dragging || moved > TAP_SLOP_PX;
+      letGo();
+      if (dragged) return;
       // A tap during the ambient tour just brings the camera back.
       if (noteActivity(state, ISLAND_CONFIG)) return;
       // Taps on phones always walk (there are no keys); mouse and pen clicks only if switched on.
       const canWalk = current.touch || ISLAND_CONFIG.pointer.clickToWalk;
-      tapAt(state, toMap(event.clientX, event.clientY), ISLAND_CONFIG, canWalk);
+      const point = underScreen(canvas, camera, event.clientX, event.clientY);
+      tapAt(state, { x: point.x, y: worldYFromMapPx(point.y) }, ISLAND_CONFIG, canWalk);
     };
-    const onCancel = (): void => stopSteering();
     canvas.addEventListener('pointerdown', onDown);
     canvas.addEventListener('pointermove', onMove);
     canvas.addEventListener('pointerup', onUp);
-    canvas.addEventListener('pointercancel', onCancel);
+    canvas.addEventListener('pointercancel', letGo);
     return () => {
-      stopSteering();
+      letGo();
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerup', onUp);
-      canvas.removeEventListener('pointercancel', onCancel);
+      canvas.removeEventListener('pointercancel', letGo);
     };
   }, [canvas, camera, state]);
 
-  // Steering, every frame: the finger stays put on the screen while the island scrolls
-  // under it, so the point it holds keeps moving ahead of the player until it lets go.
+  // Every frame while dragging: the walking direction, and the joystick drawn under the thumb
+  // (the ring where it came down, the knob towards the finger, kept inside the ring).
   useFrame(() => {
-    const mesh = ring.current;
     const current = press.current;
-    if (mesh) mesh.visible = false;
-    if (!current?.touch) return;
-    const settings = ISLAND_CONFIG.touch;
-    const heldLong = performance.now() - current.time >= settings.holdMs;
-    if (!current.steering && heldLong) current.steering = true;
-    if (!current.steering) return;
-    // Busy (a message, a panel, sitting) or the tour: no walking while that lasts.
-    const busy = state.dialog !== null || state.panel !== null || state.overlayOpen;
-    if (current.held === null && noteActivity(state, ISLAND_CONFIG)) return;
-    const rect = canvas.getBoundingClientRect();
-    const ndc = new Vector3(
-      ((current.x - rect.left) / rect.width) * 2 - 1,
-      -((current.y - rect.top) / rect.height) * 2 + 1,
-      0,
-    ).unproject(camera);
-    const target = { x: ndc.x, y: worldYFromMapPx(ndc.y) };
-    const stopPx = settings.stopTiles * ISLAND_CONFIG.map.tileSizePx;
-    const way = busy ? null : steerDirection(state.player, target, current.held, stopPx);
-    if (way !== current.held) {
-      if (current.held) releaseKey(state.input, ISLAND_KEY_BINDINGS, TOUCH_KEYS[current.held]);
-      if (way) pressKey(state.input, ISLAND_KEY_BINDINGS, TOUCH_KEYS[way]);
-      current.held = way;
-    }
-    if (mesh && !busy) {
-      mesh.visible = true;
-      mesh.position.set(
-        Math.round(target.x),
-        worldYFromMapPx(Math.round(target.y)),
-        GROUND_DECAL_Z,
-      );
-    }
+    const dragging = current?.dragging === true;
+    if (base.current) base.current.visible = dragging;
+    if (knob.current) knob.current.visible = dragging;
+    if (!current || !dragging) return;
+    const dx = current.x - current.startX;
+    const dy = current.y - current.startY;
+    setStick(state, stickIntent(dx, dy, state.player.facing, ISLAND_CONFIG.touch));
+    const middle = underScreen(canvas, camera, current.startX, current.startY);
+    const finger = underScreen(canvas, camera, current.x, current.y);
+    const offX = finger.x - middle.x;
+    const offY = finger.y - middle.y;
+    const reach = Math.hypot(offX, offY);
+    const scale = reach > STICK_RANGE_PX ? STICK_RANGE_PX / reach : 1;
+    base.current?.position.set(Math.round(middle.x), Math.round(middle.y), STICK_Z);
+    knob.current?.position.set(
+      Math.round(middle.x + offX * scale),
+      Math.round(middle.y + offY * scale),
+      STICK_Z + 0.01,
+    );
   });
 
-  return <mesh ref={ring} geometry={ringGeometry} material={ringMaterial} visible={false} />;
+  return (
+    <>
+      <mesh ref={base} geometry={baseGeometry} material={material} visible={false} />
+      <mesh ref={knob} geometry={knobGeometry} material={material} visible={false} />
+    </>
+  );
 }
