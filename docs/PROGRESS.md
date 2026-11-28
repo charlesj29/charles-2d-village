@@ -96,6 +96,19 @@
 
 ## Session log
 
+### 2026-11-29 — Fix: no more skipped-looking frames when walking diagonally (user report)
+
+- The camera glides at device-pixel steps while the player snapped to whole art pixels (about
+  three device pixels on a phone). Walking straight (about 1 art pixel a frame) that looked even,
+  but on a diagonal each axis moves about 0.75 a frame, so the player jumped on three frames in
+  four against the gliding camera: it looked like skipped frames. The player (the followed
+  character) now snaps to device pixels like the camera (`CharacterSprite` `followed`), so the
+  two move together; villagers keep whole art pixels.
+- The joystick also keeps its way while a thumb wobbles near the line between two ways (about
+  10° past it to switch), so the direction and the sprite never flip back and forth.
+- **Verified:** typecheck, lint, tests (the wobble kept, then switching once clearly past),
+  build; phone emulation: a diagonal drag draws the player crisp in its side view; console clean.
+
 ### 2026-11-29 — The side view on diagonals (user request)
 
 - Walking diagonally with the joystick now shows the player from the side (facing left or right),

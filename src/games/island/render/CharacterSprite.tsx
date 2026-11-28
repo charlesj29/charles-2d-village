@@ -22,11 +22,17 @@ interface CharacterSpriteProps {
   readonly state: GameState;
   readonly atlas: SpriteAtlas;
   readonly lighting: LightingUniforms;
+  /**
+   * Snap to the screen's device pixels (like the camera) instead of whole art pixels: for the
+   * character the camera follows, so the two move together (on a diagonal, whole art pixels
+   * jumped unevenly against the smoothly gliding camera and looked like skipped frames).
+   */
+  readonly followed?: boolean;
 }
 
 /**
  * Draws a character from the simulation every frame: interpolated position
- * snapped to whole pixels (crisp), the strip for the facing direction, the
+ * snapped to whole pixels (crisp; the followed character to device pixels), the strip for the facing direction, the
  * animation frame, a soft shadow, and depth from the feet so crowns, roofs and
  * fences cover them when they stand behind.
  */
@@ -36,6 +42,7 @@ export function CharacterSprite({
   state,
   atlas,
   lighting,
+  followed = false,
 }: CharacterSpriteProps): JSX.Element {
   const meshRef = useRef<Mesh>(null);
   const shadowRef = useRef<Mesh>(null);
@@ -58,9 +65,12 @@ export function CharacterSprite({
   useEffect(() => () => shadowGeometry.dispose(), [shadowGeometry]);
   useEffect(() => () => shadowMaterial.dispose(), [shadowMaterial]);
 
-  useFrame(() => {
+  useFrame(({ camera, viewport }) => {
     const mesh = meshRef.current;
     if (!mesh) return;
+    // Device pixels per art pixel (the camera's zoom times the screen's pixel ratio).
+    const scale = followed && 'zoom' in camera ? (camera.zoom as number) * viewport.dpr : 1;
+    const snap = (value: number): number => Math.round(value * scale) / scale;
     const key = spriteKeyFor(body.facing);
     const frame = atlas.frame(key);
     if (shownKey.current !== key) {
@@ -69,9 +79,9 @@ export function CharacterSprite({
     }
     setAnimationFrame(material, playerFrameIndex(body, ISLAND_CONFIG.player));
     const t = state.interpolation;
-    const x = Math.round(body.previousX + (body.x - body.previousX) * t);
+    const x = snap(body.previousX + (body.x - body.previousX) * t);
     const y = body.previousY + (body.y - body.previousY) * t;
-    const footY = Math.round(playerFootY(y, ISLAND_CONFIG.player));
+    const footY = snap(playerFootY(y, ISLAND_CONFIG.player));
     // Sitting on a bench: drawn up on the seat (depth stays at the feet, in front of the bench).
     const lift = seatLiftPx(body);
     mesh.position.set(x, worldYFromMapPx(footY - lift) + frame.height / 2, standingSpriteZ(footY));

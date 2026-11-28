@@ -27,6 +27,20 @@ describe('the floating joystick', () => {
     expect(stickIntent(0, -d, settings)?.facing).toBe('up');
   });
 
+  it('a thumb wobbling near the line between two ways keeps the way it has', () => {
+    const r = settings.deadZonePx + 20;
+    const at = (degrees: number): [number, number] => [
+      Math.cos((degrees * Math.PI) / 180) * r,
+      Math.sin((degrees * Math.PI) / 180) * r,
+    ];
+    // Down-right (45°) is held while wobbling just past the line to straight down (67.5°)...
+    const diagonal = stickIntent(...at(45), settings);
+    expect(stickIntent(...at(70), settings, diagonal)).toMatchObject({ dx: 1, dy: 1 });
+    expect(stickIntent(...at(64), settings, diagonal)).toMatchObject({ dx: 1, dy: 1 });
+    // ...and gives way once clearly past it.
+    expect(stickIntent(...at(82), settings, diagonal)).toMatchObject({ dx: 0, dy: 1 });
+  });
+
   it('moves the player (diagonally too), takes over from a walk to a tap, and stands them up', () => {
     const world = makeTestWorld(
       Array.from({ length: 8 }, () => ',,,,,,,,'),

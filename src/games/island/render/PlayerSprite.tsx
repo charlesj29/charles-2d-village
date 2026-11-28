@@ -11,7 +11,7 @@ interface PlayerSpriteProps {
   readonly lighting: LightingUniforms;
 }
 
-/** The explorer. */
+/** The explorer (the camera follows them, so they snap to the same fine grid as it does). */
 export function PlayerSprite({ state, atlas, lighting }: PlayerSpriteProps): JSX.Element {
   return (
     <CharacterSprite
@@ -20,6 +20,7 @@ export function PlayerSprite({ state, atlas, lighting }: PlayerSpriteProps): JSX
       state={state}
       atlas={atlas}
       lighting={lighting}
+      followed
     />
   );
 }

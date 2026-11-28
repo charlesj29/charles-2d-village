@@ -986,3 +986,14 @@ _Superseded by D79._
 - **Consequences:** `core/systems/steer.ts` and the steering ring are gone; `touch.holdMs` /
   `stopTiles` became `deadZonePx` / `runPx`. The page has no overscroll (no pull-to-refresh)
   and the interact button is bigger.
+
+## D80 — The followed player snaps to device pixels, not art pixels
+
+- **Context:** walking diagonally looked like skipped frames: the camera eases at device-pixel
+  steps, the player snapped to whole art pixels, and at about 0.75 art pixels a frame per axis the
+  player jumped unevenly against the camera.
+- **Decision:** the character the camera follows (the player) snaps to the device-pixel grid, the
+  same as the camera, so they move together. Art pixels stay crisp (whole-number scale; sprite
+  edges still land on device pixels). Everything else keeps whole art pixels.
+- **Consequences:** `CharacterSprite` takes `followed`; the scale comes from the camera's zoom
+  times the device pixel ratio.

@@ -133,7 +133,7 @@ export function TapToWalk({ state, atlas }: TapToWalkProps): JSX.Element {
     if (!current || !dragging) return;
     const dx = current.x - current.startX;
     const dy = current.y - current.startY;
-    setStick(state, stickIntent(dx, dy, ISLAND_CONFIG.touch));
+    setStick(state, stickIntent(dx, dy, ISLAND_CONFIG.touch, state.stick));
     const middle = underScreen(canvas, camera, current.startX, current.startY);
     const finger = underScreen(canvas, camera, current.x, current.y);
     const offX = finger.x - middle.x;

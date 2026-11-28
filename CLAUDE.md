@@ -71,7 +71,8 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
   Phones (`device.ts`, `isTouchFirst`) get their own camera framing; walking is a tap (walk
   there) or a drag anywhere, which brings up a floating joystick under the thumb
   (`render/TapToWalk` → `core/systems/stick.ts` → `setStick`: an eight-way intent the step
-  reads instead of the keys; further out runs); a small interact button (`ui/TouchControls`; taps continue messages) and a settings gear (`ui/HudMenu`). Render reads interpolated positions and draws at whole pixels.
+  reads instead of the keys; further out runs); a small interact button (`ui/TouchControls`; taps continue messages) and a settings gear (`ui/HudMenu`). Render reads interpolated positions and draws at whole pixels (the player, whom the camera
+  follows, at device pixels like the camera: `CharacterSprite` `followed`).
 
 ## Content
 
