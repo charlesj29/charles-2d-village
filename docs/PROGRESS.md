@@ -96,6 +96,16 @@
 
 ## Session log
 
+### 2026-11-29 — Fix: no more rocking on the spot when walking to a tap (user report)
+
+- On phones the player sometimes zig-zagged on the spot instead of walking to a tapped place:
+  to line up with the next tile it had to come within 0.375 px of its middle, but a step is about
+  1 px (2 px running), so some starting points overshot back and forth for ever (and, still
+  moving, it never counted as stuck). Now within 2.5 px (more than a running step) it snaps onto
+  the line or the tile's middle. Test: six off-centre starts, walking and running, all arrive.
+- (Taps that sometimes didn't walk: a press held a little long turned into steering; the
+  floating joystick, next, replaces that.)
+
 ### 2026-11-29 — Docs brought up to date (user request)
 
 - PROGRESS status (F3 dev-only, phone controls, hosting done), README controls (Space, M, R for

@@ -33,8 +33,12 @@ interface Goal {
   readonly facing: Direction | null;
 }
 
-/** Close enough to a tile centre to count as there (map pixels). */
-const ARRIVE_PX = 0.75;
+/**
+ * Within this of a tile's middle (or lined up with it this closely), snap onto it (map pixels).
+ * More than one step even when running, so a step can never overshoot back and forth across the
+ * spot (the player rocked on the spot when it was smaller than a step).
+ */
+const SNAP_PX = 2.5;
 /** Long walks run. */
 const RUN_FROM_TILES = 7;
 /** How long to keep stepping into a door, and to wait when blocked. */
@@ -200,13 +204,17 @@ export function planTap(
   };
 }
 
-/** One axis at a time (4-way), lining up on x before walking along y. */
+/**
+ * One axis at a time (4-way): along x until lined up with the target (then it snaps onto the line,
+ * so it never rocks across it), then along y.
+ */
 function towards(player: Player, target: TilePoint): MovementIntent {
   const offX = target.x - player.x;
-  const offY = target.y - player.y;
-  if (Math.abs(offX) > ARRIVE_PX / 2) {
+  if (Math.abs(offX) > SNAP_PX) {
     return { dx: Math.sign(offX), dy: 0, run: false, facing: offX > 0 ? 'right' : 'left' };
   }
+  player.x = target.x;
+  const offY = target.y - player.y;
   return { dx: 0, dy: Math.sign(offY), run: false, facing: offY > 0 ? 'down' : 'up' };
 }
 
@@ -234,7 +242,7 @@ export function followWalk(
   const [next] = walk.route;
   if (next) {
     const centre = { x: (next.x + 0.5) * tileSizePx, y: (next.y + 0.5) * tileSizePx };
-    if (Math.hypot(centre.x - player.x, centre.y - player.y) <= ARRIVE_PX) {
+    if (Math.hypot(centre.x - player.x, centre.y - player.y) <= SNAP_PX) {
       player.x = centre.x;
       player.y = centre.y;
       walk.route.shift();

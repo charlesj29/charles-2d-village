@@ -141,4 +141,21 @@ describe('clicking to walk switched off', () => {
     for (let i = 0; i < pages; i++) click(state, 1, 1);
     expect(state.dialog).toBeNull();
   });
+
+  // A player who stopped a little off a tile's middle (after walking freely) must still line up
+  // and get there, walking or running, without rocking back and forth on the spot.
+  it.each([0.45, 0.55, 0.62, 1.3, 1.6, 2.4])(
+    'lines up from off-centre (%f px) and arrives, walking and running',
+    (off) => {
+      for (const far of [false, true]) {
+        const state = createGameState(world, ISLAND_CONFIG);
+        Object.assign(state.player, { x: 9.5 * TEST_TILE + off, y: 9.5 * TEST_TILE - off });
+        // Far enough to run (7+ tiles), or a short walk.
+        tap(state, far ? 9 : 10, far ? 1 : 7);
+        run(state, 6);
+        expect(state.autoWalk, `off ${String(off)}, far ${String(far)}`).toBeNull();
+        expect(tileOf(state)).toEqual(far ? [9, 1] : [10, 7]);
+      }
+    },
+  );
 });
