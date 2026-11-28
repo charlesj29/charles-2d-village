@@ -96,6 +96,20 @@
 
 ## Session log
 
+### 2026-11-29 — The keeper sees to the washing (user request)
+
+- The washing is out by day (from 0.30 to 0.64) and in at night. When it rains, the keeper
+  hurries out in the rain to take it in, a piece at a time (full, half, empty), and carries the
+  basket home; once everything has dried, if it is still day, she hangs it out again (else next
+  morning). Every morning she hangs it out and late in the afternoon she takes it in. The line
+  says what is happening when you look at it. New `laundry` settings.
+- Fixed on the way: a chick already in the hen house popped out again when a shower started
+  during its early bedtime (it now stays in, whatever the weather).
+- **Verified:** typecheck, lint, tests (out by day and dry, piece by piece, taken in when it rains
+  then home with the basket, hung out in the morning, taken in late in the afternoon; nobody
+  walks through anybody), build; browser: in the rain, one line already empty and the keeper at
+  the other taking it down.
+
 ### 2026-11-29 — Fix: no more skipped-looking frames when walking diagonally (user report)
 
 - The camera glides at device-pixel steps while the player snapped to whole art pixels (about

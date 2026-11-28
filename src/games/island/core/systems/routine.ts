@@ -53,6 +53,7 @@ const ACTIVITIES: readonly Activity[] = [
   'read',
   'gather',
   'soak',
+  'laundry',
   'owl',
   'home',
   'shelter',
@@ -345,6 +346,8 @@ export function errandFor(
       return gatherSpot ? errandAt(gatherSpot) : null;
     case 'gather':
       return gatherSpot ? errandAt(gatherSpot) : null;
+    case 'laundry':
+      return null; // (the line to see to is handed in by the game)
     case 'soak':
       // Walk up to the pool, then step in (it seats them like a bench).
       return places.spring
@@ -368,6 +371,8 @@ function sweepFacing(time: number): 'left' | 'right' {
   return Math.floor(time * SWEEP_TURNS_PER_DAY) % 2 === 0 ? 'right' : 'left';
 }
 
+const sameTile = (a: TilePoint, b: TilePoint): boolean => a.x === b.x && a.y === b.y;
+
 /** Changes what a villager is doing: stands up, comes outdoors, and sets off. */
 function switchActivity(
   villager: Villager,
@@ -375,6 +380,7 @@ function switchActivity(
   places: RoutinePlaces,
   tileSizePx: number,
   campfire: boolean,
+  chore: Errand | null = null,
 ): void {
   standUp(villager);
   if (villager.hidden) {
@@ -386,7 +392,7 @@ function switchActivity(
     villager.previousY = villager.y;
   }
   villager.activity = activity;
-  villager.errand = errandFor(villager, activity, places, villager.id, campfire);
+  villager.errand = chore ?? errandFor(villager, activity, places, villager.id, campfire);
   villager.atErrand = false;
   villager.route = [];
   villager.stuckTime = 0;
@@ -418,17 +424,28 @@ export function updateRoutine(
   rain: RainSettings = { raining: false, hurryFactor: 1 },
   /** A campfire evening: the gathering sits round the beach campfire. */
   campfire = false,
+  /** A washing line to see to first (the keeper): stand there, then work on it. */
+  laundry: Errand | null = null,
 ): void {
   const scheduled = activityAt(schedule[villager.role], time);
-  const wanted = rain.raining
-    ? rainyActivity(villager.role, scheduled, places.stall !== null)
-    : scheduled;
-  if (wanted !== villager.activity && !villager.talking && !villager.chat) {
-    switchActivity(villager, wanted, places, tileSizePx, campfire);
+  const wanted = laundry
+    ? 'laundry'
+    : rain.raining
+      ? rainyActivity(villager.role, scheduled, places.stall !== null)
+      : scheduled;
+  const free = !villager.talking && !villager.chat;
+  if (wanted !== villager.activity && free) {
+    switchActivity(villager, wanted, places, tileSizePx, campfire, laundry);
+  } else if (laundry && free && villager.errand && !sameTile(villager.errand.goal, laundry.goal)) {
+    // On to the next line.
+    switchActivity(villager, wanted, places, tileSizePx, campfire, laundry);
   }
   const errand = villager.errand;
   // Hurrying out of the rain to the door or the awning; a stroll otherwise.
-  const sheltering = villager.activity === 'home' || villager.activity === 'shelter';
+  const sheltering =
+    villager.activity === 'home' ||
+    villager.activity === 'shelter' ||
+    villager.activity === 'laundry';
   villager.speedFactor = rain.raining && sheltering && !villager.atErrand ? rain.hurryFactor : 1;
   if (!errand || villager.talking) return;
   if (villager.atErrand) {

@@ -232,6 +232,13 @@ flowchart LR
   `content/guidance.ts` + `villagerGreeting`; props drawn by `render/ChoreProps`; steam over the stall's loaves by
   `render/BreadSteam`. Washing lines come from the last generation step, `hangLaundry` (after the
   flowers, so earlier placements never change).
+- **Washing lines:** `core/systems/laundry.ts`: `laundryOut` (by day, not raining, dry again after
+  a shower), `laundryLines` (each line's stage 0/1/2 and where to stand), `laundryJob`,
+  `workOnLaundry` (a piece every `laundry.pieceSeconds`). `gameState` hands the keeper the next
+  line as an errand (`updateRoutine(..., laundry)`: activity `laundry`, hurrying in the rain), works
+  on it once she is there, and sets `carrying` (the basket) after taking washing in; while she is
+  home for the night the lines just match. `render/Laundry` draws the washing over each line (full
+  or half, swaying unless it rains; the line itself is the posts and rope); `ChoreProps` the basket.
 - **Hot spring:** `generation/steps/placeHotSpring.ts` (after the coop, before the spawn: quiet
   open grass away from the village and houses, among trees, near a trail; a clear walkable ring;
   validation requires it and a reachable side). The pool (`hot_spring`, 4×3, `ground` so it lies

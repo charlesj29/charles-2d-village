@@ -14,6 +14,7 @@ export const ACTIVITY_GREETINGS: Readonly<Record<string, string>> = {
   read: 'Just a few more pages. Slow afternoons are the best.',
   gather: "Lovely evening, isn't it? The lights are coming on.",
   soak: 'Ahh... nothing like a warm soak before the evening. Hop in!',
+  laundry: 'The washing will not hang itself! Or take itself in, for that matter.',
 };
 
 /** By the part of the day: for wandering villagers, and the night owl after dark. */
@@ -78,6 +79,13 @@ export const HEN_HOUSE_LINES: Readonly<Record<string, string>> = {
   evening: 'The hens are settling in for the night.',
   night: 'Shh... the hens are fast asleep inside.',
 };
+
+/** A washing line, by how much hangs on it (none, half, all). */
+export const LAUNDRY_LINES: readonly [string, string, string] = [
+  'An empty washing line. The washing has been taken in.',
+  'Someone is busy with the washing.',
+  'Fresh laundry, drying in the breeze.',
+];
 
 /** Sitting down where every seat is taken. */
 export const SEATS_TAKEN = 'Every seat is taken just now.';

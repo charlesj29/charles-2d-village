@@ -24,6 +24,8 @@ const HANDS = { forward: 0, up: 7 } as const;
 const BOB_HZ = 0.7;
 /** Props sit a hair in front of (or behind) the villager holding them. */
 const IN_FRONT = 0.002;
+/** The washing basket is held at the hip, this far above the feet. */
+const BASKET_ABOVE_FEET_PX = 9;
 /** Where a sitting reader's lap is: the sitting sprite is lifted onto the seat. */
 const LAP_ABOVE_FEET_PX = 12;
 
@@ -71,6 +73,7 @@ function ChorePropsOf({ villager, atlas, lighting }: ChorePropsOfProps): JSX.Ele
       bucket: atlas.frame(CHORE_KEYS.bucket),
       bobber: atlas.frame(CHORE_KEYS.bobber),
       book: atlas.frame(CHORE_KEYS.book),
+      basket: atlas.frame(CHORE_KEYS.basket),
     }),
     [atlas],
   );
@@ -84,6 +87,7 @@ function ChorePropsOf({ villager, atlas, lighting }: ChorePropsOfProps): JSX.Ele
       rodUp: createSpriteGeometry(atlas.frame(CHORE_KEYS.rodUp)),
       bobber: createSpriteGeometry(frames.bobber),
       book: createSpriteGeometry(frames.book),
+      basket: createSpriteGeometry(frames.basket),
     }),
     [atlas, frames],
   );
@@ -101,6 +105,7 @@ function ChorePropsOf({ villager, atlas, lighting }: ChorePropsOfProps): JSX.Ele
   const rod = useRef<Mesh>(null);
   const bobber = useRef<Mesh>(null);
   const book = useRef<Mesh>(null);
+  const basket = useRef<Mesh>(null);
 
   useFrame(({ clock }) => {
     const working = villager.atErrand && !villager.hidden;
@@ -155,6 +160,17 @@ function ChorePropsOf({ villager, atlas, lighting }: ChorePropsOfProps): JSX.Ele
         );
       }
     }
+    if (basket.current) {
+      // The washing basket: on the way to a line, at it, and carried home after taking it in.
+      const carrying = !villager.hidden && (villager.activity === 'laundry' || villager.carrying);
+      basket.current.visible = carrying;
+      if (carrying) {
+        // Held at the hip on the side she faces; seen from behind it peeks out at her right hip.
+        const side = villager.facing === 'left' ? -9 : villager.facing === 'down' ? -5 : 1;
+        const depth = villager.facing === 'up' ? z - IN_FRONT : z + IN_FRONT;
+        placeTopLeft(basket.current, frames.basket, x + side, y - BASKET_ABOVE_FEET_PX, depth);
+      }
+    }
     if (book.current) {
       const reading = (doing === 'read' || doing === 'owl') && villager.sitting !== null;
       book.current.visible = reading;
@@ -171,6 +187,7 @@ function ChorePropsOf({ villager, atlas, lighting }: ChorePropsOfProps): JSX.Ele
       <mesh ref={rod} geometry={geometries.rodDown} material={material} visible={false} />
       <mesh ref={bobber} geometry={geometries.bobber} material={material} visible={false} />
       <mesh ref={book} geometry={geometries.book} material={material} visible={false} />
+      <mesh ref={basket} geometry={geometries.basket} material={material} visible={false} />
     </group>
   );
 }
@@ -181,7 +198,7 @@ interface ChorePropsProps {
   readonly lighting: LightingUniforms;
 }
 
-/** The brooms, buckets, rods and books of the villagers' day (island only). */
+/** The brooms, buckets, rods, books and washing baskets of the villagers' day (island only). */
 export function ChoreProps({ state, atlas, lighting }: ChorePropsProps): JSX.Element {
   return (
     <group>

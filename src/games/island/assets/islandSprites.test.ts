@@ -14,7 +14,7 @@ import { KID_FRAME_COUNT } from './paintPlaymates';
 import { DOG_FRAME_COUNT } from './paintPuppy';
 import { SLEEPING_CAT_FRAME_COUNT, SLEEPING_CAT_KEY } from './paintCat';
 import { BROOM_FRAME_COUNT, CHORE_KEYS } from './paintChoreProps';
-import { LAUNDRY_FRAME_COUNT, LAUNDRY_KEY } from './paintLaundry';
+import { LAUNDRY_FRAME_COUNT, LAUNDRY_WASH_KEYS } from './paintLaundry';
 import { FIRE_FRAME_COUNT } from './paintFurniture';
 import { FLOWER_FRAME_COUNT } from './paintObjects';
 import { fenceSpriteKey } from './paintStructures';
@@ -125,7 +125,7 @@ describe('island sprites', () => {
                                 ? SLEEPING_CAT_FRAME_COUNT
                                 : source.key === CHORE_KEYS.broom
                                   ? BROOM_FRAME_COUNT
-                                  : source.key === LAUNDRY_KEY
+                                  : source.key.startsWith(LAUNDRY_WASH_KEYS.full)
                                     ? LAUNDRY_FRAME_COUNT
                                     : 1;
       expect(source.frames.length, source.key).toBe(expected);

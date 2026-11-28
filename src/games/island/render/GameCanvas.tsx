@@ -14,6 +14,7 @@ import { GameLoop } from './GameLoop';
 import { Campfire } from './Campfire';
 import { HotSpring } from './HotSpring';
 import { InteractPrompt } from './InteractPrompt';
+import { Laundry } from './Laundry';
 import { AnimalSprites } from './AnimalSprites';
 import { ChimneySmoke } from './ChimneySmoke';
 import { RabbitSprites } from './RabbitSprites';
@@ -164,13 +165,15 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
         tileSizePx={tileSizePx}
         flowerFrameSeconds={ISLAND_CONFIG.render.flowerFrameSeconds}
         lighting={lighting}
-        isBreezy={isBreezy}
         windStrength={wind}
         sceneTime={sceneTime}
       />
       <PlayerSprite state={game} atlas={atlas} lighting={lighting} />
       {mapId === ISLAND_MAP && <VillagerSprites state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <ChoreProps state={game} atlas={atlas} lighting={lighting} />}
+      {mapId === ISLAND_MAP && (
+        <Laundry state={game} atlas={atlas} lighting={lighting} isBreezy={isBreezy} />
+      )}
       {mapId === ISLAND_MAP && <EveningMusic state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <PlaymateSprites state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <VillagerBubbles state={game} atlas={atlas} />}

@@ -18,6 +18,7 @@ export const CHORE_KEYS = {
   rodUp: 'chore_rod_up',
   bobber: 'chore_bobber',
   book: 'chore_book',
+  basket: 'chore_basket',
 } as const;
 export const BROOM_FRAME_COUNT = 4;
 /** The broom sprite (side view, facing right): the hands hold the top-left corner. */
@@ -98,6 +99,9 @@ const ROD_UP = ['......l.', '......l.', '......h.', '......h.', '.....h..', '...
 // prettier-ignore
 const BOBBER = ['.rr.', 'rrrr', 'bbbb', '.bb.'];
 // prettier-ignore
+/** A wicker laundry basket heaped with folded washing. */
+const BASKET = ['..bbccbb..', '.obbccbbo.', 'osdsdsdsdo', 'odsdsdsdso', 'osdsdsdsdo', '.oooooooo.'];
+// prettier-ignore
 const BOOK = ['.bbbb.', 'cbbbbc', 'cbbbbc', 'cccccc'];
 
 export function paintChorePropSprites(): SpriteSource[] {
@@ -109,5 +113,6 @@ export function paintChorePropSprites(): SpriteSource[] {
     { key: CHORE_KEYS.rodUp, frames: [fromRows(ROD_UP)] },
     { key: CHORE_KEYS.bobber, frames: [fromRows(BOBBER)] },
     { key: CHORE_KEYS.book, frames: [fromRows(BOOK)] },
+    { key: CHORE_KEYS.basket, frames: [fromRows(BASKET)] },
   ];
 }

@@ -6,7 +6,6 @@ import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { lightsKey } from '../assets/paintLights';
 import { FIRE_FRAME_COUNT } from '../assets/paintFurniture';
 import { SLEEPING_CAT_FRAME_COUNT, SLEEPING_CAT_KEY } from '../assets/paintCat';
-import { LAUNDRY_FRAME_COUNT, LAUNDRY_KEY } from '../assets/paintLaundry';
 import { FLOWER_FRAME_COUNT } from '../assets/paintObjects';
 import { ISLAND_CONFIG } from '../core/config';
 import type { World } from '../core/world/world';
@@ -23,7 +22,6 @@ import {
   createLightsMaterial,
   createShadowMaterial,
   createSpriteMaterial,
-  setAnimationFrame,
   showAnimationFrameAt,
   type SpriteMaterial,
 } from './spriteMaterial';
@@ -33,8 +31,6 @@ const FIRE_SPRITE_KEYS: ReadonlySet<string> = new Set(['fireplace', 'fireplace_s
 
 /** The sleeping cat breathes slowly (its strip is one long, calm loop). */
 const CAT_FRAME_SECONDS = 0.38;
-/** Washing sways in the breeze at this pace. */
-const LAUNDRY_FRAME_SECONDS = 0.4;
 
 /** Lamp posts' glow comes on one by one (a wave at dusk), not with the windows. */
 const LANTERN_LIGHTS_KEY = lightsKey('lamp_post');
@@ -82,8 +78,6 @@ interface WorldObjectsProps {
   readonly tileSizePx: number;
   readonly flowerFrameSeconds: number;
   readonly lighting: LightingUniforms;
-  /** False in the rain: the washing hangs still (wet). */
-  readonly isBreezy?: () => boolean;
   /** How strong the breeze is now (trees, bushes and grass sway with it). */
   readonly windStrength?: () => number;
   /** The time of day the scene shows (houses go to bed, the stall closes at night). */
@@ -100,7 +94,6 @@ export function WorldObjects({
   tileSizePx,
   flowerFrameSeconds,
   lighting,
-  isBreezy,
   windStrength,
   sceneTime,
 }: WorldObjectsProps): JSX.Element {
@@ -128,11 +121,6 @@ export function WorldObjects({
   );
   useEffect(() => () => material.dispose(), [material]);
   useEffect(() => () => catMaterial.dispose(), [catMaterial]);
-  const laundryMaterial = useMemo(
-    () => createSpriteMaterial(atlas.texture, lighting),
-    [atlas, lighting],
-  );
-  useEffect(() => () => laundryMaterial.dispose(), [laundryMaterial]);
   const swayMaterial = useMemo(
     () => createSwayMaterial(atlas.texture, lighting, ISLAND_CONFIG.breeze.swayPx),
     [atlas, lighting],
@@ -149,16 +137,6 @@ export function WorldObjects({
     showAnimationFrameAt(fireMaterial, clock.elapsedTime, fireSeconds, FIRE_FRAME_COUNT);
     showAnimationFrameAt(fireLightsMaterial, clock.elapsedTime, fireSeconds, FIRE_FRAME_COUNT);
     setBreeze(swayMaterial, clock.elapsedTime, windStrength?.() ?? 0);
-    if (isBreezy?.() ?? true) {
-      showAnimationFrameAt(
-        laundryMaterial,
-        clock.elapsedTime,
-        LAUNDRY_FRAME_SECONDS,
-        LAUNDRY_FRAME_COUNT,
-      );
-    } else {
-      setAnimationFrame(laundryMaterial, 0);
-    }
     showAnimationFrameAt(
       catMaterial,
       clock.elapsedTime,
@@ -227,11 +205,9 @@ export function WorldObjects({
                 ? fireMaterial
                 : key === SLEEPING_CAT_KEY
                   ? catMaterial
-                  : key === LAUNDRY_KEY
-                    ? laundryMaterial
-                    : isSwayingSprite(key)
-                      ? swayMaterial
-                      : material
+                  : isSwayingSprite(key)
+                    ? swayMaterial
+                    : material
             }
             instances={instances}
           />

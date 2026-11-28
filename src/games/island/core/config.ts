@@ -351,6 +351,14 @@ export interface IslandConfig {
     readonly sparkSeconds: number;
     readonly sparkRisePx: number;
   };
+  /** The washing lines: the keeper hangs the washing out and takes it in. */
+  readonly laundry: {
+    /** By day (island time, 0..1) the washing is out: hung out from, taken in at. */
+    readonly hangOutAt: number;
+    readonly takeInAt: number;
+    /** Seconds to take one piece down (or hang it up). */
+    readonly pieceSeconds: number;
+  };
   /** The hot spring: where it goes (generation) and its steam. */
   readonly hotSpring: {
     /** Generation: at least this many tiles from the village, the cottage and the workspace. */
@@ -906,6 +914,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     sparkSeconds: 1.6,
     sparkRisePx: 22,
   },
+  laundry: { hangOutAt: 0.3, takeInAt: 0.64, pieceSeconds: 1.2 },
   hotSpring: {
     minGapTiles: 6,
     choices: 3,

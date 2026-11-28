@@ -20,6 +20,8 @@ export type Activity =
   | 'gather'
   /** A soak in the hot spring before the evening. */
   | 'soak'
+  /** Taking the washing in, or hanging it out (the keeper). */
+  | 'laundry'
   | 'owl'
   | 'home'
   /** Out of the rain under the market stall's awning. */
@@ -82,6 +84,8 @@ export interface Villager extends Player {
   humIn: number;
   /** Walking pace against a stroll (1; more when hurrying out of the rain). */
   speedFactor: number;
+  /** Carrying the basket of washing just taken in (home, or on to the next errand). */
+  carrying: boolean;
 }
 
 /** What a villager's speech bubble shows. */
@@ -123,6 +127,7 @@ export function createVillager(
     waveCooldown: 0,
     humIn: 5 + id * 3,
     speedFactor: 1,
+    carrying: false,
   };
 }
 

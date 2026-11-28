@@ -1,6 +1,8 @@
-// A washing line: two wooden posts with a sagging rope between them, and a
-// shirt, a striped sheet and a towel pegged to it. Four frames of a gentle
-// sway: the cloth's lower edges swing out and back (top rows stay pegged).
+// A washing line: two wooden posts with a sagging rope between them (the world
+// object), and the washing pegged to it as its own layer (so it can be taken in
+// and hung out): a shirt, a striped sheet and a towel, or (half taken in) just
+// the shirt and the towel. Four frames of a gentle sway: the cloth's lower edges
+// swing out and back (top rows stay pegged).
 import type { SpriteSource } from '@/shared/render/atlasLayout';
 import {
   createPixelCanvas,
@@ -11,6 +13,8 @@ import {
 } from '@/shared/render/pixelCanvas';
 
 export const LAUNDRY_KEY = 'laundry_line';
+/** The washing on the line: all of it, or half (the sheet taken in first). Same size as the line. */
+export const LAUNDRY_WASH_KEYS = { full: 'laundry_wash', half: 'laundry_wash_half' } as const;
 /** Sway offsets of the cloth's bottom row (pixels), one per frame. */
 const SWAY = [0, 1, 2, 1] as const;
 export const LAUNDRY_FRAME_COUNT = SWAY.length;
@@ -93,7 +97,8 @@ function hangCloth(canvas: PixelCanvas, cloth: Cloth, sway: number): void {
   setPixel(canvas, cloth.left + cloth.width - 2, top - 1, PEG);
 }
 
-function laundryFrame(sway: number): PixelCanvas {
+/** The posts and the rope, empty. */
+function line(): PixelCanvas {
   const canvas = createPixelCanvas(WIDTH, HEIGHT);
   for (const post of POSTS) {
     for (let y = POST_TOP; y < HEIGHT; y++) {
@@ -104,10 +109,23 @@ function laundryFrame(sway: number): PixelCanvas {
     setPixel(canvas, post, POST_TOP - 1, WOOD_DARK);
   }
   for (let x = POSTS[0] + 1; x < POSTS[1]; x++) setPixel(canvas, x, ropeY(x), ROPE);
-  for (const cloth of CLOTHES) hangCloth(canvas, cloth, sway);
   return canvas;
 }
 
+/** The washing alone (on a clear canvas the size of the line), swaying by `sway`. */
+function washFrame(clothes: readonly Cloth[], sway: number): PixelCanvas {
+  const canvas = createPixelCanvas(WIDTH, HEIGHT);
+  for (const cloth of clothes) hangCloth(canvas, cloth, sway);
+  return canvas;
+}
+
+/** Half taken in: the big sheet in the middle goes first. */
+const HALF = CLOTHES.filter((_, i) => i !== 1);
+
 export function paintLaundrySprites(): SpriteSource[] {
-  return [{ key: LAUNDRY_KEY, frames: SWAY.map(laundryFrame) }];
+  return [
+    { key: LAUNDRY_KEY, frames: [line()] },
+    { key: LAUNDRY_WASH_KEYS.full, frames: SWAY.map((sway) => washFrame(CLOTHES, sway)) },
+    { key: LAUNDRY_WASH_KEYS.half, frames: SWAY.map((sway) => washFrame(HALF, sway)) },
+  ];
 }

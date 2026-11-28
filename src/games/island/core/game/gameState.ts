@@ -13,7 +13,7 @@ import { approach } from '@/shared/engine/math';
 import { createRng, type Rng } from '@/shared/engine/random';
 import type { IslandConfig } from '../config';
 import { createPlayer, type Player } from '../entities/player';
-import { bumpsInto, createVillager, type Villager } from '../entities/villager';
+import { bumpsInto, createVillager, type Errand, type Villager } from '../entities/villager';
 import { villageHouses, villagerSpawns, wanderTiles } from '../world/village';
 import type { World } from '../world/world';
 import { updatePlayerAnimation } from '../systems/animation';
@@ -55,11 +55,20 @@ import { buildInteriorWorld, INTERIORS } from '../world/interiors';
 import { checkDoors, ISLAND_MAP, stepTransition } from './mapTravel';
 import { stepIdleTour } from './idleTour';
 import { sitOn, standUp } from '../systems/seat';
-import { HEN_HOUSE_LINES, SEATS_TAKEN } from '../content/guidance';
+import { HEN_HOUSE_LINES, LAUNDRY_LINES, SEATS_TAKEN } from '../content/guidance';
 import { campfireEvening } from '../systems/campfire';
 import { roosterCrowing } from '../systems/rooster';
+import {
+  laundryJob,
+  laundryLines,
+  laundryOut,
+  laundryTarget,
+  workOnLaundry,
+  type LaundryLine,
+} from '../systems/laundry';
 import { updateSocial } from '../systems/villagerSocial';
 import {
+  activityAt,
   roamTiles,
   roleFor,
   routinePlaces,
@@ -104,6 +113,8 @@ export interface GameState {
   autoWalk: AutoWalk | null;
   /** The floating joystick on phones, while a finger drags it: the way to walk (else null). */
   stick: MovementIntent | null;
+  /** The washing lines and how much hangs on each (the keeper sees to them). */
+  readonly laundry: LaundryLine[];
   /** Fraction of a day (0 = midnight, 0.5 = noon); keeps running in every day/night mode. */
   timeOfDay: number;
   /** Days gone by since arriving (counts up at midnight): some evenings are campfire evenings. */
@@ -233,6 +244,12 @@ export function createGameState(world: World, config: IslandConfig): GameState {
     day: 0,
     heldTime: null,
     routinePlaces: routinePlaces(world, roam),
+    // A visit in the day starts with the washing out (nothing has rained yet).
+    laundry: laundryLines(
+      world,
+      roam,
+      duringTimes(config.dayNight.startTime, [config.laundry.hangOutAt, config.laundry.takeInAt]),
+    ),
     villagers: createVillagers(world, roam, config.map.tileSizePx),
     wanderRng,
     animals: createAnimals(world, home, animalRng, config.animals, config.map.tileSizePx),
@@ -478,7 +495,8 @@ function stepAnimals(state: GameState, stepSeconds: number, config: IslandConfig
       bedtime,
     ];
     const ownRest =
-      animal.kind === 'chick' && rest === 'free' && duringTimes(villageTime(state), chickBedtime)
+      // (whatever the weather: a chick already inside stays in when a shower starts)
+      animal.kind === 'chick' && rest !== 'sleep' && duringTimes(villageTime(state), chickBedtime)
         ? 'sleep'
         : rest;
     updateAnimal(
@@ -503,6 +521,52 @@ function stepAnimals(state: GameState, stepSeconds: number, config: IslandConfig
   }
 }
 
+/** Should the washing be out right now (by day, dry)? */
+function washingOut(state: GameState, config: IslandConfig, time: number): boolean {
+  return laundryOut(
+    time,
+    state.weather,
+    config.laundry,
+    config.rainyDay.shelterAt,
+    config.afterRain.drySeconds,
+  );
+}
+
+/**
+ * The line the keeper should see to now (taking the washing in, or hanging it out), as an
+ * errand; null when all is as it should be. While she's home for the night, the lines just
+ * are as they should be (she saw to them before bed, or will first thing).
+ */
+function laundryErrand(state: GameState, config: IslandConfig, time: number): Errand | null {
+  const out = washingOut(state, config, time);
+  if (activityAt(config.villagerDay.keeper, time) === 'home') {
+    for (const line of state.laundry) line.stage = laundryTarget(out);
+    return null;
+  }
+  const job = laundryJob(state.laundry, out);
+  if (!job) return null;
+  return { goal: job.spot.tile, facing: job.spot.facing, bench: null, goInside: false };
+}
+
+/** The keeper at a line works on it, a piece at a time; the basket goes with what she took in. */
+function workOnTheWashing(
+  state: GameState,
+  config: IslandConfig,
+  time: number,
+  stepSeconds: number,
+): void {
+  const keeper = state.villagers.find((v) => v.role === 'keeper');
+  if (!keeper) return;
+  if (keeper.activity === 'laundry' && keeper.atErrand && !keeper.talking && keeper.errand) {
+    const goal = keeper.errand.goal;
+    const line = state.laundry.find((l) => l.spot.tile.x === goal.x && l.spot.tile.y === goal.y);
+    const out = washingOut(state, config, time);
+    if (line && workOnLaundry(line, out, stepSeconds, config.laundry)) keeper.carrying = !out;
+  }
+  // The basket stays with her until she is home or settled in at what she does next.
+  if (keeper.hidden || (keeper.activity !== 'laundry' && keeper.atErrand)) keeper.carrying = false;
+}
+
 function stepVillagers(state: GameState, stepSeconds: number, config: IslandConfig): void {
   const tileSizePx = config.map.tileSizePx;
   // Villagers live on the island; the player only gets in their way when out there too.
@@ -518,6 +582,7 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     raining: state.weather.intensity >= config.rainyDay.shelterAt,
     hurryFactor: config.rainyDay.hurryFactor,
   };
+  const laundry = laundryErrand(state, config, time);
   for (const villager of state.villagers) {
     updateRoutine(
       villager,
@@ -530,6 +595,7 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
       tileSizePx,
       rain,
       campfireEvening(state.day, config.campfire),
+      villager.role === 'keeper' ? laundry : null,
     );
     updateVillager(
       villager,
@@ -543,6 +609,7 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     );
     updatePlayerAnimation(villager, stepSeconds, config.player, tileSizePx);
   }
+  workOnTheWashing(state, config, time, stepSeconds);
   // Chats, waves and hums (after moving, so who stands where is up to date).
   updateSocial(
     state.villagers,
@@ -569,10 +636,13 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
         villagerGreeting(villager.activity, dayPhase(villageTime(state))),
       ),
     signPages: (sign) => signpostPages({ x: sign.x, y: sign.y }, state.landmarks),
-    livePages: (object) =>
-      object.kind === 'chicken_coop'
-        ? [HEN_HOUSE_LINES[dayPhase(villageTime(state))] ?? HEN_HOUSE_LINES.morning ?? '']
-        : null,
+    livePages: (object) => {
+      if (object.kind === 'chicken_coop') {
+        return [HEN_HOUSE_LINES[dayPhase(villageTime(state))] ?? HEN_HOUSE_LINES.morning ?? ''];
+      }
+      const line = state.laundry.find((l) => l.object === object);
+      return line ? [LAUNDRY_LINES[line.stage]] : null;
+    },
   };
 }
 
