@@ -64,7 +64,7 @@ export const STUDIO_MARKER_KEY = 'marker_studio';
 export const STICK_BASE_KEY = 'stick_base';
 export const STICK_KNOB_KEY = 'stick_knob';
 /** How far (sprite pixels) the knob can go from the middle of the ring. */
-export const STICK_RANGE_PX = 11;
+export const STICK_RANGE_PX = 14;
 
 /** A round shape of a given radius, outlined, with an optional ring cut out of the middle. */
 function disc(size: number, outer: number, inner: number, light: boolean): PixelCanvas {
@@ -88,8 +88,8 @@ export function paintUiSprites(): SpriteSource[] {
   return [
     { key: PROMPT_KEY, frames: [arrow()] },
     { key: STUDIO_MARKER_KEY, frames: [fromRows(STAR_ROWS)] },
-    // The ring: 34×34, a band four pixels wide; the knob: 14×14, lit on top.
-    { key: STICK_BASE_KEY, frames: [disc(34, 16.5, 12.5, false)] },
-    { key: STICK_KNOB_KEY, frames: [disc(14, 6.5, 0, true)] },
+    // The ring: 44×44, a band five pixels wide; the knob: 18×18, lit on top.
+    { key: STICK_BASE_KEY, frames: [disc(44, 21.5, 16.5, false)] },
+    { key: STICK_KNOB_KEY, frames: [disc(18, 8.5, 0, true)] },
   ];
 }

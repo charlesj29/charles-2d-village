@@ -96,6 +96,11 @@
 
 ## Session log
 
+### 2026-11-29 — A bigger joystick (user request)
+
+- The floating joystick is about 30% bigger: the ring 44×44 (was 34), the knob 18×18 (was 14),
+  and the knob reaches a little further (14 px).
+
 ### 2026-11-29 — Phones: a floating joystick (user request)
 
 - Drag anywhere and a joystick comes up under the thumb (a ring where it came down, a knob that
