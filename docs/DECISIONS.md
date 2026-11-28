@@ -861,6 +861,8 @@ alternatives → consequences.
 
 ## D69 — Phone controls press virtual keys
 
+_The slide-stick part is superseded by D76; touch input still presses virtual keys._
+
 - **Context:** phones moved by tapping where to walk; the user wanted a slide-stick and a simple
   interact button instead (a D-pad was tried first and dropped), messages continuing with a tap,
   and the top-left buttons folded into a gear.
@@ -923,9 +925,48 @@ alternatives → consequences.
 
 ## D75 — A chicken run as a generation step
 
+_Shape and placement updated by D77._
+
 - **Context:** chickens loose in the village blocked doorways; the user asked for a small designed
   area for them.
 - **Decision:** a decoration-only step at the end of the pipeline (`buildChickenCoop`, own step rng)
   places a fenced 7×5 run with a hen house outside the village; the baked map is re-baked. The
   chickens' ground is the run (worked out from the hen house's position); at night they go inside.
   Every walking sprite now gets front and back views (user rule).
+
+## D76 — Phones: follow your finger (the slide-stick is gone)
+
+- **Context:** feedback that the fixed slide-stick was awkward; the user wanted the most natural
+  phone controls.
+- **Decision:** two kinds of touch anywhere on the screen. A quick tap walks there (or up to the
+  thing tapped, to use it). A finger held down (`touch.holdMs`) or slid steers: every frame the
+  point under it is found again (the island scrolls under a still finger) and
+  `core/systems/steer.ts` picks one of four ways (keeping the current one until lined up, so a
+  diagonal is a clean L), pressed as virtual `TOUCH_KEYS` like D69. A ring on the ground shows
+  where. Sound starts on the first `pointerup` (phones only count the finger's lift as a gesture).
+- **Consequences:** `ui/SlideStick`, `ui/stickDirection` and `touch.tapToWalk` /
+  `touch.deadZone` removed; `render/TapToWalk` handles taps and steering.
+
+## D77 — The chicken run: an L, near the village, required, clearing a glade if needed
+
+- **Context:** on some islands there was no room for the run, so it was missing; the user wanted
+  it not square, without sunflowers, outside the village but not beside the cottage or workspace.
+- **Decision:** the run is an L (or its mirror). The step scores every spot by the walk from the
+  bakery plus what it would clear: trees, bushes and rocks under the run and its walkway make
+  way (a little glade); anything built never does. Spots touching the village come first; the run
+  keeps `village.chickenCoopHomesGapTiles` from the cottage and the workspace; the gate must be
+  reachable and nobody cut off. `validateGeneration` requires the run.
+- **Consequences:** checked on 122 seeds: every island has its run, and no island's retries
+  change because of it. The birds find their ground by walking the inside of the fence from the
+  hen house door (`chickenRun`), so any fence shape works.
+
+## D78 — The first shower of a visit comes early and is short
+
+- **Context:** with even weather spells the first shower usually fell on the first evening and
+  rained out the campfire gathering; the user wants a visitor who stays a while to see everything.
+- **Decision:** `weather.firstClearSeconds` / `firstRainSeconds` time the first shower (25 s in,
+  60 s long), so the rain, puddles and splashing come early and the evening stays dry; later
+  spells (150–210 s dry, 60–90 s rain) fall at night or the next morning. The owl's soak and the
+  evening gathering start a little earlier so they last long enough to be seen.
+- **Consequences:** `Weather` counts its showers. About five minutes cover a whole island day
+  (a simulated visit on the default island is in PROGRESS, 2026-11-28).

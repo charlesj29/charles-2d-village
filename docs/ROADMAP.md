@@ -77,20 +77,29 @@ report.
   download; also readable by search engines.
 - Link previews when shared (title, description, image); performance check on real phones.
 
-### M11 — Launch
+### M11 — Launch (partly done)
 
-- Make `og:image` (and add `og:url`) absolute once the domain is known.
-- Hosting and deployment (e.g. Vercel, Netlify or GitHub Pages), a custom domain if available,
-  optional privacy-friendly analytics.
+- ✅ Hosting: GitHub Pages, deployed by GitHub Actions on every push to `master` (D70); the
+  address and `og:image` come from the repo name, or from `PAGES_DOMAIN` for a custom domain.
+- A custom domain (ready to switch on), optional privacy-friendly analytics.
 - Final content pass with Charles, accessibility pass, a launch checklist.
+
+### Chill places (agreed 2026-11-28)
+
+- ✅ Hot spring: soak in the water, steam, a stone lantern, the night owl's afternoon soak.
+- ✅ Beach campfire: lit at dusk; some evenings the village gathers round it with the guitar.
+- **Next:** stargazing hill: a blanket on a quiet rise; lie down and the view fades to the sky
+  (stars, constellations and shooting stars at night, drifting clouds by day, warm colours at
+  dawn and dusk); move or tap to sit up.
 
 ## Later ideas
 
 Not planned yet; kept for after launch.
 
-- Footsteps per ground type (nature sounds are in)
-- Stars at night (fireflies and lanterns are in)
-- More scenery: a lighthouse on the coast, benches, a stream with a bridge
+- Stars in the sky (the stargazing hill covers this; stars on the water and shooting stars are in)
+- More scenery: a lighthouse on the coast, a stream with a bridge
+- Player fishing at the dock, a tea house in the village, a community garden (from the 2026-11-28
+  list of chill places)
 - Saving (position, visited places)
 - Gamepad support
 - Minimap from the registries' `mapColor`

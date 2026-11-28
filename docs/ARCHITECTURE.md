@@ -220,9 +220,10 @@ flowchart LR
   `core/content/guidance.ts` (a few conversations per character, taking turns via
   `timesTalked`), with `{studio}` filled in by `core/systems/guidance.ts` as the compass
   direction from the villager to the studio (`core/systems/compass.ts`).
-- **Village life (D64):** `core/systems/animals.ts` moves three chickens and a cat inside the
-  village area (pick a near open tile, walk straight, rest; never solid); `render/AnimalSprites`
-  draws them (4-frame strips, mirrored when facing right). `render/ChimneySmoke` floats puffs
+- **Village life (D64):** `core/systems/animals.ts` moves the chicken run's birds (two hens, a
+  rooster, two chicks; see "Chicken run") and a cat in the village (pick a near open tile, walk
+  straight, rest; never solid); `render/AnimalSprites` draws them (side, front and back strips,
+  the side view mirrored when facing right). `render/ChimneySmoke` floats puffs
   from every chimney (positions from the cottage-style specs). The fireplace flickers
   (`FIRE_FRAME_COUNT`, its own material pair in `WorldObjects`).
 - **Village day (D68):** `core/systems/routine.ts` (roles, `activityAt`, `routinePlaces`:

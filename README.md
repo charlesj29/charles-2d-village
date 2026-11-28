@@ -19,13 +19,19 @@ npm run dev      # then open http://localhost:5173/ — stop with Ctrl+C
 
 ## Controls
 
-| Key                 | Action                                      |
-| ------------------- | ------------------------------------------- |
-| WASD / arrow keys   | Walk                                        |
-| Shift (held)        | Run                                         |
-| `+` / `-`           | Zoom in / out                               |
-| F3                  | Show / hide FPS and your tile position      |
-| R (dev server only) | Jump to a randomly generated preview island |
+| Key                  | Action                                             |
+| -------------------- | -------------------------------------------------- |
+| WASD / arrow keys    | Walk                                               |
+| Shift (held)         | Run                                                |
+| Space                | Talk, read, look, sit down / stand up, soak        |
+| M                    | Music and nature sounds on / off                   |
+| `+` / `-`            | Zoom in / out                                      |
+| R (or the dice)      | Visit a randomly generated island (Home goes back) |
+| F3 (dev server only) | Show / hide your tile position and the camera      |
+
+On phones: tap somewhere to walk there (or up to a villager, sign or door to use it); hold a
+finger down and the player follows it; the small button interacts; the gear holds the
+settings.
 
 ## Commands
 

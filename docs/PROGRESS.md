@@ -6,10 +6,12 @@
 - **What works:** opening the site (`/`, tab title "Slow Living · Charles" with a cottage icon) shows a "Cooking…" loading
   screen, then drops you in front of the cabin on the baked 96×96 island, full screen with
   no site chrome. Walk with WASD/arrows, run with Shift, zoom with +/− (starts three steps out,
-  the user's preferred view). The controls hint fades after your first steps. F3 shows FPS and
-  your tile (dev and production). R or the dice button (top-left) visits a random generated island
-  (`/?seed=N`, shareable); Home returns to the default island. On phones: tap to walk and interact, + / − zoom buttons, a closer camera. Every other address
-  redirects to `/`. Production console is empty; ~240 FPS on GPU (headless, uncapped);
+  the user's preferred view). The controls hint fades after your first steps. The FPS shows
+  under the clock (`debug.alwaysShowFps`); F3 (dev server only) adds your tile and the camera. R
+  or the dice button visits a random generated island (`/?seed=N`, shareable); Home returns to
+  the default island. On phones: a quick tap walks there, a held finger steers (the player
+  follows it), a small interact button, + / − zoom buttons, a settings gear and a closer camera.
+  Every other address redirects to `/`. Production console is empty; ~240 FPS on GPU (headless, uncapped);
   renderer memory stays flat across regenerations. Smooth character animation (walk, run,
   breathing, blinking) and looping chill music composed in code (top-left mute button / M).
 - **Visual overhaul complete** (user request, `pixel_art_visual_overhaul_prompt.md` + a cozy
@@ -19,11 +21,12 @@
   ledges, warm palette. The user approved it.
 - **Portfolio roadmap (2026-11-21):** M6 Interiors ✅ (walk into the cottage; village house
   doors are locked). M8 Compact island ✅ (96×96, default seed 4178021422 since 2026-11-28, R / dice / Home and
-  shareable `?seed=` links for everyone). M7 Developer's Studio ✅ (placeholder texts until
-  the CV arrives). M9 Guidance ✅ (villager hints, signposts, studio marker). M5 Portfolio content ✅
+  shareable `?seed=` links for everyone). M7 Developer's Studio ✅ (filled with the CV in M5).
+  M9 Guidance ✅ (villager hints, signposts, studio marker). M5 Portfolio content ✅
   (Charles's CV in the studio's panels). M10 Phones + quick view ✅ (tap to walk, phone
-  framing, Résumé page, link previews). **Next:** M11 launch (hosting, domain); agree with the
-  user first. Real-phone check is the user's.
+  framing, Résumé page, link previews). M11 launch: hosting ✅ (GitHub Pages, deployed on every
+  push to `master`); a custom domain is ready to switch on (`PAGES_DOMAIN`) when the user has one.
+  Real-phone check is the user's.
 - **M4 follow-ups resolved (2026-11-21):** the user measured ~240 FPS with F3 on their laptop;
   the project is pushed to GitHub `origin/master` (the only branch; `main` no longer exists). Push only
   when the user asks. **Next:** pick new work from `docs/ROADMAP.md` with the user.
@@ -92,6 +95,13 @@
   M2. A stream was rejected because the brief requires the lake not to touch the sea.
 
 ## Session log
+
+### 2026-11-29 — Docs brought up to date (user request)
+
+- PROGRESS status (F3 dev-only, phone controls, hosting done), README controls (Space, M, R for
+  everyone, phones), ARCHITECTURE (the run's birds), DECISIONS (D69 superseded by D76 follow your
+  finger; D75 updated by D77 the L-shaped run; D78 the first shower of a visit), ROADMAP (hosting
+  done, the chill places, later ideas that are already in).
 
 ### 2026-11-28 — Everything happens in one visit (user request)
 
