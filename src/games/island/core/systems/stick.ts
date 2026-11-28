@@ -1,8 +1,7 @@
 // The floating joystick on phones: a drag (from where the finger first came
 // down) becomes a walking direction. Eight ways, so diagonals walk diagonally;
-// further out runs. The player faces along the drag (on a diagonal it keeps
-// facing the way it already faces if that's one of the two, so it doesn't
-// flicker). Pure.
+// further out runs. The player faces along the drag; on a diagonal it shows its
+// side (facing left or right), like most top-down pixel games. Pure.
 import type { Direction } from '../entities/player';
 import type { MovementIntent } from './controls';
 
@@ -17,12 +16,11 @@ const EIGHTH_TURN = Math.PI / 4;
 
 /**
  * The walking intent for a drag of (dx, dy) CSS pixels (y down, like the map), or null inside
- * the dead zone. `facing` is the way the player faces now.
+ * the dead zone.
  */
 export function stickIntent(
   dx: number,
   dy: number,
-  facing: Direction,
   settings: StickSettings,
 ): MovementIntent | null {
   const length = Math.hypot(dx, dy);
@@ -33,9 +31,7 @@ export function stickIntent(
   const stepY = Math.round(Math.sin(angle));
   const horizontal: Direction = stepX > 0 ? 'right' : 'left';
   const vertical: Direction = stepY > 0 ? 'down' : 'up';
-  let face: Direction;
-  if (stepY === 0) face = horizontal;
-  else if (stepX === 0) face = vertical;
-  else face = facing === horizontal || facing === vertical ? facing : horizontal;
+  // Straight up or down faces that way; anything with a sideways part shows the side view.
+  const face: Direction = stepX === 0 ? vertical : horizontal;
   return { dx: stepX, dy: stepY, run: length >= settings.runPx, facing: face };
 }

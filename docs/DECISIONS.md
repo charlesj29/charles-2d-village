@@ -980,8 +980,8 @@ _Superseded by D79._
   didn't walk.
 - **Decision:** a press that hardly moves is a tap, whatever its length. A drag anywhere brings up
   a joystick where the finger came down; the drag (relative, so camera moves don't matter) becomes
-  an eight-way intent (`core/systems/stick.ts`: dead zone, run beyond `touch.runPx`, facing kept
-  on diagonals), given to the game with `setStick` and used instead of the keys (diagonals use
+  an eight-way intent (`core/systems/stick.ts`: dead zone, run beyond `touch.runPx`, the side
+  view on diagonals), given to the game with `setStick` and used instead of the keys (diagonals use
   the existing normalised movement; the keyboard stays four-way). Dragging stands a sitter up.
 - **Consequences:** `core/systems/steer.ts` and the steering ring are gone; `touch.holdMs` /
   `stopTiles` became `deadZonePx` / `runPx`. The page has no overscroll (no pull-to-refresh)

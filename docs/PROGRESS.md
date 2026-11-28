@@ -96,6 +96,12 @@
 
 ## Session log
 
+### 2026-11-29 — The side view on diagonals (user request)
+
+- Walking diagonally with the joystick now shows the player from the side (facing left or right),
+  like most top-down pixel games; straight up or down still shows the back or the front. (Tried
+  first instead of painting diagonal views.)
+
 ### 2026-11-29 — A bigger joystick (user request)
 
 - The floating joystick is about 30% bigger: the ring 44×44 (was 34), the knob 18×18 (was 14),

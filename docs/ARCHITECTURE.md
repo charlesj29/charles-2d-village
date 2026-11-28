@@ -302,7 +302,7 @@ flowchart LR
   into movement intents each step (keys cancel it). A press that hardly moves is a tap, however long. On phones
   a drag brings up the floating joystick (D79): its ring where the finger came down, the knob
   towards the finger (sprites drawn untinted at `STICK_Z`); `core/systems/stick.ts` turns the drag
-  into an eight-way intent (dead zone, run further out, steady facing on diagonals) handed to the
+  into an eight-way intent (dead zone, run further out, the side view on diagonals) handed to the
   game with `setStick` and read by the step instead of the keys (it also stands a sitter up). Sound starts on the first `pointerup` (a touch only counts as a gesture then). `GameState.overlayOpen` (the Résumé, via
   `setOverlayOpen` from `GameLoop`) pauses the player. `device.ts` (`isTouchFirst`) picks the
   phone camera framing (`render.touchTargetTilesAcross`) and phone-only UI.
