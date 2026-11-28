@@ -12,6 +12,7 @@ import { FollowCamera } from './FollowCamera';
 import { DayNightLighting } from './DayNightLighting';
 import { GameLoop } from './GameLoop';
 import { Campfire } from './Campfire';
+import { FarmGrain } from './FarmGrain';
 import { HotSpring } from './HotSpring';
 import { InteractPrompt } from './InteractPrompt';
 import { Laundry } from './Laundry';
@@ -182,6 +183,9 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       )}
       <InteractPrompt state={game} atlas={atlas} />
       {mapId === ISLAND_MAP && <AnimalSprites state={game} atlas={atlas} lighting={lighting} />}
+      {mapId === ISLAND_MAP && (
+        <FarmGrain world={world} state={game} atlas={atlas} lighting={lighting} />
+      )}
       {mapId === ISLAND_MAP && <RoosterCrow state={game} atlas={atlas} sceneTime={sceneTime} />}
       {mapId === ISLAND_MAP && <RabbitSprites state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <DuckSprites state={game} atlas={atlas} lighting={lighting} />}

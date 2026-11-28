@@ -88,13 +88,12 @@ export const VILLAGER_TALKS: readonly (readonly (readonly string[])[])[] = [
   ],
 ];
 
-/** Looking in at the hen house, by the part of the day. */
+/** Looking in at the hen house: fresh eggs, collected, settling in, asleep. */
 export const HEN_HOUSE_LINES: Readonly<Record<string, string>> = {
-  dawn: 'The rooster is up before everyone. There is a warm egg in the straw already.',
-  morning: 'Two fresh eggs in the straw this morning!',
-  afternoon: 'The hens are busy pecking about. The eggs were collected this morning.',
+  morning: 'Fresh eggs in the straw this morning! Old Tom will be round for them.',
+  collected: 'Old Tom has collected the eggs already. They go to the market stall.',
   evening: 'The hens are settling in for the night.',
-  night: 'Shh... the hens are fast asleep inside.',
+  night: 'Shh... the door is shut and the hens are fast asleep inside.',
 };
 
 /** A washing line, by how much hangs on it (none, half, all). */
@@ -103,6 +102,13 @@ export const LAUNDRY_LINES: readonly [string, string, string] = [
   'Someone is busy with the washing.',
   'Fresh laundry, drying in the breeze.',
 ];
+
+/** The market stall, and what it adds once Old Tom has brought the eggs. */
+export const MARKET_STALL_LINES: readonly string[] = [
+  'Fresh fruit and veg from the village gardens.',
+  'Today: pumpkins!',
+];
+export const STALL_EGGS = "And fresh eggs from Old Tom's hens!";
 
 /** Sitting down where every seat is taken. */
 export const SEATS_TAKEN = 'Every seat is taken just now.';

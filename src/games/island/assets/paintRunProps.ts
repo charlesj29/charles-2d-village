@@ -1,6 +1,6 @@
 // In the chicken run: a wooden gate (a fence tile; the rails of the fence
 // beside it run up to its posts), a feed trough full of grain, a water dish
-// and a patch of straw. 16×16 each. Light from the top-left, like everything else.
+// and a patch of straw, and the grain Old Tom scatters by the trough. 16×16 each. Light from the top-left, like everything else.
 import type { SpriteSource } from '@/shared/render/atlasLayout';
 import {
   createPixelCanvas,
@@ -99,11 +99,37 @@ function strawPatch(): PixelCanvas {
   return c;
 }
 
+/** Grain scattered on the ground (Old Tom feeding the hens). */
+export const GRAIN_KEY = 'grain_scatter';
+
+function grain(): PixelCanvas {
+  const c = createPixelCanvas(16, 16);
+  const spots: readonly (readonly [number, number])[] = [
+    [3, 5],
+    [6, 3],
+    [9, 6],
+    [12, 4],
+    [4, 9],
+    [7, 8],
+    [10, 10],
+    [13, 8],
+    [5, 12],
+    [8, 13],
+    [11, 12],
+    [2, 7],
+    [14, 11],
+    [6, 10],
+  ];
+  spots.forEach(([x, y], i) => setPixel(c, x, y, i % 3 === 0 ? GRAIN_DARK : GRAIN));
+  return c;
+}
+
 export function paintRunPropSprites(): SpriteSource[] {
   return [
     { key: 'fence_gate', frames: [gate()] },
     { key: 'feed_trough', frames: [feedTrough()] },
     { key: 'water_dish', frames: [waterDish()] },
     { key: 'straw_patch', frames: [strawPatch()] },
+    { key: GRAIN_KEY, frames: [grain()] },
   ];
 }

@@ -39,7 +39,7 @@ import {
   type InteractTarget,
   type PanelOpen,
 } from '../systems/interaction';
-import { createAnimals, updateAnimal, type Animal } from '../systems/animals';
+import { createAnimals, isPoultry, updateAnimal, type Animal } from '../systems/animals';
 import {
   createRabbits,
   rabbitMeadow,
@@ -61,7 +61,14 @@ import { buildInteriorWorld, INTERIORS } from '../world/interiors';
 import { checkDoors, ISLAND_MAP, stepTransition } from './mapTravel';
 import { stepIdleTour } from './idleTour';
 import { sitOn, standUp } from '../systems/seat';
-import { HEN_HOUSE_LINES, LAUNDRY_LINES, SEATS_TAKEN } from '../content/guidance';
+import {
+  HEN_HOUSE_LINES,
+  LAUNDRY_LINES,
+  MARKET_STALL_LINES,
+  SEATS_TAKEN,
+  STALL_EGGS,
+} from '../content/guidance';
+import { createFarm, updateFarm, type FarmState } from '../systems/farm';
 import { campfireEvening } from '../systems/campfire';
 import { roosterCrowing } from '../systems/rooster';
 import {
@@ -121,6 +128,8 @@ export interface GameState {
   stick: MovementIntent | null;
   /** The washing lines and how much hangs on each (the keeper sees to them). */
   readonly laundry: LaundryLine[];
+  /** Old Tom's chicken run: the hen house door, grain by the trough, the eggs. */
+  readonly farm: FarmState;
   /** Fraction of a day (0 = midnight, 0.5 = noon); keeps running in every day/night mode. */
   timeOfDay: number;
   /** Days gone by since arriving (counts up at midnight): some evenings are campfire evenings. */
@@ -259,6 +268,7 @@ export function createGameState(world: World, config: IslandConfig): GameState {
     day: 0,
     heldTime: null,
     routinePlaces: routinePlaces(world, roam),
+    farm: createFarm(config.farm),
     // A visit in the day starts with the washing out (nothing has rained yet).
     laundry: laundryLines(
       world,
@@ -532,8 +542,18 @@ function stepAnimals(state: GameState, stepSeconds: number, config: IslandConfig
       ],
       mother,
       animal.kind === 'rooster' && roosterCrowing(villageTime(state), config.animals),
+      isPoultry(animal.kind) && !state.farm.open,
+      state.farm.grainSeconds > 0,
     );
   }
+}
+
+/** What the hen house says: asleep behind a shut door, fresh eggs, collected, settling in. */
+function henHouseLine(state: GameState): string {
+  const phase = dayPhase(villageTime(state));
+  if (!state.farm.open) return HEN_HOUSE_LINES.night ?? '';
+  if (phase === 'evening' || phase === 'night') return HEN_HOUSE_LINES.evening ?? '';
+  return (state.farm.eggs > 0 ? HEN_HOUSE_LINES.morning : HEN_HOUSE_LINES.collected) ?? '';
 }
 
 /** Should the washing be out right now (by day, dry)? */
@@ -625,6 +645,9 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     updatePlayerAnimation(villager, stepSeconds, config.player, tileSizePx);
   }
   workOnTheWashing(state, config, time, stepSeconds);
+  const tom = state.villagers.find((v) => v.role === 'rancher') ?? null;
+  const birdsIn = state.animals.every((a) => !isPoultry(a.kind) || a.hidden);
+  updateFarm(state.farm, tom, birdsIn, stepSeconds, config.farm);
   // Chats, waves and hums (after moving, so who stands where is up to date).
   updateSocial(
     state.villagers,
@@ -652,8 +675,9 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
       ),
     signPages: (sign) => signpostPages({ x: sign.x, y: sign.y }, state.landmarks),
     livePages: (object) => {
-      if (object.kind === 'chicken_coop') {
-        return [HEN_HOUSE_LINES[dayPhase(villageTime(state))] ?? HEN_HOUSE_LINES.morning ?? ''];
+      if (object.kind === 'chicken_coop') return [henHouseLine(state)];
+      if (object.kind === 'market_stall') {
+        return state.farm.eggsAtStall ? [...MARKET_STALL_LINES, STALL_EGGS] : null;
       }
       const line = state.laundry.find((l) => l.object === object);
       return line ? [LAUNDRY_LINES[line.stage]] : null;

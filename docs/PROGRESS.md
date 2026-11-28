@@ -96,6 +96,19 @@
 
 ## Session log
 
+### 2026-11-29 — The chickens follow Old Tom's day (user request; part 2 of 2)
+
+- In the morning the birds wait in the hen house until Old Tom opens it (the hens have laid:
+  eggs in the nesting box); in the evening he shuts it once every bird is in. When he feeds them,
+  grain lies by the trough for a while and the hens and the rooster go to it. He collects the eggs
+  (the hen house then says so), and once he has taken them to the market stall, the stall has
+  "fresh eggs from Old Tom's hens" too. New `farm` settings. `core/systems/farm.ts`,
+  `render/FarmGrain`.
+- **Verified:** typecheck, lint, tests (shut at night once all are in; the birds wait for him in
+  the morning and the eggs are there; grain while he feeds; the eggs collected and at the stall;
+  the hen house's words), build; browser: the grain by the trough with Old Tom at the fence and the
+  birds coming out.
+
 ### 2026-11-29 — Old Tom and his farmhouse (user request; part 1 of 2)
 
 - A new villager, Old Tom, who keeps the animals: a brown flat cap, a grey-brown beard, blue
@@ -111,8 +124,6 @@
   (0.85) and goes home (0.88). He works from outside the fence. In the rain he carries on in his
   oilskin (only the gathering is called off). He has his own conversations (and points to the
   workspace like everyone). Settings: `villagerDay.rancher`.
-- Next (part 2): the chickens' side: they wait for him to open the hen house, grain on the ground
-  draws them to the trough, the eggs (the hen house's words, the stall's sign).
 - **Verified:** typecheck, lint, tests (the farmhouse beside the run with its door open; Old Tom
   at the trough feeding, home at night), build; 122 seeds; browser: the farm by the village with
   Old Tom at the fence.

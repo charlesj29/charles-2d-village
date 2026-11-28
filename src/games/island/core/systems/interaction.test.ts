@@ -6,7 +6,6 @@ import { createGameState, stepGame } from '../game/gameState';
 import { ISLAND_KEY_BINDINGS } from './controls';
 import { createVillager } from '../entities/villager';
 import { HEN_HOUSE_LINES } from '../content/guidance';
-import { dayPhase } from './dayNight';
 import { findInteractTarget } from './interaction';
 import { areaTiles, makeTestWorld, TEST_TILE } from './testWorld';
 
@@ -102,18 +101,25 @@ describe('interaction', () => {
 });
 
 describe('the hen house', () => {
-  it('says what the hens are up to at this time of day', () => {
+  it('says what the hens are up to: fresh eggs, collected, settling in', () => {
     const coopWorld = makeTestWorld(
       Array.from({ length: 6 }, () => ',,,,,,'),
       [{ kind: 'chicken_coop', x: 2, y: 1 }],
     );
-    for (const time of [0.4, 0.95]) {
+    const look = (
+      setUp: (state: ReturnType<typeof createGameState>) => void,
+    ): readonly string[] => {
       const state = createGameState(coopWorld, ISLAND_CONFIG);
-      state.timeOfDay = time;
+      setUp(state);
       Object.assign(state.player, playerAt(2, 3, 'up'));
       stepGame(state, STEP, ISLAND_CONFIG);
       tapSpace(state);
-      expect(state.dialog?.pages).toEqual([HEN_HOUSE_LINES[dayPhase(time)]]);
-    }
+      return state.dialog?.pages ?? [];
+    };
+    expect(look((s) => (s.timeOfDay = 0.4))).toEqual([HEN_HOUSE_LINES.morning]);
+    expect(look((s) => Object.assign(s, { timeOfDay: 0.4 }) && (s.farm.eggs = 0))).toEqual([
+      HEN_HOUSE_LINES.collected,
+    ]);
+    expect(look((s) => (s.timeOfDay = 0.75))).toEqual([HEN_HOUSE_LINES.evening]);
   });
 });

@@ -388,12 +388,16 @@ export function updateAnimal(
   leader: Spot | null = null,
   /** The rooster's dawn crow is on: he stands still for it. */
   crowing = false,
+  /** The hen house door is shut: a bird inside stays in. */
+  shut = false,
+  /** Grain by the trough: the hens and the rooster keep going to it. */
+  feeding = false,
 ): void {
   animal.previousX = animal.x;
   animal.previousY = animal.y;
   const home = animal.home;
-  // Morning: out of the hen house again.
-  if (animal.hidden && rest !== 'sleep') {
+  // Morning: out of the hen house again (once its door is open).
+  if (animal.hidden && rest !== 'sleep' && !shut) {
     animal.hidden = false;
     animal.pose = 'idle';
   }
@@ -470,8 +474,15 @@ export function updateAnimal(
     if (animal.restTime > 0) return;
     animal.restTime = rng.range(settings.minRestSeconds, settings.maxRestSeconds);
     // Now and then a hen (or the rooster) goes for food or a drink.
+    // (While there is grain by the trough, the trough it is: the first of the chores.)
     const chore =
-      animal.chores.length > 0 && rng.chance(settings.choreChance) ? rng.pick(animal.chores) : null;
+      animal.chores.length === 0
+        ? null
+        : feeding
+          ? (animal.chores[0] ?? null)
+          : rng.chance(settings.choreChance)
+            ? rng.pick(animal.chores)
+            : null;
     if (chore && !occupied.has(indexOf(world, chore.x, chore.y, tileSizePx))) {
       animal.target = { x: chore.x, y: chore.y };
       animal.choreFacing = chore.facing;

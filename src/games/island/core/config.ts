@@ -351,6 +351,14 @@ export interface IslandConfig {
     readonly sparkSeconds: number;
     readonly sparkRisePx: number;
   };
+  /** Old Tom's chicken run: grain, eggs. */
+  readonly farm: {
+    /** Grain he scatters lies by the trough this long (seconds): the hens keep coming to it. */
+    readonly grainSeconds: number;
+    /** Eggs waiting in the nesting box each morning, and how long he takes to collect them. */
+    readonly eggsPerMorning: number;
+    readonly collectSeconds: number;
+  };
   /** The washing lines: the keeper hangs the washing out and takes it in. */
   readonly laundry: {
     /** By day (island time, 0..1) the washing is out: hung out from, taken in at. */
@@ -917,6 +925,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     sparkSeconds: 1.6,
     sparkRisePx: 22,
   },
+  farm: { grainSeconds: 25, eggsPerMorning: 3, collectSeconds: 3 },
   laundry: { hangOutAt: 0.3, takeInAt: 0.64, pieceSeconds: 1.2 },
   hotSpring: {
     minGapTiles: 6,

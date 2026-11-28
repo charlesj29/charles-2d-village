@@ -233,7 +233,11 @@ flowchart LR
   `routinePlaces.farm` (`FarmSpots`: the gate, beside the trough, the dish and the hen house,
   the fence, the stall front) and his activities (`coopOpen`, `feed`, `refill`, `eggs`, `watch`,
   `eggRun`, `coopClose`) in `villagerDay.rancher`; rain only calls off his gathering.
-  `ChoreProps`: scoop, bucket, egg basket.
+  `ChoreProps`: scoop, bucket, egg basket. `core/systems/farm.ts` (`FarmState` in `GameState.farm`)
+  follows his chores: the hen house opens when he comes in the morning (the birds stay in until
+  then: `updateAnimal`'s `shut`) and shuts once every bird is in; feeding leaves grain
+  (`grainSeconds`, `render/FarmGrain`) that sends the birds to the trough (`feeding`); the eggs wait
+  until he collects them, then the stall has them (`livePages`: the hen house, the stall).
 - **Village day (D68):** `core/systems/routine.ts` (roles, `activityAt`, `routinePlaces`:
   stall, well, dock end, plaza bench, gathering spots; `updateRoutine` before `updateVillager`),
   errand routes via `planErrandRoute` in `wander.ts`, benches via `seat.ts`; greetings in
