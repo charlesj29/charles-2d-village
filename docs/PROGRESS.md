@@ -94,6 +94,12 @@
 
 ## Session log
 
+### 2026-11-29 — Fresh island screenshot in the studio (user request)
+
+- New `public/portfolio/island.webp` (800×525) from the current default island (seed 4178021422): the
+  village, the cottage, the farm and pasture, the hot spring, the dock and the workspace.
+- **Verified:** typecheck, lint, tests, build; the picture itself, and its page in the studio panel (not opened there).
+
 ### 2026-11-29 — The village works in the rain (user request; part 4 of 4)
 
 - What everyone does depends on the island clock and on whether it rains. The keeper fetches water,
