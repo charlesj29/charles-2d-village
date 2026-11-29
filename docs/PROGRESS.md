@@ -94,6 +94,14 @@
 
 ## Session log
 
+### 2026-11-29 — A seat for everyone at the campfire (user request; part 3 of 4)
+
+- Two log seats end to end and two stools: six places, for the three villagers, Old Tom and you, with
+  one to spare (the patch is the same size; the default island is re-baked, only the logs change).
+- If you sit in someone's place they notice on the way and take another free one.
+- **Verified:** typecheck, lint, tests (everyone seated on five islands with room for you; a taken seat),
+  build; 121 seeds (all have it, none changed attempt); browser: a campfire evening.
+
 ### 2026-11-29 — Rain that stays in the world (user request; part 2 of 4)
 
 - The streaks have their place on the island (as the drifting leaves do), so walking leaves them behind

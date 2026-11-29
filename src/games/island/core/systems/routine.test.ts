@@ -5,6 +5,7 @@ import { generateValidWorld } from '../generation/testUtils';
 import { MIDNIGHT } from './dayNight';
 import { villagerGreeting } from './guidance';
 import { activityAt } from './routine';
+import { freeSpots, sitOn } from './seat';
 import { TileId } from '../world/tiles';
 
 const STEP = 1 / 30;
@@ -111,6 +112,45 @@ describe('the village day', () => {
       expect(villager.sitting, role).not.toBeNull();
       expect(Math.abs(villager.x / TILE - (fire.x + 1)), role).toBeLessThan(4);
       expect(Math.abs(villager.y / TILE - (fire.y + 1)), role).toBeLessThan(4);
+    }
+  });
+
+  it.each([46, 1, 2, 3, 7])(
+    'has a seat for everyone at the campfire, and for you (seed %i)',
+    (seed) => {
+      const state = createGameState(generateValidWorld(seed), STILL);
+      Object.assign(state, { mapId: 'cottage', timeOfDay: 0.74, day: 0 });
+      wait(state, 200);
+      const village = state.villagers.filter((v) => v.role !== 'owl' || v.activity === 'owl');
+      expect(village).toHaveLength(4);
+      for (const v of village) expect(v.sitting, v.role).not.toBeNull();
+      // All on different places.
+      expect(new Set(village.map((v) => `${String(v.x)},${String(v.y)}`)).size).toBe(4);
+      const seats = state.world.objects.filter((o) => o.kind.startsWith('log_'));
+      const room = seats.flatMap((seat) => freeSpots(state.player, seat, TILE, state.villagers));
+      expect(room.length).toBeGreaterThanOrEqual(1);
+    },
+  );
+
+  it('someone whose seat you took finds another', () => {
+    const state = createGameState(generateValidWorld(46), STILL);
+    Object.assign(state, { mapId: 'cottage', timeOfDay: 0.74, day: 0 });
+    wait(state, 0.1);
+    const baker = byRole(state, 'baker');
+    const theirs = baker.errand?.bench;
+    if (!theirs) throw new Error('no seat');
+    // You are on the island, sitting in the baker's place.
+    Object.assign(state, { mapId: 'island' });
+    Object.assign(state.player, {
+      x: (baker.errand?.goal.x ?? 0) * TILE + TILE / 2,
+      y: (theirs.y + 1) * TILE + 8,
+    });
+    expect(sitOn(state.player, theirs, TILE)).toBe(true);
+    wait(state, 220);
+    expect(state.player.sitting).not.toBeNull();
+    for (const v of state.villagers) {
+      expect(v.sitting, v.role).not.toBeNull();
+      expect(v.x === state.player.x && v.y === state.player.y, v.role).toBe(false);
     }
   });
 

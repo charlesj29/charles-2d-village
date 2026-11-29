@@ -48,14 +48,26 @@ export function sitOn(
   const interaction = OBJECT_REGISTRY[bench.kind].interaction;
   const faces = interaction && 'sit' in interaction ? (interaction.faces ?? 'down') : 'down';
   if (isLookoutSeat(bench)) return startClimb(body, bench, tileSizePx, others);
-  const spots = isSoakSeat(bench) ? soakSpots(bench, tileSizePx) : benchSpots(bench, tileSizePx);
-  const taken = (spot: { x: number; y: number }): boolean =>
-    others.some((o) => o !== body && o.sitting !== null && o.x === spot.x && o.y === spot.y);
+  const spots = freeSpots(body, bench, tileSizePx, others);
   const byDistance = [...spots].sort((a, b) => Math.abs(a.x - body.x) - Math.abs(b.x - body.x));
-  const spot = byDistance.find((s) => !taken(s));
+  const spot = byDistance[0];
   if (!spot) return false;
   settle(body, spot.x, spot.y, isSoakSeat(bench), faces);
   return true;
+}
+
+/** The places on a seat nobody else sits on. */
+export function freeSpots(
+  body: Player,
+  bench: WorldObject,
+  tileSizePx: number,
+  others: readonly Player[],
+): { x: number; y: number }[] {
+  const spots = isSoakSeat(bench) ? soakSpots(bench, tileSizePx) : benchSpots(bench, tileSizePx);
+  return spots.filter(
+    (spot) =>
+      !others.some((o) => o !== body && o.sitting !== null && o.x === spot.x && o.y === spot.y),
+  );
 }
 
 /** One spot per bench tile: feet just in front of the bench row. */

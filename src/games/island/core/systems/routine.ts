@@ -14,7 +14,7 @@ import { isWalkableTile, TileId } from '../world/tiles';
 import { villageTiles, wanderTiles } from '../world/village';
 import type { World, WorldObject } from '../world/world';
 import { rainyActivity, type RainSettings } from './rainyDay';
-import { sitOn, standUp } from './seat';
+import { freeSpots, sitOn, standUp } from './seat';
 import { pastureSpots, type PastureSpots } from './pastureChores';
 import { planErrandRoute, type Crowd } from './wander';
 
@@ -497,6 +497,38 @@ function arrive(villager: Villager, errand: Errand, tileSizePx: number, crowd: C
   if (errand.goInside) villager.hidden = true;
 }
 
+/** Is there room on this campfire seat, at the place the errand leads to? */
+function hasRoom(villager: Villager, seat: Errand, tileSizePx: number, crowd: Crowd): boolean {
+  const others = crowd.player ? [crowd.player, ...crowd.villagers] : crowd.villagers;
+  return (
+    seat.bench !== null &&
+    freeSpots(villager, seat.bench, tileSizePx, others).some(
+      (spot) => Math.floor(spot.x / tileSizePx) === seat.goal.x,
+    )
+  );
+}
+
+/**
+ * Their seat by the campfire is taken (by the player, say): on to another with room that no other
+ * villager is making for. Carries on as before if there is none.
+ */
+function takeAnotherSeat(
+  villager: Villager,
+  places: RoutinePlaces,
+  tileSizePx: number,
+  crowd: Crowd,
+): void {
+  const free = places.campfireSeats.find(
+    (seat) =>
+      !crowd.villagers.some((v) => v !== villager && v.errand === seat) &&
+      hasRoom(villager, seat, tileSizePx, crowd),
+  );
+  if (!free) return;
+  villager.errand = free;
+  villager.atErrand = false;
+  villager.route = [];
+}
+
 /**
  * One fixed step of a villager's day, before they move: switch activity when
  * the clock says so, head for the errand, settle in on arrival.
@@ -543,6 +575,10 @@ export function updateRoutine(
       villager.facing = villager.activity === 'sweep' ? sweepFacing(time) : errand.facing;
     }
     return;
+  }
+  if (places.campfireSeats.includes(errand) && !hasRoom(villager, errand, tileSizePx, crowd)) {
+    takeAnotherSeat(villager, places, tileSizePx, crowd);
+    if (villager.errand !== errand) return;
   }
   const tileX = Math.floor(villager.x / tileSizePx);
   const tileY = Math.floor(villager.y / tileSizePx);

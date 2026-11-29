@@ -305,7 +305,7 @@ flowchart LR
   stars, clouds); `ui/SkyView` + `ui/skyPainter.ts` paint it on a small canvas under the buttons
   (timer-driven, no React renders; backdrop, clouds and railing are cached).
 - **Beach campfire:** `generation/steps/placeCampfire.ts` (after the hot spring: a 4×4 patch
-  with `log_bench`, two `log_stool_*` seats facing the fire and the 2×2 `campfire`, by the sea and
+  with two `log_bench`, two `log_stool_*` seats facing the fire and the 2×2 `campfire`, by the sea and
   touching the beach, nearest the village; the patch turns to sand, with a sandy strip to the beach
   if needed). Shared placement helpers: `generation/quietSpots.ts`. Seats are `sit` seats with
   `faces`; `seat.ts` picks the nearest free spot (`sitOn` returns false when all are taken:

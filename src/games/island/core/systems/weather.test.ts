@@ -5,7 +5,14 @@ import { createGameState, stepGame } from '../game/gameState';
 import { generateValidWorld } from '../generation/testUtils';
 import { createWeather, NO_RAIN_YET, rainyTint, updateWeather, type Weather } from './weather';
 
-const settings = ISLAND_CONFIG.weather;
+/** Dice of its own, so tuning the game never changes what is tested. */
+const settings = {
+  ...ISLAND_CONFIG.weather,
+  rollEverySeconds: 10,
+  startChance: 0.04,
+  stopChance: 0.1,
+  rainingOnArrival: 0.25,
+};
 const STEP = 1 / 10;
 const HOUR = 3600;
 

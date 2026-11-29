@@ -9,24 +9,26 @@ import { distanceFromBusy, isClear, makesWay, reachedFromCabin } from '../quietS
 /**
  * The campfire and its seats, in a 4×4 patch (tiles from its top-left):
  *
- *     . L L .     L: the log seat, facing the viewer (people sit on it facing the fire)
- *     . . . .     (the log's sitters' feet; open)
+ *     L L K K     L / K: two log seats, facing the viewer (people sit on them facing the fire)
+ *     . . . .     (the sitters' feet; open)
  *     R F F l     R / l: stools facing right / left, at the fire's sides
  *     . F F .     F: the fire ring (2×2)
  *
- * The open tiles stay walkable: people stand there before sitting down.
+ * Six places: for everyone in the village, Old Tom, and you, with one to spare. The open tiles
+ * stay walkable: people stand there before sitting down.
  */
 export const CAMPFIRE_PATCH = { width: 4, height: 4 } as const;
 const PIECES: readonly { readonly kind: ObjectKind; readonly x: number; readonly y: number }[] = [
-  { kind: 'log_bench', x: 1, y: 0 },
+  { kind: 'log_bench', x: 0, y: 0 },
   { kind: 'log_stool_right', x: 0, y: 2 },
   { kind: 'campfire', x: 1, y: 2 },
   { kind: 'log_stool_left', x: 3, y: 2 },
+  { kind: 'log_bench', x: 2, y: 0 },
 ];
 /** The fire ring's tiles in the patch. */
 const FIRE = { x: 1, y: 2, width: 2, height: 2 } as const;
 /** Tiles taken by a seat. */
-const SEAT_TILES = new Set(['1,0', '2,0', '0,2', '3,2']);
+const SEAT_TILES = new Set(['0,0', '1,0', '2,0', '3,0', '0,2', '3,2']);
 /** A clear ring of walkable ground round the patch, so it never cuts anyone's way. */
 const MARGIN = 1;
 /** By the beach: at least this much sand in the patch or right beside it, so it joins the beach. */
@@ -111,7 +113,7 @@ function findSpots(context: GenerationContext, maxSeaTiles: number, byTheBeach: 
 }
 
 /**
- * The beach campfire: a ring of stones with a log seat and two stools round it,
+ * The beach campfire: a ring of stones with two log seats and two stools round it,
  * at the shore (a few tiles from the sea, touching the beach), as near the
  * village as there is room (the villagers gather there some evenings). Its
  * patch becomes a sandy clearing that runs into the beach. Runs after the hot

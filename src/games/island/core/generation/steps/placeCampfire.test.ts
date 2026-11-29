@@ -11,7 +11,7 @@ import { CAMPFIRE_PATCH, placeCampfire } from './placeCampfire';
 
 describe('the beach campfire', () => {
   it.each([46, 1, 2, 3, 7, 12])(
-    'a fire ring with a log seat and two stools, on a sandy patch by the sea (seed %i)',
+    'a fire ring with two log seats and two stools, on a sandy patch by the sea (seed %i)',
     (seed) => {
       const world = generateValidWorld(seed);
       const fire = world.objects.find((o) => o.kind === 'campfire');
@@ -20,7 +20,8 @@ describe('the beach campfire', () => {
       const top = fire.y - 2;
       const at = (kind: string, x: number, y: number): boolean =>
         world.objects.some((o) => o.kind === kind && o.x === x && o.y === y);
-      expect(at('log_bench', left + 1, top)).toBe(true);
+      expect(at('log_bench', left, top)).toBe(true);
+      expect(at('log_bench', left + 2, top)).toBe(true);
       expect(at('log_stool_right', left, top + 2)).toBe(true);
       expect(at('log_stool_left', left + 3, top + 2)).toBe(true);
       // The patch is sand (or trail), and the sea is close by.
@@ -40,8 +41,10 @@ describe('the beach campfire', () => {
       expect(sea).toBe(true);
       // The spots in front of the seats are open.
       for (const [x, y] of [
+        [left, top + 1],
         [left + 1, top + 1],
         [left + 2, top + 1],
+        [left + 3, top + 1],
         [left, top + 3],
         [left + 3, top + 3],
       ] as const) {

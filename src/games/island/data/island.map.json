@@ -987,7 +987,7 @@
         ["flower_yellow",5,17],
         ["flower_yellow",7,17],
         ["flower_yellow",7,18],
-        ["log_bench",31,3],
+        ["log_bench",30,3],
         ["log_stool_right",30,5],
         ["campfire",31,5]
       ]
@@ -1086,7 +1086,8 @@
         ["flower_yellow",6,8],
         ["flower_yellow",7,8],
         ["grass_tuft",1,9],
-        ["log_stool_left",1,5]
+        ["log_stool_left",1,5],
+        ["log_bench",0,3]
       ]
     }
   ]
