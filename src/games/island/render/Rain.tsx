@@ -3,12 +3,13 @@ import { useEffect, useMemo, useRef, type JSX } from 'react';
 import { Object3D, type InstancedMesh, type Mesh } from 'three';
 import { createRng, hashCoords } from '@/shared/engine/random';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
-import { RAIN_DROP_KEY, RAIN_RING_KEYS } from '../assets/paintWeather';
+import { RAIN_DROP_KEYS, RAIN_DROP_LENGTH, RAIN_RING_KEYS } from '../assets/paintWeather';
 import { ISLAND_CONFIG } from '../core/config';
 import type { GameState } from '../core/game/gameState';
 import { isLakeTile } from '../core/world/tiles';
 import type { World } from '../core/world/world';
 import type { LightingUniforms } from './lighting';
+import { dropAt, dropLean, type RainDrop } from './rainPattern';
 import { createSpriteGeometry } from './spriteGeometry';
 import { createSpriteMaterial } from './spriteMaterial';
 import { GROUND_DECAL_Z, RAIN_Z, worldYFromMapPx } from './worldSpace';
@@ -23,29 +24,25 @@ const RAIN_SEED = 0x7a1;
 /** `dropDensity` is per this many square map pixels. */
 const DENSITY_AREA_PX = 1000;
 
-interface Drop {
-  readonly fx: number;
-  readonly fy: number;
-  readonly speed: number;
-}
-
 interface RainProps {
   readonly world: World;
   readonly state: GameState;
   readonly atlas: SpriteAtlas;
   readonly lighting: LightingUniforms;
+  /** How strong the breeze is now: it blows the rain along, and slants it. */
+  readonly windStrength: () => number;
 }
 
 /**
- * A gentle shower: slanting streaks falling over the screen and rings
- * spreading on the lake, more of both the harder it rains (the weather's
+ * A gentle shower: streaks falling through the world, slanting with the wind (walking on leaves
+ * them behind), and rings spreading on the lake, more of both the harder it rains (the weather's
  * intensity), none when it's dry. Purely drawn: it doesn't touch the game.
  */
-export function Rain({ world, state, atlas, lighting }: RainProps): JSX.Element {
+export function Rain({ world, state, atlas, lighting, windStrength }: RainProps): JSX.Element {
   const settings = ISLAND_CONFIG.weather;
   const camera = useThree((three) => three.camera);
   const size = useThree((three) => three.size);
-  const drops = useMemo((): Drop[] => {
+  const drops = useMemo((): RainDrop[] => {
     const rng = createRng(RAIN_SEED);
     return Array.from({ length: settings.maxDrops }, () => ({
       fx: rng.next(),
@@ -60,40 +57,53 @@ export function Rain({ world, state, atlas, lighting }: RainProps): JSX.Element 
     });
     return tiles;
   }, [world]);
-  const dropGeometry = useMemo(() => createSpriteGeometry(atlas.frame(RAIN_DROP_KEY)), [atlas]);
+  const dropGeometries = useMemo(
+    () => RAIN_DROP_KEYS.map((key) => createSpriteGeometry(atlas.frame(key))),
+    [atlas],
+  );
   const ringGeometries = useMemo(
     () => RAIN_RING_KEYS.map((key) => createSpriteGeometry(atlas.frame(key))),
     [atlas],
   );
   const material = useMemo(() => createSpriteMaterial(atlas.texture, lighting), [atlas, lighting]);
-  useEffect(() => () => dropGeometry.dispose(), [dropGeometry]);
+  useEffect(() => () => dropGeometries.forEach((g) => g.dispose()), [dropGeometries]);
   useEffect(() => () => ringGeometries.forEach((g) => g.dispose()), [ringGeometries]);
   useEffect(() => () => material.dispose(), [material]);
   const dropsRef = useRef<InstancedMesh>(null);
   const placer = useMemo(() => new Object3D(), []);
+  // How far the rain has come down and been blown (the wind changes, so it adds up).
+  const travelled = useRef({ fallen: 0, blown: 0 });
   const ringMeshes = useRef<(Mesh | null)[]>([]);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
     const t = clock.elapsedTime;
+    const windPx = settings.windPx * windStrength();
+    travelled.current.fallen += settings.fallSpeedPx * delta;
+    travelled.current.blown += windPx * delta;
+    const { fallen, blown } = travelled.current;
     const intensity = state.weather.intensity;
     // The visible part of the map (map pixels), plus a margin.
     const width = size.width / camera.zoom + 2 * VIEW_MARGIN_PX;
     const height = size.height / camera.zoom + 2 * VIEW_MARGIN_PX;
-    const left = camera.position.x - width / 2;
-    const top = -camera.position.y - height / 2;
+    const view = {
+      left: camera.position.x - width / 2,
+      top: -camera.position.y - height / 2,
+      width,
+      height,
+    };
     // As dense on a big screen as on a phone: the count follows the area in view.
     const full = Math.min(drops.length, (width * height * settings.dropDensity) / DENSITY_AREA_PX);
     const shown = Math.round(full * intensity);
     const batch = dropsRef.current;
     if (batch) {
+      const geometry = dropGeometries[dropLean(windPx, settings.fallSpeedPx, RAIN_DROP_LENGTH)];
+      if (geometry && batch.geometry !== geometry) batch.geometry = geometry;
       batch.count = shown;
       for (let i = 0; i < shown; i++) {
         const drop = drops[i];
         if (!drop) break;
-        // Falling and blown left, wrapping round the view.
-        const x = (((drop.fx * width - t * settings.windPx * drop.speed) % width) + width) % width;
-        const y = (drop.fy * height + t * settings.fallSpeedPx * drop.speed) % height;
-        placer.position.set(Math.round(left + x), worldYFromMapPx(Math.round(top + y)), RAIN_Z);
+        const { x, y } = dropAt(drop, fallen, blown, view);
+        placer.position.set(Math.round(x), worldYFromMapPx(Math.round(y)), RAIN_Z);
         placer.updateMatrix();
         batch.setMatrixAt(i, placer.matrix);
       }
@@ -124,7 +134,7 @@ export function Rain({ world, state, atlas, lighting }: RainProps): JSX.Element 
     <group>
       <instancedMesh
         ref={dropsRef}
-        args={[dropGeometry, material, drops.length]}
+        args={[dropGeometries[0], material, drops.length]}
         count={0}
         // The streaks always fill the view, wherever the camera is.
         frustumCulled={false}

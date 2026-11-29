@@ -11,7 +11,9 @@ import {
 } from '@/shared/render/pixelCanvas';
 import { insideEllipse } from './paint';
 
-export const RAIN_DROP_KEY = 'rain_drop';
+/** A streak of rain, from straight down to well blown over (leaning 0, 1 or 2 px). */
+export const RAIN_DROP_KEYS = ['rain_drop_0', 'rain_drop_1', 'rain_drop_2'] as const;
+export const RAIN_DROP_LENGTH = 8;
 export const RAIN_RING_KEYS = ['rain_ring_0', 'rain_ring_1', 'rain_ring_2'] as const;
 
 const DROP = { head: hexToRgba('#ffffff'), tail: hexToRgba('#c8d8ea') } as const;
@@ -31,7 +33,12 @@ function fromRows(rows: readonly string[], colors: Readonly<Record<string, Rgba>
 }
 
 /** A streak falling down and a little to the left (the wind blows from the right). */
-const DROP_ROWS = ['.h', '.h', '.h', '.t', 't.', 't.', 't.', '..'];
+// prettier-ignore
+const DROP_ROWS: readonly (readonly string[])[] = [
+  ['.h.', '.h.', '.h.', '.t.', '.t.', '.t.', '.t.', '...'],
+  ['..h', '..h', '..h', '..t', '.t.', '.t.', '.t.', '...'],
+  ['..h', '..h', '.h.', '.t.', '.t.', 't..', 't..', '...'],
+];
 
 /** A splash, then a ring spreading out (flattened: the lake is seen at an angle). */
 const RING_FRAMES: readonly (readonly string[])[] = [
@@ -185,7 +192,10 @@ function puddle(width: number, height: number): PixelCanvas {
 
 export function paintWeatherSprites(): SpriteSource[] {
   return [
-    { key: RAIN_DROP_KEY, frames: [fromRows(DROP_ROWS, { h: DROP.head, t: DROP.tail })] },
+    ...RAIN_DROP_KEYS.map((key, i) => ({
+      key,
+      frames: [fromRows(DROP_ROWS[i] ?? [], { h: DROP.head, t: DROP.tail })],
+    })),
     ...RAIN_RING_KEYS.map((key, i) => ({
       key,
       frames: [fromRows(RING_FRAMES[i] ?? [], { r: RING })],

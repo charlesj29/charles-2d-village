@@ -94,6 +94,14 @@
 
 ## Session log
 
+### 2026-11-29 — Rain that stays in the world (user request; part 2 of 4)
+
+- The streaks have their place on the island (as the drifting leaves do), so walking leaves them behind
+  instead of carrying them along. The breeze blows them: slanting in a shower by day, straighter in the
+  calm of the night (three streak sprites). `render/rainPattern.ts`.
+- **Verified:** typecheck, lint, tests (a moving camera leaves every drop where it was, or a whole
+  screenful on), build; browser: day, night, walking; 240 FPS on the GPU.
+
 ### 2026-11-29 — Random rain (user request; part 1 of 4)
 
 - The weather rolls its dice every 10 seconds for as long as the page is open: dry, a 4 % chance that

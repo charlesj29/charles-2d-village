@@ -233,7 +233,7 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
         <MorningMist world={world} state={game} atlas={atlas} lighting={lighting} />
       )}
       {mapId === ISLAND_MAP && (
-        <Rain world={world} state={game} atlas={atlas} lighting={lighting} />
+        <Rain world={world} state={game} atlas={atlas} lighting={lighting} windStrength={wind} />
       )}
       {mapId === ISLAND_MAP && (
         <ChimneySmoke world={world} atlas={atlas} lighting={lighting} sceneTime={sceneTime} />
