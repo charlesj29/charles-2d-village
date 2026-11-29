@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, type JSX } from 'react';
+import { createRandomSeed } from '@/shared/engine/random';
 import { CHILL_TUNE } from './assets/chillTune';
 import { ISLAND_CONFIG } from './core/config';
 import { createGameState } from './core/game/gameState';
@@ -45,7 +46,7 @@ export function IslandGame({ seed, onNewIsland, onHome }: IslandGameProps): JSX.
   const calmClass = calmMode ? ` is-${calmMode}` : '';
   const showTouchControls = isTouchFirst() && ISLAND_CONFIG.touch.controls;
   const game = useMemo(
-    () => (result.ok ? createGameState(result.world, ISLAND_CONFIG) : null),
+    () => (result.ok ? createGameState(result.world, ISLAND_CONFIG, createRandomSeed()) : null),
     [result],
   );
 

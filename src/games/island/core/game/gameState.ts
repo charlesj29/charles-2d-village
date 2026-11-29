@@ -12,7 +12,7 @@ import {
 import { approach } from '@/shared/engine/math';
 import { createRng, type Rng } from '@/shared/engine/random';
 import type { IslandConfig } from '../config';
-import { createPlayer, type Player } from '../entities/player';
+import { createPlayer, playerFootY, type Player } from '../entities/player';
 import {
   bumpsInto,
   createVillager,
@@ -243,9 +243,18 @@ export function setHeldTime(state: GameState, time: number | null): void {
   state.heldTime = time;
 }
 
-export function createGameState(world: World, config: IslandConfig): GameState {
+/**
+ * A new visit. `weatherSeed` loads the weather's dice: the app gives a new one every time (the
+ * default only depends on the island, for tests).
+ */
+export function createGameState(
+  world: World,
+  config: IslandConfig,
+  weatherSeed: number = world.generationSeed ^ WEATHER_SEED_SALT,
+): GameState {
   const wanderRng = createRng(world.generationSeed ^ WANDER_SEED_SALT);
-  const weatherRng = createRng(world.generationSeed ^ WEATHER_SEED_SALT);
+  const weatherRng = createRng(weatherSeed);
+  const weather = createWeather(weatherRng, config.weather);
   const landmarks = findLandmarks(world);
   const roam = roamTiles(world);
   const home = wanderTiles(world);
@@ -290,11 +299,12 @@ export function createGameState(world: World, config: IslandConfig): GameState {
     pasture: { haySeconds: 0, gateOpen: false, tending: null },
     sky: { amount: 0, topSeconds: 0 },
     ranchersIsland: worldThroughGate(world, places.pasture),
-    // A visit in the day starts with the washing out (nothing has rained yet).
+    // A visit on a dry day starts with the washing out.
     laundry: laundryLines(
       world,
       roam,
-      duringTimes(config.dayNight.startTime, [config.laundry.hangOutAt, config.laundry.takeInAt]),
+      !weather.raining &&
+        duringTimes(config.dayNight.startTime, [config.laundry.hangOutAt, config.laundry.takeInAt]),
     ),
     villagers: createVillagers(world, roam, config.map.tileSizePx),
     wanderRng,
@@ -316,7 +326,7 @@ export function createGameState(world: World, config: IslandConfig): GameState {
     playmates,
     puddles: [...villagePuddles(world, home, config.afterRain), ...(playmates?.puddles ?? [])],
     playRng: createRng(world.generationSeed ^ PLAY_SEED_SALT),
-    weather: createWeather(weatherRng, config.weather),
+    weather,
     weatherRng,
     idleSeconds: 0,
     tour: null,
@@ -535,6 +545,14 @@ function stepAnimals(state: GameState, stepSeconds: number, config: IslandConfig
   // The player, the kid and the puppy send the chickens scurrying.
   const scarers = [...(onIsland(state) ? [state.player] : []), ...playmateSpots(state)];
   const people = [...scarers, ...villagersAbout(state), ...state.rabbits];
+  // Where their feet are (a villager's or the player's position is the middle of their feet box).
+  const onFoot = (body: Player): Spot => ({ x: body.x, y: playerFootY(body.y, config.player) });
+  const feetAbout: Spot[] = [
+    ...(onIsland(state) ? [onFoot(state.player)] : []),
+    ...villagersAbout(state).map(onFoot),
+    ...playmateSpots(state),
+    ...state.rabbits,
+  ];
   for (const animal of state.animals) {
     // The other animals' spots and where they are heading: no two make for the same tile.
     const mates = animalsAbout(state).filter((a) => a !== animal);
@@ -575,11 +593,13 @@ function stepAnimals(state: GameState, stepSeconds: number, config: IslandConfig
       // Keeping a body-width apart. On the way home (all making for the same spot) the one
       // listed first goes first, so two never stall; anyone already settled is gone round.
       [
-        ...people,
+        ...feetAbout,
         ...(rest === 'free' && !called
           ? mates
           : mates.filter((a) => a.id < animal.id || a.target === null)),
       ],
+      rest === 'free' && !called ? [] : mates.filter((a) => a.id > animal.id && a.target !== null),
+      onIsland(state) ? onFoot(state.player) : null,
       mother,
       animal.kind === 'rooster' && roosterCrowing(villageTime(state), config.animals),
       isPoultry(animal.kind) && !state.farm.open,

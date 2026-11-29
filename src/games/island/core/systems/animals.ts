@@ -16,7 +16,7 @@ import { villageHouses, villagerSpawns } from '../world/village';
 import { getDoorFrontTile, type World } from '../world/world';
 import { OBJECT_REGISTRY } from '../world/objects';
 import { isWalkableTile } from '../world/tiles';
-import { SMALL_BODY, type Spot } from './bodies';
+import { bodyGap, SQUEEZE_AFTER_SECONDS, SQUEEZE_SECONDS, type Spot } from './bodies';
 import type { Call } from './pastureChores';
 
 export type AnimalKind = 'chicken' | 'rooster' | 'chick' | 'cat' | 'cow' | 'sheep' | 'llama';
@@ -68,6 +68,9 @@ export interface Animal {
   readonly shelters: ReadonlySet<number>;
   /** Seconds spent waiting for someone in the way on the way home (then it goes round them). */
   waited: number;
+  /** How long it has been blocked by somebody on its way, and how much longer it squeezes past. */
+  jammed: number;
+  squeezing: number;
   /** The ground it keeps to: the chicken run, or the village. */
   readonly home: ReadonlySet<number>;
   /** The tile before the hen house door (chickens): in there for the night. Null for the cat. */
@@ -90,6 +93,8 @@ type AnimalSettings = IslandConfig['animals'];
 
 /** Close enough to the target to stop (map pixels). */
 const ARRIVE_PX = 0.75;
+/** Brushing past somebody who gives way: at least this much of a body apart. */
+const BRUSH_PAST = 0.85;
 const FLEE_TRIES = 10;
 /** On the way home, wait this long for someone in the way before going round them (seconds). */
 const GO_ROUND_SECONDS = 1;
@@ -314,6 +319,8 @@ export function createAnimals(
             : [shelterTile],
       ),
       waited: 0,
+      jammed: 0,
+      squeezing: 0,
       home: grazer ? pastureSet : chicken ? runSet : villageSet,
       den: chicken && run ? centre(world, run.door, tileSizePx) : null,
       hidden: false,
@@ -380,9 +387,11 @@ function shelterGoal(
   tileSizePx: number,
 ): { x: number; y: number } {
   const own = indexOf(world, animal.shelter.x, animal.shelter.y, tileSizePx);
-  if (own === here || !occupied.has(own)) return animal.shelter;
+  // (A pasture animal never shares a spot: if somebody stands on its own one too, it moves on.)
+  const shared = isGrazer(animal.kind) && occupied.has(here);
+  if ((own === here && !shared) || !occupied.has(own)) return animal.shelter;
   const free = [...animal.shelters]
-    .filter((t) => t === here || !occupied.has(t))
+    .filter((t) => (t === here && !shared) || !occupied.has(t))
     .sort((a, b) => gap(world, a, here) - gap(world, b, here));
   const tile = free[0];
   return tile === undefined ? animal.shelter : centre(world, tile, tileSizePx);
@@ -506,6 +515,10 @@ export function updateAnimal(
   scarers: readonly Spot[] = [],
   occupied: ReadonlySet<number> = new Set(),
   nearby: readonly Spot[] = [],
+  /** Those who give way to it (hurrying home): it may brush past them, but not through them. */
+  yielding: readonly Spot[] = [],
+  /** The player, if about: never squeezed past. */
+  player: Spot | null = null,
   /** A chick's mother: it keeps close behind her. */
   leader: Spot | null = null,
   /** The rooster's dawn crow is on: he stands still for it. */
@@ -565,7 +578,8 @@ export function updateAnimal(
     const middle = centre(world, here, tileSizePx);
     const stepIn =
       isGrazer(animal.kind) && Math.hypot(middle.x - animal.x, middle.y - animal.y) > ARRIVE_PX;
-    if ((here === spot || sheltered) && !stepIn) {
+    const shared = isGrazer(animal.kind) && here !== spot && occupied.has(here);
+    if ((here === spot || (sheltered && !shared)) && !stepIn) {
       animal.target = null;
       animal.route = [];
       animal.waited = 0;
@@ -573,7 +587,7 @@ export function updateAnimal(
       animal.pose = rest === 'sleep' ? 'sleep' : 'huddle';
       return;
     }
-    if (here === spot || sheltered) animal.target = middle;
+    if (here === spot || (sheltered && !shared)) animal.target = middle;
     else {
       // Follow a proper path (round houses and fences), one tile at a time.
       if (animal.routeGoal !== spot || animal.route.length === 0) {
@@ -656,16 +670,26 @@ export function updateAnimal(
   const tile = indexOf(world, nextX, nextY, tileSizePx);
   // Somebody in the way (their tile, or right beside the next step): wait for them (on the
   // way home), or give up and rest (wandering).
-  const crowding = nearby.some((other) => {
-    const close =
-      Math.abs(other.x - nextX) < SMALL_BODY.width && Math.abs(other.y - nextY) < SMALL_BODY.height;
-    return (
-      close &&
-      Math.hypot(other.x - nextX, other.y - nextY) <
-        Math.hypot(other.x - animal.x, other.y - animal.y)
-    );
-  });
-  if ((tile !== here && occupied.has(tile)) || crowding) {
+  const there = { x: nextX, y: nextY };
+  const tooNear = (other: Spot, least: number): boolean => {
+    const gap = bodyGap(other, there);
+    return gap < least && gap < bodyGap(other, animal);
+  };
+  const crowding =
+    nearby.some((other) => tooNear(other, 1)) ||
+    yielding.some((other) => tooNear(other, BRUSH_PAST));
+  // Stuck for a while on the way somewhere that matters: it squeezes past (never past the player).
+  const hurrying = answering || (rest !== 'free' && !animal.fleeing);
+  animal.squeezing = hurrying ? Math.max(0, animal.squeezing - stepSeconds) : 0;
+  const squeezing = animal.squeezing > 0 && !(player && tooNear(player, 1));
+  if (!squeezing && ((tile !== here && occupied.has(tile)) || crowding)) {
+    if (hurrying) {
+      animal.jammed += stepSeconds;
+      if (animal.jammed >= SQUEEZE_AFTER_SECONDS) {
+        animal.jammed = 0;
+        animal.squeezing = SQUEEZE_SECONDS;
+      }
+    }
     // (Called by Old Tom: it waits its turn.)
     if (answering) return;
     if (rest === 'free' || animal.fleeing) {
@@ -691,6 +715,7 @@ export function updateAnimal(
     return;
   }
   animal.waited = 0;
+  animal.jammed = Math.max(0, animal.jammed - stepSeconds / 2);
   // Solid things (and, wandering, the edge of its ground) stop it: rest here instead.
   const homeward = rest !== 'free' && !animal.fleeing;
   if (world.blocked[tile] !== 0 || (!homeward && !home.has(tile))) {

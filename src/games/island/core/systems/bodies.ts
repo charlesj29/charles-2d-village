@@ -16,6 +16,14 @@ export interface Spot {
 /** A small animal's (or the kid's) solid footprint round its feet (map pixels). */
 export const SMALL_BODY = { width: 10, height: 6 } as const;
 
+/**
+ * How far apart two small bodies are, in body sizes (they are wider than they are tall): below 1
+ * they overlap.
+ */
+export function bodyGap(a: Spot, b: Spot): number {
+  return Math.max(Math.abs(a.x - b.x) / SMALL_BODY.width, Math.abs(a.y - b.y) / SMALL_BODY.height);
+}
+
 export function tileUnder(spot: Spot, world: World, tileSizePx: number): number {
   return toIndex(world, Math.floor(spot.x / tileSizePx), Math.floor(spot.y / tileSizePx));
 }
@@ -25,15 +33,24 @@ export function tilesUnder(spots: readonly Spot[], world: World, tileSizePx: num
   return new Set(spots.map((spot) => tileUnder(spot, world, tileSizePx)));
 }
 
-/** True if a character's feet box would overlap any of these small bodies. */
+/** Jammed (blocked by somebody) for this long, a walker squeezes past, for a moment. Never past the player. */
+export const SQUEEZE_AFTER_SECONDS = 3;
+export const SQUEEZE_SECONDS = 1.2;
+
+/**
+ * True if a character's step takes their feet box into any of these small bodies: overlapping,
+ * and more so than before the step (so anyone who does overlap can always walk out of it).
+ */
 export function bumpsIntoSmall(body: Player, spots: readonly Spot[], size: HitboxSize): boolean {
   const box = hitboxAt(body.x, body.y, size);
-  return spots.some((spot) =>
-    overlaps(box, {
-      left: spot.x - SMALL_BODY.width / 2,
-      right: spot.x + SMALL_BODY.width / 2,
-      top: spot.y - SMALL_BODY.height / 2,
-      bottom: spot.y + SMALL_BODY.height / 2,
-    }),
+  const before = { x: body.previousX, y: body.previousY };
+  return spots.some(
+    (spot) =>
+      overlaps(box, {
+        left: spot.x - SMALL_BODY.width / 2,
+        right: spot.x + SMALL_BODY.width / 2,
+        top: spot.y - SMALL_BODY.height / 2,
+        bottom: spot.y + SMALL_BODY.height / 2,
+      }) && bodyGap(spot, body) < bodyGap(spot, before),
   );
 }

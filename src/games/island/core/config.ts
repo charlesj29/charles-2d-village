@@ -513,19 +513,15 @@ export interface IslandConfig {
       readonly (readonly [start: number, activity: string])[]
     >
   >;
-  /** Clear spells and gentle rain showers (seconds of real time). */
+  /** The weather rolls its dice again and again (see `core/systems/weather.ts`). */
   readonly weather: {
-    /**
-     * The first shower of a visit: this long after arriving, lasting this long (early and short,
-     * so the rain, the puddles and the splashing come soon and the first evening stays dry).
-     */
-    readonly firstClearSeconds: number;
-    readonly firstRainSeconds: number;
-    /** After that: dry spells and showers between these lengths (seconds). */
-    readonly minClearSeconds: number;
-    readonly maxClearSeconds: number;
-    readonly minRainSeconds: number;
-    readonly maxRainSeconds: number;
+    /** Seconds (of real time) between rolls. */
+    readonly rollEverySeconds: number;
+    /** At each roll (0..1): dry, the chance that rain starts; raining, the chance that it stops. */
+    readonly startChance: number;
+    readonly stopChance: number;
+    /** The chance (0..1) that it is raining already when you arrive. */
+    readonly rainingOnArrival: number;
     /** How long rain takes to come on or die away. */
     readonly fadeSeconds: number;
     /** Daylight is multiplied by this in full rain (a soft grey). */
@@ -1084,12 +1080,10 @@ export const ISLAND_CONFIG: IslandConfig = {
     ],
   },
   weather: {
-    firstClearSeconds: 25,
-    firstRainSeconds: 60,
-    minClearSeconds: 150,
-    maxClearSeconds: 210,
-    minRainSeconds: 60,
-    maxRainSeconds: 90,
+    rollEverySeconds: 10,
+    startChance: 0.04,
+    stopChance: 0.1,
+    rainingOnArrival: 0.25,
     fadeSeconds: 10,
     rainTint: [0.625, 0.715, 0.78],
     dropDensity: 0.55,

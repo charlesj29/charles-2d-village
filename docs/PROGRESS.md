@@ -94,6 +94,18 @@
 
 ## Session log
 
+### 2026-11-29 — Random rain (user request; part 1 of 4)
+
+- The weather rolls its dice every 10 seconds for as long as the page is open: dry, a 4 % chance that
+  rain starts; raining, a 10 % chance that it stops; 25 % of visits arrive in the rain. New dice every
+  visit (before, an island always had the same showers). The fixed first shower is gone (D78).
+- Random rain brought out old jams, now fixed: hens no longer slide into each other, the cat keeps off
+  the keeper's feet, nobody settles on a spot somebody stands on, and anyone blocked for a few seconds on
+  the way somewhere squeezes past for a moment (never past the player). Before, Old Tom, the cow and the
+  sheep could block each other for good, and the cat could be kept from its doorstep by the puppy.
+- **Verified:** typecheck, lint, tests (the chances over 60 hours, arrival, different visits, kept dry or
+  wet; nobody stuck on the islands that used to jam), build; 25 islands through a shower and a night.
+
 ### 2026-11-29 — The stargazing lookout (user request; third of three chill places)
 
 - A wooden deck on posts in a corner of the island by the sea, on every island: railings, a bench, a

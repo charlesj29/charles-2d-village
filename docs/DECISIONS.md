@@ -962,7 +962,7 @@ _Superseded by D79._
   change because of it. The birds find their ground by walking the inside of the fence from the
   hen house door (`chickenRun`), so any fence shape works.
 
-## D78 — The first shower of a visit comes early and is short
+## D78 — The first shower of a visit comes early and is short (replaced by D85)
 
 - **Context:** with even weather spells the first shower usually fell on the first evening and
   rained out the campfire gathering; the user wants a visitor who stays a while to see everything.
@@ -1037,3 +1037,14 @@ _Superseded by D79._
   canvas in the UI layer, not part of the 3D scene: it fades over the island, under the buttons, and
   costs next to nothing while it is away.
 - **Consequences:** everything that moves in it comes from pure functions of time (`core/systems/sky.ts`).
+
+## D85 — The weather rolls dice, again and again
+
+- **Context:** rain followed a schedule (and the same one on every visit to an island). The user wants
+  it completely random: whether, when and how long, at any moment of a visit.
+- **Decision:** a roll every `weather.rollEverySeconds`, with a chance to start (dry) or stop (raining);
+  no schedule, no memory, no guard rails. The app gives every visit its own dice (`createGameState`'s
+  `weatherSeed`, from `createRandomSeed`); tests keep the island's, so they stay reproducible.
+- **Consequences:** some visits see no rain, some arrive in it, and a shower may call off the evening
+  gathering. `startChance: 0` with `rainingOnArrival: 0` keeps it dry. Crowding had to become jam-proof:
+  blocked for `SQUEEZE_AFTER_SECONDS`, walkers squeeze past each other (never the player).

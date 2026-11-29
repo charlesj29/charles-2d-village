@@ -28,20 +28,21 @@ Change a value, save, and the page updates (`npm run dev`).
 
 ## Time, light and weather
 
-| Setting                                                 | What it does                                                                                                            |
-| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `dayNight.dayLengthSeconds`                             | How long one full day lasts, in real seconds.                                                                           |
-| `dayNight.startTime`                                    | The time of day a visit starts at.                                                                                      |
-| `weather.firstClearSeconds`, `weather.firstRainSeconds` | The first shower of a visit: how soon it comes and how long it lasts (early and short, so the first evening stays dry). |
-| `weather.min/maxClearSeconds`                           | How long the dry weather lasts between showers.                                                                         |
-| `weather.min/maxRainSeconds`                            | How long a shower lasts.                                                                                                |
-| `weather.rainTint`, `dropDensity`                       | How grey the light gets and how heavy the rain looks.                                                                   |
-| `mist`                                                  | When the morning mist comes and goes, and how thick it is.                                                              |
-| `lanterns`                                              | How spread out the lamp posts are when they light up at dusk.                                                           |
-| `villageNight`                                          | When houses go to bed, when the market stall opens, smoky mealtimes.                                                    |
-| `waterLights`                                           | Stars, the moon and shooting stars on the water; sunset sparkles.                                                       |
-| `breeze`                                                | How much trees and grass sway, how windy it gets, drifting leaves.                                                      |
-| `clouds`                                                | How many cloud shadows drift by, and how fast.                                                                          |
+| Setting                           | What it does                                                                    |
+| --------------------------------- | ------------------------------------------------------------------------------- |
+| `dayNight.dayLengthSeconds`       | How long one full day lasts, in real seconds.                                   |
+| `dayNight.startTime`              | The time of day a visit starts at.                                              |
+| `weather.rollEverySeconds`        | How often the weather rolls its dice (seconds).                                 |
+| `weather.startChance`             | The chance at each roll that rain starts (0 to 1; higher: more rain; 0: never). |
+| `weather.stopChance`              | The chance at each roll that rain stops (lower: longer showers; 0: never).      |
+| `weather.rainingOnArrival`        | The chance that it is raining when you open the page.                           |
+| `weather.rainTint`, `dropDensity` | How grey the light gets and how heavy the rain looks.                           |
+| `mist`                            | When the morning mist comes and goes, and how thick it is.                      |
+| `lanterns`                        | How spread out the lamp posts are when they light up at dusk.                   |
+| `villageNight`                    | When houses go to bed, when the market stall opens, smoky mealtimes.            |
+| `waterLights`                     | Stars, the moon and shooting stars on the water; sunset sparkles.               |
+| `breeze`                          | How much trees and grass sway, how windy it gets, drifting leaves.              |
+| `clouds`                          | How many cloud shadows drift by, and how fast.                                  |
 
 ## Sound
 

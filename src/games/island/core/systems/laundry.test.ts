@@ -15,9 +15,8 @@ const STILL: IslandConfig = {
   dayNight: { ...ISLAND_CONFIG.dayNight, dayLengthSeconds: 1e9 },
   weather: {
     ...ISLAND_CONFIG.weather,
-    firstClearSeconds: 1e9,
-    minClearSeconds: 1e9,
-    maxClearSeconds: 1e9,
+    startChance: 0,
+    rainingOnArrival: 0,
   },
 };
 const dry: Weather = {
@@ -25,7 +24,6 @@ const dry: Weather = {
   timeLeft: 10,
   intensity: 0,
   sinceRain: NO_RAIN_YET,
-  showers: 0,
 };
 
 function villageAt(time: number): GameState {

@@ -12,7 +12,13 @@ import type { Rng } from '@/shared/engine/random';
 import type { Direction, Player } from '../entities/player';
 import { bumpsInto, type Villager } from '../entities/villager';
 import type { World } from '../world/world';
-import { bumpsIntoSmall, tileUnder, type Spot } from './bodies';
+import {
+  bumpsIntoSmall,
+  SQUEEZE_AFTER_SECONDS,
+  SQUEEZE_SECONDS,
+  tileUnder,
+  type Spot,
+} from './bodies';
 import { movePlayer, type MovementSettings } from './movement';
 
 export interface WanderSettings {
@@ -52,7 +58,9 @@ function occupiedTiles(
 ): Set<number> {
   const occupied = new Set<number>();
   if (crowd.player) occupied.add(tileIndexOf(world, crowd.player, tileSizePx));
-  for (const other of crowd.others ?? []) occupied.add(tileUnder(other, world, tileSizePx));
+  if (villager.squeezing <= 0) {
+    for (const other of crowd.others ?? []) occupied.add(tileUnder(other, world, tileSizePx));
+  }
   for (const other of crowd.villagers) {
     if (other === villager) continue;
     occupied.add(tileIndexOf(world, other, tileSizePx));
@@ -141,6 +149,14 @@ function stepTowards(
   return { dx: 0, dy: Math.sign(offY), facing: offY > 0 ? 'down' : 'up' };
 }
 
+/** Blocked by animals for a while: squeeze past them, for a moment (nobody is stuck for ever). */
+function jam(villager: Villager, seconds: number): void {
+  villager.jammed += seconds;
+  if (villager.jammed < SQUEEZE_AFTER_SECONDS) return;
+  villager.jammed = 0;
+  villager.squeezing = SQUEEZE_SECONDS;
+}
+
 /**
  * Plans round the other villagers to the same goal. If there's no way yet,
  * keeps the goal and pauses briefly; only after a long while picks another.
@@ -162,6 +178,7 @@ function detour(
   }
   villager.pauseTime = REPLAN_PAUSE_SECONDS;
   villager.stuckTime += REPLAN_PAUSE_SECONDS;
+  jam(villager, REPLAN_PAUSE_SECONDS);
   if (villager.stuckTime > settings.giveUpSeconds) rest(villager, rng, settings);
 }
 
@@ -178,6 +195,7 @@ export function updateVillager(
   villager.previousX = villager.x;
   villager.previousY = villager.y;
   villager.moving = false;
+  villager.squeezing = Math.max(0, villager.squeezing - stepSeconds);
   if (villager.talking || villager.chat) return;
   if (villager.pauseTime > 0) {
     villager.pauseTime -= stepSeconds;
@@ -223,12 +241,13 @@ export function updateVillager(
   movePlayer(villager, { ...step, run: false }, world, stepSeconds, speed, tileSizePx);
   if (
     bumpsInto(villager, crowd.villagers, movement) ||
-    bumpsIntoSmall(villager, crowd.others ?? [], movement)
+    (villager.squeezing <= 0 && bumpsIntoSmall(villager, crowd.others ?? [], movement))
   ) {
     // Another villager (or an animal, the kid): step back and plan a way round them.
     villager.x = villager.previousX;
     villager.y = villager.previousY;
     villager.moving = false;
+    jam(villager, stepSeconds);
     detour(villager, world, crowd, rng, settings, tileSizePx);
     return;
   }
@@ -242,6 +261,7 @@ export function updateVillager(
     return;
   }
   villager.stuckTime = 0;
+  villager.jammed = Math.max(0, villager.jammed - stepSeconds / 2);
 }
 
 const OPPOSITE: Readonly<Record<Direction, Direction>> = {

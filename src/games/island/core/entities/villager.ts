@@ -71,6 +71,9 @@ export interface Villager extends Player {
   restTime: number;
   /** Seconds spent unable to move along the route (someone in the way). */
   stuckTime: number;
+  /** How long animals (or the kid) have been in the way, and how much longer they squeeze past. */
+  jammed: number;
+  squeezing: number;
   /** Seconds to wait before trying a blocked way again. */
   pauseTime: number;
   /** Talking with the player: stands still, facing them. */
@@ -130,6 +133,8 @@ export function createVillager(
     route: [],
     restTime: 1 + id,
     stuckTime: 0,
+    jammed: 0,
+    squeezing: 0,
     pauseTime: 0,
     talking: false,
     timesTalked: 0,
