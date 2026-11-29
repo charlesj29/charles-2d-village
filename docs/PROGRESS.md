@@ -96,6 +96,14 @@
 
 ## Session log
 
+### 2026-11-29 — A chubbier, cuter cow, sheep and llama (user request)
+
+- Repainted in chibi proportions: big round heads, plump bodies, stubby legs, two-pixel eyes, rosy
+  cheeks, a soft shade under the chin. The cow has a wide pink muzzle and caramel patches, the sheep
+  round wool and a peachy face, the llama a caramel fringe and a woolly neck. Cow 24×22, sheep 20×18,
+  llama 20×24 (side, front and back, all six poses); a wider shadow for all three.
+- **Verified:** typecheck, lint, tests, build; browser: by day, hay, milking, brushing, rain, night.
+
 ### 2026-11-29 — Old Tom's chores in the pasture (user request; part 2 of 2)
 
 - Late morning he lets himself in through the pasture gate with an armful of hay (the rack fills, and

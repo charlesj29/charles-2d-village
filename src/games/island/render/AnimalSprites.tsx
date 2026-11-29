@@ -92,10 +92,10 @@ function AnimalSprite({ animal, state, atlas, lighting }: AnimalSpriteProps): JS
   const shownView = useRef<AnimalView>('side');
   const material = useMemo(() => createSpriteMaterial(atlas.texture, lighting), [atlas, lighting]);
   const shadowGeometry = useMemo(
-    // (the cow is the one big animal: a wider shadow)
+    // (the pasture's animals are big and round: a wider shadow)
     () =>
       createSpriteGeometry(
-        atlas.frame(animal.kind === 'cow' ? SHADOW_KEYS.medium : PLAYER_SHADOW.key),
+        atlas.frame(isGrazer(animal.kind) ? SHADOW_KEYS.medium : PLAYER_SHADOW.key),
       ),
     [atlas, animal.kind],
   );
