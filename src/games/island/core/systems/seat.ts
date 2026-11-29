@@ -3,9 +3,11 @@
 // seat faces: the stools by the campfire face the fire), feet just in front of
 // the bench row (so they're drawn in front of it; the renderer lifts the sitting
 // sprite onto the seat). Where they stood is remembered for standing up.
-// The hot spring works the same way, with seats in the water instead.
+// The hot spring works the same way, with seats in the water instead. On the lookout they
+// walk up its steps, then stand on top looking out (one at a time).
 import type { Direction, Player } from '../entities/player';
 import { OBJECT_REGISTRY } from '../world/objects';
+import { lookoutClimb, seaSide } from '../world/lookout';
 import type { WorldObject } from '../world/world';
 
 /** Sitting, the feet rest just in front of the bench row (so the sitter draws in front of it). */
@@ -19,6 +21,12 @@ export const SOAK_SEATS_PX: readonly { readonly x: number; readonly y: number }[
   { x: 22, y: 37 },
   { x: 42, y: 37 },
 ];
+
+/** True for things you climb (the lookout). */
+export function isLookoutSeat(seat: WorldObject): boolean {
+  const interaction = OBJECT_REGISTRY[seat.kind].interaction;
+  return interaction !== undefined && 'sit' in interaction && interaction.climb === true;
+}
 
 /** True for things you sit in rather than on (the hot spring). */
 export function isSoakSeat(seat: WorldObject): boolean {
@@ -39,6 +47,7 @@ export function sitOn(
 ): boolean {
   const interaction = OBJECT_REGISTRY[bench.kind].interaction;
   const faces = interaction && 'sit' in interaction ? (interaction.faces ?? 'down') : 'down';
+  if (isLookoutSeat(bench)) return startClimb(body, bench, tileSizePx, others);
   const spots = isSoakSeat(bench) ? soakSpots(bench, tileSizePx) : benchSpots(bench, tileSizePx);
   const taken = (spot: { x: number; y: number }): boolean =>
     others.some((o) => o !== body && o.sitting !== null && o.x === spot.x && o.y === spot.y);
@@ -65,6 +74,64 @@ function soakSpots(spring: WorldObject, tileSizePx: number): { x: number; y: num
   return SOAK_SEATS_PX.map((seat) => ({ x: left + seat.x, y: top + seat.y }));
 }
 
+/** Sets off up the lookout's steps (if nobody else is up there). */
+function startClimb(
+  body: Player,
+  lookout: WorldObject,
+  tileSizePx: number,
+  others: readonly Player[],
+): boolean {
+  if (others.some((o) => o !== body && o.sitting?.climb)) return false;
+  const { path, top } = lookoutClimb(lookout, body, tileSizePx);
+  body.sitting = {
+    standX: body.x,
+    standY: body.y,
+    soaking: false,
+    climb: {
+      path,
+      top,
+      seaward: seaSide(lookout.kind),
+      footY: (lookout.y + OBJECT_REGISTRY[lookout.kind].footprint.height) * tileSizePx,
+      walked: 0,
+      onTop: false,
+    },
+  };
+  return true;
+}
+
+/** One step of the way up, at a stroll; on top, stands looking out to sea. */
+export function stepClimb(body: Player, stepSeconds: number, speedPx: number): void {
+  const climb = body.sitting?.climb;
+  body.moving = false;
+  if (!climb || climb.onTop) return;
+  climb.walked += speedPx * stepSeconds;
+  let left = climb.walked;
+  for (let i = 1; i < climb.path.length; i++) {
+    const from = climb.path[i - 1];
+    const to = climb.path[i];
+    if (!from || !to) break;
+    const length = Math.hypot(to.x - from.x, to.y - from.y);
+    if (left > length) {
+      left -= length;
+      continue;
+    }
+    const k = length > 0 ? left / length : 1;
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    body.x = from.x + dx * k;
+    body.y = from.y + dy * k;
+    body.facing =
+      Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
+    body.moving = true;
+    body.running = false;
+    return;
+  }
+  climb.onTop = true;
+  body.x = climb.top.x;
+  body.y = climb.top.y;
+  body.facing = climb.seaward;
+}
+
 function settle(body: Player, x: number, y: number, soaking: boolean, facing: Direction): void {
   body.sitting = { standX: body.x, standY: body.y, soaking };
   body.x = x;
@@ -87,5 +154,7 @@ export function standUp(body: Player): void {
   body.y = body.sitting.standY;
   body.previousX = body.x;
   body.previousY = body.y;
+  // Back at the foot of the steps, facing the way they came.
+  if (body.sitting.climb) body.facing = 'down';
   body.sitting = null;
 }

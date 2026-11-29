@@ -88,15 +88,12 @@ report.
 
 - ✅ Hot spring: soak in the water, steam, a stone lantern, the night owl's afternoon soak.
 - ✅ Beach campfire: lit at dusk; some evenings the village gathers round it with the guitar.
-- **Next:** stargazing hill: a blanket on a quiet rise; lie down and the view fades to the sky
-  (stars, constellations and shooting stars at night, drifting clouds by day, warm colours at
-  dawn and dusk); move or tap to sit up.
+- Stargazing lookout ✅ (2026-11-29).
 
 ## Later ideas
 
 Not planned yet; kept for after launch.
 
-- Stars in the sky (the stargazing hill covers this; stars on the water and shooting stars are in)
 - More scenery: a lighthouse on the coast, a stream with a bridge
 - Player fishing at the dock, a tea house in the village, a community garden (from the 2026-11-28
   list of chill places)

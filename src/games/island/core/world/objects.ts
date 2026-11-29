@@ -1,5 +1,6 @@
 // Object registry. Adding an object type = add a kind + a definition here (and
 // a sprite in the atlas); placement steps refer to kinds and categories.
+import { LOOKOUT_DOOR, LOOKOUT_FOOTPRINT } from './lookout';
 import type { TilePoint } from '@/shared/engine/grid';
 import type { Direction } from '../entities/player';
 import type { PanelId } from '../content/portfolio';
@@ -56,6 +57,9 @@ export const OBJECT_KINDS = [
   'hot_spring',
   'stone_lantern',
   'campfire',
+  'lookout_left',
+  'lookout_up',
+  'lookout_right',
   'log_bench',
   'log_stool_right',
   'log_stool_left',
@@ -95,7 +99,7 @@ export interface ObjectDefinition {
   readonly spriteKey: string;
   /** Flat colour for map previews / minimaps. */
   readonly mapColor: string;
-  /** Door tile, relative to the top-left of the footprint (buildings only). */
+  /** Door tile, relative to the top-left of the footprint (buildings; the lookout: its steps). */
   readonly door?: TilePoint;
   /**
    * What pressing Space while facing it shows: one message box, page by page
@@ -121,7 +125,12 @@ export interface ObjectDefinition {
 export type Interaction =
   | { readonly pages: readonly string[] }
   | { readonly panel: PanelId; readonly pagePerTile?: boolean }
-  | { readonly sit: true; readonly soak?: true; readonly faces?: Direction };
+  | {
+      readonly sit: true;
+      readonly soak?: true;
+      readonly climb?: true;
+      readonly faces?: Direction;
+    };
 
 const SINGLE_TILE = { width: 1, height: 1 } as const;
 
@@ -143,6 +152,15 @@ function studioPiece(
     ...(wallMounted ? { wallMounted } : {}),
   };
 }
+function lookout(kind: ObjectKind): ObjectDefinition {
+  return {
+    ...solid(kind, 'Lookout', 'structure', '#a87038', LOOKOUT_FOOTPRINT),
+    door: LOOKOUT_DOOR,
+    litAtNight: true,
+    interaction: { sit: true, climb: true },
+  };
+}
+
 /** Village houses: 5×3 tiles, door in the middle of the bottom row (each its own style). */
 const HOUSE_FOOTPRINT = { width: 5, height: 3 } as const;
 const HOUSE_DOOR = { x: 2, y: 2 } as const;
@@ -297,6 +315,11 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
     litAtNight: true,
     interaction: says('A little stone lantern. Someone lights it every evening.'),
   },
+  // The stargazing lookout, by where the sea is (its telescope points there): solid, and only its
+  // steps answer.
+  lookout_left: lookout('lookout_left'),
+  lookout_up: lookout('lookout_up'),
+  lookout_right: lookout('lookout_right'),
   // The beach campfire: a ring of stones round the fire bed (Campfire.tsx adds the flames at dusk).
   campfire: {
     ...solid('campfire', 'Campfire', 'structure', '#c8663a', { width: 2, height: 2 }),

@@ -1,0 +1,90 @@
+import { useEffect, useMemo, useRef, type JSX } from 'react';
+import { createRng } from '@/shared/engine/random';
+import { ISLAND_CONFIG } from '../core/config';
+import type { GameState } from '../core/game/gameState';
+import { shownTime } from '../core/systems/dayNight';
+import { constellationAt, createStars, skyLook } from '../core/systems/sky';
+import { useIslandUiStore } from '../state';
+import { SkyPainter, STARRY } from './skyPainter';
+import './skyView.css';
+
+/** Art pixels along the view's short side, roughly (whole screen pixels per art pixel). */
+const SHORT_SIDE_PX = 210;
+const MIN_SCALE = 2;
+/** How often the view is looked for while on the ground, and repainted while looking up. */
+const IDLE_CHECK_MS = 100;
+const FRAME_MS = 45;
+/** How to come down again: shown for this long. */
+const HINT_SECONDS = 7;
+
+/** Whole screen pixels per art pixel, and the canvas sized to match. */
+function fitCanvas(canvas: HTMLCanvasElement): void {
+  const { clientWidth, clientHeight } = canvas;
+  const scale = Math.max(
+    MIN_SCALE,
+    Math.round(Math.min(clientWidth, clientHeight) / SHORT_SIDE_PX),
+  );
+  const width = Math.ceil(clientWidth / scale);
+  const height = Math.ceil(clientHeight / scale);
+  if (canvas.width !== width) canvas.width = width;
+  if (canvas.height !== height) canvas.height = height;
+}
+
+/**
+ * The sky, from the lookout: fades over the island (under the
+ * buttons), painted on its own small canvas. Taps go through to the game, which
+ * sits the player up. Nothing here re-renders while it shows.
+ */
+export function SkyView({ game }: { readonly game: GameState }): JSX.Element {
+  const view = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const name = useRef<HTMLParagraphElement>(null);
+  const hint = useRef<HTMLParagraphElement>(null);
+  const stars = useMemo(
+    () => createStars(createRng(game.world.generationSeed), ISLAND_CONFIG.stargazing.stars),
+    [game],
+  );
+
+  useEffect(() => {
+    const root = view.current;
+    const sheet = canvas.current;
+    if (!root || !sheet) return;
+    const painter = new SkyPainter(sheet, stars);
+    let timer = 0;
+    const tick = (): void => {
+      const { amount, topSeconds } = game.sky;
+      root.style.opacity = amount.toFixed(3);
+      root.style.visibility = amount > 0 ? 'visible' : 'hidden';
+      if (amount > 0) {
+        fitCanvas(sheet);
+        const time = shownTime(useIslandUiStore.getState().dayNightMode, game.timeOfDay);
+        const rain = game.weather.intensity;
+        const seconds = performance.now() / 1000;
+        painter.paint({ time, rain, seconds, topSeconds, day: game.day });
+        const { constellationSeconds } = ISLAND_CONFIG.stargazing;
+        const shown =
+          skyLook(time, rain).stars > STARRY
+            ? constellationAt(topSeconds, constellationSeconds)
+            : null;
+        if (name.current) {
+          if (shown) name.current.textContent = shown.constellation.name;
+          name.current.style.opacity = shown ? shown.opacity.toFixed(2) : '0';
+        }
+        if (hint.current) hint.current.style.opacity = topSeconds < HINT_SECONDS ? '1' : '0';
+      }
+      timer = window.setTimeout(tick, amount > 0 ? FRAME_MS : IDLE_CHECK_MS);
+    };
+    tick();
+    return () => window.clearTimeout(timer);
+  }, [game, stars]);
+
+  return (
+    <div ref={view} className="island-sky" aria-hidden="true">
+      <canvas ref={canvas} className="island-sky-canvas" />
+      <p ref={name} className="island-sky-name" />
+      <p ref={hint} className="island-sky-hint">
+        Move or tap to go down
+      </p>
+    </div>
+  );
+}

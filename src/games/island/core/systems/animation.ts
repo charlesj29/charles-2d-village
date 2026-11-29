@@ -70,7 +70,8 @@ function idleFrame(idleTime: number, settings: AnimationSettings): number {
  * Standing: a slow breath with the occasional blink.
  */
 export function playerFrameIndex(player: Player, settings: AnimationSettings): number {
-  if (player.sitting) return PLAYER_FRAMES.sit;
+  // (Up the lookout they walk, and on top they stand.)
+  if (player.sitting && !player.sitting.climb) return PLAYER_FRAMES.sit;
   if (!player.moving) return idleFrame(player.idleTime, settings);
   const cyclePx = player.running ? settings.runCyclePx : settings.walkCyclePx;
   const { cycleLength } = PLAYER_FRAMES;

@@ -17,6 +17,7 @@ import { MusicToggle } from './ui/MusicToggle';
 import { PortfolioPanel } from './ui/PortfolioPanel';
 import { ResumeButton, ResumeView } from './ui/ResumeView';
 import { ScreenFade } from './ui/ScreenFade';
+import { SkyView } from './ui/SkyView';
 import { StudioVisitMemory } from './ui/StudioVisitMemory';
 import { WorldErrorPanel } from './ui/WorldErrorPanel';
 import { ZoomButtons } from './ui/ZoomButtons';
@@ -81,6 +82,8 @@ export function IslandGame({ seed, onNewIsland, onHome }: IslandGameProps): JSX.
   return (
     <>
       <GameCanvas game={game} />
+      {/* Right over the island, under the buttons. */}
+      <SkyView game={game} />
       {/* Top right: the clock, with the F3 readout under it. */}
       <div className={`island-top-right${calmClass}`}>
         {ISLAND_CONFIG.debug.showClock && <GameClock game={game} />}

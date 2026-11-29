@@ -13,6 +13,9 @@ import { createSpriteGeometry, setSpriteGeometryFrame } from './spriteGeometry';
 import { createShadowMaterial, createSpriteMaterial, setAnimationFrame } from './spriteMaterial';
 import { SHADOW_Z, standingSpriteZ, worldYFromMapPx } from './worldSpace';
 
+/** Someone up on the lookout sorts just in front of its foot. */
+const ON_LOOKOUT_PX = 1;
+
 interface CharacterSpriteProps {
   /** The player or a villager: anything that walks and animates like the player. */
   readonly body: Player;
@@ -84,7 +87,13 @@ export function CharacterSprite({
     const footY = snap(playerFootY(y, ISLAND_CONFIG.player));
     // Sitting on a bench: drawn up on the seat (depth stays at the feet, in front of the bench).
     const lift = seatLiftPx(body);
-    mesh.position.set(x, worldYFromMapPx(footY - lift) + frame.height / 2, standingSpriteZ(footY));
+    const climb = body.sitting?.climb;
+    // On the lookout: drawn in front of it.
+    mesh.position.set(
+      x,
+      worldYFromMapPx(footY - lift) + frame.height / 2,
+      standingSpriteZ(climb ? Math.max(footY, climb.footY + ON_LOOKOUT_PX) : footY),
+    );
     if (shadowRef.current) shadowRef.current.visible = !body.sitting;
     shadowRef.current?.position.set(
       x + PLAYER_SHADOW.offsetX,

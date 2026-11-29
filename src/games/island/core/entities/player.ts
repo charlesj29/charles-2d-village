@@ -24,8 +24,30 @@ export interface Player {
   idleTime: number;
   /** Steps taken so far (a foot touches down twice per walk cycle): footstep sounds count these. */
   footfalls: number;
-  /** Sitting on a bench (or soaking in the hot spring): where to stand up again, or null. */
-  sitting: { readonly standX: number; readonly standY: number; readonly soaking: boolean } | null;
+  /** Sitting on a bench (or soaking in the hot spring, or up on the lookout): where to stand up again, or null. */
+  sitting: Sitting | null;
+}
+
+/** Climbing the lookout, then standing on its deck. */
+export interface Climb {
+  readonly path: readonly { readonly x: number; readonly y: number }[];
+  /** Where they stand, looking out. */
+  readonly top: { readonly x: number; readonly y: number };
+  /** Which way the sea is. */
+  readonly seaward: Direction;
+  /** The lookout's foot (map px): on it, they are drawn in front of it. */
+  readonly footY: number;
+  walked: number;
+  onTop: boolean;
+}
+
+export interface Sitting {
+  readonly standX: number;
+  readonly standY: number;
+  /** In the hot spring. */
+  readonly soaking: boolean;
+  /** On the lookout: the way up, how far along it (px), and then on top. */
+  readonly climb?: Climb;
 }
 
 export interface Box {

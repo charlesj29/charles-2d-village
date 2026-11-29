@@ -30,10 +30,8 @@
 - **M4 follow-ups resolved (2026-11-21):** the user measured ~240 FPS with F3 on their laptop;
   the project is pushed to GitHub `origin/master` (the only branch; `main` no longer exists). Push only
   when the user asks. **Next:** pick new work from `docs/ROADMAP.md` with the user.
-- **Chill places (agreed 2026-11-28):** 1. hot spring ✅, 2. beach campfire ✅, 3. stargazing hill
-  (one commit each). **Next:** the stargazing hill (plan agreed: a blanket on a quiet rise; lie
-  down and the view fades to the sky above: stars, constellations and shooting stars at night,
-  drifting clouds by day, warm colours at dawn and dusk; move or tap to sit up).
+- **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
+  new work from `docs/ROADMAP.md` with the user.
 
 ## Milestones
 
@@ -95,6 +93,23 @@
   M2. A stream was rejected because the brief requires the lake not to touch the sea.
 
 ## Session log
+
+### 2026-11-29 — The stargazing lookout (user request; third of three chill places)
+
+- A wooden deck on posts in a corner of the island by the sea, on every island: railings, a bench, a
+  lantern that glows at night, steps straight up the front, and a brass telescope pointing to where
+  the sea is. At the steps you climb: the player walks straight up, stands facing the sea, and the view
+  fades to the sky: stars, the moon, constellations of the island's own (the Cat, the Fishing Rod, the
+  Cottage, the Llama, the Rooster) and shooting stars at night; clouds by day; warm colours at dawn and
+  dusk; grey with rain falling towards you when it rains; the sea along the horizon and the deck's
+  railing in front. Moving, Space, a tap or the joystick brings the player down.
+- Changed from the agreed plan while building (user): no blanket (a bed in the open didn't look
+  natural), standing instead of lying, by the sea in a corner of the map; a grassy hill was tried and
+  dropped (the art didn't hold up); front steps on every island, only straight up (no slanting paths).
+- **Verified:** typecheck, lint, tests, build; a sweep of 121 seeds (every one has its lookout, none
+  changed attempt; 47 look left, 23 up, 51 right); browser: the lookout by day and night, the night and
+  dusk skies (day, dawn and rain skies were seen before the sea and the railing were added). Not
+  checked on a phone.
 
 ### 2026-11-29 — Fix: Old Tom brushing empty air in the rain; a deeper shelter (user report)
 

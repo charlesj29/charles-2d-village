@@ -1027,3 +1027,13 @@ _Superseded by D79._
   that tile open, and the gate is drawn open while he goes through. The world itself never changes.
 - **Consequences:** nothing needs to check who is inside. Animals answer his calls (one at a time, the
   first listed first) and make way for the spots he needs.
+
+## D84 — The stargazing lookout: a sky view painted over the island
+
+- **Context:** a top-down camera can't show the sky. A blanket, then a grassy hill, were built and
+  dropped (user): big soft landforms don't work at this pixel size; things made of small solid parts do.
+- **Decision:** a wooden lookout, approved from a picture before it was built. One solid object per sea
+  side; climbing is a kind of sitting (so every way of getting up works the same). The sky is a 2D
+  canvas in the UI layer, not part of the 3D scene: it fades over the island, under the buttons, and
+  costs next to nothing while it is away.
+- **Consequences:** everything that moves in it comes from pure functions of time (`core/systems/sky.ts`).

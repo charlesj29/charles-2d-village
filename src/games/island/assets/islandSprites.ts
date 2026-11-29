@@ -27,6 +27,7 @@ import { paintLaundrySprites } from './paintLaundry';
 import { paintWindowLights } from './paintLights';
 import { paintObjectSprites } from './paintObjects';
 import { paintPastureSprites } from './paintPasture';
+import { paintStargazingSprites } from './paintStargazing';
 import { paintPlayerSprites } from './paintPlayer';
 import { paintPlazaSprites } from './paintPlaza';
 import { paintRabbitSprites } from './paintRabbits';
@@ -79,6 +80,7 @@ export function paintIslandSprites(): SpriteSource[] {
     ...paintCoopSprites(),
     ...paintRunPropSprites(),
     ...paintPastureSprites(),
+    ...paintStargazingSprites(),
     ...paintHotSpringSprites(),
     ...paintCampfireSprites(),
     ...paintMusicSprites(),

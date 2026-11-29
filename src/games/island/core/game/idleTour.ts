@@ -17,6 +17,8 @@ function isBusy(state: GameState): boolean {
     state.dialog !== null ||
     state.panel !== null ||
     state.overlayOpen ||
+    // Looking up at the sky: the camera stays put.
+    state.player.sitting?.climb !== undefined ||
     state.transition !== null ||
     state.mapId !== ISLAND_MAP
   );

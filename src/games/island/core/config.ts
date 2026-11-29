@@ -381,6 +381,30 @@ export interface IslandConfig {
     readonly pieceSeconds: number;
   };
   /** The hot spring: where it goes (generation) and its steam. */
+  /** The lookout: where it goes (generation), the fade up to the sky, and what's up there. */
+  readonly stargazing: {
+    /** Generation: at least this many tiles from the village, the houses and the other quiet places. */
+    readonly minGapTiles: number;
+    /** Generation: picks at random among this many of the best spots. */
+    readonly choices: number;
+    /** How fast you walk up its steps. */
+    readonly climbTilesPerSecond: number;
+    /** Standing on top for this long before the view fades up; how long it takes, and back again. */
+    readonly lookSeconds: number;
+    readonly fadeInSeconds: number;
+    readonly fadeOutSeconds: number;
+    readonly stars: number;
+    readonly twinkleSeconds: number;
+    /** Each constellation's turn (seconds). */
+    readonly constellationSeconds: number;
+    readonly shootingStarEverySeconds: number;
+    readonly shootingStarSeconds: number;
+    /** Clouds in the day sky, and how long one takes to cross the view. */
+    readonly clouds: number;
+    readonly cloudCrossSeconds: number;
+    /** Rain falling towards you: drops at once in full rain. */
+    readonly rainDrops: number;
+  };
   readonly hotSpring: {
     /** Generation: at least this many tiles from the village, the cottage and the workspace. */
     readonly minGapTiles: number;
@@ -950,6 +974,22 @@ export const ISLAND_CONFIG: IslandConfig = {
   },
   farm: { grainSeconds: 25, eggsPerMorning: 3, collectSeconds: 3, haySeconds: 30 },
   laundry: { hangOutAt: 0.3, takeInAt: 0.64, pieceSeconds: 1.2 },
+  stargazing: {
+    minGapTiles: 6,
+    choices: 3,
+    climbTilesPerSecond: 3.4,
+    lookSeconds: 1,
+    fadeInSeconds: 1.8,
+    fadeOutSeconds: 0.8,
+    stars: 260,
+    twinkleSeconds: 4,
+    constellationSeconds: 12,
+    shootingStarEverySeconds: 7,
+    shootingStarSeconds: 0.9,
+    clouds: 7,
+    cloudCrossSeconds: 90,
+    rainDrops: 70,
+  },
   hotSpring: {
     minGapTiles: 6,
     choices: 3,

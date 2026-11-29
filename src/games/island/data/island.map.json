@@ -187,13 +187,9 @@
         ["branch",1,29],
         ["branch",3,31],
         ["flower_yellow",1,15],
-        ["flower_red",3,16],
-        ["flower_red",4,16],
         ["flower_yellow",6,17],
         ["flower_blue",11,17],
         ["flower_yellow",6,18],
-        ["grass_tuft",4,19],
-        ["flower_yellow",3,20],
         ["grass_tuft",19,23],
         ["flower_yellow",4,24],
         ["flower_blue",2,25],
@@ -204,7 +200,8 @@
         ["flower_blue",2,26],
         ["grass_tuft",3,26],
         ["grass_tuft",5,27],
-        ["flower_white",0,30]
+        ["flower_white",0,30],
+        ["lookout_left",0,18]
       ]
     },
     {

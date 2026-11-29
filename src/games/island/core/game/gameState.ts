@@ -60,7 +60,7 @@ import type { Transition } from '../systems/doors';
 import { buildInteriorWorld, INTERIORS } from '../world/interiors';
 import { checkDoors, ISLAND_MAP, stepTransition } from './mapTravel';
 import { stepIdleTour } from './idleTour';
-import { sitOn, standUp } from '../systems/seat';
+import { sitOn, standUp, stepClimb } from '../systems/seat';
 import {
   HEN_HOUSE_LINES,
   LAUNDRY_LINES,
@@ -76,6 +76,7 @@ import {
   worldThroughGate,
   type PastureState,
 } from '../systems/pastureChores';
+import { updateSky, type SkyState } from '../systems/sky';
 import { campfireEvening } from '../systems/campfire';
 import { roosterCrowing } from '../systems/rooster';
 import {
@@ -141,6 +142,8 @@ export interface GameState {
   readonly pasture: PastureState;
   /** The island as Old Tom walks it (he alone can pass the pasture gate). */
   readonly ranchersIsland: World;
+  /** Looking up from the lookout: how far the view has faded to the sky. */
+  readonly sky: SkyState;
   /** Fraction of a day (0 = midnight, 0.5 = noon); keeps running in every day/night mode. */
   timeOfDay: number;
   /** Days gone by since arriving (counts up at midnight): some evenings are campfire evenings. */
@@ -285,6 +288,7 @@ export function createGameState(world: World, config: IslandConfig): GameState {
     routinePlaces: places,
     farm: createFarm(config.farm),
     pasture: { haySeconds: 0, gateOpen: false, tending: null },
+    sky: { amount: 0, topSeconds: 0 },
     ranchersIsland: worldThroughGate(world, places.pasture),
     // A visit in the day starts with the washing out (nothing has rained yet).
     laundry: laundryLines(
@@ -370,8 +374,20 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
     player.moving = false;
   } else if (player.sitting) {
     // Sitting on a bench: Space stands up again (on phones a tap, or a drag on the joystick).
-    if (consumePress(input, 'interact') || state.stick) standUp(player);
-    player.moving = false;
+    // On the lookout they walk up first; on top, any step comes down again (once the view
+    // has begun to fade: a key still held from before doesn't count).
+    const { climb } = player.sitting;
+    const climbing = climb !== undefined && !climb.onTop;
+    const stirring =
+      climb?.onTop === true &&
+      state.sky.topSeconds > config.stargazing.lookSeconds &&
+      readMovementIntent(input).facing !== undefined;
+    if (climbing) {
+      stepClimb(player, stepSeconds, config.stargazing.climbTilesPerSecond * tileSizePx);
+    } else {
+      player.moving = false;
+      if (consumePress(input, 'interact') || state.stick || stirring) standUp(player);
+    }
     state.interactTarget = null;
   } else if (state.panel || state.overlayOpen) {
     // The panel or page has its own keys and buttons (UI); the game waits.
@@ -419,6 +435,7 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
       openDialog(state, tileSizePx);
     }
   }
+  updateSky(state.sky, player, stepSeconds, config.stargazing);
   updatePlayerAnimation(player, stepSeconds, config.player, tileSizePx);
   clearPresses(input);
 }
@@ -784,7 +801,9 @@ export function tapAt(
     return;
   }
   if (state.player.sitting) {
-    standUp(state.player);
+    // (On the way up, a tap waits.)
+    const { climb } = state.player.sitting;
+    if (!climb || climb.onTop) standUp(state.player);
     return;
   }
   if (state.dialog) {

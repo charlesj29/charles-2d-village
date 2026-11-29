@@ -66,6 +66,10 @@ export const VILLAGER_TALKS: readonly (readonly (readonly string[])[])[] = [
       'Have you found the hot spring? It sits out among the trees, with a little stone lantern.',
       'I go for a soak every afternoon. Step in, the water is lovely and warm.',
     ],
+    [
+      'There is a lookout by the sea, away from all the lamps, with a brass telescope.',
+      'Climb up and look at the sky. At night you can find the Cat, and a llama. Really!',
+    ],
     ['Say hello to Charles if you see him.'],
   ],
   // The baker.

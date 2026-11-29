@@ -295,6 +295,15 @@ flowchart LR
   `ChoreProps` the armful of hay, stool, pail and brush (shown, and he sits with
   `seat.sitHere`, only while `pasture.tending`: the animal is in its place). In the rain `rainyActivity`
   turns milking and brushing into `rainWait`.
+- **Stargazing lookout:** `generation/steps/placeStargazing.ts` (after the campfire, before the spawn)
+  scores spots by how much sea is round them and how near a corner of the map they are; the kind
+  (`lookout_left` / `_up` / `_right`) is where the sea is (the telescope points there).
+  `core/world/lookout.ts` holds its measures, shared by the art (`paintStargazing.ts`) and the walk up.
+  It is solid with a `door`, so only its steps answer and taps walk there. `seat.ts`: `startClimb` /
+  `stepClimb` (`Sitting.climb`); `CharacterSprite` draws a climber in front of it. `core/systems/sky.ts`:
+  `updateSky` (`GameState.sky`) and, pure, what is up there (`skyLook`, stars, constellations, shooting
+  stars, clouds); `ui/SkyView` + `ui/skyPainter.ts` paint it on a small canvas under the buttons
+  (timer-driven, no React renders; backdrop, clouds and railing are cached).
 - **Beach campfire:** `generation/steps/placeCampfire.ts` (after the hot spring: a 4×4 patch
   with `log_bench`, two `log_stool_*` seats facing the fire and the 2×2 `campfire`, by the sea and
   touching the beach, nearest the village; the patch turns to sand, with a sandy strip to the beach
