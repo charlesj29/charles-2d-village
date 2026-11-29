@@ -1081,8 +1081,8 @@ export const ISLAND_CONFIG: IslandConfig = {
   },
   weather: {
     rollEverySeconds: 10,
-    startChance: 0.04,
-    stopChance: 0.1,
+    startChance: 0.08,
+    stopChance: 0.15,
     rainingOnArrival: 0.25,
     fadeSeconds: 10,
     rainTint: [0.625, 0.715, 0.78],
