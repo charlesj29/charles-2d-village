@@ -65,11 +65,12 @@ function placeTopLeft(mesh: Mesh, frame: AtlasFrame, left: number, top: number, 
 
 interface ChorePropsOfProps {
   readonly villager: Villager;
+  readonly pasture: GameState['pasture'];
   readonly atlas: SpriteAtlas;
   readonly lighting: LightingUniforms;
 }
 
-function ChorePropsOf({ villager, atlas, lighting }: ChorePropsOfProps): JSX.Element {
+function ChorePropsOf({ villager, pasture, atlas, lighting }: ChorePropsOfProps): JSX.Element {
   const frames = useMemo(
     () => ({
       broom: atlas.frame(CHORE_KEYS.broom),
@@ -219,7 +220,7 @@ function ChorePropsOf({ villager, atlas, lighting }: ChorePropsOfProps): JSX.Ele
     }
     if (stool.current && pail.current) {
       // Milking: on his stool, the pail under the cow.
-      const milking = doing === 'milk' && villager.sitting !== null;
+      const milking = doing === 'milk' && pasture.tending === 'cow';
       stool.current.visible = milking;
       pail.current.visible = milking;
       if (milking) {
@@ -228,11 +229,12 @@ function ChorePropsOf({ villager, atlas, lighting }: ChorePropsOfProps): JSX.Ele
       }
     }
     if (brush.current) {
-      // Long strokes down the llama's neck.
-      brush.current.visible = doing === 'brush';
-      if (doing === 'brush') {
+      // Long strokes down the llama's neck (only once it stands there), the handle in his hand.
+      const brushing = doing === 'brush' && pasture.tending === 'llama';
+      brush.current.visible = brushing;
+      if (brushing) {
         const stroke = Math.round(Math.sin(t * Math.PI * 2 * BRUSH_HZ) * BRUSH_STROKE_PX);
-        placeTopLeft(brush.current, frames.brush, x + 5, y - 9 + stroke, z + IN_FRONT);
+        placeTopLeft(brush.current, frames.brush, x + 2, y - 8 + stroke, z + IN_FRONT);
       }
     }
     if (book.current) {
@@ -273,7 +275,13 @@ export function ChoreProps({ state, atlas, lighting }: ChorePropsProps): JSX.Ele
   return (
     <group>
       {state.villagers.map((villager) => (
-        <ChorePropsOf key={villager.id} villager={villager} atlas={atlas} lighting={lighting} />
+        <ChorePropsOf
+          key={villager.id}
+          villager={villager}
+          pasture={state.pasture}
+          atlas={atlas}
+          lighting={lighting}
+        />
       ))}
     </group>
   );

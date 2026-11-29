@@ -8,6 +8,7 @@ import type { Direction } from '../entities/player';
 import type { Villager } from '../entities/villager';
 import type { World } from '../world/world';
 import type { Animal } from './animals';
+import { sitHere, standUp } from './seat';
 
 interface StandSpot {
   readonly tile: TilePoint;
@@ -23,6 +24,8 @@ export interface PastureSpots {
   readonly rack: StandSpot;
   readonly milk: StandSpot;
   readonly brush: StandSpot;
+  /** Beside the animals in their shelter, until the rain stops. */
+  readonly rainWait: StandSpot;
   /** Where the cow stands to be milked, and the llama to be brushed. */
   readonly cow: StandSpot;
   readonly llama: StandSpot;
@@ -33,6 +36,8 @@ export interface PastureState {
   haySeconds: number;
   /** Tom is going through the gate. */
   gateOpen: boolean;
+  /** Milking or brushing under way: Tom and the animal are both in place. */
+  tending: 'cow' | 'llama' | null;
 }
 
 /**
@@ -63,6 +68,7 @@ export function pastureSpots(world: World): PastureSpots | null {
     milk: at(5, 2, 'left'),
     cow: at(4, 2, 'left'),
     brush: at(0, 2, 'right'),
+    rainWait: at(3, 1, 'left'),
     llama: at(1, 2, 'left'),
   };
 }
@@ -75,11 +81,22 @@ export function worldThroughGate(world: World, spots: PastureSpots | null): Worl
   return { ...world, blocked };
 }
 
-/** One step: the hay gets eaten (or Tom brings more), and the gate opens for him. */
+/** Which animal Tom is seeing to: only once it stands in its place beside him. */
+function tendedBy(tom: Villager, animals: readonly Animal[]): PastureState['tending'] {
+  if (!tom.atErrand) return null;
+  const kind = tom.activity === 'milk' ? 'cow' : tom.activity === 'brush' ? 'llama' : null;
+  return kind && animals.some((a) => a.kind === kind && a.tended) ? kind : null;
+}
+
+/**
+ * One step: the hay gets eaten (or Tom brings more), the gate opens for him, and he sits down on
+ * his stool once the cow is there to be milked.
+ */
 export function updatePasture(
   pasture: PastureState,
   tom: Villager | null,
   spots: PastureSpots | null,
+  animals: readonly Animal[],
   stepSeconds: number,
   settings: IslandConfig['farm'],
   tileSizePx: number,
@@ -87,8 +104,12 @@ export function updatePasture(
   pasture.haySeconds = Math.max(0, pasture.haySeconds - stepSeconds);
   if (!tom || !spots || tom.hidden) {
     pasture.gateOpen = false;
+    pasture.tending = null;
     return;
   }
+  pasture.tending = tendedBy(tom, animals);
+  if (pasture.tending === 'cow' && !tom.sitting) sitHere(tom, spots.milk.facing);
+  if (tom.activity === 'milk' && pasture.tending !== 'cow') standUp(tom);
   if (tom.activity === 'hay' && tom.atErrand) pasture.haySeconds = settings.haySeconds;
   const isGate = (t: TilePoint): boolean => t.x === spots.gate.x && t.y === spots.gate.y;
   const here = { x: Math.floor(tom.x / tileSizePx), y: Math.floor(tom.y / tileSizePx) };

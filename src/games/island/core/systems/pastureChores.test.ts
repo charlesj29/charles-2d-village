@@ -99,6 +99,50 @@ describe("Old Tom's chores in the pasture", () => {
     expect(state.pasture.gateOpen).toBe(false);
   });
 
+  it.each(SEEDS)(
+    'stops milking in the rain, waits by the shelter, and goes back (seed %i)',
+    (seed) => {
+      const state = farmAt(seed, 0.47);
+      wait(state, 150);
+      expect(state.pasture.tending).toBe('cow');
+      Object.assign(state.weather, { raining: true, intensity: 1, timeLeft: 1e9 });
+      wait(state, 1);
+      // (At once: no stool, no pail, nobody sitting beside an empty place.)
+      expect(state.pasture.tending).toBeNull();
+      expect(tomOf(state).sitting).toBeNull();
+      wait(state, 60);
+      expect(tomOf(state).activity).toBe('rainWait');
+      expect(tileOf(tomOf(state))).toEqual(spotsOf(state).rainWait.tile);
+      const cover = new Set(pastureField(state.world, TILE)?.shelters ?? []);
+      for (const a of grazers(state)) {
+        const tile = tileOf(a);
+        expect(cover.has(toIndex(state.world, tile.x, tile.y)), a.kind).toBe(true);
+      }
+      Object.assign(state.weather, { raining: false, intensity: 0, timeLeft: 1e9 });
+      wait(state, 90);
+      expect(state.pasture.tending).toBe('cow');
+      expect(tomOf(state).sitting).not.toBeNull();
+    },
+  );
+
+  it('only counts as brushing once the llama is there', () => {
+    const state = farmAt(46, 0.52);
+    let waited = false;
+    for (let i = 0; i < 150 && state.pasture.tending === null; i++) {
+      wait(state, 0.2);
+      const llama = animal(state, 'llama');
+      const here = tileOf(llama);
+      const { tile } = spotsOf(state).llama;
+      if (here.x !== tile.x || here.y !== tile.y) {
+        waited = true;
+        expect(state.pasture.tending).toBeNull();
+      }
+    }
+    expect(waited).toBe(true);
+    wait(state, 60);
+    expect(state.pasture.tending).toBe('llama');
+  });
+
   it('keeps the gate shut for everyone else, and the animals in', () => {
     const state = farmAt(46, 0.41);
     const { gate } = spotsOf(state);

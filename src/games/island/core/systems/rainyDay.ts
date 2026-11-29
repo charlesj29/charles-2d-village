@@ -25,7 +25,9 @@ export function rainyActivity(
     case 'owl':
       return scheduled;
     case 'rancher':
-      // The animals still need him; only the evening gathering is called off.
+      // The animals still need him; only the evening gathering is called off. Milking and
+      // brushing wait for the rain to stop (the animals are in their shelter: so is he, nearly).
+      if (scheduled === 'milk' || scheduled === 'brush') return 'rainWait';
       return scheduled === 'gather' ? 'home' : scheduled;
   }
 }

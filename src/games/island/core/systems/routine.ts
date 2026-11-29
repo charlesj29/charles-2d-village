@@ -14,7 +14,7 @@ import { isWalkableTile, TileId } from '../world/tiles';
 import { villageTiles, wanderTiles } from '../world/village';
 import type { World, WorldObject } from '../world/world';
 import { rainyActivity, type RainSettings } from './rainyDay';
-import { sitHere, sitOn, standUp } from './seat';
+import { sitOn, standUp } from './seat';
 import { pastureSpots, type PastureSpots } from './pastureChores';
 import { planErrandRoute, type Crowd } from './wander';
 
@@ -85,6 +85,7 @@ const ACTIVITIES: readonly Activity[] = [
   'milk',
   'brush',
   'pastureCheck',
+  'rainWait',
   'owl',
   'home',
   'shelter',
@@ -429,9 +430,11 @@ export function errandFor(
     case 'hay':
       return places.pasture ? errandAt(places.pasture.rack) : null;
     case 'milk':
-      return places.pasture ? { ...errandAt(places.pasture.milk), stool: true } : null;
+      return places.pasture ? errandAt(places.pasture.milk) : null;
     case 'brush':
       return places.pasture ? errandAt(places.pasture.brush) : null;
+    case 'rainWait':
+      return places.pasture ? errandAt(places.pasture.rainWait) : null;
     case 'pastureCheck':
       return places.pasture ? errandAt(places.pasture.front) : null;
     case 'soak':
@@ -491,7 +494,6 @@ function arrive(villager: Villager, errand: Errand, tileSizePx: number, crowd: C
   villager.facing = errand.facing;
   const others = crowd.player ? [crowd.player, ...crowd.villagers] : crowd.villagers;
   if (errand.bench) sitOn(villager, errand.bench, tileSizePx, others);
-  if (errand.stool) sitHere(villager, errand.facing);
   if (errand.goInside) villager.hidden = true;
 }
 

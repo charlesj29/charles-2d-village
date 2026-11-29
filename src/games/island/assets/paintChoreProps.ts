@@ -44,6 +44,7 @@ const C: Readonly<Record<string, Rgba>> = {
   u: hexToRgba('#d8c8a0'), // a puff of dust
   e: hexToRgba('#fbf3e2'), // an egg
   g: hexToRgba('#e8c46a'), // grain
+  f: hexToRgba('#f0c49a'), // a hand
 };
 
 function fromRows(rows: readonly string[]): PixelCanvas {
@@ -125,8 +126,8 @@ const STOOL = ['oooooooooo', 'ohhhhhhhho', '.oooooooo.', '.oh.oo.ho.', '.oo.oo.o
 /** A tin pail of milk. */
 const PAIL = ['.ooooo.', 'obbbbbo', 'ommmmmo', 'ommmmmo', '.ommmo.', '..ooo..'];
 // prettier-ignore
-/** A wooden grooming brush, bristles to the right. */
-const BRUSH = ['.ooo.', 'ohhds', 'ohhds', 'ohhds', '.ooo.'];
+/** A grooming brush, held by its long handle (a hand at the left), bristles to the right. */
+const BRUSH = ['......ooo..', '......ohsb.', 'ffdddddhsb.', 'ffooooohsb.', '......ohsb.', '......ooo..'];
 // prettier-ignore
 const BOOK = ['.bbbb.', 'cbbbbc', 'cbbbbc', 'cccccc'];
 

@@ -96,6 +96,19 @@
 
 ## Session log
 
+### 2026-11-29 — Fix: Old Tom brushing empty air in the rain; a deeper shelter (user report)
+
+- In the rain the llama went to the shelter but he carried on brushing (and would have milked no cow).
+  Now milking and brushing wait for the rain to stop: he stands beside the shelter in his oilskin
+  (`rainWait`) and goes back to it if there is time; hay still goes ahead. The brush, stool and pail
+  show, and he sits, only once the animal stands in its place (`PastureState.tending`). The brush has
+  a handle that starts at his hand.
+- The shelter is two tiles deep: a straw floor and a roof on front posts, so the animals are really
+  under cover (the map is unchanged).
+- **Verified:** typecheck, lint, tests (rain stops the milking at once, he waits, the animals are under
+  cover, and it goes on afterwards; brushing only with the llama there), build; browser: brushing dry
+  and in the rain, milking, hay, rain, night.
+
 ### 2026-11-29 — A chubbier, cuter cow, sheep and llama (user request)
 
 - Repainted in chibi proportions: big round heads, plump bodies, stubby legs, two-pixel eyes, rosy

@@ -290,8 +290,11 @@ flowchart LR
   `PastureState` (`GameState.pasture`: hay left, gate open), `callFor` (the cow to milking, the llama to
   brushing, all to the hay, and anyone in the way makes way) → `updateAnimal`'s `called`. The
   `pasture_gate` is solid for everyone; Old Tom alone walks `GameState.ranchersIsland` (the same world
-  with the gate open) and has the gate in his `roam`. `render/Pasture` draws the gate and the fresh hay;
-  `ChoreProps` the armful of hay, stool, pail and brush (`Errand.stool`: `seat.sitHere`).
+  with the gate open) and has the gate in his `roam`. `render/Pasture` draws the gate, the fresh hay, and the shelter's floor and roof (`shelter_front`, at the
+  front posts' depth, so whoever stands before the back wall is under it);
+  `ChoreProps` the armful of hay, stool, pail and brush (shown, and he sits with
+  `seat.sitHere`, only while `pasture.tending`: the animal is in its place). In the rain `rainyActivity`
+  turns milking and brushing into `rainWait`.
 - **Beach campfire:** `generation/steps/placeCampfire.ts` (after the hot spring: a 4×4 patch
   with `log_bench`, two `log_stool_*` seats facing the fire and the 2×2 `campfire`, by the sea and
   touching the beach, nearest the village; the patch turns to sand, with a sandy strip to the beach

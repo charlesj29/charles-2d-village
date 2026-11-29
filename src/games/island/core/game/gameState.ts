@@ -284,7 +284,7 @@ export function createGameState(world: World, config: IslandConfig): GameState {
     heldTime: null,
     routinePlaces: places,
     farm: createFarm(config.farm),
-    pasture: { haySeconds: 0, gateOpen: false },
+    pasture: { haySeconds: 0, gateOpen: false, tending: null },
     ranchersIsland: worldThroughGate(world, places.pasture),
     // A visit in the day starts with the washing out (nothing has rained yet).
     laundry: laundryLines(
@@ -677,6 +677,7 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     state.pasture,
     tom,
     state.routinePlaces.pasture,
+    state.animals,
     stepSeconds,
     config.farm,
     tileSizePx,

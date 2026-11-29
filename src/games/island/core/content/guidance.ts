@@ -24,6 +24,7 @@ export const ACTIVITY_GREETINGS: Readonly<Record<string, string>> = {
   hay: 'Hay time, you three. No pushing.',
   milk: 'Easy, girl. Nearly done.',
   brush: 'Hold still, you. You will thank me later.',
+  rainWait: 'We will finish up when the rain stops. Nobody likes a wet brush.',
   pastureCheck: 'One cow, one sheep, one llama. All present.',
   coopClose: 'All in? One, two, three... good night, hens.',
 };
