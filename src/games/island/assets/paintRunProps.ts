@@ -12,6 +12,9 @@ import {
 import { fillShape, insideEllipse } from './paint';
 import { PALETTE } from './palette';
 
+export const PASTURE_GATE_KEY = 'pasture_gate';
+export const PASTURE_GATE_OPEN_KEY = 'pasture_swung_gate';
+
 const GRAIN = hexToRgba('#e8c46a');
 const GRAIN_DARK = hexToRgba('#b8903e');
 
@@ -32,6 +35,20 @@ function gate(): PixelCanvas {
     setPixel(c, x + (x === 0 ? 1 : 0), 3, light);
   }
   fillRect(c, 12, 8, 2, 2, PALETTE.rock.dark);
+  return c;
+}
+
+/** The same gate swung open (inwards): its posts, and the gate seen edge on. */
+function gateOpen(): PixelCanvas {
+  const c = createPixelCanvas(16, 16);
+  const { outline, base, light } = PALETTE.fence;
+  fillRect(c, 1, 0, 4, 12, outline);
+  fillRect(c, 2, 0, 2, 11, base);
+  fillRect(c, 2, 0, 1, 11, light);
+  for (const x of [0, 14]) {
+    fillRect(c, x, 2, 2, 14, outline);
+    setPixel(c, x + (x === 0 ? 1 : 0), 3, light);
+  }
   return c;
 }
 
@@ -127,6 +144,8 @@ function grain(): PixelCanvas {
 export function paintRunPropSprites(): SpriteSource[] {
   return [
     { key: 'fence_gate', frames: [gate()] },
+    { key: PASTURE_GATE_KEY, frames: [gate()] },
+    { key: PASTURE_GATE_OPEN_KEY, frames: [gateOpen()] },
     { key: 'feed_trough', frames: [feedTrough()] },
     { key: 'water_dish', frames: [waterDish()] },
     { key: 'straw_patch', frames: [strawPatch()] },

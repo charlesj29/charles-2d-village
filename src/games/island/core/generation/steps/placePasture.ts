@@ -186,7 +186,7 @@ export const placePasture: GenerationStep = (context) => {
   PASTURE_ROWS.forEach((row, dy) => {
     [...row].forEach((cell, dx) => {
       if (cell === 'F') addObject(layer, 'fence', spot.x + dx, spot.y + dy);
-      if (cell === 'G') addObject(layer, 'fence_gate', spot.x + dx, spot.y + dy);
+      if (cell === 'G') addObject(layer, 'pasture_gate', spot.x + dx, spot.y + dy);
     });
   });
   for (const piece of PIECES) addObject(layer, piece.kind, spot.x + piece.x, spot.y + piece.y);

@@ -52,6 +52,7 @@ export const OBJECT_KINDS = [
   'straw_patch',
   'field_shelter',
   'pasture_trough',
+  'pasture_gate',
   'hot_spring',
   'stone_lantern',
   'campfire',
@@ -317,9 +318,13 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
     interaction: { sit: true, faces: 'left' },
   },
   // In the chicken run: a gate in the fence, a trough, a dish, straw.
+  pasture_gate: {
+    ...solid('pasture_gate', 'Gate', 'structure', '#d8bc8c'),
+    interaction: says('The pasture gate. Only Old Tom knows the trick with the latch.'),
+  },
   fence_gate: {
     ...solid('fence_gate', 'Gate', 'structure', '#d8bc8c'),
-    interaction: says('A little gate, latched so the animals stay in.'),
+    interaction: says('A little gate, latched so the hens stay in.'),
   },
   feed_trough: decoration('feed_trough', 'Feed trough', 'ground', '#a87038'),
   water_dish: decoration('water_dish', 'Water dish', 'ground', '#8d8f94'),

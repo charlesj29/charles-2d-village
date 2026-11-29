@@ -96,6 +96,17 @@
 
 ## Session log
 
+### 2026-11-29 — Old Tom's chores in the pasture (user request; part 2 of 2)
+
+- Late morning he lets himself in through the pasture gate with an armful of hay (the rack fills, and
+  the cow, the sheep and the llama come to it), milks the cow on a little stool, then brushes the
+  llama; before the evening he looks in from the gate. The gate only opens for him, so you can never
+  be shut in. Times: 0.40 hay, 0.46 milking, 0.51 brushing, 0.56 eggs to the stall, 0.63 the look
+  (milking starts a little earlier than planned, so it lasts long enough to see; this replaces his
+  leaning on the fence to watch the hens). `farm.haySeconds`, `animals.grazerCalledFactor`.
+- **Verified:** typecheck, lint, tests (hay, milking, brushing, the look, the gate, the animals stay
+  in; also run over 60 seeds), build; browser: the open gate, hay, milking, brushing.
+
 ### 2026-11-29 — Old Tom's pasture: a cow, a sheep and a llama (user request; part 1 of 2)
 
 - A fenced field beside the farm (gate, an open shelter with a hay rack, a water trough) with a cow,

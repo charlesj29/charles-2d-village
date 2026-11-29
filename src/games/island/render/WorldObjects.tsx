@@ -6,6 +6,7 @@ import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { lightsKey } from '../assets/paintLights';
 import { FIRE_FRAME_COUNT } from '../assets/paintFurniture';
 import { SLEEPING_CAT_FRAME_COUNT, SLEEPING_CAT_KEY } from '../assets/paintCat';
+import { PASTURE_GATE_KEY } from '../assets/paintRunProps';
 import { FLOWER_FRAME_COUNT } from '../assets/paintObjects';
 import { ISLAND_CONFIG } from '../core/config';
 import type { World } from '../core/world/world';
@@ -196,6 +197,8 @@ export function WorldObjects({
           ))}
       {batches
         .filter(([key]) => !(sceneTime && key === MARKET_STALL_KEY))
+        // (it swings open: drawn by Pasture)
+        .filter(([key]) => key !== PASTURE_GATE_KEY)
         .map(([key, instances]) => (
           <SpriteBatch
             key={`${key}:${String(instances.length)}`}

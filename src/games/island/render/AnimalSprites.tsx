@@ -45,7 +45,7 @@ function viewOf(animal: Animal): AnimalView {
 function grazerFrame(animal: Animal, seconds: number): number {
   const frames = ANIMAL_FRAMES.cow;
   if (animal.pose === 'sleep') return frames.sleep;
-  if (animal.pose === 'huddle') return frames.stand;
+  if (animal.pose === 'huddle' || animal.tended) return frames.stand;
   if (animal.target) return frames.walk[Math.floor(seconds / GRAZER_STEP_SECONDS) % 2] ?? 0;
   if (animal.restedFor > GRAZER_LIE_DOWN_SECONDS) return frames.lie;
   const grazing = (seconds + animal.id * 1.3) % GRAZE_EVERY_SECONDS < GRAZE_SECONDS;

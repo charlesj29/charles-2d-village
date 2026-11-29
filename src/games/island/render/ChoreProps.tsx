@@ -22,6 +22,9 @@ const SWEEP_SECONDS = 0.22;
 const HANDS = { forward: 0, up: 7 } as const;
 /** The bobber rides the ripples, dipping now and then. */
 const BOB_HZ = 0.7;
+/** Brushing the llama: strokes a second, and how far up and down. */
+const BRUSH_HZ = 0.8;
+const BRUSH_STROKE_PX = 2;
 /** Props sit a hair in front of (or behind) the villager holding them. */
 const IN_FRONT = 0.002;
 /** The washing basket is held at the hip, this far above the feet. */
@@ -76,6 +79,10 @@ function ChorePropsOf({ villager, atlas, lighting }: ChorePropsOfProps): JSX.Ele
       basket: atlas.frame(CHORE_KEYS.basket),
       scoop: atlas.frame(CHORE_KEYS.scoop),
       eggs: atlas.frame(CHORE_KEYS.eggs),
+      hay: atlas.frame(CHORE_KEYS.hay),
+      stool: atlas.frame(CHORE_KEYS.stool),
+      pail: atlas.frame(CHORE_KEYS.pail),
+      brush: atlas.frame(CHORE_KEYS.brush),
     }),
     [atlas],
   );
@@ -92,6 +99,10 @@ function ChorePropsOf({ villager, atlas, lighting }: ChorePropsOfProps): JSX.Ele
       basket: createSpriteGeometry(frames.basket),
       scoop: createSpriteGeometry(frames.scoop),
       eggs: createSpriteGeometry(frames.eggs),
+      hay: createSpriteGeometry(frames.hay),
+      stool: createSpriteGeometry(frames.stool),
+      pail: createSpriteGeometry(frames.pail),
+      brush: createSpriteGeometry(frames.brush),
     }),
     [atlas, frames],
   );
@@ -112,6 +123,10 @@ function ChorePropsOf({ villager, atlas, lighting }: ChorePropsOfProps): JSX.Ele
   const basket = useRef<Mesh>(null);
   const scoop = useRef<Mesh>(null);
   const eggs = useRef<Mesh>(null);
+  const hay = useRef<Mesh>(null);
+  const stool = useRef<Mesh>(null);
+  const pail = useRef<Mesh>(null);
+  const brush = useRef<Mesh>(null);
 
   useFrame(({ clock }) => {
     const working = villager.atErrand && !villager.hidden;
@@ -192,6 +207,34 @@ function ChorePropsOf({ villager, atlas, lighting }: ChorePropsOfProps): JSX.Ele
         placeTopLeft(eggs.current, frames.eggs, x + side, y - 8, z + IN_FRONT);
       }
     }
+    if (hay.current) {
+      // An armful of hay, carried to the rack.
+      const carrying = villager.activity === 'hay' && !villager.hidden;
+      hay.current.visible = carrying;
+      if (carrying) {
+        const side = villager.facing === 'left' ? -9 : villager.facing === 'right' ? -1 : -5;
+        const depth = villager.facing === 'up' ? z - IN_FRONT : z + IN_FRONT;
+        placeTopLeft(hay.current, frames.hay, x + side, y - 9, depth);
+      }
+    }
+    if (stool.current && pail.current) {
+      // Milking: on his stool, the pail under the cow.
+      const milking = doing === 'milk' && villager.sitting !== null;
+      stool.current.visible = milking;
+      pail.current.visible = milking;
+      if (milking) {
+        placeTopLeft(stool.current, frames.stool, x - 5, y - 6, z - IN_FRONT);
+        placeTopLeft(pail.current, frames.pail, x - 13, y - 1, z + IN_FRONT);
+      }
+    }
+    if (brush.current) {
+      // Long strokes down the llama's neck.
+      brush.current.visible = doing === 'brush';
+      if (doing === 'brush') {
+        const stroke = Math.round(Math.sin(t * Math.PI * 2 * BRUSH_HZ) * BRUSH_STROKE_PX);
+        placeTopLeft(brush.current, frames.brush, x + 5, y - 9 + stroke, z + IN_FRONT);
+      }
+    }
     if (book.current) {
       const reading = (doing === 'read' || doing === 'owl') && villager.sitting !== null;
       book.current.visible = reading;
@@ -211,6 +254,10 @@ function ChorePropsOf({ villager, atlas, lighting }: ChorePropsOfProps): JSX.Ele
       <mesh ref={basket} geometry={geometries.basket} material={material} visible={false} />
       <mesh ref={scoop} geometry={geometries.scoop} material={material} visible={false} />
       <mesh ref={eggs} geometry={geometries.eggs} material={material} visible={false} />
+      <mesh ref={hay} geometry={geometries.hay} material={material} visible={false} />
+      <mesh ref={stool} geometry={geometries.stool} material={material} visible={false} />
+      <mesh ref={pail} geometry={geometries.pail} material={material} visible={false} />
+      <mesh ref={brush} geometry={geometries.brush} material={material} visible={false} />
     </group>
   );
 }

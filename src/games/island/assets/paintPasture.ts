@@ -14,6 +14,8 @@ import { PALETTE } from './palette';
 
 export const FIELD_SHELTER_KEY = 'field_shelter';
 export const PASTURE_TROUGH_KEY = 'pasture_trough';
+/** Fresh hay heaped over the rack (drawn on the shelter while there is some). */
+export const FRESH_HAY_KEY = 'fresh_hay';
 
 const O = PALETTE.wall.outline;
 
@@ -60,9 +62,27 @@ function pastureTrough(): PixelCanvas {
   return c;
 }
 
+function freshHay(): PixelCanvas {
+  const c = createPixelCanvas(38, 10);
+  const hay = PALETTE.thatch;
+  for (const [cx, rx] of [
+    [8, 8],
+    [19, 9],
+    [30, 8],
+  ] as const) {
+    fillShape(c, (x, y) => insideEllipse(x, y, cx, 8, rx, 7), hay.light, hay.dark);
+  }
+  for (let x = 3; x < 36; x += 3) {
+    setPixel(c, x, 6 + (x % 2), hay.base);
+    setPixel(c, x + 1, 5 + (x % 3), hay.base);
+  }
+  return c;
+}
+
 export function paintPastureSprites(): SpriteSource[] {
   return [
     { key: FIELD_SHELTER_KEY, frames: [fieldShelter()] },
     { key: PASTURE_TROUGH_KEY, frames: [pastureTrough()] },
+    { key: FRESH_HAY_KEY, frames: [freshHay()] },
   ];
 }

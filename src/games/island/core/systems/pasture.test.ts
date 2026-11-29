@@ -99,11 +99,7 @@ describe("the pasture's animals", () => {
 
   it('can be looked at over the fence: Moo, Baa, and a humming llama', () => {
     const state = islandAt(0.4);
-    const gate = state.world.objects.find(
-      (o) =>
-        o.kind === 'fence_gate' &&
-        state.world.objects.some((s) => s.kind === 'field_shelter' && s.y === o.y - 4),
-    );
+    const gate = state.world.objects.find((o) => o.kind === 'pasture_gate');
     if (!gate) throw new Error('no pasture gate');
     for (const animal of grazers(state)) {
       // The animal just inside the gate, the player just outside it, facing in.

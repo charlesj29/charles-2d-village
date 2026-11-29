@@ -9,12 +9,13 @@ import type { Rng } from '@/shared/engine/random';
 import type { IslandConfig } from '../config';
 import type { Direction } from '../entities/player';
 import type { Activity, Errand, Villager, VillagerRole } from '../entities/villager';
-import { OBJECT_REGISTRY, type ObjectKind } from '../world/objects';
+import { OBJECT_REGISTRY } from '../world/objects';
 import { isWalkableTile, TileId } from '../world/tiles';
 import { villageTiles, wanderTiles } from '../world/village';
 import type { World, WorldObject } from '../world/world';
 import { rainyActivity, type RainSettings } from './rainyDay';
-import { sitOn, standUp } from './seat';
+import { sitHere, sitOn, standUp } from './seat';
+import { pastureSpots, type PastureSpots } from './pastureChores';
 import { planErrandRoute, type Crowd } from './wander';
 
 /** The places the village's day happens (null where this island has none). */
@@ -39,6 +40,8 @@ export interface RoutinePlaces {
   readonly campfireSeats: readonly Errand[];
   /** Old Tom's spots round the chicken run (null without one). */
   readonly farm: FarmSpots | null;
+  /** His spots in the pasture (null without one). */
+  readonly pasture: PastureSpots | null;
 }
 
 /** Where Old Tom stands for each chore: outside the fence, reaching over it. */
@@ -78,6 +81,10 @@ const ACTIVITIES: readonly Activity[] = [
   'watch',
   'eggRun',
   'coopClose',
+  'hay',
+  'milk',
+  'brush',
+  'pastureCheck',
   'owl',
   'home',
   'shelter',
@@ -300,16 +307,8 @@ export function routinePlaces(world: World, roam: ReadonlySet<number>): RoutineP
     spring: springObject && springSpot ? { object: springObject, spot: springSpot } : null,
     campfireSeats,
     farm,
+    pasture: pastureSpots(world),
   };
-}
-
-function nearestObject(
-  world: World,
-  kind: ObjectKind,
-  to: { x: number; y: number },
-): WorldObject | undefined {
-  const far = (o: WorldObject): number => Math.hypot(o.x - to.x, o.y - to.y);
-  return world.objects.filter((o) => o.kind === kind).sort((a, b) => far(a) - far(b))[0];
 }
 
 /** Old Tom's spots by the chicken run (each falls back to the gate if it isn't open ground). */
@@ -321,8 +320,7 @@ function farmSpots(
   const find = (kind: string): WorldObject | undefined =>
     world.objects.find((object) => object.kind === kind);
   const coop = find('chicken_coop');
-  // (The pasture has a gate too: the run's is the one nearest the hen house.)
-  const gateObject = coop ? nearestObject(world, 'fence_gate', coop) : undefined;
+  const gateObject = find('fence_gate');
   const trough = find('feed_trough');
   const dish = find('water_dish');
   if (!gateObject || !coop || !trough || !dish) return null;
@@ -428,6 +426,14 @@ export function errandFor(
       return places.farm ? errandAt(places.farm.watch) : null;
     case 'eggRun':
       return places.farm ? errandAt(places.farm.stall) : null;
+    case 'hay':
+      return places.pasture ? errandAt(places.pasture.rack) : null;
+    case 'milk':
+      return places.pasture ? { ...errandAt(places.pasture.milk), stool: true } : null;
+    case 'brush':
+      return places.pasture ? errandAt(places.pasture.brush) : null;
+    case 'pastureCheck':
+      return places.pasture ? errandAt(places.pasture.front) : null;
     case 'soak':
       // Walk up to the pool, then step in (it seats them like a bench).
       return places.spring
@@ -485,6 +491,7 @@ function arrive(villager: Villager, errand: Errand, tileSizePx: number, crowd: C
   villager.facing = errand.facing;
   const others = crowd.player ? [crowd.player, ...crowd.villagers] : crowd.villagers;
   if (errand.bench) sitOn(villager, errand.bench, tileSizePx, others);
+  if (errand.stool) sitHere(villager, errand.facing);
   if (errand.goInside) villager.hidden = true;
 }
 

@@ -153,6 +153,8 @@ export interface IslandConfig {
     readonly sheep: number;
     readonly llamas: number;
     readonly grazerSpeedTilesPerSecond: number;
+    /** How much faster they come when Old Tom wants them (hay, milking, brushing). */
+    readonly grazerCalledFactor: number;
     readonly grazerMinRestSeconds: number;
     readonly grazerMaxRestSeconds: number;
     /** How often a hen (or the rooster) picks the feed trough or the water dish instead of a random spot (0..1). */
@@ -367,6 +369,8 @@ export interface IslandConfig {
     /** Eggs waiting in the nesting box each morning, and how long he takes to collect them. */
     readonly eggsPerMorning: number;
     readonly collectSeconds: number;
+    /** How long the hay Old Tom puts in the rack lasts. */
+    readonly haySeconds: number;
   };
   /** The washing lines: the keeper hangs the washing out and takes it in. */
   readonly laundry: {
@@ -818,6 +822,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     sheep: 1,
     llamas: 1,
     grazerSpeedTilesPerSecond: 0.6,
+    grazerCalledFactor: 1.7,
     grazerMinRestSeconds: 4,
     grazerMaxRestSeconds: 12,
     choreChance: 0.35,
@@ -943,7 +948,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     sparkSeconds: 1.6,
     sparkRisePx: 22,
   },
-  farm: { grainSeconds: 25, eggsPerMorning: 3, collectSeconds: 3 },
+  farm: { grainSeconds: 25, eggsPerMorning: 3, collectSeconds: 3, haySeconds: 30 },
   laundry: { hangOutAt: 0.3, takeInAt: 0.64, pieceSeconds: 1.2 },
   hotSpring: {
     minGapTiles: 6,
@@ -1020,15 +1025,19 @@ export const ISLAND_CONFIG: IslandConfig = {
       [0.55, 'soak'],
       [0.72, 'owl'],
     ],
-    // Old Tom: the hen house at dawn, feeding, water, eggs, watching, eggs to the stall,
+    // Old Tom: the hen house at dawn, feeding, water, eggs, the pasture (hay, milking, brushing), eggs to the
+    // stall, a look at the pasture,
     // the gathering, closing the hen house once the birds are in, home.
     rancher: [
       [0.22, 'coopOpen'],
       [0.25, 'feed'],
       [0.32, 'refill'],
       [0.36, 'eggs'],
-      [0.42, 'watch'],
-      [0.55, 'eggRun'],
+      [0.4, 'hay'],
+      [0.46, 'milk'],
+      [0.51, 'brush'],
+      [0.56, 'eggRun'],
+      [0.63, 'pastureCheck'],
       [0.68, 'gather'],
       [0.85, 'coopClose'],
       [0.88, 'home'],

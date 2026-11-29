@@ -286,6 +286,12 @@ flowchart LR
   `den` is null, so they sleep in view. `assets/paintGrazers.ts` draws them (one canvas size per
   animal for all views). Looking at one is an `animal` interact target (`interaction.animalReachPx`,
   `ANIMAL_LINES`).
+- **Pasture chores:** `core/systems/pastureChores.ts`: `pastureSpots` (worked out from the shelter),
+  `PastureState` (`GameState.pasture`: hay left, gate open), `callFor` (the cow to milking, the llama to
+  brushing, all to the hay, and anyone in the way makes way) → `updateAnimal`'s `called`. The
+  `pasture_gate` is solid for everyone; Old Tom alone walks `GameState.ranchersIsland` (the same world
+  with the gate open) and has the gate in his `roam`. `render/Pasture` draws the gate and the fresh hay;
+  `ChoreProps` the armful of hay, stool, pail and brush (`Errand.stool`: `seat.sitHere`).
 - **Beach campfire:** `generation/steps/placeCampfire.ts` (after the hot spring: a 4×4 patch
   with `log_bench`, two `log_stool_*` seats facing the fire and the 2×2 `campfire`, by the sea and
   touching the beach, nearest the village; the patch turns to sand, with a sandy strip to the beach

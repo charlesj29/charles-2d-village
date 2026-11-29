@@ -41,13 +41,13 @@ describe("Old Tom's pasture", () => {
       PASTURE_ROWS.forEach((row, dy) => {
         [...row].forEach((cell, dx) => {
           if (cell === 'F') expect(at('fence', left + dx, top + dy)).toBe(true);
-          if (cell === 'G') expect(at('fence_gate', left + dx, top + dy)).toBe(true);
+          if (cell === 'G') expect(at('pasture_gate', left + dx, top + dy)).toBe(true);
         });
       });
       expect(at('pasture_trough', left + 5, top + 1)).toBe(true);
       // The gate can be walked up to from the cottage door.
       const gate = world.objects.find(
-        (o) => o.kind === 'fence_gate' && o.y === top + PASTURE.height - 1 && o.x >= left,
+        (o) => o.kind === 'pasture_gate' && o.y === top + PASTURE.height - 1 && o.x >= left,
       );
       if (!gate) throw new Error('no gate');
       const cabin = world.objects.find((o) => o.kind === 'cabin');
@@ -74,7 +74,7 @@ describe("Old Tom's pasture", () => {
       o.y >= top - 1 - 1 &&
       o.x <= left + PASTURE.width &&
       o.y <= top + PASTURE.height;
-    const pastureKinds = new Set(['fence', 'fence_gate', 'field_shelter', 'pasture_trough']);
+    const pastureKinds = new Set(['fence', 'pasture_gate', 'field_shelter', 'pasture_trough']);
     const beforeKeys = new Set(where(before.objects));
     const afterKeys = new Set(where(after.objects));
     const added = after.objects.filter((o) => !beforeKeys.has(where([o])[0] ?? ''));

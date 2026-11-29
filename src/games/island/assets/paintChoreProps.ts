@@ -21,6 +21,10 @@ export const CHORE_KEYS = {
   basket: 'chore_basket',
   scoop: 'chore_scoop',
   eggs: 'chore_eggs',
+  hay: 'chore_hay',
+  stool: 'chore_stool',
+  pail: 'chore_pail',
+  brush: 'chore_brush',
 } as const;
 export const BROOM_FRAME_COUNT = 4;
 /** The broom sprite (side view, facing right): the hands hold the top-left corner. */
@@ -112,6 +116,18 @@ const SCOOP = ['....gggo', 'hhoggggo', '..ommmmo', '...oooo.'];
 /** A small wicker basket with eggs in it. */
 const EGGS = ['.eeee.', 'osdsdo', 'odsdso', '.oooo.'];
 // prettier-ignore
+/** An armful of hay. */
+const HAY = ['..s.ss.s..', '.ssdssdss.', 'sdssssdsss', 'ossdssssdo', '.oossssoo.', '...oooo...'];
+// prettier-ignore
+/** A three-legged milking stool. */
+const STOOL = ['oooooooooo', 'ohhhhhhhho', '.oooooooo.', '.oh.oo.ho.', '.oo.oo.oo.'];
+// prettier-ignore
+/** A tin pail of milk. */
+const PAIL = ['.ooooo.', 'obbbbbo', 'ommmmmo', 'ommmmmo', '.ommmo.', '..ooo..'];
+// prettier-ignore
+/** A wooden grooming brush, bristles to the right. */
+const BRUSH = ['.ooo.', 'ohhds', 'ohhds', 'ohhds', '.ooo.'];
+// prettier-ignore
 const BOOK = ['.bbbb.', 'cbbbbc', 'cbbbbc', 'cccccc'];
 
 export function paintChorePropSprites(): SpriteSource[] {
@@ -126,5 +142,9 @@ export function paintChorePropSprites(): SpriteSource[] {
     { key: CHORE_KEYS.basket, frames: [fromRows(BASKET)] },
     { key: CHORE_KEYS.scoop, frames: [fromRows(SCOOP)] },
     { key: CHORE_KEYS.eggs, frames: [fromRows(EGGS)] },
+    { key: CHORE_KEYS.hay, frames: [fromRows(HAY)] },
+    { key: CHORE_KEYS.stool, frames: [fromRows(STOOL)] },
+    { key: CHORE_KEYS.pail, frames: [fromRows(PAIL)] },
+    { key: CHORE_KEYS.brush, frames: [fromRows(BRUSH)] },
   ];
 }

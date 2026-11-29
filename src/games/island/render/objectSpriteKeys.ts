@@ -29,7 +29,7 @@ export function objectSpriteKey(
     // A gate counts as fence, so the rails run up to it.
     const isFence = (dx: number, dy: number): boolean => {
       const kind = kindAt(world, object.x + dx, object.y + dy);
-      return kind === 'fence' || kind === 'fence_gate';
+      return kind === 'fence' || kind === 'fence_gate' || kind === 'pasture_gate';
     };
     return fenceSpriteKey(isFence(0, -1), isFence(1, 0), isFence(0, 1), isFence(-1, 0));
   }

@@ -17,6 +17,7 @@ import { getDoorFrontTile, type World } from '../world/world';
 import { OBJECT_REGISTRY } from '../world/objects';
 import { isWalkableTile } from '../world/tiles';
 import { SMALL_BODY, type Spot } from './bodies';
+import type { Call } from './pastureChores';
 
 export type AnimalKind = 'chicken' | 'rooster' | 'chick' | 'cat' | 'cow' | 'sheep' | 'llama';
 
@@ -59,6 +60,8 @@ export interface Animal {
   fleeing: boolean;
   /** Pottering about, huddled against the rain, or asleep. */
   pose: 'idle' | 'huddle' | 'sleep';
+  /** Being milked or brushed: it stands still, head up. */
+  tended: boolean;
   /** Its sheltered spot (map pixels): where it waits out the rain (and the cat sleeps). */
   readonly shelter: { readonly x: number; readonly y: number };
   /** Every sheltered spot it may huddle on in the rain (a chicken takes any free one by the hen house). */
@@ -301,6 +304,7 @@ export function createAnimals(
       restedFor: 0,
       fleeing: false,
       pose: 'idle',
+      tended: false,
       shelter: centre(world, shelterTile, tileSizePx),
       shelters: new Set(
         grazer
@@ -419,6 +423,44 @@ function wayHome(
   return findPath(world, from, to, cost)?.slice(1) ?? [];
 }
 
+/**
+ * Called by Old Tom: a way round the others to the spot, then standing there, turned the right
+ * way. True if it stands still this step (arrived, or no way there just now).
+ */
+function comeWhenCalled(
+  animal: Animal,
+  called: Call,
+  world: World,
+  occupied: ReadonlySet<number>,
+  tileSizePx: number,
+): boolean {
+  animal.restedFor = 0;
+  animal.choreFacing = null;
+  const here = indexOf(world, animal.x, animal.y, tileSizePx);
+  // Any free place along the rack will do (so two never wait to swap places).
+  const place =
+    called.spot ??
+    (animal.shelters.has(here)
+      ? centre(world, here, tileSizePx)
+      : shelterGoal(animal, world, here, occupied, tileSizePx));
+  const spot = indexOf(world, place.x, place.y, tileSizePx);
+  if (here === spot) {
+    if (Math.hypot(place.x - animal.x, place.y - animal.y) <= ARRIVE_PX) {
+      animal.target = null;
+      animal.facing = called.facing;
+      animal.tended = called.spot !== null;
+      return true;
+    }
+    animal.target = { x: place.x, y: place.y };
+    return false;
+  }
+  // Planned afresh at each tile, round whoever stands there now.
+  const path = wayHome(world, here, spot, occupied);
+  const next = path[0];
+  animal.target = next === undefined ? null : centre(world, next, tileSizePx);
+  return next === undefined;
+}
+
 /** Of a few open tiles round about, the one furthest from whoever came too close. */
 function fleeTarget(
   animal: Animal,
@@ -472,6 +514,8 @@ export function updateAnimal(
   shut = false,
   /** Grain by the trough: the hens and the rooster keep going to it. */
   feeding = false,
+  /** Where Old Tom wants it now (hay, milking, brushing): it goes there and stays. */
+  called: Call | null = null,
 ): void {
   animal.previousX = animal.x;
   animal.previousY = animal.y;
@@ -543,6 +587,15 @@ export function updateAnimal(
   } else if (rest === 'free') {
     animal.pose = 'idle';
   }
+  const answering = called !== null && rest === 'free';
+  animal.tended = false;
+  if (called && answering) {
+    if (comeWhenCalled(animal, called, world, occupied, tileSizePx)) return;
+  } else if (isGrazer(animal.kind) && rest === 'free') {
+    // (any way it was following is out of date)
+    animal.route = [];
+    animal.routeGoal = -1;
+  }
   // A chick out and about trots after its mother (and pecks about when it's close).
   if (leader && rest === 'free' && !animal.fleeing) {
     const wanted = { x: leader.x + animal.followOffset.x, y: leader.y + animal.followOffset.y };
@@ -595,7 +648,8 @@ export function updateAnimal(
     animal.choreFacing = null;
     return;
   }
-  const step = Math.min(distance, speedOf(animal, settings) * tileSizePx * stepSeconds);
+  const pace = answering ? settings.grazerCalledFactor : 1;
+  const step = Math.min(distance, speedOf(animal, settings) * pace * tileSizePx * stepSeconds);
   const nextX = animal.x + (dx / distance) * step;
   const nextY = animal.y + (dy / distance) * step;
   const here = indexOf(world, animal.x, animal.y, tileSizePx);
@@ -612,6 +666,8 @@ export function updateAnimal(
     );
   });
   if ((tile !== here && occupied.has(tile)) || crowding) {
+    // (Called by Old Tom: it waits its turn.)
+    if (answering) return;
     if (rest === 'free' || animal.fleeing) {
       animal.target = null;
       animal.fleeing = false;

@@ -75,6 +75,11 @@ function settle(body: Player, x: number, y: number, soaking: boolean, facing: Di
   body.moving = false;
 }
 
+/** Sits down right where they stand, on a stool of their own. */
+export function sitHere(body: Player, facing: Direction): void {
+  settle(body, body.x, body.y, false, facing);
+}
+
 /** Stands up from a bench, back where they were before sitting down. */
 export function standUp(body: Player): void {
   if (!body.sitting) return;

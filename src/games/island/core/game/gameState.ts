@@ -2,7 +2,7 @@
 // calls `advanceGame` once per frame and reads positions; React never holds
 // any of this in state.
 import { advanceClock, createFixedStepClock, type FixedStepClock } from '@/shared/engine/fixedStep';
-import type { TilePoint } from '@/shared/engine/grid';
+import { toIndex, type TilePoint } from '@/shared/engine/grid';
 import {
   clearPresses,
   consumePress,
@@ -70,6 +70,12 @@ import {
   ANIMAL_LINES,
 } from '../content/guidance';
 import { createFarm, updateFarm, type FarmState } from '../systems/farm';
+import {
+  callFor,
+  updatePasture,
+  worldThroughGate,
+  type PastureState,
+} from '../systems/pastureChores';
 import { campfireEvening } from '../systems/campfire';
 import { roosterCrowing } from '../systems/rooster';
 import {
@@ -131,6 +137,10 @@ export interface GameState {
   readonly laundry: LaundryLine[];
   /** Old Tom's chicken run: the hen house door, grain by the trough, the eggs. */
   readonly farm: FarmState;
+  /** Old Tom's pasture: the hay in the rack, and its gate. */
+  readonly pasture: PastureState;
+  /** The island as Old Tom walks it (he alone can pass the pasture gate). */
+  readonly ranchersIsland: World;
   /** Fraction of a day (0 = midnight, 0.5 = noon); keeps running in every day/night mode. */
   timeOfDay: number;
   /** Days gone by since arriving (counts up at midnight): some evenings are campfire evenings. */
@@ -205,8 +215,11 @@ function createVillagers(world: World, roam: ReadonlySet<number>, tileSizePx: nu
   const farmhouse = world.objects.find((object) => object.kind === 'farmhouse');
   if (farmhouse) {
     const door = getDoorFrontTile(farmhouse);
+    // He alone can go through the pasture gate.
+    const gate = world.objects.find((object) => object.kind === 'pasture_gate');
+    const ranch = gate ? new Set([...roam, toIndex(world, gate.x, gate.y)]) : roam;
     villagers.push(
-      createVillager(villagers.length, RANCHER_LOOK, door, home, tileSizePx, 'rancher', roam),
+      createVillager(villagers.length, RANCHER_LOOK, door, home, tileSizePx, 'rancher', ranch),
     );
   }
   return villagers;
@@ -233,6 +246,7 @@ export function createGameState(world: World, config: IslandConfig): GameState {
   const landmarks = findLandmarks(world);
   const roam = roamTiles(world);
   const home = wanderTiles(world);
+  const places = routinePlaces(world, roam);
   const meadow = rabbitMeadow(world, config.rabbits);
   const water = duckWater(world);
   const birdRng = createRng(world.generationSeed ^ BIRD_SEED_SALT);
@@ -268,8 +282,10 @@ export function createGameState(world: World, config: IslandConfig): GameState {
     timeOfDay: config.dayNight.startTime,
     day: 0,
     heldTime: null,
-    routinePlaces: routinePlaces(world, roam),
+    routinePlaces: places,
     farm: createFarm(config.farm),
+    pasture: { haySeconds: 0, gateOpen: false },
+    ranchersIsland: worldThroughGate(world, places.pasture),
     // A visit in the day starts with the washing out (nothing has rained yet).
     laundry: laundryLines(
       world,
@@ -498,6 +514,7 @@ function stepAnimals(state: GameState, stepSeconds: number, config: IslandConfig
   const island = state.maps.get(ISLAND_MAP) ?? state.world;
   const tileSizePx = config.map.tileSizePx;
   const rest = wildlifeRest(state, config);
+  const tom = state.villagers.find((v) => v.role === 'rancher') ?? null;
   // The player, the kid and the puppy send the chickens scurrying.
   const scarers = [...(onIsland(state) ? [state.player] : []), ...playmateSpots(state)];
   const people = [...scarers, ...villagersAbout(state), ...state.rabbits];
@@ -525,6 +542,9 @@ function stepAnimals(state: GameState, stepSeconds: number, config: IslandConfig
       animal.kind === 'chick' && rest !== 'sleep' && duringTimes(villageTime(state), chickBedtime)
         ? 'sleep'
         : rest;
+    const called = isGrazer(animal.kind)
+      ? callFor(animal, state.pasture, tom, state.routinePlaces.pasture, tileSizePx)
+      : null;
     updateAnimal(
       animal,
       island,
@@ -539,12 +559,15 @@ function stepAnimals(state: GameState, stepSeconds: number, config: IslandConfig
       // listed first goes first, so two never stall; anyone already settled is gone round.
       [
         ...people,
-        ...(rest === 'free' ? mates : mates.filter((a) => a.id < animal.id || a.target === null)),
+        ...(rest === 'free' && !called
+          ? mates
+          : mates.filter((a) => a.id < animal.id || a.target === null)),
       ],
       mother,
       animal.kind === 'rooster' && roosterCrowing(villageTime(state), config.animals),
       isPoultry(animal.kind) && !state.farm.open,
       isPoultry(animal.kind) && state.farm.grainSeconds > 0,
+      called,
     );
   }
 }
@@ -620,11 +643,12 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
   };
   const laundry = laundryErrand(state, config, time);
   for (const villager of state.villagers) {
+    const ground = villager.role === 'rancher' ? state.ranchersIsland : island;
     updateRoutine(
       villager,
       time,
       state.routinePlaces,
-      island,
+      ground,
       crowd,
       state.wanderRng,
       config.villagerDay,
@@ -635,7 +659,7 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     );
     updateVillager(
       villager,
-      island,
+      ground,
       crowd,
       state.wanderRng,
       stepSeconds,
@@ -649,6 +673,14 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
   const tom = state.villagers.find((v) => v.role === 'rancher') ?? null;
   const birdsIn = state.animals.every((a) => !isPoultry(a.kind) || a.hidden);
   updateFarm(state.farm, tom, birdsIn, stepSeconds, config.farm);
+  updatePasture(
+    state.pasture,
+    tom,
+    state.routinePlaces.pasture,
+    stepSeconds,
+    config.farm,
+    tileSizePx,
+  );
   // Chats, waves and hums (after moving, so who stands where is up to date).
   updateSocial(
     state.villagers,

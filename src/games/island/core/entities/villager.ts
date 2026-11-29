@@ -31,6 +31,11 @@ export type Activity =
   | 'watch'
   | 'eggRun'
   | 'coopClose'
+  /** And in the pasture: hay in the rack, milking, brushing, a look in the evening. */
+  | 'hay'
+  | 'milk'
+  | 'brush'
+  | 'pastureCheck'
   | 'owl'
   | 'home'
   /** Out of the rain under the market stall's awning. */
@@ -44,6 +49,8 @@ export interface Errand {
   readonly bench: WorldObject | null;
   /** Go indoors on arrival (home for the night). */
   readonly goInside: boolean;
+  /** Sit down where they stand, on a little stool they brought (milking). */
+  readonly stool?: boolean;
 }
 
 /**

@@ -1018,3 +1018,12 @@ _Superseded by D79._
   (one mover, one crowd rule) as a slower kind that never flees and sleeps outdoors. They can be
   looked at over the fence, so they are their own kind of interact target, checked before objects.
 - **Consequences:** default island re-baked; the quiet places (placed later) may move on other seeds.
+
+## D83 — Only Old Tom can pass the pasture gate
+
+- **Context:** he has to be inside to milk and brush, but an openable gate could shut the player in or
+  let the animals out.
+- **Decision:** the gate stays solid in the world; he alone moves and plans on a copy of the world with
+  that tile open, and the gate is drawn open while he goes through. The world itself never changes.
+- **Consequences:** nothing needs to check who is inside. Animals answer his calls (one at a time, the
+  first listed first) and make way for the spots he needs.
