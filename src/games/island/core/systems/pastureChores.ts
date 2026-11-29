@@ -82,10 +82,47 @@ export function worldThroughGate(world: World, spots: PastureSpots | null): Worl
 }
 
 /** Which animal Tom is seeing to: only once it stands in its place beside him. */
-function tendedBy(tom: Villager, animals: readonly Animal[]): PastureState['tending'] {
+function tendedBy(
+  tom: Villager,
+  animals: readonly Animal[],
+  tileSizePx: number,
+): PastureState['tending'] {
   if (!tom.atErrand) return null;
-  const kind = tom.activity === 'milk' ? 'cow' : tom.activity === 'brush' ? 'llama' : null;
-  return kind && animals.some((a) => a.kind === kind && a.tended) ? kind : null;
+  const kind = choreAnimal(tom);
+  const animal = animals.find((a) => a.kind === kind);
+  if (!kind || !animal) return null;
+  // Come to its place beside him; or, in the rain, under the roof right in front of him.
+  const at = (n: number): number => Math.floor(n / tileSizePx);
+  const infront =
+    animal.pose === 'huddle' && at(animal.x) === at(tom.x) && at(animal.y) === at(tom.y) - 1;
+  return animal.tended || infront ? kind : null;
+}
+
+/** The animal his chore is about. */
+function choreAnimal(tom: Villager): 'cow' | 'llama' | null {
+  return tom.activity === 'milk' ? 'cow' : tom.activity === 'brush' ? 'llama' : null;
+}
+
+/**
+ * Milking and brushing go where the animal is: at its usual place, or (in the rain) at the shelter,
+ * in front of where it stands under the roof; until it has settled there he waits beside it.
+ */
+function choreErrand(
+  tom: Villager,
+  spots: PastureSpots,
+  animals: readonly Animal[],
+  raining: boolean,
+  tileSizePx: number,
+): StandSpot | null {
+  const kind = choreAnimal(tom);
+  if (!kind) return null;
+  if (!raining) return kind === 'cow' ? spots.milk : spots.brush;
+  const animal = animals.find((a) => a.kind === kind);
+  if (animal?.pose !== 'huddle') return spots.rainWait;
+  return {
+    tile: { x: Math.floor(animal.x / tileSizePx), y: Math.floor(animal.y / tileSizePx) + 1 },
+    facing: 'up',
+  };
 }
 
 /**
@@ -97,6 +134,8 @@ export function updatePasture(
   tom: Villager | null,
   spots: PastureSpots | null,
   animals: readonly Animal[],
+  /** Raining, as the villagers take it. */
+  raining: boolean,
   stepSeconds: number,
   settings: IslandConfig['farm'],
   tileSizePx: number,
@@ -107,8 +146,17 @@ export function updatePasture(
     pasture.tending = null;
     return;
   }
-  pasture.tending = tendedBy(tom, animals);
-  if (pasture.tending === 'cow' && !tom.sitting) sitHere(tom, spots.milk.facing);
+  const errand = tom.talking ? null : choreErrand(tom, spots, animals, raining, tileSizePx);
+  if (errand && (tom.errand?.goal.x !== errand.tile.x || tom.errand.goal.y !== errand.tile.y)) {
+    standUp(tom);
+    tom.errand = { goal: errand.tile, facing: errand.facing, bench: null, goInside: false };
+    tom.atErrand = false;
+    tom.route = [];
+  }
+  pasture.tending = tendedBy(tom, animals, tileSizePx);
+  if (pasture.tending === 'cow' && !tom.sitting) {
+    sitHere(tom, tom.errand?.facing ?? spots.milk.facing);
+  }
   if (tom.activity === 'milk' && pasture.tending !== 'cow') standUp(tom);
   if (tom.activity === 'hay' && tom.atErrand) pasture.haySeconds = settings.haySeconds;
   const isGate = (t: TilePoint): boolean => t.x === spots.gate.x && t.y === spots.gate.y;

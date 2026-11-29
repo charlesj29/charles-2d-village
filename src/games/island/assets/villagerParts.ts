@@ -388,11 +388,33 @@ export const VILLAGER_CHARACTERS: readonly VillagerCharacter[] = [
 ];
 
 /**
- * Rainy-day outfits, by look: the girl (the night owl) in a yellow raincoat with the hood up
+ * Rainy-day outfits, by look: the keeper in a slate-blue raincoat (straw hat on); the girl (the night owl) in a yellow raincoat with the hood up
  * (her hair becomes the hood, so it frames her face the same way), no apron, and red boots; Old
  * Tom in a dark green oilskin and black boots (cap on).
  */
 export const VILLAGER_RAINCOATS: ReadonlyMap<number, VillagerCharacter> = new Map([
+  [
+    0,
+    {
+      name: 'farmer in a raincoat',
+      maps: buildCharacterMaps(character(FARMER_HEADS, false)),
+      palette: {
+        ...BASE,
+        h: '#c8c8cc',
+        H: '#9a9aa4',
+        s: '#f0c09a',
+        S: '#cc9070',
+        J: '#5c82a8',
+        j: '#3e5c7e',
+        b: '#5c82a8',
+        B: '#3e5c7e',
+        y: '#f0d890',
+        p: '#5c82a8',
+        P: '#3e5c7e',
+        k: '#2c2c34',
+      },
+    },
+  ],
   [
     1,
     {

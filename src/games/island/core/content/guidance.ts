@@ -24,9 +24,24 @@ export const ACTIVITY_GREETINGS: Readonly<Record<string, string>> = {
   hay: 'Hay time, you three. No pushing.',
   milk: 'Easy, girl. Nearly done.',
   brush: 'Hold still, you. You will thank me later.',
-  rainWait: 'We will finish up when the rain stops. Nobody likes a wet brush.',
   pastureCheck: 'One cow, one sheep, one llama. All present.',
   coopClose: 'All in? One, two, three... good night, hens.',
+};
+
+/** Out in the rain: what they say about it (the rest as usual). */
+export const RAIN_GREETINGS: Readonly<Record<string, string>> = {
+  water: 'Fetching water in the rain. Yes, I see the funny side.',
+  sweep: 'Sweeping is easier when the rain helps.',
+  wander: 'A little rain never hurt anyone. Lovely smell, too.',
+  bake: 'Come in under the awning! The bread is warm and dry.',
+  shelter: 'Dry enough under here. Stay as long as you like.',
+  fish: 'They bite better in the rain. Shh.',
+  owl: 'Nobody about but us and the rain. I like it.',
+  feed: 'Hens do not like the rain. They like breakfast more.',
+  hay: 'Dry hay on a wet day. They know how good they have it.',
+  milk: 'Nice and dry under the roof, all of them. Not me.',
+  brush: 'A wet day is a good day for a brush.',
+  eggRun: 'Eggs do not mind the rain. Off to the stall!',
 };
 
 /** By the part of the day: for wandering villagers, and the night owl after dark. */

@@ -76,6 +76,7 @@ import {
   worldThroughGate,
   type PastureState,
 } from '../systems/pastureChores';
+import { senseRain, type RainSense } from '../systems/rainyDay';
 import { updateSky, type SkyState } from '../systems/sky';
 import { campfireEvening } from '../systems/campfire';
 import { roosterCrowing } from '../systems/rooster';
@@ -180,6 +181,8 @@ export interface GameState {
   readonly playRng: Rng;
   /** Clear spells and rain showers, with their own rng. */
   readonly weather: Weather;
+  /** The weather as the villagers take it (they change what they do a little after it turns). */
+  readonly rainSense: RainSense;
   readonly weatherRng: Rng;
   /** Seconds with no input; after a while the ambient tour starts (and runs until input). */
   idleSeconds: number;
@@ -327,6 +330,7 @@ export function createGameState(
     puddles: [...villagePuddles(world, home, config.afterRain), ...(playmates?.puddles ?? [])],
     playRng: createRng(world.generationSeed ^ PLAY_SEED_SALT),
     weather,
+    rainSense: { raining: weather.raining, otherwise: 0 },
     weatherRng,
     idleSeconds: 0,
     tour: null,
@@ -674,8 +678,14 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
   };
   const island = state.maps.get(ISLAND_MAP) ?? state.world;
   const time = villageTime(state);
+  senseRain(
+    state.rainSense,
+    state.weather.intensity >= config.rainyDay.shelterAt,
+    stepSeconds,
+    config.rainyDay.reactSeconds,
+  );
   const rain = {
-    raining: state.weather.intensity >= config.rainyDay.shelterAt,
+    raining: state.rainSense.raining,
     hurryFactor: config.rainyDay.hurryFactor,
   };
   const laundry = laundryErrand(state, config, time);
@@ -691,7 +701,8 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
       config.villagerDay,
       tileSizePx,
       rain,
-      campfireEvening(state.day, config.campfire),
+      // (Nobody sits round the fire in the rain.)
+      campfireEvening(state.day, config.campfire) && !rain.raining,
       villager.role === 'keeper' ? laundry : null,
     );
     updateVillager(
@@ -715,6 +726,7 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     tom,
     state.routinePlaces.pasture,
     state.animals,
+    rain.raining,
     stepSeconds,
     config.farm,
     tileSizePx,
@@ -742,7 +754,11 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
         villager.timesTalked,
         { x: Math.floor(villager.x / tile), y: Math.floor(villager.y / tile) },
         state.landmarks.studio,
-        villagerGreeting(villager.activity, dayPhase(villageTime(state))),
+        villagerGreeting(
+          villager.activity,
+          dayPhase(villageTime(state)),
+          state.weather.intensity >= config.rainyDay.shelterAt,
+        ),
       ),
     signPages: (sign) => signpostPages({ x: sign.x, y: sign.y }, state.landmarks),
     livePages: (object) => {

@@ -124,7 +124,12 @@ export function planErrandRoute(
   goal?: TilePoint,
 ): TilePoint[] {
   const target = goal ?? villager.errand?.goal;
-  return target ? planRoute(villager, world, crowd, rng, tileSizePx, target) : [];
+  if (!target) return [];
+  const route = planRoute(villager, world, crowd, rng, tileSizePx, target);
+  if (route.length > 0 || !crowd.others?.length) return route;
+  // An animal across the only way in: set off all the same (it moves on, or they squeeze past).
+  const people = { player: crowd.player, villagers: crowd.villagers };
+  return planRoute(villager, world, people, rng, tileSizePx, target);
 }
 
 /** A short pause before trying again when the way is blocked by another villager. */
@@ -232,6 +237,14 @@ export function updateVillager(
     return;
   }
 
+  // Closer to the line (or the waypoint) than one step: onto it exactly, never back and forth past it.
+  const stepPx = settings.walkSpeedTilesPerSecond * villager.speedFactor * tileSizePx * stepSeconds;
+  if (Math.abs(target.x - villager.x) <= stepPx) villager.x = target.x;
+  if (villager.x === target.x && Math.abs(target.y - villager.y) <= stepPx) {
+    villager.y = target.y;
+    villager.moving = true;
+    return;
+  }
   const step = stepTowards(villager, target);
   villager.facing = step.facing;
   const speed = {

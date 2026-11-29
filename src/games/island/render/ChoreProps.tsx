@@ -225,7 +225,9 @@ function ChorePropsOf({ villager, pasture, atlas, lighting }: ChorePropsOfProps)
       pail.current.visible = milking;
       if (milking) {
         placeTopLeft(stool.current, frames.stool, x - 5, y - 6, z - IN_FRONT);
-        placeTopLeft(pail.current, frames.pail, x - 13, y - 1, z + IN_FRONT);
+        // (Seen from behind, at the shelter: the pail beside him.)
+        const up = villager.facing === 'up';
+        placeTopLeft(pail.current, frames.pail, x + (up ? 5 : -13), y - (up ? 5 : 1), z + IN_FRONT);
       }
     }
     if (brush.current) {
@@ -234,7 +236,16 @@ function ChorePropsOf({ villager, pasture, atlas, lighting }: ChorePropsOfProps)
       brush.current.visible = brushing;
       if (brushing) {
         const stroke = Math.round(Math.sin(t * Math.PI * 2 * BRUSH_HZ) * BRUSH_STROKE_PX);
-        placeTopLeft(brush.current, frames.brush, x + 2, y - 8 + stroke, z + IN_FRONT);
+        // (Seen from behind, at the shelter: held upright, reaching up past his shoulder.)
+        const up = villager.facing === 'up';
+        brush.current.rotation.z = up ? Math.PI / 2 : 0;
+        placeTopLeft(
+          brush.current,
+          frames.brush,
+          x + (up ? 1 : 2),
+          y - (up ? 15 : 8) + stroke,
+          z + IN_FRONT,
+        );
       }
     }
     if (book.current) {

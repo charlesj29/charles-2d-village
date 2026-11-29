@@ -1,8 +1,10 @@
-// What villagers do when it rains: the keeper hurries home, the baker shelters
-// under the market stall's awning (or goes home if there's no stall), and the
-// night owl carries on as planned in a raincoat, and so does Old Tom with his animals (in his
-// oilskin). Bedtime stays bedtime.
-// Pure: the routine asks this instead of the schedule while it rains.
+// What villagers do when it rains: their work, as the clock says, in a raincoat or
+// under a roof. The keeper fetches water, sweeps and walks about in a raincoat;
+// the baker keeps to the stall, under its awning; the night owl carries on in a
+// raincoat, but reads at home; Old Tom sees to his animals in his oilskin (milking
+// and brushing at their shelter). Only the evening gathering is called off (home,
+// until it stops). Bedtime stays bedtime. Pure: the routine asks this instead of
+// the schedule while it rains.
 import type { Activity, Villager, VillagerRole } from '../entities/villager';
 
 export interface RainSettings {
@@ -16,20 +18,42 @@ export function rainyActivity(
   scheduled: Activity,
   hasStall: boolean,
 ): Activity {
-  if (scheduled === 'home') return 'home';
+  if (scheduled === 'home' || scheduled === 'gather') return 'home';
   switch (role) {
-    case 'keeper':
-      return 'home';
     case 'baker':
+      // Selling, or minding the stall: dry under the awning either way.
+      if (scheduled === 'bake') return scheduled;
       return hasStall ? 'shelter' : 'home';
     case 'owl':
-      return scheduled;
+      return scheduled === 'read' ? 'home' : scheduled;
+    case 'keeper':
     case 'rancher':
-      // The animals still need him; only the evening gathering is called off. Milking and
-      // brushing wait for the rain to stop (the animals are in their shelter: so is he, nearly).
-      if (scheduled === 'milk' || scheduled === 'brush') return 'rainWait';
-      return scheduled === 'gather' ? 'home' : scheduled;
+      return scheduled;
   }
+}
+
+/** How the villagers take the weather: they only change what they do once it has lasted a little. */
+export interface RainSense {
+  /** Raining, as far as they are concerned. */
+  raining: boolean;
+  /** Seconds the weather has been otherwise. */
+  otherwise: number;
+}
+
+export function senseRain(
+  sense: RainSense,
+  rainingNow: boolean,
+  stepSeconds: number,
+  reactSeconds: number,
+): void {
+  if (rainingNow === sense.raining) {
+    sense.otherwise = 0;
+    return;
+  }
+  sense.otherwise += stepSeconds;
+  if (sense.otherwise < reactSeconds) return;
+  sense.raining = rainingNow;
+  sense.otherwise = 0;
 }
 
 /** Out in the rain without shelter: they put on a raincoat. */
@@ -39,6 +63,8 @@ export function wearsRaincoat(villager: Villager, raining: boolean): boolean {
     !villager.hidden &&
     villager.activity !== 'shelter' &&
     villager.activity !== 'home' &&
+    // At the stall they stand under its awning.
+    !(villager.activity === 'bake' && villager.atErrand) &&
     // In the hot spring, rain is just part of the soak.
     villager.activity !== 'soak'
   );

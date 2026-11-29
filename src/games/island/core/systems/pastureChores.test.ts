@@ -99,28 +99,42 @@ describe("Old Tom's chores in the pasture", () => {
   });
 
   it.each(SEEDS)(
-    'stops milking in the rain, waits by the shelter, and goes back (seed %i)',
+    'milks and brushes at the shelter in the rain, then goes back (seed %i)',
     (seed) => {
       const state = farmAt(seed, 0.47);
       wait(state, 150);
       expect(state.pasture.tending).toBe('cow');
       Object.assign(state.weather, { raining: true, intensity: 1, timeLeft: 1e9 });
-      wait(state, 1);
-      // (At once: no stool, no pail, nobody sitting beside an empty place.)
-      expect(state.pasture.tending).toBeNull();
-      expect(tomOf(state).sitting).toBeNull();
-      wait(state, 60);
-      expect(tomOf(state).activity).toBe('rainWait');
-      expect(tileOf(tomOf(state))).toEqual(spotsOf(state).rainWait.tile);
+      // It leaves for the shelter: no stool, no pail, nobody sitting beside an empty place.
+      for (let i = 0; i < 60; i++) {
+        wait(state, 1);
+        const cow = animal(state, 'cow');
+        if (state.pasture.tending === null) expect(tomOf(state).sitting).toBeNull();
+        else
+          expect(Math.hypot(cow.x - tomOf(state).x, cow.y - tomOf(state).y)).toBeLessThan(2 * TILE);
+      }
       const cover = new Set(pastureField(state.world, TILE)?.shelters ?? []);
       for (const a of grazers(state)) {
         const tile = tileOf(a);
         expect(cover.has(toIndex(state.world, tile.x, tile.y)), a.kind).toBe(true);
       }
-      Object.assign(state.weather, { raining: false, intensity: 0, timeLeft: 1e9 });
-      wait(state, 90);
+      // He milks it there, in front of where it stands.
       expect(state.pasture.tending).toBe('cow');
       expect(tomOf(state).sitting).not.toBeNull();
+      expect(tomOf(state).facing).toBe('up');
+      const cow = tileOf(animal(state, 'cow'));
+      expect(tileOf(tomOf(state))).toEqual({ x: cow.x, y: cow.y + 1 });
+      // Then the llama.
+      state.timeOfDay = 0.52;
+      wait(state, 40);
+      expect(state.pasture.tending).toBe('llama');
+      const llama = tileOf(animal(state, 'llama'));
+      expect(tileOf(tomOf(state))).toEqual({ x: llama.x, y: llama.y + 1 });
+      // Dry again: back to the usual places.
+      Object.assign(state.weather, { raining: false, intensity: 0, timeLeft: 1e9 });
+      wait(state, 90);
+      expect(state.pasture.tending).toBe('llama');
+      expect(tileOf(tomOf(state))).toEqual(spotsOf(state).brush.tile);
     },
   );
 

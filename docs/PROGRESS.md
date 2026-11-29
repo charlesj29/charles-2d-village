@@ -94,6 +94,22 @@
 
 ## Session log
 
+### 2026-11-29 — The village works in the rain (user request; part 4 of 4)
+
+- What everyone does depends on the island clock and on whether it rains. The keeper fetches water,
+  sweeps and walks about in a new slate-blue raincoat (front, back and side), after taking the washing
+  in; the baker sells, or minds the stall, under the awning; the night owl fishes, soaks and sits out in
+  her raincoat, but reads at home; Old Tom does all his chores, milking and brushing at the shelter,
+  where the animals stand. The evening gathering goes home, and comes back if the rain stops before
+  bedtime. They change only once the weather has lasted `rainyDay.reactSeconds` (5 s). Rainy greetings.
+- Found on the way and fixed: someone with an animal across the only way in sets off all the same; the
+  baker and Old Tom no longer share a place at the stall; a hurrying villager no longer steps back and
+  forth past the middle of a tile.
+- **Verified:** typecheck, lint, tests (everyone's work in rain at five times of day on three islands,
+  back to the gathering, a moment of rain changes nothing, milking and brushing at the shelter), build;
+  a day and a half of random rain on 14 islands at the real time step (40 showers) and on 20 at a coarser
+  one (55): nobody waits more than 12 s on the way; browser: sweeping, selling, milking, brushing in rain.
+
 ### 2026-11-29 — A seat for everyone at the campfire (user request; part 3 of 4)
 
 - Two log seats end to end and two stools: six places, for the three villagers, Old Tom and you, with

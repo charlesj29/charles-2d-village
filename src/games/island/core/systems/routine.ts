@@ -85,7 +85,6 @@ const ACTIVITIES: readonly Activity[] = [
   'milk',
   'brush',
   'pastureCheck',
-  'rainWait',
   'owl',
   'home',
   'shelter',
@@ -330,9 +329,10 @@ function farmSpots(
   const spot = (x: number, y: number, facing: Direction): Spot =>
     open(world, roam, x, y) ? { tile: { x, y }, facing } : gate;
   // The trough and the dish stand by the right fence; the hen house by the left one.
-  const stallFront = stall
-    ? spotsAround(stall, world, roam).find((s) => s.facing === 'up')
-    : undefined;
+  // In front of the stall, never in the baker's own place (nor in the way to it, behind).
+  const [bakers, ...round] = stall ? spotsAround(stall, world, roam) : [];
+  const others = round.filter((s) => s.tile.x !== bakers?.tile.x || s.tile.y !== bakers.tile.y);
+  const stallFront = others.find((s) => s.facing === 'up');
   return {
     gate,
     trough: spot(trough.x + 2, trough.y, 'left'),
@@ -433,8 +433,6 @@ export function errandFor(
       return places.pasture ? errandAt(places.pasture.milk) : null;
     case 'brush':
       return places.pasture ? errandAt(places.pasture.brush) : null;
-    case 'rainWait':
-      return places.pasture ? errandAt(places.pasture.rainWait) : null;
     case 'pastureCheck':
       return places.pasture ? errandAt(places.pasture.front) : null;
     case 'soak':

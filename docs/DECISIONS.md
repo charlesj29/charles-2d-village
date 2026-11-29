@@ -1048,3 +1048,12 @@ _Superseded by D79._
 - **Consequences:** some visits see no rain, some arrive in it, and a shower may call off the evening
   gathering. `startChance: 0` with `rainingOnArrival: 0` keeps it dry. Crowding had to become jam-proof:
   blocked for `SQUEEZE_AFTER_SECONDS`, walkers squeeze past each other (never the player).
+
+## D86 — The village keeps working in the rain
+
+- **Context:** with random rain, sending people home at every shower emptied the village.
+- **Decision:** `rainyActivity` keeps everyone at their scheduled work (raincoat or roof); only the
+  gathering and reading on the bench go indoors. The villagers react to the weather through
+  `GameState.rainSense` (`senseRain`: a few seconds late), everything else to the rain itself.
+- **Consequences:** the keeper has a raincoat; milking and brushing move to the shelter instead of
+  waiting (the `rainWait` activity is gone).

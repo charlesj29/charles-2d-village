@@ -36,8 +36,6 @@ export type Activity =
   | 'milk'
   | 'brush'
   | 'pastureCheck'
-  /** Beside the animals' shelter until the rain stops (milking and brushing wait). */
-  | 'rainWait'
   | 'owl'
   | 'home'
   /** Out of the rain under the market stall's awning. */

@@ -1,22 +1,48 @@
 import { describe, expect, it } from 'vitest';
 import { ISLAND_CONFIG } from '../config';
 import { createVillager } from '../entities/villager';
-import { rainyActivity, wearsRaincoat } from './rainyDay';
+import { rainyActivity, senseRain, wearsRaincoat } from './rainyDay';
 
 describe('a rainy day in the village', () => {
-  it('sends the keeper home, the baker under the awning, and lets the night owl carry on', () => {
-    expect(rainyActivity('keeper', 'sweep', true)).toBe('home');
+  it('everyone keeps working: in a raincoat, or under a roof', () => {
+    for (const work of ['water', 'sweep', 'wander'] as const) {
+      expect(rainyActivity('keeper', work, true)).toBe(work);
+    }
+    expect(rainyActivity('baker', 'bake', true)).toBe('bake');
     expect(rainyActivity('baker', 'wander', true)).toBe('shelter');
     expect(rainyActivity('baker', 'wander', false)).toBe('home');
-    expect(rainyActivity('owl', 'fish', true)).toBe('fish');
-    expect(rainyActivity('owl', 'home', true)).toBe('home');
+    for (const work of ['fish', 'soak', 'owl'] as const) {
+      expect(rainyActivity('owl', work, true)).toBe(work);
+    }
+    expect(rainyActivity('owl', 'read', true)).toBe('home');
+    for (const work of ['coopOpen', 'feed', 'eggs', 'hay', 'milk', 'brush', 'eggRun'] as const) {
+      expect(rainyActivity('rancher', work, true)).toBe(work);
+    }
   });
 
-  it('has Old Tom leave milking and brushing until it stops, but not the hay', () => {
-    expect(rainyActivity('rancher', 'milk', true)).toBe('rainWait');
-    expect(rainyActivity('rancher', 'brush', true)).toBe('rainWait');
-    expect(rainyActivity('rancher', 'hay', true)).toBe('hay');
-    expect(rainyActivity('rancher', 'gather', true)).toBe('home');
+  it('calls off the evening gathering, and bedtime stays bedtime', () => {
+    for (const role of ['keeper', 'baker', 'owl', 'rancher'] as const) {
+      expect(rainyActivity(role, 'gather', true)).toBe('home');
+      expect(rainyActivity(role, 'home', true)).toBe('home');
+    }
+  });
+
+  it('they wait a little before changing what they do, so a moment of rain changes nothing', () => {
+    const sense = { raining: false, otherwise: 0 };
+    const wait = (raining: boolean, seconds: number): void => {
+      for (let i = 0; i < seconds * 10; i++) senseRain(sense, raining, 0.1, 5);
+    };
+    wait(true, 4);
+    expect(sense.raining).toBe(false);
+    wait(false, 1);
+    wait(true, 4);
+    expect(sense.raining).toBe(false);
+    wait(true, 2);
+    expect(sense.raining).toBe(true);
+    wait(false, 4);
+    expect(sense.raining).toBe(true);
+    wait(false, 2);
+    expect(sense.raining).toBe(false);
   });
 
   it('puts a raincoat on whoever stays out in the rain', () => {
@@ -26,6 +52,12 @@ describe('a rainy day in the village', () => {
     expect(wearsRaincoat(v, false)).toBe(false);
     v.activity = 'shelter';
     expect(wearsRaincoat(v, true)).toBe(false);
+    // Selling under the awning, no; on the way there, yes.
+    v.activity = 'bake';
+    expect(wearsRaincoat(v, true)).toBe(true);
+    v.atErrand = true;
+    expect(wearsRaincoat(v, true)).toBe(false);
+    v.atErrand = false;
     // Soaking in the hot spring, the rain is just part of it.
     v.activity = 'soak';
     expect(wearsRaincoat(v, true)).toBe(false);

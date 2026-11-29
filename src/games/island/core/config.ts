@@ -474,6 +474,8 @@ export interface IslandConfig {
     readonly shelterAt: number;
     /** How much faster than a stroll they hurry to shelter. */
     readonly hurryFactor: number;
+    /** How long rain (or dry weather) lasts before the villagers change what they do (seconds). */
+    readonly reactSeconds: number;
   };
   /**
    * Each villager's day: from each start time (fraction of a day: 0.25 = 6 AM,
@@ -1024,7 +1026,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     maxRestSeconds: 6,
     giveUpSeconds: 1.5,
   },
-  rainyDay: { shelterAt: 0.35, hurryFactor: 1.7 },
+  rainyDay: { shelterAt: 0.35, hurryFactor: 1.7, reactSeconds: 5 },
   social: {
     chatRangeTiles: 2,
     chatSeconds: 6,

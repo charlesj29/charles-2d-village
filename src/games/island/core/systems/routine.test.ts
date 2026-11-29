@@ -72,15 +72,45 @@ describe('the village day', () => {
     expect(byRole(state, 'owl').activity).toBe('fish');
   });
 
-  it('in the rain: the keeper goes home, the baker shelters at the stall, the owl fishes on', () => {
-    const state = villageAt(0.3);
+  it.each([
+    [0.3, { keeper: 'water', baker: 'bake', owl: 'fish', rancher: 'feed' }],
+    [0.42, { keeper: 'sweep', baker: 'bake', owl: 'fish', rancher: 'hay' }],
+    [0.52, { keeper: 'wander', baker: 'bake', owl: 'home', rancher: 'brush' }],
+    [0.58, { keeper: 'wander', baker: 'shelter', owl: 'soak', rancher: 'eggRun' }],
+    [0.74, { keeper: 'home', baker: 'home', owl: 'owl', rancher: 'home' }],
+  ] as const)('in the rain everyone is at their work for the time of day (%f)', (time, doing) => {
+    for (const seed of [46, 1, 3]) {
+      const state = villageAt(time, seed);
+      Object.assign(state.weather, { raining: true, intensity: 1, timeLeft: 1e9 });
+      wait(state, 200);
+      for (const [role, activity] of Object.entries(doing)) {
+        const villager = byRole(state, role);
+        expect(villager.activity, `${role} on ${String(seed)}`).toBe(activity);
+        if (activity === 'home') expect(villager.hidden, role).toBe(true);
+        else if (activity !== 'wander') expect(villager.atErrand, role).toBe(true);
+      }
+    }
+  });
+
+  it('comes back out to the gathering if the rain stops before bedtime', () => {
+    const state = villageAt(0.74);
     Object.assign(state.weather, { raining: true, intensity: 1, timeLeft: 1e9 });
-    wait(state, 90);
-    expect(byRole(state, 'keeper').hidden).toBe(true);
-    const baker = byRole(state, 'baker');
-    expect(baker.activity).toBe('shelter');
-    expect(baker.atErrand).toBe(true);
-    expect(byRole(state, 'owl').activity).toBe('fish');
+    wait(state, 120);
+    expect(byRole(state, 'baker').hidden).toBe(true);
+    Object.assign(state.weather, { raining: false, intensity: 0, timeLeft: 1e9 });
+    wait(state, 150);
+    for (const role of ['keeper', 'baker', 'rancher']) {
+      expect(byRole(state, role).activity, role).toBe('gather');
+      expect(byRole(state, role).sitting, role).not.toBeNull();
+    }
+  });
+
+  it('a moment of rain changes nothing', () => {
+    const state = villageAt(0.74);
+    wait(state, 150);
+    Object.assign(state.weather, { raining: true, intensity: 1, timeLeft: 1e9 });
+    wait(state, ISLAND_CONFIG.rainyDay.reactSeconds - 1);
+    expect(byRole(state, 'baker').activity).toBe('gather');
   });
 
   it('sends the others home at night, while the night owl sits on the plaza bench', () => {

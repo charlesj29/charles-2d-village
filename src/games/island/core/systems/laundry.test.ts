@@ -64,19 +64,23 @@ describe('the washing', () => {
     expect(line.stage).toBe(1);
   });
 
-  it('when it rains, the keeper takes it in, then goes home with the basket', () => {
+  it('when it rains, the keeper takes it in, then goes back to work in the rain', () => {
     const state = villageAt(0.4);
     expect(state.laundry.length).toBeGreaterThan(0);
     expect(state.laundry.every((l) => l.stage === 2)).toBe(true);
     Object.assign(state.weather, { raining: true, intensity: 1, timeLeft: 1e9 });
     let carried = false;
-    for (let i = 0; i < 120 / STEP && !keeperOf(state).hidden; i++) {
+    for (let i = 0; i < 120 / STEP; i++) {
       stepGame(state, STEP, STILL);
       carried ||= keeperOf(state).carrying;
     }
     expect(state.laundry.every((l) => l.stage === 0)).toBe(true);
     expect(carried).toBe(true);
-    expect(keeperOf(state).hidden).toBe(true);
+    expect(keeperOf(state).hidden).toBe(false);
+    expect(keeperOf(state).activity).toBe('sweep');
+    expect(keeperOf(state).atErrand).toBe(true);
+    // The basket is put down once the work is under way.
+    expect(keeperOf(state).carrying).toBe(false);
   });
 
   it('in the morning she hangs it out, and late in the afternoon takes it in', () => {

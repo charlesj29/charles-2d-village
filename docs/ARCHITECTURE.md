@@ -293,8 +293,8 @@ flowchart LR
   with the gate open) and has the gate in his `roam`. `render/Pasture` draws the gate, the fresh hay, and the shelter's floor and roof (`shelter_front`, at the
   front posts' depth, so whoever stands before the back wall is under it);
   `ChoreProps` the armful of hay, stool, pail and brush (shown, and he sits with
-  `seat.sitHere`, only while `pasture.tending`: the animal is in its place). In the rain `rainyActivity`
-  turns milking and brushing into `rainWait`.
+  `seat.sitHere`, only while `pasture.tending`: the animal is in its place). In the rain
+  `choreErrand` moves milking and brushing to the shelter, in front of where the animal stands.
 - **Stargazing lookout:** `generation/steps/placeStargazing.ts` (after the campfire, before the spawn)
   scores spots by how much sea is round them and how near a corner of the map they are; the kind
   (`lookout_left` / `_up` / `_right`) is where the sea is (the telescope points there).
