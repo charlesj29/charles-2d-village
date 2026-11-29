@@ -3,7 +3,7 @@
 // the busy parts of the island, and what can be walked to from the cottage.
 import { distanceField, EIGHT_DIRECTIONS, floodFill, toIndex } from '@/shared/engine/grid';
 import { computeBlockedMask } from '../world/collision';
-import { OBJECT_REGISTRY, type ObjectKind } from '../world/objects';
+import { OBJECT_REGISTRY, type ObjectCategory, type ObjectKind } from '../world/objects';
 import { villageTiles } from '../world/village';
 import { getDoorFrontTile, NO_OBJECT, type WorldObject } from '../world/world';
 import type { GenerationContext } from './context';
@@ -15,6 +15,22 @@ const SOFT = new Set(['flower', 'grass', 'ground']);
 export function makesWay(object: WorldObject): boolean {
   const definition = OBJECT_REGISTRY[object.kind];
   return SOFT.has(definition.category) && !definition.blocksMovement;
+}
+
+/** Nature makes way for a farm (it clears a little glade); anything people built never does. */
+const NATURAL: ReadonlySet<ObjectCategory> = new Set([
+  'tree',
+  'bush',
+  'rock',
+  'deadwood',
+  'flower',
+  'grass',
+  'ground',
+]);
+
+/** May this object be cleared to make a glade? (natural, and not the hot spring) */
+export function clearsForGlade(object: WorldObject): boolean {
+  return NATURAL.has(OBJECT_REGISTRY[object.kind].category) && object.kind !== 'hot_spring';
 }
 
 /** Nothing on the tile, or only something that makes way. */

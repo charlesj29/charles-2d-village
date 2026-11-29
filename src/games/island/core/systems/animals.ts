@@ -18,18 +18,23 @@ import { OBJECT_REGISTRY } from '../world/objects';
 import { isWalkableTile } from '../world/tiles';
 import { SMALL_BODY, type Spot } from './bodies';
 
-export type AnimalKind = 'chicken' | 'rooster' | 'chick' | 'cat';
+export type AnimalKind = 'chicken' | 'rooster' | 'chick' | 'cat' | 'cow' | 'sheep' | 'llama';
 
 /** The birds of the chicken run (they share its ways: the run, the hen house, scurrying off). */
 export function isPoultry(kind: AnimalKind): boolean {
-  return kind !== 'cat';
+  return kind === 'chicken' || kind === 'rooster' || kind === 'chick';
+}
+
+/** The pasture's animals: they graze slowly, rest long, and sleep by the field shelter. */
+export function isGrazer(kind: AnimalKind): boolean {
+  return kind === 'cow' || kind === 'sheep' || kind === 'llama';
 }
 
 /** Somewhere to stand by the trough or the dish, facing it. */
 export interface Chore {
   readonly x: number;
   readonly y: number;
-  readonly facing: 'left' | 'right';
+  readonly facing: 'left' | 'right' | 'up' | 'down';
 }
 /** Out and about, sheltering from the rain, or asleep (as the other animals: see `wildlifeRest`). */
 export type AnimalRest = 'free' | 'shelter' | 'sleep';
@@ -75,7 +80,7 @@ export interface Animal {
   /** Places it goes now and then for food or water (hens and the rooster). */
   readonly chores: readonly Chore[];
   /** On the way to a chore: the way to face on arrival. */
-  choreFacing: 'left' | 'right' | null;
+  choreFacing: 'left' | 'right' | 'up' | 'down' | null;
 }
 
 type AnimalSettings = IslandConfig['animals'];
@@ -98,7 +103,11 @@ const CHICK_OFFSETS: readonly { readonly x: number; readonly y: number }[] = [
 
 function speedOf(animal: Animal, settings: AnimalSettings): number {
   const base =
-    animal.kind === 'cat' ? settings.catSpeedTilesPerSecond : settings.chickenSpeedTilesPerSecond;
+    animal.kind === 'cat'
+      ? settings.catSpeedTilesPerSecond
+      : isGrazer(animal.kind)
+        ? settings.grazerSpeedTilesPerSecond
+        : settings.chickenSpeedTilesPerSecond;
   return animal.fleeing ? base * settings.fleeSpeedFactor : base;
 }
 
@@ -146,6 +155,58 @@ export function chickenRun(world: World): { tiles: number[]; door: number } | nu
   return { tiles, door };
 }
 
+/** How long an animal rests before it wanders on (the pasture's animals take their time). */
+function restSeconds(kind: AnimalKind, rng: Rng, settings: AnimalSettings): number {
+  return isGrazer(kind)
+    ? rng.range(settings.grazerMinRestSeconds, settings.grazerMaxRestSeconds)
+    : rng.range(settings.minRestSeconds, settings.maxRestSeconds);
+}
+
+/**
+ * The pasture: its open grass (worked out by walking it from the field shelter's front), the
+ * spots in front of the shelter (rain and night), and the spots in front of the water trough.
+ */
+export function pastureField(
+  world: World,
+  tileSizePx: number,
+): { tiles: number[]; shelters: number[]; chores: Chore[] } | null {
+  const shelter = world.objects.find((object) => object.kind === 'field_shelter');
+  const trough = world.objects.find((object) => object.kind === 'pasture_trough');
+  if (!shelter) return null;
+  const start = toIndex(world, shelter.x, shelter.y + 1);
+  const tiles: number[] = [];
+  const seen = new Set([start]);
+  const queue = [start];
+  while (queue.length > 0 && tiles.length < MAX_RUN_TILES) {
+    const i = queue.shift() ?? start;
+    if (world.blocked[i] !== 0) continue;
+    tiles.push(i);
+    const x = i % world.width;
+    for (const n of [
+      i - world.width,
+      i + world.width,
+      x > 0 ? i - 1 : -1,
+      x < world.width - 1 ? i + 1 : -1,
+    ]) {
+      if (n < 0 || n >= world.blocked.length || seen.has(n)) continue;
+      seen.add(n);
+      queue.push(n);
+    }
+  }
+  const field = new Set(tiles);
+  const shelters = [0, 1, 2]
+    .map((dx) => toIndex(world, shelter.x + dx, shelter.y + 1))
+    .filter((i) => field.has(i));
+  const chores: Chore[] = [];
+  if (trough) {
+    for (const dx of [0, 1]) {
+      const i = toIndex(world, trough.x + dx, trough.y + 1);
+      if (field.has(i)) chores.push({ ...centre(world, i, tileSizePx), facing: 'up' });
+    }
+  }
+  return { tiles, shelters, chores };
+}
+
 /** Chickens in their run (or the village, if there's none) and a cat in the village; none when switched off. */
 export function createAnimals(
   world: World,
@@ -180,6 +241,8 @@ export function createAnimals(
           gap(world, a, door) - gap(world, b, door),
       );
   const run = chickenRun(world);
+  const pasture = pastureField(world, tileSizePx);
+  const pastureSet = new Set(pasture?.tiles ?? []);
   const villageSet = new Set(open);
   const runSet = run ? new Set(run.tiles) : villageSet;
   // In the rain the chickens huddle by the hen house (never on its doorway).
@@ -198,6 +261,10 @@ export function createAnimals(
     ...Array.from({ length: run ? settings.roosters : 0 }, (): AnimalKind => 'rooster'),
     ...Array.from({ length: run ? settings.chicks : 0 }, (): AnimalKind => 'chick'),
     ...Array.from({ length: settings.cats }, (): AnimalKind => 'cat'),
+    // The pasture's animals, if there is a pasture.
+    ...Array.from({ length: pasture ? settings.cows : 0 }, (): AnimalKind => 'cow'),
+    ...Array.from({ length: pasture ? settings.sheep : 0 }, (): AnimalKind => 'sheep'),
+    ...Array.from({ length: pasture ? settings.llamas : 0 }, (): AnimalKind => 'llama'),
   ];
   const birds = kinds.filter(isPoultry).length;
   const mother = kinds.indexOf('chicken');
@@ -205,18 +272,21 @@ export function createAnimals(
   let chickens = 0;
   let cats = 0;
   let chicks = 0;
+  let grazers = 0;
   const started = new Set<number>();
   return kinds.map((kind, id) => {
     const chicken = isPoultry(kind);
     // Each starts on a tile of its own (as long as there are enough).
-    const ground = chicken && run && run.tiles.length > 0 ? run.tiles : open;
+    const grazer = isGrazer(kind) && pasture !== null;
+    const ground =
+      grazer && pasture ? pasture.tiles : chicken && run && run.tiles.length > 0 ? run.tiles : open;
     const free = ground.filter((t) => !started.has(t));
     const tile = rng.pick(free.length > 0 ? free : ground);
     started.add(tile);
     const spots = chicken ? coop : doorstep;
     const nth = chicken ? chickens++ : cats++;
     const chickIndex = kind === 'chick' ? chicks++ : -1;
-    const shelterTile = spots[nth] ?? tile;
+    const shelterTile = grazer ? (pasture?.shelters[grazers++] ?? tile) : (spots[nth] ?? tile);
     const { x, y } = centre(world, tile, tileSizePx);
     return {
       id,
@@ -227,21 +297,31 @@ export function createAnimals(
       previousY: y,
       facing: rng.chance(0.5) ? 'left' : 'right',
       target: null,
-      restTime: rng.range(settings.minRestSeconds, settings.maxRestSeconds),
+      restTime: restSeconds(kind, rng, settings),
       restedFor: 0,
       fleeing: false,
       pose: 'idle',
       shelter: centre(world, shelterTile, tileSizePx),
-      shelters: new Set(chicken && run ? coop.slice(0, birds + 2) : [shelterTile]),
+      shelters: new Set(
+        grazer
+          ? (pasture?.shelters ?? [])
+          : chicken && run
+            ? coop.slice(0, birds + 2)
+            : [shelterTile],
+      ),
       waited: 0,
-      home: chicken ? runSet : villageSet,
+      home: grazer ? pastureSet : chicken ? runSet : villageSet,
       den: chicken && run ? centre(world, run.door, tileSizePx) : null,
       hidden: false,
       route: [],
       routeGoal: -1,
       follows: chickIndex >= 0 && mother >= 0 ? mother : null,
       followOffset: chickOffset(Math.max(0, chickIndex)),
-      chores: kind === 'chicken' || kind === 'rooster' ? chores : [],
+      chores: grazer
+        ? (pasture?.chores ?? [])
+        : kind === 'chicken' || kind === 'rooster'
+          ? chores
+          : [],
       choreFacing: null,
     };
   });
@@ -436,7 +516,12 @@ export function updateAnimal(
     // Settled: in the hen house for the night, or on any free sheltered spot in the rain (so two
     // chickens never wait for ever to swap places).
     const sheltered = rest !== 'sleep' || !animal.den ? animal.shelters.has(here) : false;
-    if (here === spot || sheltered) {
+    // The pasture's animals are big: they step right into the middle of the spot (rather than
+    // stop on its edge, in everyone's way).
+    const middle = centre(world, here, tileSizePx);
+    const stepIn =
+      isGrazer(animal.kind) && Math.hypot(middle.x - animal.x, middle.y - animal.y) > ARRIVE_PX;
+    if ((here === spot || sheltered) && !stepIn) {
       animal.target = null;
       animal.route = [];
       animal.waited = 0;
@@ -444,14 +529,17 @@ export function updateAnimal(
       animal.pose = rest === 'sleep' ? 'sleep' : 'huddle';
       return;
     }
-    // Follow a proper path (round houses and fences), one tile at a time.
-    if (animal.routeGoal !== spot || animal.route.length === 0) {
-      animal.routeGoal = spot;
-      animal.route = wayHome(world, here, spot);
+    if (here === spot || sheltered) animal.target = middle;
+    else {
+      // Follow a proper path (round houses and fences), one tile at a time.
+      if (animal.routeGoal !== spot || animal.route.length === 0) {
+        animal.routeGoal = spot;
+        animal.route = wayHome(world, here, spot);
+      }
+      if (animal.route[0] === here) animal.route.shift();
+      const next = animal.route[0];
+      animal.target = next === undefined ? goal : centre(world, next, tileSizePx);
     }
-    if (animal.route[0] === here) animal.route.shift();
-    const next = animal.route[0];
-    animal.target = next === undefined ? goal : centre(world, next, tileSizePx);
   } else if (rest === 'free') {
     animal.pose = 'idle';
   }
@@ -472,7 +560,7 @@ export function updateAnimal(
     animal.restTime -= stepSeconds;
     animal.restedFor += stepSeconds;
     if (animal.restTime > 0) return;
-    animal.restTime = rng.range(settings.minRestSeconds, settings.maxRestSeconds);
+    animal.restTime = restSeconds(animal.kind, rng, settings);
     // Now and then a hen (or the rooster) goes for food or a drink.
     // (While there is grain by the trough, the trough it is: the first of the chores.)
     const chore =
@@ -529,12 +617,13 @@ export function updateAnimal(
       animal.fleeing = false;
       return;
     }
-    // On the way home and somebody's in the way: in the rain, after a moment it huddles where it
-    // is (it's only rain); at night it finds a way round them (it must reach the hen house).
+    // On the way home and somebody's in the way: in the rain, after a moment a bird huddles where
+    // it is (it's only rain); at night it finds a way round them (it must reach the hen house).
     animal.waited += stepSeconds;
     if (animal.waited >= GO_ROUND_SECONDS) {
       animal.waited = 0;
-      if (rest === 'shelter') {
+      // (The pasture's animals have room: they go round, so all three end up under the shelter.)
+      if (rest === 'shelter' && !isGrazer(animal.kind)) {
         animal.target = null;
         animal.route = [];
         animal.pose = 'huddle';

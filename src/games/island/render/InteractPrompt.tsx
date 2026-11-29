@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, type JSX } from 'react';
 import type { Mesh } from 'three';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
+import { animalKey } from '../assets/animalFrames';
 import { PROMPT_KEY } from '../assets/paintUi';
 import { ISLAND_CONFIG } from '../core/config';
 import { PLAYER_HEIGHT } from '../assets/playerPixels';
@@ -38,6 +39,15 @@ function promptAnchor(
     return {
       x: villager.previousX + (villager.x - villager.previousX) * t,
       topY: footY - PLAYER_HEIGHT,
+    };
+  }
+  if (target.kind === 'animal') {
+    const { animal } = target;
+    const t = state.interpolation;
+    const height = atlas.frame(animalKey(animal.kind, 'side')).height;
+    return {
+      x: animal.previousX + (animal.x - animal.previousX) * t,
+      topY: Math.round(animal.previousY + (animal.y - animal.previousY) * t) - height,
     };
   }
   const { object } = target;

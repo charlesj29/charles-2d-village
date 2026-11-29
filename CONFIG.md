@@ -22,6 +22,7 @@ Change a value, save, and the page updates (`npm run dev`).
 | `animals.enabled`                   | The chickens (in their run) and the village cat.                                            |
 | `village.chickenCoop`               | A fenced chicken run with a hen house just outside the village (re-bake to apply).          |
 | `village.chickenCoopHomesGapTiles`  | How far the chicken run keeps from the cottage and the workspace (tiles; re-bake to apply). |
+| `village.pastureHomesGapTiles`      | How far Old Tom's pasture keeps from the cottage and the workspace (re-bake to apply).      |
 | `birds.enabled`                     | Little birds in the village and seagulls over the sea.                                      |
 | `playmates.enabled`                 | The village kid and the puppy.                                                              |
 
@@ -80,6 +81,9 @@ Change a value, save, and the page updates (`npm run dev`).
 | `birds.songSeconds`                                                | How long a bird sings (a note balloon) coming out from shelter after rain.                                                                                                  |
 | `animals`                                                          | How many chickens and cats, how fast, how far they roam, how jumpy the chickens are.                                                                                        |
 | `animals.roosters`, `animals.chicks`                               | The rooster and the chicks in the chicken run (the chicks follow the first hen).                                                                                            |
+| `animals.cows`, `sheep`, `llamas`                                  | How many of each in the pasture.                                                                                                                                            |
+| `animals.grazer*`                                                  | How fast the pasture animals walk, and how long they rest.                                                                                                                  |
+| `interaction.animalReachPx`                                        | How near a pasture animal you must be to look at it over the fence.                                                                                                         |
 | `animals.choreChance`                                              | How often a hen or the rooster goes to the feed trough or the water dish.                                                                                                   |
 | `animals.crowTimes`                                                | When the rooster crows at dawn (with a note and a crow you hear near the hen house).                                                                                        |
 | `animals.chicksToBedEarly`                                         | How much earlier the chicks go into the hen house at night.                                                                                                                 |

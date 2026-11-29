@@ -50,6 +50,8 @@ export const OBJECT_KINDS = [
   'feed_trough',
   'water_dish',
   'straw_patch',
+  'field_shelter',
+  'pasture_trough',
   'hot_spring',
   'stone_lantern',
   'campfire',
@@ -317,11 +319,21 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
   // In the chicken run: a gate in the fence, a trough, a dish, straw.
   fence_gate: {
     ...solid('fence_gate', 'Gate', 'structure', '#d8bc8c'),
-    interaction: says('A little gate, latched so the hens stay in.'),
+    interaction: says('A little gate, latched so the animals stay in.'),
   },
   feed_trough: decoration('feed_trough', 'Feed trough', 'ground', '#a87038'),
   water_dish: decoration('water_dish', 'Water dish', 'ground', '#8d8f94'),
   straw_patch: decoration('straw_patch', 'Straw', 'ground', '#e0c070'),
+  // The pasture: an open shelter with a hay rack (the animals come in the rain and sleep here)
+  // and a stone water trough.
+  field_shelter: {
+    ...solid('field_shelter', 'Field shelter', 'structure', '#7c5028', { width: 3, height: 1 }),
+    interaction: says('A little shelter with a hay rack. The animals come in here when it rains.'),
+  },
+  pasture_trough: {
+    ...solid('pasture_trough', 'Water trough', 'structure', '#8d8f94', { width: 2, height: 1 }),
+    interaction: says('Fresh water for the animals.'),
+  },
   cat_sleeping: {
     ...solid('cat_sleeping', 'Sleeping cat', 'structure', '#e0893a'),
     interaction: says('Fast asleep by the fire, purring softly.'),

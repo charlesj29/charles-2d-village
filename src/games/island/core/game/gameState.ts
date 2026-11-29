@@ -39,7 +39,7 @@ import {
   type InteractTarget,
   type PanelOpen,
 } from '../systems/interaction';
-import { createAnimals, isPoultry, updateAnimal, type Animal } from '../systems/animals';
+import { createAnimals, isGrazer, isPoultry, updateAnimal, type Animal } from '../systems/animals';
 import {
   createRabbits,
   rabbitMeadow,
@@ -67,6 +67,7 @@ import {
   MARKET_STALL_LINES,
   SEATS_TAKEN,
   STALL_EGGS,
+  ANIMAL_LINES,
 } from '../content/guidance';
 import { createFarm, updateFarm, type FarmState } from '../systems/farm';
 import { campfireEvening } from '../systems/campfire';
@@ -543,7 +544,7 @@ function stepAnimals(state: GameState, stepSeconds: number, config: IslandConfig
       mother,
       animal.kind === 'rooster' && roosterCrowing(villageTime(state), config.animals),
       isPoultry(animal.kind) && !state.farm.open,
-      state.farm.grainSeconds > 0,
+      isPoultry(animal.kind) && state.farm.grainSeconds > 0,
     );
   }
 }
@@ -682,6 +683,8 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
       const line = state.laundry.find((l) => l.object === object);
       return line ? [LAUNDRY_LINES[line.stage]] : null;
     },
+    animals: onIsland(state) ? animalsAbout(state).filter((a) => isGrazer(a.kind)) : [],
+    animalPages: (animal) => ANIMAL_LINES[animal.kind] ?? [],
   };
 }
 

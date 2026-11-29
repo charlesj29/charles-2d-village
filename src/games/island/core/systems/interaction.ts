@@ -5,6 +5,7 @@
 import { isInBounds, toIndex } from '@/shared/engine/grid';
 import { hitboxAt, type HitboxSize, type Player } from '../entities/player';
 import type { Villager } from '../entities/villager';
+import type { Animal } from './animals';
 import type { PanelId } from '../content/portfolio';
 import { OBJECT_REGISTRY } from '../world/objects';
 import { NO_OBJECT, type World, type WorldObject } from '../world/world';
@@ -25,7 +26,8 @@ export type InteractTarget =
       /** A bench: sit down on it. */
       readonly sit?: boolean;
     }
-  | { readonly kind: 'villager'; readonly villager: Villager; readonly pages: readonly string[] };
+  | { readonly kind: 'villager'; readonly villager: Villager; readonly pages: readonly string[] }
+  | { readonly kind: 'animal'; readonly animal: Animal; readonly pages: readonly string[] };
 
 /** An open message box: its pages and the one showing. */
 export interface Dialog {
@@ -82,6 +84,29 @@ export interface InteractionSettings extends HitboxSize {
   readonly signPages: (sign: WorldObject) => readonly string[];
   /** What a thing says right now, if it changes through the day (the hen house); null: as usual. */
   readonly livePages?: (object: WorldObject) => readonly string[] | null;
+  /** Animals you can look at (the pasture's, over its fence), and what you see. */
+  readonly animals?: readonly Animal[];
+  readonly animalPages?: (animal: Animal) => readonly string[];
+  /** How far from an animal's feet you can look at it (across a fence, so a tile and a bit). */
+  readonly animalReachPx?: number;
+}
+
+/** The animal nearest the point, if its feet are within `reachPx` of it. */
+function animalAt(
+  animals: readonly Animal[],
+  point: { x: number; y: number },
+  reachPx: number,
+): Animal | null {
+  let best: Animal | null = null;
+  let bestDistance = reachPx;
+  for (const animal of animals) {
+    const distance = Math.max(Math.abs(point.x - animal.x), Math.abs(point.y - animal.y));
+    if (distance <= bestDistance) {
+      best = animal;
+      bestDistance = distance;
+    }
+  }
+  return best;
 }
 
 /** The villager or interactive object in front of the player, if any. */
@@ -95,6 +120,10 @@ export function findInteractTarget(
   const point = reachPoint(player, settings, settings.reachPx);
   const villager = villagerAt(villagers, point);
   if (villager) return { kind: 'villager', villager, pages: settings.villagerPages(villager) };
+  const animal = animalAt(settings.animals ?? [], point, settings.animalReachPx ?? 0);
+  if (animal && settings.animalPages) {
+    return { kind: 'animal', animal, pages: settings.animalPages(animal) };
+  }
 
   const tileX = Math.floor(point.x / tileSizePx);
   const tileY = Math.floor(point.y / tileSizePx);

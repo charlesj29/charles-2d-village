@@ -12,6 +12,7 @@ export function actionLabel(game: GameState): string | null {
   if (player.sitting) return player.sitting.soaking ? 'Get out' : 'Stand';
   if (!interactTarget) return null;
   if (interactTarget.kind === 'villager') return 'Talk';
+  if (interactTarget.kind === 'animal') return 'Look';
   if (interactTarget.sit) return isSoakSeat(interactTarget.object) ? 'Soak' : 'Sit';
   if (interactTarget.panel) return 'Look';
   return READABLE.has(interactTarget.object.kind) ? 'Read' : 'Look';

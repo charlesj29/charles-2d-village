@@ -1009,3 +1009,12 @@ _Superseded by D79._
   his own role; he works from outside the fence, so the run stays closed and nobody gets stuck in it.
 - **Consequences:** the run moved on islands where the house needed room (re-baked); every seed
   still gets its farm. Part 2 ties the chickens to his chores.
+
+## D82 — The pasture: its own step after the farm, animals on the chickens' system
+
+- **Context:** the user asked for a pasture with a cow, a sheep and a llama.
+- **Decision:** a separate step right after `buildChickenCoop` (so the farm itself stays as it was),
+  near the farm first and further out only if nothing fits. The animals reuse the chickens' system
+  (one mover, one crowd rule) as a slower kind that never flees and sleeps outdoors. They can be
+  looked at over the fence, so they are their own kind of interact target, checked before objects.
+- **Consequences:** default island re-baked; the quiet places (placed later) may move on other seeds.

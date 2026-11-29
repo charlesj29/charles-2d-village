@@ -96,6 +96,19 @@
 
 ## Session log
 
+### 2026-11-29 — Old Tom's pasture: a cow, a sheep and a llama (user request; part 1 of 2)
+
+- A fenced field beside the farm (gate, an open shelter with a hay rack, a water trough) with a cow,
+  a sheep and a llama: they wander and graze, lie down after a long rest, go for a drink, stand
+  together by the shelter in the rain and sleep there at night (in view). They never run from you;
+  looking at one over the fence says "Moo.", "Baa!" or "The llama looks at you, unimpressed. Then
+  hums." Side, front and back views. Placed right after the farm (`placePasture`), clearing trees if
+  it must; nothing built moves; required wherever there is a farmhouse. Default island re-baked.
+- **Verified:** typecheck, lint, tests (placement, only nature cleared, required; the animals stay in
+  the field, drink, gather in the rain, sleep at night, never flee, their lines), build; a sweep of
+  122 seeds (none failed or lost its pasture; on 7 of the 120 numbered ones there is no room near
+  the farm, so it lies further out); browser: day, rain and night.
+
 ### 2026-11-29 — The chickens follow Old Tom's day (user request; part 2 of 2)
 
 - In the morning the birds wait in the hen house until Old Tom opens it (the hens have laid:

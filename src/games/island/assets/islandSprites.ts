@@ -11,6 +11,7 @@ import { paintCliffSprites } from './paintCliff';
 import { paintDeadwoodSprites } from './paintDeadwood';
 import { paintDuckSprites } from './paintDucks';
 import { paintFurnitureSprites } from './paintFurniture';
+import { paintGrazerSprites } from './paintGrazers';
 import { paintInteriorSprites } from './paintInterior';
 import { paintHotSpringSprites } from './paintHotSpring';
 import { paintHouseSprites } from './paintHouses';
@@ -25,6 +26,7 @@ import { paintWaterLightSprites } from './paintWaterLights';
 import { paintLaundrySprites } from './paintLaundry';
 import { paintWindowLights } from './paintLights';
 import { paintObjectSprites } from './paintObjects';
+import { paintPastureSprites } from './paintPasture';
 import { paintPlayerSprites } from './paintPlayer';
 import { paintPlazaSprites } from './paintPlaza';
 import { paintRabbitSprites } from './paintRabbits';
@@ -66,6 +68,7 @@ export function paintIslandSprites(): SpriteSource[] {
     ...paintStudioSprites(),
     ...paintPlayerSprites(),
     ...paintAnimalSprites(),
+    ...paintGrazerSprites(),
     ...paintRabbitSprites(),
     ...paintDuckSprites(),
     ...paintInsectSprites(),
@@ -75,6 +78,7 @@ export function paintIslandSprites(): SpriteSource[] {
     ...paintPuppySprites(),
     ...paintCoopSprites(),
     ...paintRunPropSprites(),
+    ...paintPastureSprites(),
     ...paintHotSpringSprites(),
     ...paintCampfireSprites(),
     ...paintMusicSprites(),

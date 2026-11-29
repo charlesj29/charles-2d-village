@@ -84,7 +84,10 @@ export const VILLAGER_TALKS: readonly (readonly (readonly string[])[])[] = [
       'Looking for Charles? His workspace is {studio} of here. Full of apps, that place.',
     ],
     ['Up before the rooster every day. Well, nearly every day.'],
-    ['One day I will have a cow here. Maybe some sheep. A llama, even. Why not?'],
+    [
+      'The cow, the sheep and the llama. Best company there is.',
+      'The llama hums when it likes you. Or when it does not. Hard to say.',
+    ],
   ],
 ];
 
@@ -109,6 +112,13 @@ export const MARKET_STALL_LINES: readonly string[] = [
   'Today: pumpkins!',
 ];
 export const STALL_EGGS = "And fresh eggs from Old Tom's hens!";
+
+/** Looking at the pasture's animals over the fence. */
+export const ANIMAL_LINES: Readonly<Record<string, readonly string[]>> = {
+  cow: ['Moo.'],
+  sheep: ['Baa!'],
+  llama: ['The llama looks at you, unimpressed. Then hums.'],
+};
 
 /** Sitting down where every seat is taken. */
 export const SEATS_TAKEN = 'Every seat is taken just now.';

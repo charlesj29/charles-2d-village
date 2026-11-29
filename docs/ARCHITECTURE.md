@@ -276,6 +276,16 @@ flowchart LR
   `core/systems/rooster.ts`: `crowTimes`; `render/RoosterCrow` floats notes, `ui/AmbientSound`
   plays `crow` (layer `rooster`, by distance to the hen house). The hen house says what the hens
   are up to (`livePages`, `HEN_HOUSE_LINES`). Rabbits never hop into the tile another is landing on.
+- **Pasture:** `generation/steps/placePasture.ts` (right after the farm) fences an 8×6 field
+  (`PASTURE_ROWS`) with a `fence_gate`, a `field_shelter` and a `pasture_trough`, beside the run or
+  farmhouse if there is room (`NEAR_FARM_TILES`), keeping `pastureHomesGapTiles` from the cottage and
+  the workspace; nature makes way (`quietSpots.clearsForGlade`), built things never.
+  `validateGeneration` requires it where there is a farmhouse. The cow, sheep and llama are
+  `isGrazer` animals in `core/systems/animals.ts`: `pastureField` finds their ground, the spots before
+  the shelter (rain, night: they step right into the middle and go round each other) and the trough;
+  `den` is null, so they sleep in view. `assets/paintGrazers.ts` draws them (one canvas size per
+  animal for all views). Looking at one is an `animal` interact target (`interaction.animalReachPx`,
+  `ANIMAL_LINES`).
 - **Beach campfire:** `generation/steps/placeCampfire.ts` (after the hot spring: a 4×4 patch
   with `log_bench`, two `log_stool_*` seats facing the fire and the 2×2 `campfire`, by the sea and
   touching the beach, nearest the village; the patch turns to sand, with a sandy strip to the beach

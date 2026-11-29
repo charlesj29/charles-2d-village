@@ -9,7 +9,7 @@ import type { Rng } from '@/shared/engine/random';
 import type { IslandConfig } from '../config';
 import type { Direction } from '../entities/player';
 import type { Activity, Errand, Villager, VillagerRole } from '../entities/villager';
-import { OBJECT_REGISTRY } from '../world/objects';
+import { OBJECT_REGISTRY, type ObjectKind } from '../world/objects';
 import { isWalkableTile, TileId } from '../world/tiles';
 import { villageTiles, wanderTiles } from '../world/village';
 import type { World, WorldObject } from '../world/world';
@@ -303,6 +303,15 @@ export function routinePlaces(world: World, roam: ReadonlySet<number>): RoutineP
   };
 }
 
+function nearestObject(
+  world: World,
+  kind: ObjectKind,
+  to: { x: number; y: number },
+): WorldObject | undefined {
+  const far = (o: WorldObject): number => Math.hypot(o.x - to.x, o.y - to.y);
+  return world.objects.filter((o) => o.kind === kind).sort((a, b) => far(a) - far(b))[0];
+}
+
 /** Old Tom's spots by the chicken run (each falls back to the gate if it isn't open ground). */
 function farmSpots(
   world: World,
@@ -311,8 +320,9 @@ function farmSpots(
 ): FarmSpots | null {
   const find = (kind: string): WorldObject | undefined =>
     world.objects.find((object) => object.kind === kind);
-  const gateObject = find('fence_gate');
   const coop = find('chicken_coop');
+  // (The pasture has a gate too: the run's is the one nearest the hen house.)
+  const gateObject = coop ? nearestObject(world, 'fence_gate', coop) : undefined;
   const trough = find('feed_trough');
   const dish = find('water_dish');
   if (!gateObject || !coop || !trough || !dish) return null;

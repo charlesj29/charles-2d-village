@@ -3,8 +3,9 @@ import { useEffect, useMemo, useRef, type JSX } from 'react';
 import type { Mesh } from 'three';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { ANIMAL_FRAMES, animalKey, type AnimalView } from '../assets/animalFrames';
+import { SHADOW_KEYS } from '../assets/paintShadows';
 import type { GameState } from '../core/game/gameState';
-import { isPoultry, type Animal } from '../core/systems/animals';
+import { isGrazer, isPoultry, type Animal } from '../core/systems/animals';
 import type { LightingUniforms } from './lighting';
 import { PLAYER_SHADOW } from './objectShadows';
 import { createSpriteGeometry, setSpriteGeometryFrame } from './spriteGeometry';
@@ -19,6 +20,11 @@ const PECK_SECONDS = 0.35;
 const CAT_DOZE_SECONDS = 3;
 const TAIL_FLICK_EVERY_SECONDS = 2.8;
 const TAIL_FLICK_SECONDS = 0.3;
+/** The pasture's animals step slowly, graze most of the time, and lie down after a long rest. */
+const GRAZER_STEP_SECONDS = 0.3;
+const GRAZE_EVERY_SECONDS = 4;
+const GRAZE_SECONDS = 2.8;
+const GRAZER_LIE_DOWN_SECONDS = 8;
 /** The feet are this far above the sprite's bottom edge. */
 const FOOT_INSET_PX = 1;
 
@@ -29,6 +35,21 @@ function viewOf(animal: Animal): AnimalView {
     (animal.kind === 'cat' && !animal.target && animal.restedFor > CAT_DOZE_SECONDS);
   if (resting) return 'side';
   return animal.facing === 'up' ? 'back' : animal.facing === 'down' ? 'front' : 'side';
+}
+
+/**
+ * The cow, the sheep and the llama: an unhurried walk; standing, they mostly graze (head down,
+ * looking up now and then); after a long rest they lie down; in the rain they stand together
+ * under the shelter, and at night they sleep there.
+ */
+function grazerFrame(animal: Animal, seconds: number): number {
+  const frames = ANIMAL_FRAMES.cow;
+  if (animal.pose === 'sleep') return frames.sleep;
+  if (animal.pose === 'huddle') return frames.stand;
+  if (animal.target) return frames.walk[Math.floor(seconds / GRAZER_STEP_SECONDS) % 2] ?? 0;
+  if (animal.restedFor > GRAZER_LIE_DOWN_SECONDS) return frames.lie;
+  const grazing = (seconds + animal.id * 1.3) % GRAZE_EVERY_SECONDS < GRAZE_SECONDS;
+  return grazing ? frames.graze : frames.stand;
 }
 
 /** Which frame of its strip an animal shows now. */
@@ -44,6 +65,7 @@ function animalFrame(animal: Animal, seconds: number): number {
     const pecking = (seconds + animal.id * 0.7) % PECK_EVERY_SECONDS < PECK_SECONDS;
     return pecking ? frames.peck : frames.stand;
   }
+  if (isGrazer(animal.kind)) return grazerFrame(animal, seconds);
   const frames = ANIMAL_FRAMES.cat;
   if (animal.pose === 'sleep') return frames.sleep;
   if (animal.pose === 'huddle') return frames.loaf;
@@ -70,8 +92,12 @@ function AnimalSprite({ animal, state, atlas, lighting }: AnimalSpriteProps): JS
   const shownView = useRef<AnimalView>('side');
   const material = useMemo(() => createSpriteMaterial(atlas.texture, lighting), [atlas, lighting]);
   const shadowGeometry = useMemo(
-    () => createSpriteGeometry(atlas.frame(PLAYER_SHADOW.key)),
-    [atlas],
+    // (the cow is the one big animal: a wider shadow)
+    () =>
+      createSpriteGeometry(
+        atlas.frame(animal.kind === 'cow' ? SHADOW_KEYS.medium : PLAYER_SHADOW.key),
+      ),
+    [atlas, animal.kind],
   );
   const shadowMaterial = useMemo(
     () => createShadowMaterial(atlas.texture, lighting),

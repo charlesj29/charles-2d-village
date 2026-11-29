@@ -34,7 +34,8 @@ export type ValidationIssueCode =
   | 'studio-missing'
   | 'hot-spring-missing'
   | 'campfire-missing'
-  | 'chicken-coop-missing';
+  | 'chicken-coop-missing'
+  | 'pasture-missing';
 
 export interface ValidationIssue {
   readonly code: ValidationIssueCode;
@@ -241,5 +242,9 @@ export function validateGeneration(context: GenerationContext): ValidationIssue[
   if (context.config.village.chickenCoop && context.village && !coop) {
     issues.push(issue('chicken-coop-missing', 'No room for the chicken run'));
   }
+  // With the farm comes Old Tom's pasture.
+  const farm = context.objects.some((object) => object.kind === 'farmhouse');
+  const pasture = context.objects.some((object) => object.kind === 'field_shelter');
+  if (farm && !pasture) issues.push(issue('pasture-missing', 'No room for the pasture'));
   return issues;
 }

@@ -4,6 +4,7 @@ import { ISLAND_CONFIG } from '../config';
 import { createGameState, stepGame } from '../game/gameState';
 import { generateValidWorld } from '../generation/testUtils';
 import { chickenRun, isPoultry } from './animals';
+// (The pasture's animals have their own tests: pasture.test.ts.)
 import { roosterCrowing } from './rooster';
 
 const STEP = 1 / 60;
@@ -27,14 +28,17 @@ describe('village animals', () => {
 
   const state = simulate(40);
 
-  it('are two hens, a rooster, two chicks and a cat', () => {
+  it('are two hens, a rooster, two chicks and a cat (and, in the pasture, a cow, a sheep, a llama)', () => {
     expect(state.animals.map((a) => a.kind).sort()).toEqual([
       'cat',
       'chick',
       'chick',
       'chicken',
       'chicken',
+      'cow',
+      'llama',
       'rooster',
+      'sheep',
     ]);
   });
 
@@ -44,7 +48,7 @@ describe('village animals', () => {
     for (const animal of state.animals) {
       const tile = tileOf(state, animal);
       if (isPoultry(animal.kind)) expect(run.has(tile), animal.kind).toBe(true);
-      else expect(state.villageHome.has(tile)).toBe(true);
+      else if (animal.kind === 'cat') expect(state.villageHome.has(tile)).toBe(true);
       expect(state.world.blocked[tile]).toBe(0);
     }
   });

@@ -134,8 +134,10 @@ export interface IslandConfig {
     readonly chickenCoop: boolean;
     /** The chicken run keeps at least this many tiles from the cottage and the workspace. */
     readonly chickenCoopHomesGapTiles: number;
+    /** Old Tom's pasture (a field, not a building) keeps at least this many. */
+    readonly pastureHomesGapTiles: number;
   };
-  /** The village's chickens and cat. */
+  /** The village's animals: the chickens and the cat, and the pasture's cow, sheep and llama. */
   readonly animals: {
     /** false = no animals in the village (the code and art stay, ready to switch back on). */
     readonly enabled: boolean;
@@ -146,6 +148,13 @@ export interface IslandConfig {
     /** The chicks go into the hen house this much earlier than the others (fraction of a day). */
     readonly chicksToBedEarly: number;
     readonly cats: number;
+    /** In Old Tom's pasture: a cow, a sheep, a llama (how many of each), their pace and rests. */
+    readonly cows: number;
+    readonly sheep: number;
+    readonly llamas: number;
+    readonly grazerSpeedTilesPerSecond: number;
+    readonly grazerMinRestSeconds: number;
+    readonly grazerMaxRestSeconds: number;
     /** How often a hen (or the rooster) picks the feed trough or the water dish instead of a random spot (0..1). */
     readonly choreChance: number;
     /** When the rooster crows (island time, 0..1): a few short bursts at dawn, once the run is up (after `wildlife.night`). */
@@ -417,6 +426,8 @@ export interface IslandConfig {
   readonly interaction: {
     /** How far past the feet hitbox, in the facing direction, the player can reach. */
     readonly reachPx: number;
+    /** How far from a pasture animal's feet you can look at it (over the fence). */
+    readonly animalReachPx: number;
   };
   readonly villagers: {
     /** Strolling pace (the player walks at 4). */
@@ -794,6 +805,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     laundryLines: 2,
     chickenCoop: true,
     chickenCoopHomesGapTiles: 7,
+    pastureHomesGapTiles: 4,
   },
   animals: {
     enabled: true,
@@ -802,6 +814,12 @@ export const ISLAND_CONFIG: IslandConfig = {
     chicks: 2,
     chicksToBedEarly: 0.012,
     cats: 1,
+    cows: 1,
+    sheep: 1,
+    llamas: 1,
+    grazerSpeedTilesPerSecond: 0.6,
+    grazerMinRestSeconds: 4,
+    grazerMaxRestSeconds: 12,
     choreChance: 0.35,
     crowTimes: [
       [0.245, 0.252],
@@ -958,7 +976,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     transitionSharpness: 2.5,
   },
   doors: { fadeSeconds: 0.3 },
-  interaction: { reachPx: 8 },
+  interaction: { reachPx: 8, animalReachPx: 26 },
   villagers: {
     walkSpeedTilesPerSecond: 1.5,
     minRestSeconds: 2,

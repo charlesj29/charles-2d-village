@@ -1,11 +1,11 @@
 import { distanceField, EIGHT_DIRECTIONS, toIndex } from '@/shared/engine/grid';
-import { OBJECT_REGISTRY, type ObjectCategory, type ObjectKind } from '../../world/objects';
+import { OBJECT_REGISTRY, type ObjectKind } from '../../world/objects';
 import { isWalkableTile, TileId } from '../../world/tiles';
 import { villageHouses, villageTiles } from '../../world/village';
 import { getDoorFrontTile, NO_OBJECT, type WorldObject } from '../../world/world';
 import { createStepRng, type GenerationContext, type GenerationStep } from '../context';
 import { addObject, objectLayerWithout } from '../objectLayer';
-import { reachedFromCabin, staysConnected } from '../quietSpots';
+import { clearsForGlade, reachedFromCabin, staysConnected } from '../quietSpots';
 
 interface Piece {
   readonly kind: ObjectKind;
@@ -107,16 +107,6 @@ const NEAR_VILLAGE_TILES = 3;
 const CLEARING_COST = 2;
 /** Only this many of the best spots are checked for cutting anyone off. */
 const CONNECTED_CHECKS = 40;
-/** Nature makes way for the run (it clears a little glade); anything people built never does. */
-const NATURAL: ReadonlySet<ObjectCategory> = new Set([
-  'tree',
-  'bush',
-  'rock',
-  'deadwood',
-  'flower',
-  'grass',
-  'ground',
-]);
 /** The run stands on open land: grass or sand (never a trail, never water). */
 const LAND = new Set<number>([TileId.Grass, TileId.Sand]);
 
@@ -138,12 +128,6 @@ interface Spot {
   /** Lower is better: the walk from the bakery, plus what the glade would clear. */
   readonly score: number;
   readonly near: boolean;
-}
-
-/** May this object make way for the run? (natural, and not a hot spring or the like) */
-function natural(object: WorldObject): boolean {
-  const definition = OBJECT_REGISTRY[object.kind];
-  return NATURAL.has(definition.category) && object.kind !== 'hot_spring';
 }
 
 /** Every spot the run (and its walkway round it) could take, with how good it is. */
@@ -175,7 +159,7 @@ function findSpots(context: GenerationContext, homesGap: number): Spot[] {
     const id = occupancy[i] ?? NO_OBJECT;
     const object = id === NO_OBJECT ? undefined : objects[id];
     if (!object) return 0;
-    if (!natural(object)) return -1;
+    if (!clearsForGlade(object)) return -1;
     return OBJECT_REGISTRY[object.kind].blocksMovement ? 1 : 0;
   };
   const spots: Spot[] = [];
@@ -296,7 +280,7 @@ export const buildChickenCoop: GenerationStep = (context) => {
     }
     return false;
   };
-  const layer = objectLayerWithout(context, (o) => natural(o) && inArea(o));
+  const layer = objectLayerWithout(context, (o) => clearsForGlade(o) && inArea(o));
   // The fence (with the gate), then everything inside.
   spot.layout.rows.forEach((row, dy) => {
     [...row].forEach((cell, dx) => {
