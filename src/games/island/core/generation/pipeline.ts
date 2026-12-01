@@ -14,6 +14,7 @@ import { placeHotSpring } from './steps/placeHotSpring';
 import { placeLedges } from './steps/placeLedges';
 import { placePasture } from './steps/placePasture';
 import { placeStargazing } from './steps/placeStargazing';
+import { placePostOffice } from './steps/placePostOffice';
 import { placeSignposts } from './steps/placeSignposts';
 import { placeStudio } from './steps/placeStudio';
 import { placeVillage } from './steps/placeVillage';
@@ -50,6 +51,7 @@ export const GENERATION_STEPS: readonly GenerationStep[] = [
   placeHotSpring,
   placeCampfire,
   placeStargazing,
+  placePostOffice,
   chooseSpawn,
 ];
 

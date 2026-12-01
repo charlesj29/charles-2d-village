@@ -64,7 +64,8 @@ describe('the village day', () => {
     wait(state, 90);
     for (const villager of state.villagers) {
       expect(villager.hidden).toBe(false);
-      if (!villager.errand) continue;
+      // (The postman goes from door to door: see post.test.ts.)
+      if (!villager.errand || villager.role === 'postman') continue;
       expect(villager.atErrand, `${villager.role} doing ${villager.activity}`).toBe(true);
       expect(Math.floor(villager.x / TILE)).toBe(villager.errand.goal.x);
     }
@@ -152,10 +153,10 @@ describe('the village day', () => {
       Object.assign(state, { mapId: 'cottage', timeOfDay: 0.74, day: 0 });
       wait(state, 200);
       const village = state.villagers.filter((v) => v.role !== 'owl' || v.activity === 'owl');
-      expect(village).toHaveLength(4);
+      expect(village).toHaveLength(5);
       for (const v of village) expect(v.sitting, v.role).not.toBeNull();
       // All on different places.
-      expect(new Set(village.map((v) => `${String(v.x)},${String(v.y)}`)).size).toBe(4);
+      expect(new Set(village.map((v) => `${String(v.x)},${String(v.y)}`)).size).toBe(5);
       const seats = state.world.objects.filter((o) => o.kind.startsWith('log_'));
       const room = seats.flatMap((seat) => freeSpots(state.player, seat, TILE, state.villagers));
       expect(room.length).toBeGreaterThanOrEqual(1);

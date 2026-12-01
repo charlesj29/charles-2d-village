@@ -90,6 +90,11 @@ report.
 - ✅ Beach campfire: lit at dusk; some evenings the village gathers round it with the guitar.
 - Stargazing lookout ✅ (2026-11-29).
 
+### Village life (agreed 2026-12-01)
+
+- ✅ A post office and a postman, on his round every day.
+- Letters for you in the cottage mailbox.
+
 ## Later ideas
 
 Not planned yet; kept for after launch.

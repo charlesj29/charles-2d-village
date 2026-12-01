@@ -16,6 +16,7 @@ import { createPlayer, playerFootY, type Player } from '../entities/player';
 import {
   bumpsInto,
   createVillager,
+  POSTMAN_LOOK,
   RANCHER_LOOK,
   type Errand,
   type Villager,
@@ -55,7 +56,7 @@ import { createBirds, updateBird, type Bird } from '../systems/birds';
 import { createDuckFamily, duckWater, updateDuckFamily, type DuckFamily } from '../systems/ducks';
 import { movePlayer } from '../systems/movement';
 import { followWalk, planTap, type AutoWalk } from '../systems/tapToWalk';
-import { startTalking, updateVillager } from '../systems/wander';
+import { startTalking, updateVillager, type Crowd } from '../systems/wander';
 import type { Transition } from '../systems/doors';
 import { buildInteriorWorld, INTERIORS } from '../world/interiors';
 import { checkDoors, ISLAND_MAP, stepTransition } from './mapTravel';
@@ -76,6 +77,7 @@ import {
   worldThroughGate,
   type PastureState,
 } from '../systems/pastureChores';
+import { createPost, postErrand, walksBriskly, updatePost, type PostState } from '../systems/post';
 import { senseRain, type RainSense } from '../systems/rainyDay';
 import { updateSky, type SkyState } from '../systems/sky';
 import { campfireEvening } from '../systems/campfire';
@@ -141,6 +143,8 @@ export interface GameState {
   readonly farm: FarmState;
   /** Old Tom's pasture: the hay in the rack, and its gate. */
   readonly pasture: PastureState;
+  /** The postman's round (null without a post office). */
+  readonly post: PostState | null;
   /** The island as Old Tom walks it (he alone can pass the pasture gate). */
   readonly ranchersIsland: World;
   /** Looking up from the lookout: how far the view has faded to the sky. */
@@ -228,6 +232,14 @@ function createVillagers(world: World, roam: ReadonlySet<number>, tileSizePx: nu
       createVillager(villagers.length, RANCHER_LOOK, door, home, tileSizePx, 'rancher', ranch),
     );
   }
+  // The postman lives at the post office.
+  const office = world.objects.find((object) => object.kind === 'post_office');
+  if (office) {
+    const door = getDoorFrontTile(office);
+    villagers.push(
+      createVillager(villagers.length, POSTMAN_LOOK, door, home, tileSizePx, 'postman', roam),
+    );
+  }
   return villagers;
 }
 
@@ -262,6 +274,12 @@ export function createGameState(
   const roam = roamTiles(world);
   const home = wanderTiles(world);
   const places = routinePlaces(world, roam);
+  const letterbox: Errand | null = places.post && {
+    goal: places.post.letterbox.tile,
+    facing: places.post.letterbox.facing,
+    bench: null,
+    goInside: false,
+  };
   const meadow = rabbitMeadow(world, config.rabbits);
   const water = duckWater(world);
   const birdRng = createRng(world.generationSeed ^ BIRD_SEED_SALT);
@@ -300,6 +318,7 @@ export function createGameState(
     routinePlaces: places,
     farm: createFarm(config.farm),
     pasture: { haySeconds: 0, gateOpen: false, tending: null },
+    post: createPost(world, roam, letterbox),
     sky: { amount: 0, topSeconds: 0 },
     ranchersIsland: worldThroughGate(world, places.pasture),
     // A visit on a dry day starts with the washing out.
@@ -667,6 +686,27 @@ function workOnTheWashing(
   if (keeper.hidden || (keeper.activity !== 'laundry' && keeper.atErrand)) keeper.carrying = false;
 }
 
+/** The postman's round: on to the next stop once a letter is posted. */
+function stepPost(state: GameState, crowd: Crowd, stepSeconds: number, config: IslandConfig): void {
+  const postman = state.villagers.find((v) => v.role === 'postman');
+  if (!state.post || !postman) return;
+  const others = [
+    ...(crowd.player ? [crowd.player] : []),
+    ...crowd.villagers.filter((v) => v !== postman),
+    ...(crowd.others ?? []),
+  ];
+  updatePost(
+    state.post,
+    postman,
+    state.day,
+    others,
+    crowd.villagers.flatMap((v) => (v !== postman && v.errand ? [v.errand.goal] : [])),
+    stepSeconds,
+    config.post,
+    config.map.tileSizePx,
+  );
+}
+
 function stepVillagers(state: GameState, stepSeconds: number, config: IslandConfig): void {
   const tileSizePx = config.map.tileSizePx;
   // Villagers live on the island; the player only gets in their way when out there too.
@@ -689,6 +729,7 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     hurryFactor: config.rainyDay.hurryFactor,
   };
   const laundry = laundryErrand(state, config, time);
+  stepPost(state, crowd, stepSeconds, config);
   for (const villager of state.villagers) {
     const ground = villager.role === 'rancher' ? state.ranchersIsland : island;
     updateRoutine(
@@ -704,7 +745,11 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
       // (Nobody sits round the fire in the rain.)
       campfireEvening(state.day, config.campfire) && !rain.raining,
       villager.role === 'keeper' ? laundry : null,
+      villager.role === 'postman' && state.post ? postErrand(state.post) : null,
     );
+    if (villager.role === 'postman' && walksBriskly(villager) && !villager.atErrand) {
+      villager.speedFactor = Math.max(villager.speedFactor, config.post.paceFactor);
+    }
     updateVillager(
       villager,
       ground,

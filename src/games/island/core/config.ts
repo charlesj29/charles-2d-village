@@ -136,6 +136,10 @@ export interface IslandConfig {
     readonly chickenCoopHomesGapTiles: number;
     /** Old Tom's pasture (a field, not a building) keeps at least this many. */
     readonly pastureHomesGapTiles: number;
+    /** The post office keeps at least this many tiles from the cottage and the workspace... */
+    readonly postOfficeHomesGapTiles: number;
+    /** ...and stands at most this far from the village (further only if nothing fits). */
+    readonly postOfficeReachTiles: number;
   };
   /** The village's animals: the chickens and the cat, and the pasture's cow, sheep and llama. */
   readonly animals: {
@@ -511,10 +515,20 @@ export interface IslandConfig {
   };
   readonly villagerDay: Readonly<
     Record<
-      'baker' | 'keeper' | 'owl' | 'rancher',
+      'baker' | 'keeper' | 'owl' | 'rancher' | 'postman',
       readonly (readonly [start: number, activity: string])[]
     >
   >;
+  /** The postman's round. */
+  readonly post: {
+    /** His pace on the round, against a stroll. */
+    readonly paceFactor: number;
+    /** Seconds at each stop. */
+    readonly postSeconds: number;
+    /** Kept waiting this long (someone in the way), or this long on the way: on to the next. */
+    readonly waitSeconds: number;
+    readonly giveUpSeconds: number;
+  };
   /** The weather rolls its dice again and again (see `core/systems/weather.ts`). */
   readonly weather: {
     /** Seconds (of real time) between rolls. */
@@ -832,6 +846,8 @@ export const ISLAND_CONFIG: IslandConfig = {
     chickenCoop: true,
     chickenCoopHomesGapTiles: 7,
     pastureHomesGapTiles: 4,
+    postOfficeHomesGapTiles: 5,
+    postOfficeReachTiles: 8,
   },
   animals: {
     enabled: true,
@@ -1080,7 +1096,18 @@ export const ISLAND_CONFIG: IslandConfig = {
       [0.85, 'coopClose'],
       [0.88, 'home'],
     ],
+    // The postman: sorts the letters, his round, a sandwich on the plaza bench, what is left of the
+    // round and the post office letterbox, the gathering, home.
+    postman: [
+      [0.21, 'sort'],
+      [0.235, 'deliver'],
+      [0.55, 'lunch'],
+      [0.63, 'mail'],
+      [0.7, 'gather'],
+      [0.88, 'home'],
+    ],
   },
+  post: { paceFactor: 1.9, postSeconds: 3, waitSeconds: 8, giveUpSeconds: 45 },
   weather: {
     rollEverySeconds: 10,
     startChance: 0.08,

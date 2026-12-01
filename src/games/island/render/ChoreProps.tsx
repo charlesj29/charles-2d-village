@@ -25,6 +25,12 @@ const BOB_HZ = 0.7;
 /** Brushing the llama: strokes a second, and how far up and down. */
 const BRUSH_HZ = 0.8;
 const BRUSH_STROKE_PX = 2;
+/** Eating: a bite every so often, the sandwich lifted this far. */
+const BITE_SECONDS = 3;
+const BITE_SHARE = 0.25;
+const BITE_LIFT_PX = 3;
+const SANDWICH_ABOVE_FEET_PX = 14;
+const SANDWICH_STANDING_PX = 10;
 /** Props sit a hair in front of (or behind) the villager holding them. */
 const IN_FRONT = 0.002;
 /** The washing basket is held at the hip, this far above the feet. */
@@ -66,11 +72,18 @@ function placeTopLeft(mesh: Mesh, frame: AtlasFrame, left: number, top: number, 
 interface ChorePropsOfProps {
   readonly villager: Villager;
   readonly pasture: GameState['pasture'];
+  readonly post: GameState['post'];
   readonly atlas: SpriteAtlas;
   readonly lighting: LightingUniforms;
 }
 
-function ChorePropsOf({ villager, pasture, atlas, lighting }: ChorePropsOfProps): JSX.Element {
+function ChorePropsOf({
+  villager,
+  pasture,
+  post,
+  atlas,
+  lighting,
+}: ChorePropsOfProps): JSX.Element {
   const frames = useMemo(
     () => ({
       broom: atlas.frame(CHORE_KEYS.broom),
@@ -84,6 +97,9 @@ function ChorePropsOf({ villager, pasture, atlas, lighting }: ChorePropsOfProps)
       stool: atlas.frame(CHORE_KEYS.stool),
       pail: atlas.frame(CHORE_KEYS.pail),
       brush: atlas.frame(CHORE_KEYS.brush),
+      letter: atlas.frame(CHORE_KEYS.letter),
+      letters: atlas.frame(CHORE_KEYS.letters),
+      sandwich: atlas.frame(CHORE_KEYS.sandwich),
     }),
     [atlas],
   );
@@ -104,6 +120,9 @@ function ChorePropsOf({ villager, pasture, atlas, lighting }: ChorePropsOfProps)
       stool: createSpriteGeometry(frames.stool),
       pail: createSpriteGeometry(frames.pail),
       brush: createSpriteGeometry(frames.brush),
+      letter: createSpriteGeometry(frames.letter),
+      letters: createSpriteGeometry(frames.letters),
+      sandwich: createSpriteGeometry(frames.sandwich),
     }),
     [atlas, frames],
   );
@@ -128,6 +147,9 @@ function ChorePropsOf({ villager, pasture, atlas, lighting }: ChorePropsOfProps)
   const stool = useRef<Mesh>(null);
   const pail = useRef<Mesh>(null);
   const brush = useRef<Mesh>(null);
+  const letter = useRef<Mesh>(null);
+  const letters = useRef<Mesh>(null);
+  const sandwich = useRef<Mesh>(null);
 
   useFrame(({ clock }) => {
     const working = villager.atErrand && !villager.hidden;
@@ -248,6 +270,29 @@ function ChorePropsOf({ villager, pasture, atlas, lighting }: ChorePropsOfProps)
         );
       }
     }
+    if (letter.current && letters.current) {
+      // The postman: a letter in his hand at each stop; a bundle of them at the post office.
+      const posting = doing === 'deliver' || doing === 'mail' || doing === 'sort';
+      const single = posting && post !== null && post.posting > 0;
+      letter.current.visible = single;
+      letters.current.visible = posting && !single;
+      if (posting) {
+        const side = villager.facing === 'left' ? -10 : villager.facing === 'up' ? 3 : 4;
+        const mesh = single ? letter.current : letters.current;
+        const frame = single ? frames.letter : frames.letters;
+        placeTopLeft(mesh, frame, x + side, y - (villager.facing === 'up' ? 11 : 9), z + IN_FRONT);
+      }
+    }
+    if (sandwich.current) {
+      const eating = doing === 'lunch';
+      sandwich.current.visible = eating;
+      if (eating) {
+        const bite = (t % BITE_SECONDS) / BITE_SECONDS < BITE_SHARE ? BITE_LIFT_PX : 0;
+        // (Sitting, the sprite is lifted onto the seat.)
+        const up = bite + (villager.sitting ? SANDWICH_ABOVE_FEET_PX : SANDWICH_STANDING_PX);
+        placeTopLeft(sandwich.current, frames.sandwich, x - 3, y - up, z + IN_FRONT);
+      }
+    }
     if (book.current) {
       const reading = (doing === 'read' || doing === 'owl') && villager.sitting !== null;
       book.current.visible = reading;
@@ -270,6 +315,9 @@ function ChorePropsOf({ villager, pasture, atlas, lighting }: ChorePropsOfProps)
       <mesh ref={hay} geometry={geometries.hay} material={material} visible={false} />
       <mesh ref={stool} geometry={geometries.stool} material={material} visible={false} />
       <mesh ref={pail} geometry={geometries.pail} material={material} visible={false} />
+      <mesh ref={letter} geometry={geometries.letter} material={material} visible={false} />
+      <mesh ref={letters} geometry={geometries.letters} material={material} visible={false} />
+      <mesh ref={sandwich} geometry={geometries.sandwich} material={material} visible={false} />
       <mesh ref={brush} geometry={geometries.brush} material={material} visible={false} />
     </group>
   );
@@ -290,6 +338,7 @@ export function ChoreProps({ state, atlas, lighting }: ChorePropsProps): JSX.Ele
           key={villager.id}
           villager={villager}
           pasture={state.pasture}
+          post={state.post}
           atlas={atlas}
           lighting={lighting}
         />

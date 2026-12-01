@@ -12,11 +12,11 @@ import type { Activity, Errand, Villager, VillagerRole } from '../entities/villa
 import { OBJECT_REGISTRY } from '../world/objects';
 import { isWalkableTile, TileId } from '../world/tiles';
 import { villageTiles, wanderTiles } from '../world/village';
-import type { World, WorldObject } from '../world/world';
+import { getDoorFrontTile, type World, type WorldObject } from '../world/world';
 import { rainyActivity, type RainSettings } from './rainyDay';
 import { freeSpots, sitOn, standUp } from './seat';
 import { pastureSpots, type PastureSpots } from './pastureChores';
-import { planErrandRoute, type Crowd } from './wander';
+import { jam, planErrandRoute, type Crowd } from './wander';
 
 /** The places the village's day happens (null where this island has none). */
 export interface RoutinePlaces {
@@ -42,6 +42,16 @@ export interface RoutinePlaces {
   readonly farm: FarmSpots | null;
   /** His spots in the pasture (null without one). */
   readonly pasture: PastureSpots | null;
+  /** The postman's spots before the post office (null without one). */
+  readonly post: PostOfficeSpots | null;
+}
+
+/** Where the postman stands at the post office: by the parcels, and by the letterbox; and his
+ * lunch on the plaza bench (its right end, if there is room in front of it). */
+export interface PostOfficeSpots {
+  readonly parcels: Spot;
+  readonly letterbox: Spot;
+  readonly lunch: Errand | null;
 }
 
 /** Where Old Tom stands for each chore: outside the fence, reaching over it. */
@@ -85,6 +95,10 @@ const ACTIVITIES: readonly Activity[] = [
   'milk',
   'brush',
   'pastureCheck',
+  'sort',
+  'deliver',
+  'lunch',
+  'mail',
   'owl',
   'home',
   'shelter',
@@ -97,6 +111,8 @@ const ROLES_BY_LOOK: readonly VillagerRole[] = ['keeper', 'owl', 'baker'];
 const GATHER_RADIUS = 3;
 /** Wait this long before trying again when there's no way to an errand right now. */
 const RETRY_SECONDS = 1;
+/** (Sooner while squeezing past: that lasts but a moment.) */
+const SQUEEZE_RETRY_SECONDS = 0.2;
 
 export function roleFor(look: number): VillagerRole {
   return ROLES_BY_LOOK[look % ROLES_BY_LOOK.length] ?? 'keeper';
@@ -135,7 +151,7 @@ const open = (world: World, roam: ReadonlySet<number>, x: number, y: number): bo
   x >= 0 && y >= 0 && x < world.width && y < world.height && roam.has(toIndex(world, x, y));
 
 /** Free tiles round an object: above (facing down at it), below, left and right, in that order. */
-function spotsAround(object: WorldObject, world: World, roam: ReadonlySet<number>): Spot[] {
+export function spotsAround(object: WorldObject, world: World, roam: ReadonlySet<number>): Spot[] {
   const { width, height } = OBJECT_REGISTRY[object.kind].footprint;
   const middle = object.x + (width - 1) / 2;
   const byMiddle = (a: Spot, b: Spot): number =>
@@ -308,6 +324,31 @@ export function routinePlaces(world: World, roam: ReadonlySet<number>): RoutineP
     campfireSeats,
     farm,
     pasture: pastureSpots(world),
+    post: postOfficeSpots(world, roam, bench),
+  };
+}
+
+/** The parcels and the letterbox stand to the right of the post office door (see its sprite). */
+const PARCELS_TILE = 3;
+const LETTERBOX_TILE = 4;
+
+function postOfficeSpots(
+  world: World,
+  roam: ReadonlySet<number>,
+  bench: WorldObject | null,
+): PostOfficeSpots | null {
+  const office = world.objects.find((object) => object.kind === 'post_office');
+  if (!office) return null;
+  const door = getDoorFrontTile(office);
+  const before = (x: number): Spot => ({
+    tile: open(world, roam, office.x + x, door.y) ? { x: office.x + x, y: door.y } : door,
+    facing: 'up',
+  });
+  const rightEnd = bench !== null && open(world, roam, bench.x + 1, bench.y + 1) ? 1 : 0;
+  return {
+    parcels: before(PARCELS_TILE),
+    letterbox: before(LETTERBOX_TILE),
+    lunch: bench && benchErrand(bench, rightEnd),
   };
 }
 
@@ -379,9 +420,10 @@ const errandAt = (spot: Spot): Errand => ({
   goInside: false,
 });
 
-/** The plaza bench: stand in front of it, then sit. */
-function benchErrand(bench: WorldObject): Errand {
-  return { goal: { x: bench.x, y: bench.y + 1 }, facing: 'down', bench, goInside: false };
+/** The plaza bench: stand in front of it (its left end, or `along` it), then sit. */
+function benchErrand(bench: WorldObject, along = 0): Errand {
+  const goal = { x: bench.x + along, y: bench.y + 1 };
+  return { goal, facing: 'down', bench, goInside: false };
 }
 
 /** Where an activity happens for this villager, or null to wander the village. */
@@ -435,6 +477,14 @@ export function errandFor(
       return places.pasture ? errandAt(places.pasture.brush) : null;
     case 'pastureCheck':
       return places.pasture ? errandAt(places.pasture.front) : null;
+    case 'sort':
+      return places.post ? errandAt(places.post.parcels) : null;
+    case 'deliver':
+    case 'mail':
+      // (the stops along the round are handed in by the game)
+      return places.post ? errandAt(places.post.letterbox) : null;
+    case 'lunch':
+      return places.post?.lunch ?? (gatherSpot ? errandAt(gatherSpot) : null);
     case 'soak':
       // Walk up to the pool, then step in (it seats them like a bench).
       return places.spring
@@ -545,6 +595,8 @@ export function updateRoutine(
   campfire = false,
   /** A washing line to see to first (the keeper): stand there, then work on it. */
   laundry: Errand | null = null,
+  /** The next stop of the postman's round. */
+  delivery: Errand | null = null,
 ): void {
   const scheduled = activityAt(schedule[villager.role], time);
   const wanted = laundry
@@ -558,6 +610,13 @@ export function updateRoutine(
   } else if (laundry && free && villager.errand && !sameTile(villager.errand.goal, laundry.goal)) {
     // On to the next line.
     switchActivity(villager, wanted, places, tileSizePx, campfire, laundry);
+  }
+  const onRound = villager.activity === 'deliver' || villager.activity === 'mail';
+  if (delivery && onRound && free && villager.errand !== delivery) {
+    // On to the next stop.
+    villager.errand = delivery;
+    villager.atErrand = false;
+    villager.route = [];
   }
   const errand = villager.errand;
   // Hurrying out of the rain to the door or the awning; a stroll otherwise.
@@ -600,7 +659,10 @@ export function updateRoutine(
     return;
   }
   villager.route = planErrandRoute(villager, world, crowd, rng, tileSizePx);
-  if (villager.route.length === 0) villager.pauseTime = RETRY_SECONDS;
+  if (villager.route.length > 0) return;
+  // No way there just now (someone in the only way in, say): try again soon, squeezing past in the end.
+  jam(villager, RETRY_SECONDS);
+  villager.pauseTime = villager.squeezing > 0 ? SQUEEZE_RETRY_SECONDS : RETRY_SECONDS;
 }
 
 /**

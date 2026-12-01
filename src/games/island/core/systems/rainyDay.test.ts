@@ -18,10 +18,14 @@ describe('a rainy day in the village', () => {
     for (const work of ['coopOpen', 'feed', 'eggs', 'hay', 'milk', 'brush', 'eggRun'] as const) {
       expect(rainyActivity('rancher', work, true)).toBe(work);
     }
+    for (const work of ['sort', 'deliver', 'mail'] as const) {
+      expect(rainyActivity('postman', work, true)).toBe(work);
+    }
+    expect(rainyActivity('postman', 'lunch', true)).toBe('home');
   });
 
   it('calls off the evening gathering, and bedtime stays bedtime', () => {
-    for (const role of ['keeper', 'baker', 'owl', 'rancher'] as const) {
+    for (const role of ['keeper', 'baker', 'owl', 'rancher', 'postman'] as const) {
       expect(rainyActivity(role, 'gather', true)).toBe('home');
       expect(rainyActivity(role, 'home', true)).toBe('home');
     }

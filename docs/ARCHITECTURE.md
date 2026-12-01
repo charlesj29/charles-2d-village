@@ -295,6 +295,17 @@ flowchart LR
   `ChoreProps` the armful of hay, stool, pail and brush (shown, and he sits with
   `seat.sitHere`, only while `pasture.tending`: the animal is in its place). In the rain
   `choreErrand` moves milking and brushing to the shelter, in front of where the animal stands.
+- **The postman:** `generation/steps/placePostOffice.ts` (last, before the spawn) puts the
+  `post_office` just outside the village (near it, near a trail, with room round it; only nature
+  outside the village makes way). He lives there (`POSTMAN_LOOK`, role `postman`, no house in the
+  village). `core/systems/post.ts`: `createPost` works out the round once (the mailbox first, then
+  every door in the order that makes the shortest walk back to the post office; at each, places to
+  post from, best first), and `updatePost` moves it on (`GameState.post`): it only says where he goes
+  next (`postErrand`, handed to `updateRoutine`), so walking is the routine's. Someone at (or coming
+  to) the door: he hands the letter over from the path. Kept waiting too long: he leaves it. A new
+  round every day. `deliver` and `mail` (what is left of the round, then the letterbox) share it.
+  Art: `postmanParts.ts` (`frontOverlay` / `backOverlay`: his strap and bag, painted after mirroring so
+  they never change sides), `paintPostOffice.ts`.
 - **Stargazing lookout:** `generation/steps/placeStargazing.ts` (after the campfire, before the spawn)
   scores spots by how much sea is round them and how near a corner of the map they are; the kind
   (`lookout_left` / `_up` / `_right`) is where the sea is (the telescope points there).

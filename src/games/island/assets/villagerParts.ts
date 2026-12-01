@@ -12,6 +12,7 @@ import {
   type CharacterParts,
 } from './playerFrames';
 import { EMPTY_ROW, type Rows } from './playerPixels';
+import { POSTMAN, POSTMAN_IN_RAIN } from './postmanParts';
 
 // ── Heads (13 rows: the top ones are free for hats) ─────────────────────────
 
@@ -385,12 +386,13 @@ export const VILLAGER_CHARACTERS: readonly VillagerCharacter[] = [
       k: '#4a3020',
     },
   },
+  POSTMAN,
 ];
 
 /**
  * Rainy-day outfits, by look: the keeper in a slate-blue raincoat (straw hat on); the girl (the night owl) in a yellow raincoat with the hood up
  * (her hair becomes the hood, so it frames her face the same way), no apron, and red boots; Old
- * Tom in a dark green oilskin and black boots (cap on).
+ * Tom in a dark green oilskin and black boots (cap on); the postman in an orange hood.
  */
 export const VILLAGER_RAINCOATS: ReadonlyMap<number, VillagerCharacter> = new Map([
   [
@@ -463,4 +465,5 @@ export const VILLAGER_RAINCOATS: ReadonlyMap<number, VillagerCharacter> = new Ma
       },
     },
   ],
+  [4, POSTMAN_IN_RAIN],
 ]);

@@ -25,6 +25,7 @@ import {
   windowAt,
 } from './paintHouseParts';
 import { farmhouse } from './paintFarmhouse';
+import { postOffice } from './paintPostOffice';
 import { PALETTE } from './palette';
 
 const SIZE = 80;
@@ -245,6 +246,8 @@ const PAINTERS: Readonly<Record<string, () => Painted>> = {
   house_bakery: bakery,
   // Old Tom's, by the chicken run (outside the village: see paintFarmhouse.ts).
   farmhouse,
+  // The postman's, just outside the village (see paintPostOffice.ts).
+  post_office: postOffice,
 };
 
 /** Where smoke leaves each house's chimney (sprite pixels from the top-left). */

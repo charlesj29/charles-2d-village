@@ -77,6 +77,7 @@ export const OBJECT_KINDS = [
   'house_thatch',
   'house_bakery',
   'farmhouse',
+  'post_office',
 ] as const;
 
 export type ObjectKind = (typeof OBJECT_KINDS)[number];
@@ -409,6 +410,13 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
     "Old Tom's farmhouse",
     '#a8402e',
     "Old Tom's farmhouse. It smells of fresh hay.",
+  ),
+  // The postman's, just outside the village.
+  post_office: house(
+    'post_office',
+    'Post office',
+    '#c44434',
+    'The post office. The postman is out on his round most of the day.',
   ),
   house_bakery: house(
     'house_bakery',

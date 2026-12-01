@@ -19,6 +19,7 @@ import {
   SIDE_HEAD,
   SIDE_LEGS,
   SIDE_TORSO,
+  type OverlayPixel,
   type Rows,
 } from './playerPixels';
 import { sideLegs, type FootPose } from './sideLegs';
@@ -35,6 +36,9 @@ export interface CharacterParts {
   readonly backTorso: { readonly stand: Rows; readonly swing: Rows; readonly pump: Rows };
   /** Facing right. */
   readonly sideTorso: { readonly stand: Rows; readonly forward: Rows; readonly back: Rows };
+  /** Painted over every frame, front and back (the mirrored steps too: it never changes sides). */
+  readonly frontOverlay?: readonly OverlayPixel[];
+  readonly backOverlay?: readonly OverlayPixel[];
 }
 
 interface Pose {
@@ -70,6 +74,16 @@ function sitting(head: Rows, torso: Rows, legs: Rows): string[] {
   return [EMPTY_ROW, EMPTY_ROW, ...head, ...torso, hip, ...legs.slice(3)];
 }
 
+/** Paints over a frame whose upper body sits `down` rows lower than usual. */
+function overlay(rows: Rows, pixels: readonly OverlayPixel[], down: number): string[] {
+  const grid = rows.map((row) => [...row]);
+  for (const [x, y, letter] of pixels) {
+    const row = grid[y + down];
+    if (row && x < row.length) row[x] = letter;
+  }
+  return grid.map((row) => row.join(''));
+}
+
 /** Closes the eyes: the upper eye pixels become skin, leaving a one-pixel line. */
 function blink(head: Rows): string[] {
   return head.map((row, y) => (y === EYE_ROW ? row.replace(/(?<=s)o(?=s)/g, 's') : row));
@@ -80,6 +94,7 @@ function symmetricStrip(
   head: Rows,
   torso: CharacterParts['frontTorso'],
   eyes: boolean,
+  pixels: readonly OverlayPixel[] = [],
 ): string[][] {
   const legs = FRONT_LEGS;
   const stand: Pose = { torso: torso.stand, legs: legs.stand, bob: 0 };
@@ -97,15 +112,18 @@ function symmetricStrip(
   ];
   const cycle = (step: Pose[]): string[][] => {
     const half = step.map((pose) => compose(head, pose));
-    return [...half, ...half.map(mirror)];
+    const down = step.map((pose) => pose.bob - (pose.airborne ? 1 : 0));
+    return [...half, ...half.map(mirror)].map((rows, i) =>
+      overlay(rows, pixels, down[i % step.length] ?? 0),
+    );
   };
   return [
-    compose(head, stand),
-    compose(head, { ...stand, bob: 1 }),
-    compose(eyes ? blink(head) : head, stand),
+    overlay(compose(head, stand), pixels, 0),
+    overlay(compose(head, { ...stand, bob: 1 }), pixels, 1),
+    overlay(compose(eyes ? blink(head) : head, stand), pixels, 0),
     ...cycle(walkStep),
     ...cycle(runStep),
-    sitting(head, torso.stand, legs.stand),
+    overlay(sitting(head, torso.stand, legs.stand), pixels, 2),
   ];
 }
 
@@ -181,8 +199,8 @@ export type CharacterMaps = Readonly<Record<'down' | 'up' | 'left' | 'right', re
 export function buildCharacterMaps(parts: CharacterParts): CharacterMaps {
   const side = sideStrip(parts);
   return {
-    down: symmetricStrip(parts.frontHead, parts.frontTorso, true),
-    up: symmetricStrip(parts.backHead, parts.backTorso, false),
+    down: symmetricStrip(parts.frontHead, parts.frontTorso, true, parts.frontOverlay),
+    up: symmetricStrip(parts.backHead, parts.backTorso, false, parts.backOverlay),
     right: side,
     left: side.map(mirror),
   };

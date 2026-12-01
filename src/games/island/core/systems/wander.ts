@@ -9,8 +9,8 @@
 import { toIndex, toPoint, type TilePoint } from '@/shared/engine/grid';
 import { findPath } from '@/shared/engine/pathfinding';
 import type { Rng } from '@/shared/engine/random';
-import type { Direction, Player } from '../entities/player';
-import { bumpsInto, type Villager } from '../entities/villager';
+import { hitboxAt, type Direction, type Player } from '../entities/player';
+import { bumpsInto, overlaps, type Villager } from '../entities/villager';
 import type { World } from '../world/world';
 import {
   bumpsIntoSmall,
@@ -49,6 +49,10 @@ export interface Crowd {
 const tileIndexOf = (world: World, body: Player, tileSizePx: number): number =>
   toIndex(world, Math.floor(body.x / tileSizePx), Math.floor(body.y / tileSizePx));
 
+/** Going somewhere, or kept from it: someone met head-on in a narrow gap can be squeezed past. */
+const onTheMove = (other: Villager): boolean =>
+  !other.atErrand && !other.talking && !other.chat && (other.route.length > 0 || other.jammed > 0);
+
 /** Tiles other villagers (and the player) stand on or are stepping onto right now: never walk through these. */
 function occupiedTiles(
   villager: Villager,
@@ -62,7 +66,9 @@ function occupiedTiles(
     for (const other of crowd.others ?? []) occupied.add(tileUnder(other, world, tileSizePx));
   }
   for (const other of crowd.villagers) {
-    if (other === villager) continue;
+    if (other === villager || (villager.squeezing > 0 && onTheMove(other))) continue;
+    // Someone sitting keeps their feet in: there is room to walk past, on the way somewhere.
+    if (other.sitting && villager.errand) continue;
     occupied.add(tileIndexOf(world, other, tileSizePx));
     const next = other.route[0];
     if (next) occupied.add(toIndex(world, next.x, next.y));
@@ -154,8 +160,8 @@ function stepTowards(
   return { dx: 0, dy: Math.sign(offY), facing: offY > 0 ? 'down' : 'up' };
 }
 
-/** Blocked by animals for a while: squeeze past them, for a moment (nobody is stuck for ever). */
-function jam(villager: Villager, seconds: number): void {
+/** Kept from going on for a while: squeeze past, for a moment (nobody is stuck for ever). */
+export function jam(villager: Villager, seconds: number): void {
   villager.jammed += seconds;
   if (villager.jammed < SQUEEZE_AFTER_SECONDS) return;
   villager.jammed = 0;
@@ -175,8 +181,13 @@ function detour(
   tileSizePx: number,
 ): void {
   const goal = villager.route.at(-1);
+  const occupied = occupiedTiles(villager, crowd, world, tileSizePx);
+  const taken = (tile: TilePoint): boolean => occupied.has(toIndex(world, tile.x, tile.y));
   const route = goal ? planRoute(villager, world, crowd, rng, tileSizePx, goal) : [];
-  if (route.length > 0) {
+  const [first] = route;
+  // (Right beside the goal, with someone standing on it, the way there is no way round.)
+  const beside = route.length === 1 && first !== undefined && taken(first);
+  if (first && !beside) {
     villager.route = route;
     villager.stuckTime = 0;
     return;
@@ -213,6 +224,11 @@ export function updateVillager(
     villager.restTime -= stepSeconds;
     if (villager.restTime <= 0) {
       villager.route = planRoute(villager, world, crowd, rng, tileSizePx);
+      if (villager.route.length === 0) {
+        // Shut in by animals: set off all the same (they move on, or are squeezed past).
+        const people = { player: crowd.player, villagers: crowd.villagers };
+        villager.route = planRoute(villager, world, people, rng, tileSizePx);
+      }
       if (villager.route.length === 0) rest(villager, rng, settings);
     }
     return;
@@ -251,9 +267,17 @@ export function updateVillager(
     ...movement,
     walkSpeedTilesPerSecond: settings.walkSpeedTilesPerSecond * villager.speedFactor,
   };
+  // Squeezing past someone met head-on (and never stuck half way): they don't block.
+  const here = hitboxAt(villager.x, villager.y, movement);
+  const inTheWay = crowd.villagers.filter(
+    (v) =>
+      v !== villager &&
+      !(villager.squeezing > 0 && onTheMove(v)) &&
+      !overlaps(here, hitboxAt(v.x, v.y, movement)),
+  );
   movePlayer(villager, { ...step, run: false }, world, stepSeconds, speed, tileSizePx);
   if (
-    bumpsInto(villager, crowd.villagers, movement) ||
+    bumpsInto(villager, inTheWay, movement) ||
     (villager.squeezing <= 0 && bumpsIntoSmall(villager, crowd.others ?? [], movement))
   ) {
     // Another villager (or an animal, the kid): step back and plan a way round them.

@@ -144,7 +144,6 @@
         ["tree_pine",12,20],
         ["tree_pine",14,20],
         ["tree_pine",9,21],
-        ["tree_pine",13,21],
         ["tree_pine",8,22],
         ["tree_pine",22,22],
         ["tree_pine",23,23],
@@ -201,7 +200,8 @@
         ["grass_tuft",3,26],
         ["grass_tuft",5,27],
         ["flower_white",0,30],
-        ["lookout_left",0,18]
+        ["lookout_left",0,18],
+        ["post_office",14,23]
       ]
     },
     {

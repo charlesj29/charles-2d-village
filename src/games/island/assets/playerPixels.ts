@@ -36,6 +36,8 @@ export const PLAYER_WIDTH = 16;
 export const PLAYER_HEIGHT = 24;
 
 export type Rows = readonly string[];
+/** One pixel painted over a finished frame (rows from the head's top). */
+export type OverlayPixel = readonly [x: number, y: number, letter: string];
 
 export const EMPTY_ROW = '................';
 const EMPTY_TOP: Rows = [EMPTY_ROW, EMPTY_ROW, EMPTY_ROW];

@@ -25,6 +25,10 @@ export const ACTIVITY_GREETINGS: Readonly<Record<string, string>> = {
   milk: 'Easy, girl. Nearly done.',
   brush: 'Hold still, you. You will thank me later.',
   pastureCheck: 'One cow, one sheep, one llama. All present.',
+  sort: 'This one for the farm, that one for the cottage... Morning!',
+  deliver: 'Morning post! Nobody is ever sorry to see me.',
+  lunch: 'Best bench on the island, and a cheese sandwich.',
+  mail: 'Just seeing what is in the letterbox. Somebody has been writing!',
   coopClose: 'All in? One, two, three... good night, hens.',
 };
 
@@ -41,6 +45,9 @@ export const RAIN_GREETINGS: Readonly<Record<string, string>> = {
   hay: 'Dry hay on a wet day. They know how good they have it.',
   milk: 'Nice and dry under the roof, all of them. Not me.',
   brush: 'A wet day is a good day for a brush.',
+  sort: 'Keeping the letters dry. Me, not so much.',
+  deliver: 'Rain or shine, the post goes out!',
+  mail: 'The letters are dry. That is what the hood is for.',
   eggRun: 'Eggs do not mind the rain. Off to the stall!',
 };
 
@@ -54,7 +61,7 @@ export const TIME_GREETINGS: Readonly<Record<string, string>> = {
 };
 
 /**
- * Each villager's conversations, by look (farmer, girl, baker). Talking again
+ * Each villager's conversations, by look (farmer, girl, baker, Old Tom, the postman). Talking again
  * moves on to the next one; each conversation is the pages of one message.
  */
 export const VILLAGER_TALKS: readonly (readonly (readonly string[])[])[] = [
@@ -111,6 +118,18 @@ export const VILLAGER_TALKS: readonly (readonly (readonly string[])[])[] = [
     [
       'The cow, the sheep and the llama. Best company there is.',
       'The llama hums when it likes you. Or when it does not. Hard to say.',
+    ],
+  ],
+  // The postman.
+  [
+    [
+      'Every door on the island, every day. Somebody has to!',
+      "Charles's Workspace is on the round as well: the log lodge, {studio} of here.",
+    ],
+    ['The mailbox by the cottage is always my first stop.'],
+    [
+      'My post office is the one with the red roof and the envelope over the door.',
+      'Letters go in the orange box. I empty it every afternoon.',
     ],
   ],
 ];

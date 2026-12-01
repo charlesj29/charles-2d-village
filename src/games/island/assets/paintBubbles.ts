@@ -3,7 +3,7 @@
 // soft shade along the bottom and right, and a tiny tail pointing down at the
 // speaker. The icons are drawn from soft round shapes with their own outline
 // (like the animals): chat dots, a smiley, a musical note, a waving hand, a
-// caught fish and a heart.
+// caught fish, a heart and a letter.
 //
 // Size: a 13×12 balloon (narrower than a character, 16, so it sits lightly over
 // a head) with well-rounded corners, holding a 9×9 icon; the tail adds two rows.
@@ -165,6 +165,25 @@ function heart(): SoftGrid {
   return g;
 }
 
+/** A sealed envelope. */
+// prettier-ignore
+const LETTER = [
+  'wwwwwww',
+  'wSwwwSw',
+  'wwSwSww',
+  'wwwrwww',
+  'wwwwwww',
+];
+
+function letter(): SoftGrid {
+  const g = softGrid(ICON, ICON);
+  LETTER.forEach((row, y) => {
+    [...row].forEach((ink, x) => put(g, x + 1, y + 2, ink));
+  });
+  outline(g);
+  return g;
+}
+
 function dots(): SoftGrid {
   const g = softGrid(ICON, ICON);
   for (const x of [1, 4, 7]) {
@@ -181,6 +200,7 @@ const ICONS: Readonly<Record<BubbleKind, () => SoftGrid>> = {
   wave: hand,
   fish,
   heart,
+  letter,
 };
 
 function bubble(kind: BubbleKind): PixelCanvas {
@@ -203,6 +223,7 @@ export const BUBBLE_KINDS: readonly BubbleKind[] = [
   'wave',
   'fish',
   'heart',
+  'letter',
 ];
 
 export function paintBubbleSprites(): SpriteSource[] {

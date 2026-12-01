@@ -30,6 +30,8 @@
 - **M4 follow-ups resolved (2026-11-21):** the user measured ~240 FPS with F3 on their laptop;
   the project is pushed to GitHub `origin/master` (the only branch; `main` no longer exists). Push only
   when the user asks. **Next:** pick new work from `docs/ROADMAP.md` with the user.
+- **Postman (agreed 2026-12-01):** the post office and his day ✅. **Next:** letters in the cottage
+  mailbox (its own commit).
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 
@@ -93,6 +95,19 @@
   M2. A stream was rejected because the brief requires the lake not to touch the sea.
 
 ## Session log
+
+### 2026-12-01 — The postman
+
+- **Done:** a post office just outside the village on every island (look approved from a picture: red
+  roof, navy trim, orange letterbox) and a postman in an orange coat with a navy cap. Sorts letters at
+  5 AM, delivers to the cottage mailbox and every door, has a sandwich on the plaza bench, finishes the
+  round and empties the letterbox, joins the gathering, goes home. In the rain: an orange hood, the
+  sandwich at home.
+- **Verified:** 151 islands get a post office, none re-rolled; 121 simulated days: every letter
+  delivered on 117 (one left behind on three, its doorway blocked; one ran out of day); 40 islands of random rain, nobody
+  stuck; browser (dawn, mailbox, farm, bench, rain, campfire), console clean.
+- **Gotchas:** villagers could deadlock in a doorway (D87). Island seeds without a plaza bench: he
+  eats standing by the well.
 
 ### 2026-11-29 — Fresh island screenshot in the studio (user request)
 

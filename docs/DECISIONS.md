@@ -1057,3 +1057,15 @@ _Superseded by D79._
   `GameState.rainSense` (`senseRain`: a few seconds late), everything else to the rain itself.
 - **Consequences:** the keeper has a raincoat; milking and brushing move to the shelter instead of
   waiting (the `rainWait` activity is gone).
+
+## D87 — The postman goes everywhere, so villagers can squeeze past each other
+
+- **Context:** the postman walks to every door on the island. Until now only its owner used the narrow
+  way to a door, so two villagers never met there; with him they did, and stood face to face for ever.
+- **Decision:** the squeeze rule (D85) covers villagers too, but only past someone who is also on the
+  move (never someone settled at their work, talking, or the player). Having no way to go, and waiting
+  right beside a goal somebody stands on, count as being jammed. People sitting down can be walked past
+  (the middle of the campfire's bench would otherwise be shut in by those at its ends).
+- **Decision:** his round is a list of stops that hands errands to the ordinary routine; he has no
+  walking code of his own.
+- **Consequences:** five villagers and the player fill the campfire's six places: there is no spare.

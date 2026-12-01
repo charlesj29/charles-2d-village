@@ -35,6 +35,7 @@ export type ValidationIssueCode =
   | 'hot-spring-missing'
   | 'campfire-missing'
   | 'stargazing-missing'
+  | 'post-office-missing'
   | 'chicken-coop-missing'
   | 'pasture-missing';
 
@@ -259,5 +260,10 @@ export function validateGeneration(context: GenerationContext): ValidationIssue[
   const farm = context.objects.some((object) => object.kind === 'farmhouse');
   const pasture = context.objects.some((object) => object.kind === 'field_shelter');
   if (farm && !pasture) issues.push(issue('pasture-missing', 'No room for the pasture'));
+  // Every village has its post office.
+  const post = context.objects.some((object) => object.kind === 'post_office');
+  if (context.village && !post) {
+    issues.push(issue('post-office-missing', 'No room for the post office'));
+  }
   return issues;
 }

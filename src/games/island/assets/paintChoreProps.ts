@@ -25,6 +25,9 @@ export const CHORE_KEYS = {
   stool: 'chore_stool',
   pail: 'chore_pail',
   brush: 'chore_brush',
+  letter: 'chore_letter',
+  letters: 'chore_letters',
+  sandwich: 'chore_sandwich',
 } as const;
 export const BROOM_FRAME_COUNT = 4;
 /** The broom sprite (side view, facing right): the hands hold the top-left corner. */
@@ -45,6 +48,10 @@ const C: Readonly<Record<string, Rgba>> = {
   e: hexToRgba('#fbf3e2'), // an egg
   g: hexToRgba('#e8c46a'), // grain
   f: hexToRgba('#f0c49a'), // a hand
+  t: hexToRgba('#c8924e'), // crust
+  a: hexToRgba('#ec7426'), // a seal
+  v: hexToRgba('#7cb04a'), // lettuce
+  q: hexToRgba('#d8cba8'), // paper, shaded
 };
 
 function fromRows(rows: readonly string[]): PixelCanvas {
@@ -129,6 +136,15 @@ const PAIL = ['.ooooo.', 'obbbbbo', 'ommmmmo', 'ommmmmo', '.ommmo.', '..ooo..'];
 /** A grooming brush, held by its long handle (a hand at the left), bristles to the right. */
 const BRUSH = ['......ooo..', '......ohsb.', 'ffdddddhsb.', 'ffooooohsb.', '......ohsb.', '......ooo..'];
 // prettier-ignore
+/** A letter, held out. */
+const LETTER = ['oooooo', 'obbbbo', 'obaqbo', 'oooooo'];
+// prettier-ignore
+/** A bundle of letters, tied. */
+const LETTERS = ['ooooooo', 'obbabbo', 'oqqaqqo', 'obbabbo', 'ooooooo'];
+// prettier-ignore
+/** Half a sandwich. */
+const SANDWICH = ['.oooo.', 'obbbto', 'ovvvvo', 'obbbto', '.oooo.'];
+// prettier-ignore
 const BOOK = ['.bbbb.', 'cbbbbc', 'cbbbbc', 'cccccc'];
 
 export function paintChorePropSprites(): SpriteSource[] {
@@ -139,6 +155,9 @@ export function paintChorePropSprites(): SpriteSource[] {
     { key: CHORE_KEYS.rodDown, frames: [fromRows(ROD_DOWN)] },
     { key: CHORE_KEYS.rodUp, frames: [fromRows(ROD_UP)] },
     { key: CHORE_KEYS.bobber, frames: [fromRows(BOBBER)] },
+    { key: CHORE_KEYS.letter, frames: [fromRows(LETTER)] },
+    { key: CHORE_KEYS.letters, frames: [fromRows(LETTERS)] },
+    { key: CHORE_KEYS.sandwich, frames: [fromRows(SANDWICH)] },
     { key: CHORE_KEYS.book, frames: [fromRows(BOOK)] },
     { key: CHORE_KEYS.basket, frames: [fromRows(BASKET)] },
     { key: CHORE_KEYS.scoop, frames: [fromRows(SCOOP)] },

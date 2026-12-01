@@ -37,6 +37,8 @@ export const SHADOW_SPECS: Partial<Readonly<Record<ObjectKind, ShadowSpec>>> = {
   lookout_left: { key: SHADOW_KEYS.house, offsetX: 5, offsetY: -19 },
   lookout_up: { key: SHADOW_KEYS.house, offsetX: 5, offsetY: -19 },
   lookout_right: { key: SHADOW_KEYS.house, offsetX: 5, offsetY: -19 },
+  farmhouse: { key: SHADOW_KEYS.house, offsetX: 9, offsetY: -19 },
+  post_office: { key: SHADOW_KEYS.house, offsetX: 9, offsetY: -19 },
   well: { key: SHADOW_KEYS.large, offsetX: 3, offsetY: -3 },
   chicken_coop: { key: SHADOW_KEYS.large, offsetX: 3, offsetY: -3 },
   haystack: { key: SHADOW_KEYS.medium, offsetX: 2, offsetY: -2 },
