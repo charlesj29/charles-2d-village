@@ -64,8 +64,14 @@ function fencePiece(north: boolean, east: boolean, south: boolean, west: boolean
   return canvas;
 }
 
-/** 16×24: a red mailbox with a yellow flag on a wooden post. */
-function mailbox(): PixelCanvas {
+/** The mailbox with a letter in it: drawn over the usual one (see `render/MailboxFlag`). */
+export const MAILBOX_FULL_KEY = 'mailbox_full';
+
+/**
+ * 16×24: a red mailbox on a wooden post. Its yellow flag is down against its side; up once
+ * there is a letter in it, which peeks out of the slot.
+ */
+function mailbox(hasLetter: boolean): PixelCanvas {
   const canvas = createPixelCanvas(TILE_PX, TILE_PX + 8);
   const { body, dark, light, flag } = PALETTE.mailbox;
   const bark = PALETTE.bark;
@@ -77,9 +83,16 @@ function mailbox(): PixelCanvas {
   fillRect(canvas, 3, 4, 10, 1, light);
   fillRect(canvas, 3, 10, 10, 1, dark);
   fillRect(canvas, 12, 4, 1, 7, dark);
-  fillRect(canvas, 4, 6, 3, 2, dark); // slot
-  fillRect(canvas, 13, 1, 2, 6, PALETTE.wall.outline);
-  fillRect(canvas, 13, 1, 2, 2, flag);
+  if (hasLetter) {
+    fillRect(canvas, 4, 5, 5, 3, PALETTE.wall.outline);
+    fillRect(canvas, 4, 4, 5, 3, PALETTE.foam.bright);
+    fillRect(canvas, 13, 0, 2, 7, PALETTE.wall.outline);
+    fillRect(canvas, 12, 0, 3, 3, flag);
+  } else {
+    fillRect(canvas, 4, 6, 3, 2, dark); // slot
+    fillRect(canvas, 9, 7, 4, 1, PALETTE.wall.outline); // the flag, down
+    fillRect(canvas, 9, 6, 2, 2, flag);
+  }
   return canvas;
 }
 
@@ -97,6 +110,7 @@ export function paintStructureSprites(): SpriteSource[] {
       frames: [fencePiece(north, east, south, west)],
     });
   }
-  sources.push({ key: 'mailbox', frames: [mailbox()] });
+  sources.push({ key: 'mailbox', frames: [mailbox(false)] });
+  sources.push({ key: MAILBOX_FULL_KEY, frames: [mailbox(true)] });
   return sources;
 }

@@ -80,7 +80,7 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
   only; neutral product-style sentences: no "I" and no "Charles"; Title Case subtitles;
   contact = Email copy button + WhatsApp; no LinkedIn). Screenshots and the CV PDF are in
   `public/portfolio/` (WebP, other people's details blurred). `guidance.ts`: villager
-  conversations and sign labels.
+  conversations and sign labels. `letters.ts`: the mailbox's letters (portfolio voice).
 
 ## UI conventions
 

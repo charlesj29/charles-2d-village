@@ -93,7 +93,7 @@ report.
 ### Village life (agreed 2026-12-01)
 
 - ✅ A post office and a postman, on his round every day.
-- Letters for you in the cottage mailbox.
+- ✅ Letters for you in the cottage mailbox.
 
 ## Later ideas
 

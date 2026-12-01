@@ -13,6 +13,7 @@ import { DayNightLighting } from './DayNightLighting';
 import { GameLoop } from './GameLoop';
 import { Campfire } from './Campfire';
 import { FarmGrain } from './FarmGrain';
+import { MailboxFlag } from './MailboxFlag';
 import { Pasture } from './Pasture';
 import { HotSpring } from './HotSpring';
 import { InteractPrompt } from './InteractPrompt';
@@ -186,6 +187,7 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       {mapId === ISLAND_MAP && <AnimalSprites state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && (
         <>
+          <MailboxFlag world={world} state={game} atlas={atlas} lighting={lighting} />
           <FarmGrain world={world} state={game} atlas={atlas} lighting={lighting} />
           <Pasture world={world} state={game} atlas={atlas} lighting={lighting} />
         </>

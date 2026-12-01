@@ -30,8 +30,8 @@
 - **M4 follow-ups resolved (2026-11-21):** the user measured ~240 FPS with F3 on their laptop;
   the project is pushed to GitHub `origin/master` (the only branch; `main` no longer exists). Push only
   when the user asks. **Next:** pick new work from `docs/ROADMAP.md` with the user.
-- **Postman (agreed 2026-12-01):** the post office and his day ✅. **Next:** letters in the cottage
-  mailbox (its own commit).
+- **Postman (agreed 2026-12-01):** the post office and his day ✅, letters in the cottage mailbox ✅.
+  **Next:** pick new work from `docs/ROADMAP.md` with the user.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 
@@ -95,6 +95,14 @@
   M2. A stream was rejected because the brief requires the lake not to touch the sea.
 
 ## Session log
+
+### 2026-12-01 — Letters in the cottage mailbox
+
+- **Done:** the postman leaves a letter in the cottage mailbox every day: its flag goes up, "A letter for
+  you!", reading it lowers the flag ("It's empty." until the next day). Four letters in turn; a letter not
+  read yet waits. He tells you about it if you talk to him.
+- **Verified:** tests (a whole delivery, reading, the next day's letter); browser (flag up, flag down, a
+  page open), console clean.
 
 ### 2026-12-01 — The postman
 

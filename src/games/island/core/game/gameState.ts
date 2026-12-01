@@ -70,6 +70,7 @@ import {
   STALL_EGGS,
   ANIMAL_LINES,
 } from '../content/guidance';
+import { LETTER_WAITING } from '../content/letters';
 import { createFarm, updateFarm, type FarmState } from '../systems/farm';
 import {
   callFor,
@@ -77,7 +78,15 @@ import {
   worldThroughGate,
   type PastureState,
 } from '../systems/pastureChores';
-import { createPost, postErrand, walksBriskly, updatePost, type PostState } from '../systems/post';
+import {
+  createPost,
+  postErrand,
+  takeLetter,
+  waitingLetter,
+  walksBriskly,
+  updatePost,
+  type PostState,
+} from '../systems/post';
 import { senseRain, type RainSense } from '../systems/rainyDay';
 import { updateSky, type SkyState } from '../systems/sky';
 import { campfireEvening } from '../systems/campfire';
@@ -787,6 +796,11 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
   );
 }
 
+/** The postman out and about, with a letter of yours in the mailbox. */
+function hasLetterForYou(state: GameState, villager: Villager): boolean {
+  return villager.role === 'postman' && state.post?.letterWaiting === true;
+}
+
 /** How to reach things, and what villagers and signposts say on this island. */
 function interactionSettings(state: GameState, config: IslandConfig): InteractionSettings {
   const tile = config.map.tileSizePx;
@@ -799,17 +813,22 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
         villager.timesTalked,
         { x: Math.floor(villager.x / tile), y: Math.floor(villager.y / tile) },
         state.landmarks.studio,
-        villagerGreeting(
-          villager.activity,
-          dayPhase(villageTime(state)),
-          state.weather.intensity >= config.rainyDay.shelterAt,
-        ),
+        hasLetterForYou(state, villager)
+          ? LETTER_WAITING
+          : villagerGreeting(
+              villager.activity,
+              dayPhase(villageTime(state)),
+              state.weather.intensity >= config.rainyDay.shelterAt,
+            ),
       ),
     signPages: (sign) => signpostPages({ x: sign.x, y: sign.y }, state.landmarks),
     livePages: (object) => {
       if (object.kind === 'chicken_coop') return [henHouseLine(state)];
       if (object.kind === 'market_stall') {
         return state.farm.eggsAtStall ? [...MARKET_STALL_LINES, STALL_EGGS] : null;
+      }
+      if (object.kind === 'mailbox' && state.post) {
+        return waitingLetter(state.post, object, state.landmarks.studio);
       }
       const line = state.laundry.find((l) => l.object === object);
       return line ? [LAUNDRY_LINES[line.stage]] : null;
@@ -836,6 +855,9 @@ function openDialog(state: GameState, tileSizePx: number): void {
   }
   state.dialog = { pages: target.pages, page: 0 };
   state.player.moving = false;
+  if (target.kind === 'object' && target.object.kind === 'mailbox' && state.post) {
+    takeLetter(state.post);
+  }
   if (target.kind === 'villager') {
     startTalking(target.villager, state.player);
     target.villager.timesTalked += 1;

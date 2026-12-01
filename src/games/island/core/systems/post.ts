@@ -5,12 +5,14 @@
 // him: it says where to go next, and the routine takes him there. Pure.
 import { CARDINAL_DIRECTIONS, toIndex, toPoint, type TilePoint } from '@/shared/engine/grid';
 import type { IslandConfig } from '../config';
+import { LETTER_FOR_YOU, LETTERS } from '../content/letters';
 import type { Direction } from '../entities/player';
 import type { Errand, Villager } from '../entities/villager';
 import { OBJECT_REGISTRY } from '../world/objects';
 import { villageHouses } from '../world/village';
 import { getDoorFrontTile, type World, type WorldObject } from '../world/world';
 import type { Spot } from './bodies';
+import { headingTo } from './compass';
 import { spotsAround } from './routine';
 
 type PostSettings = IslandConfig['post'];
@@ -35,6 +37,10 @@ export interface PostState {
   onTheWay: number;
   /** The day this round belongs to (a new round every day). */
   day: number;
+  /** A letter for you waits in the cottage mailbox (its flag is up). */
+  letterWaiting: boolean;
+  /** How many letters you have read (they come in turn). */
+  lettersRead: number;
 }
 
 const errand = (goal: TilePoint, facing: Direction): Errand => ({
@@ -149,7 +155,18 @@ export function createPost(
   const left = doors.filter((stop) => stop.spots.length > 0);
   stops.push(...shortestRound(left, stops.at(-1)?.spots[0] ?? back, back, world, roam));
   const heading = stops[0]?.spots[0] ?? null;
-  return { stops, back, next: 0, heading, posting: 0, waited: 0, onTheWay: 0, day: 0 };
+  return {
+    stops,
+    back,
+    next: 0,
+    heading,
+    posting: 0,
+    waited: 0,
+    onTheWay: 0,
+    day: 0,
+    letterWaiting: false,
+    lettersRead: 0,
+  };
 }
 
 function goTo(post: PostState, next: number): void {
@@ -175,8 +192,7 @@ export function walksBriskly(postman: Villager): boolean {
 }
 
 /**
- * One step of the round, before the routine moves him. Returns the stop a letter was just posted
- * at, if any. Nothing goes on while he talks.
+ * One step of the round, before the routine moves him. Nothing goes on while he talks.
  */
 export function updatePost(
   post: PostState,
@@ -188,22 +204,23 @@ export function updatePost(
   stepSeconds: number,
   settings: PostSettings,
   tileSizePx: number,
-): PostStop | null {
+): void {
   if (day !== post.day) {
     post.day = day;
     goTo(post, 0);
   }
   const stop = post.stops[post.next];
   const heading = post.heading;
-  if (!stop || !heading || !onHisRound(postman) || postman.talking || postman.chat) return null;
+  if (!stop || !heading || !onHisRound(postman) || postman.talking || postman.chat) return;
   if (postman.atErrand && postman.errand === heading) {
     if (post.posting === 0) {
       postman.bubble = { kind: 'letter', seconds: settings.postSeconds };
     }
     post.posting += stepSeconds;
-    if (post.posting < settings.postSeconds) return null;
+    if (post.posting < settings.postSeconds) return;
+    if (stop.object.kind === 'mailbox') post.letterWaiting = true;
     goTo(post, post.next + 1);
-    return stop;
+    return;
   }
   // Called away (a shower, lunch) halfway: he starts this stop again later.
   post.posting = 0;
@@ -211,7 +228,7 @@ export function updatePost(
   post.waited = postman.moving ? 0 : post.waited + stepSeconds;
   if (post.waited > settings.waitSeconds || post.onTheWay > settings.giveUpSeconds) {
     goTo(post, post.next + 1);
-    return null;
+    return;
   }
   const taken = (spot: Errand): boolean =>
     others.some((o) => sameTile(spot, o, tileSizePx)) ||
@@ -220,7 +237,25 @@ export function updatePost(
   if (taken(heading)) {
     post.heading = stop.spots.find((spot) => !taken(spot)) ?? heading;
   }
-  return null;
+}
+
+/** The letter in the mailbox, as its pages (null: none). One not read yet waits: none is ever missed. */
+export function waitingLetter(
+  post: PostState,
+  mailbox: TilePoint,
+  studio: TilePoint | null,
+): readonly string[] | null {
+  const letter = LETTERS[post.lettersRead % LETTERS.length];
+  if (!post.letterWaiting || !letter) return null;
+  const direction = studio ? headingTo(mailbox, studio) : 'nearby';
+  return [LETTER_FOR_YOU, ...letter.map((page) => page.replaceAll('{studio}', direction))];
+}
+
+/** You took the letter out: the flag goes down until the next one. */
+export function takeLetter(post: PostState): void {
+  if (!post.letterWaiting) return;
+  post.letterWaiting = false;
+  post.lettersRead += 1;
 }
 
 /** Where the round takes him now: the next stop, or back to the post office. */

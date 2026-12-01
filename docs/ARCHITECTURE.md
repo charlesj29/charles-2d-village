@@ -306,6 +306,11 @@ flowchart LR
   round every day. `deliver` and `mail` (what is left of the round, then the letterbox) share it.
   Art: `postmanParts.ts` (`frontOverlay` / `backOverlay`: his strap and bag, painted after mirroring so
   they never change sides), `paintPostOffice.ts`.
+- **Letters:** `core/content/letters.ts` (four, in turn: the projects, the skills, the Résumé, how to get
+  in touch; `{studio}` is the way from the mailbox). Posting at the mailbox sets
+  `PostState.letterWaiting`; `livePages` then shows `waitingLetter`, and opening it is `takeLetter`. An
+  unread letter stays until it is read. `render/MailboxFlag` draws the mailbox with its flag up over
+  the usual one meanwhile; the postman mentions it when you talk to him.
 - **Stargazing lookout:** `generation/steps/placeStargazing.ts` (after the campfire, before the spawn)
   scores spots by how much sea is round them and how near a corner of the map they are; the kind
   (`lookout_left` / `_up` / `_right`) is where the sea is (the telescope points there).
