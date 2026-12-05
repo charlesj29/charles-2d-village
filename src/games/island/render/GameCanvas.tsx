@@ -21,6 +21,7 @@ import { Festival } from './Festival';
 import { CottageTea } from './CottageTea';
 import { LightPools } from './LightPools';
 import { Sunbeams } from './Sunbeams';
+import { SeasonColours } from './SeasonColours';
 import { NightCritters } from './NightCritters';
 import { BoatAtDock } from './BoatAtDock';
 import { Pasture } from './Pasture';
@@ -186,6 +187,7 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       {mapId === ISLAND_MAP && <OwlLantern state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <TeaTable state={game} atlas={atlas} lighting={lighting} />}
       {mapId === 'cottage' && <CottageTea state={game} atlas={atlas} lighting={lighting} />}
+      <SeasonColours state={game} atlas={atlas} indoors={world.indoor === true} />
       {world.indoor && <Sunbeams world={world} state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && (
         <>

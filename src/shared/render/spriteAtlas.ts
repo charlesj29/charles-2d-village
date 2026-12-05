@@ -16,6 +16,8 @@ export interface SpriteAtlas {
   frame: (key: string) => AtlasFrame;
   /** Keys of `base.N` variants in order, or `[base]` if the sprite has no variants. */
   variants: (base: string) => readonly string[];
+  /** Every sprite's key (each variant its own). */
+  keys: () => readonly string[];
   dispose: () => void;
 }
 
@@ -52,6 +54,7 @@ export function buildSpriteAtlas(sources: readonly SpriteSource[]): SpriteAtlas 
       return frame;
     },
     variants: (base) => variantGroups.get(base) ?? [base],
+    keys: () => [...frames.keys()],
     dispose: () => {
       texture.dispose();
     },

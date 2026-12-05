@@ -105,6 +105,20 @@
 
 ## Session log
 
+### 2026-12-06 — Seasons, phases 2 and 3: the look of each season
+
+- **Done:** pictures of each season approved (user: "approved, go with your recommendations": frosty
+  pale beaches in winter, roofs later, autumn gold as shown). The island now wears its season: spring
+  fresh greens with some oaks in pink blossom; summer as painted; autumn golden grass, oaks orange,
+  red or gold, bushes rust, pines green; winter snow with blue shadows, frosted trees, snow-capped
+  pines, flowers under snow, frosty beaches. The next season blends in over the last day
+  (`assets/seasonColours.ts`, `render/seasonAtlas.ts`, `render/SeasonColours`, `SpriteAtlas.keys`).
+  People, animals, buildings, water, paths and props never change.
+- **Verified:** tests (summer restores the atlas byte for byte; untouched sprites stay so in every
+  season; the blend is in between; shadows indoors); setup 10 ms, a repaint 1 ms; browser in every
+  season and half way through a blend, console clean.
+- **Next:** phase 4: seasonal weather (petals, falling leaves, snow instead of rain).
+
 ### 2026-12-06 — Seasons, phase 1: the season clock
 
 - **Done:** the island keeps seasons (spring, summer, autumn, winter; 3 island days each), starting

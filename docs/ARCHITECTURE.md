@@ -337,10 +337,16 @@ flowchart LR
   no room on the floor, and Old Tom and the night owl where there is no bench, get free gathering spots. `eveningMusician(villagers, festival)` makes the night owl the musician.
   `render/Festival` + `render/festivalStrings.ts` draw the evening; `ui/MusicToggle` swaps in the
   festive tune.
-- **Seasons (in progress):** `core/systems/seasons.ts`: `calendarSeason` (month → season, winter round
+- **Seasons:** `core/systems/seasons.ts`: `calendarSeason` (month → season, winter round
   New Year), `seasonNow` (day and time → season, the next, and its blend over the last `blendDays`).
   `GameState.seasonStart` is set by `IslandGame` from the visitor's calendar (core never reads the
   clock); `seasonOf(state)`; `skipSeason` (F4 on the dev server). `ui/GameClock` shows the season's mark.
+  The look: `assets/seasonColours.ts` (per sprite key, a rule from a painted colour to the season's;
+  `isSeasonal`: only grass, its edges and details, trees, bushes, tufts, flowers, and in winter the
+  beach sand and shadows). `render/seasonAtlas.ts` (`createSeasonPainter`) keeps the painted colours
+  of those pixels and rewrites them in the atlas in place (`SpriteAtlas.keys`), blended to the next
+  season in 8 steps; summer restores the painted atlas exactly. `render/SeasonColours` checks twice a
+  second; indoors the shadows keep their painted colour.
 - **A tune for each time of day:** `assets/dawnTune.ts` (the island tune as slow piano arpeggios)
   and `assets/nightTune.ts` (strummed nylon guitar), derived from `CHILL_TUNE` with the `piano` and
   `guitar` voices (`shared/audio/voices.ts`). `core/systems/tuneOfDay.ts` says which (config

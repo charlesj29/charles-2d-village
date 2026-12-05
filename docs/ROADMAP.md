@@ -121,8 +121,9 @@ next blends in over a day. Summer is the island as painted. Real snow in winter;
 recoloured; festivals unchanged for now.
 
 - ✅ Phase 1: the season clock (config `seasons`, calendar start, the clock's season mark, F4 on the dev server).
-- Phase 2: a picture of the island in each season, for approval.
-- Phase 3: the recolouring (only listed sprites; summer and characters untouched), blended in.
+- ✅ Phase 2: a picture of the island in each season, approved (frosty pale beaches in winter; roofs
+  stay as they are for now).
+- ✅ Phase 3: the recolouring (only listed sprites; summer and characters untouched), blended in.
 - Phase 4: seasonal weather: petals, falling leaves, snow instead of rain (no puddles or frogs).
 - Phase 5: life touches: winter coats, the hot spring in winter, insects and birds by season, pumpkins.
 

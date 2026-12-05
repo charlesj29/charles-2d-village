@@ -1,0 +1,103 @@
+// Recolours the sprite atlas for the season, in place: every seasonal sprite's pixels (see
+// `seasonColours`) are set to the season's colours, blended towards the next season's as it comes
+// in. The painted (summer) colours are kept, so any season can be shown again, summer exactly as
+// painted. Only a few times per change of season does it repaint (the blend goes in steps), never
+// per frame.
+import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
+import { isSeasonal, seasonColour } from '../assets/seasonColours';
+import { SEASONS, type Season, type SeasonNow } from '../core/systems/seasons';
+
+/** The blend goes in this many steps (each a repaint of the seasonal pixels). */
+const BLEND_STEPS = 8;
+const UNCHANGED = -1;
+
+export interface SeasonPainter {
+  /** Shows a season (and how far the next has blended in); `indoors`: shadows stay as painted. */
+  show: (now: SeasonNow, indoors?: boolean) => void;
+}
+
+interface Pixels {
+  /** Where each seasonal pixel is in the atlas data (its red byte). */
+  readonly at: Int32Array;
+  /** Its painted colour (0xRRGGBB). */
+  readonly painted: Int32Array;
+  /** Whether it belongs to a shadow (left as painted indoors). */
+  readonly shadow: Uint8Array;
+  /** Its colour in each season (UNCHANGED: as painted). */
+  readonly bySeason: Readonly<Record<Season, Int32Array>>;
+}
+
+function collectPixels(atlas: SpriteAtlas): Pixels {
+  const image = atlas.texture.image as { data: Uint8Array; width: number };
+  const at: number[] = [];
+  const painted: number[] = [];
+  const shadow: number[] = [];
+  const colours: Record<Season, number[]> = { spring: [], summer: [], autumn: [], winter: [] };
+  for (const key of atlas.keys()) {
+    if (!isSeasonal(key)) continue;
+    const frame = atlas.frame(key);
+    const width = frame.width * frame.frameCount;
+    // (Each sprite has only a few colours: worked out once each.)
+    const known = new Map<number, readonly number[]>();
+    const isShadow = key.startsWith('shadow_') ? 1 : 0;
+    for (let y = frame.y; y < frame.y + frame.height; y++) {
+      for (let x = frame.x; x < frame.x + width; x++) {
+        const i = (y * image.width + x) * 4;
+        if ((image.data[i + 3] ?? 0) === 0) continue;
+        const rgb =
+          ((image.data[i] ?? 0) << 16) | ((image.data[i + 1] ?? 0) << 8) | (image.data[i + 2] ?? 0);
+        let seasonal = known.get(rgb);
+        if (!seasonal) {
+          seasonal = SEASONS.map((season) => seasonColour(season, key, rgb) ?? UNCHANGED);
+          known.set(rgb, seasonal);
+        }
+        at.push(i);
+        painted.push(rgb);
+        shadow.push(isShadow);
+        SEASONS.forEach((season, s) => colours[season].push(seasonal[s] ?? UNCHANGED));
+      }
+    }
+  }
+  return {
+    at: Int32Array.from(at),
+    painted: Int32Array.from(painted),
+    shadow: Uint8Array.from(shadow),
+    bySeason: {
+      spring: Int32Array.from(colours.spring),
+      summer: Int32Array.from(colours.summer),
+      autumn: Int32Array.from(colours.autumn),
+      winter: Int32Array.from(colours.winter),
+    },
+  };
+}
+
+export function createSeasonPainter(atlas: SpriteAtlas): SeasonPainter {
+  const pixels = collectPixels(atlas);
+  const data = (atlas.texture.image as { data: Uint8Array }).data;
+  // Painted as summer to begin with.
+  let shown = 'summer|autumn|0|outdoors';
+  return {
+    show: (now, indoors = false) => {
+      const step = Math.round(Math.min(1, Math.max(0, now.blend)) * BLEND_STEPS) / BLEND_STEPS;
+      const key = `${now.season}|${now.next}|${String(step)}|${indoors ? 'indoors' : 'outdoors'}`;
+      if (key === shown) return;
+      shown = key;
+      const from = pixels.bySeason[now.season];
+      const to = pixels.bySeason[now.next];
+      for (let p = 0; p < pixels.at.length; p++) {
+        const painted = pixels.painted[p] ?? 0;
+        const keep = indoors && pixels.shadow[p] === 1;
+        const a = keep || from[p] === UNCHANGED ? painted : (from[p] ?? painted);
+        const b = keep || to[p] === UNCHANGED ? painted : (to[p] ?? painted);
+        const i = pixels.at[p] ?? 0;
+        for (let c = 0; c < 3; c++) {
+          const shift = 16 - c * 8;
+          const ca = (a >> shift) & 255;
+          const cb = (b >> shift) & 255;
+          data[i + c] = Math.round(ca + (cb - ca) * step);
+        }
+      }
+      atlas.texture.needsUpdate = true;
+    },
+  };
+}
