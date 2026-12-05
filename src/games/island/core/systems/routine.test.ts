@@ -77,7 +77,8 @@ describe('the village day', () => {
     [0.3, { keeper: 'water', baker: 'bake', owl: 'fish', rancher: 'feed' }],
     [0.42, { keeper: 'sweep', baker: 'bake', owl: 'fish', rancher: 'hay' }],
     [0.52, { keeper: 'wander', baker: 'bake', owl: 'home', rancher: 'brush' }],
-    [0.58, { keeper: 'wander', baker: 'shelter', owl: 'soak', rancher: 'eggRun' }],
+    [0.58, { keeper: 'wander', baker: 'bake', owl: 'soak', rancher: 'eggRun' }],
+    [0.65, { keeper: 'wander', baker: 'shelter', owl: 'soak', rancher: 'pastureCheck' }],
     [0.74, { keeper: 'home', baker: 'home', owl: 'owl', rancher: 'home' }],
   ] as const)('in the rain everyone is at their work for the time of day (%f)', (time, doing) => {
     for (const seed of [46, 1, 3]) {

@@ -298,6 +298,10 @@ flowchart LR
 - **The night owl:** a young angler (`assets/anglerParts.ts`, look 1). `ChoreProps` puts a tackle box
   behind him while he fishes; `render/OwlLantern` lights a lantern at his feet on the plaza bench
   after dark (sprite in the untinted `DAYLIGHT` material, a soft `glow_lantern` in the mist material).
+- **Market morning:** `core/systems/market.ts`: `marketSpots` (`routinePlaces.market`: the counter and the
+  line behind it), `MarketState` (`GameState.market`: the queue, who is served today, their way home),
+  `updateMarket` (before the routine: the line, serving) and `marketErrand` (handed to `updateRoutine` as
+  its `assigned` errand). `Villager.groceries` draws the bread basket (`ChoreProps`).
 - **The lumberjack:** `generation/steps/placeWoodcutter.ts` (after the post office) puts the 6×3
   `woodcutter_cabin` with a `chopping_block` and a `stump_seat` in its yard where the most trees stand round
   it (a summed-area count), through `generation/buildingSite.ts` (`placeBuilding`: the site search the

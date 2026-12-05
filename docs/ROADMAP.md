@@ -90,12 +90,15 @@ report.
 - ✅ Beach campfire: lit at dusk; some evenings the village gathers round it with the guitar.
 - Stargazing lookout ✅ (2026-11-29).
 
-### Village life (agreed 2026-12-01)
+### Village life (agreed 2026-12-01; more 2026-12-05)
 
 - ✅ A post office and a postman, on his round every day.
 - ✅ Letters for you in the cottage mailbox.
 - ✅ The night owl as a young angler (a tackle box on the dock, a lantern on the bench at night).
 - ✅ The lumberjack and his cabin by the forest, with his own stump at the campfire.
+- ✅ Market morning: villagers queue at the stall and take bread home.
+- Afternoon tea between neighbours (indoors in the rain).
+- Festival evenings: lanterns, flags, dancing, a sparkler, fireworks (campfire, festival, well in turn).
 
 ## Later ideas
 

@@ -35,6 +35,8 @@
 - **Lumberjack + night owl (agreed 2026-12-05, looks approved from a picture):** the night owl as a
   young angler ✅, the lumberjack with his cabin and his stump at the campfire ✅.
   **Next:** pick new work from `docs/ROADMAP.md` with the user.
+- **Livelier village (agreed 2026-12-05, art approved from a picture):** market morning ✅.
+  **Next:** afternoon tea, then festival evenings.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 
@@ -98,6 +100,18 @@
   M2. A stream was rejected because the brief requires the lake not to touch the sea.
 
 ## Session log
+
+### 2026-12-05 — Market morning
+
+- **Done:** while the baker minds the stall (now until about 3 PM), the keeper, the angler and the
+  lumberjack come shopping (`core/systems/market.ts`): a line before the counter (its front, else an end
+  of the stall, wherever the ground is open longest; Old Tom's egg spot keeps clear of it), served one
+  at a time (a bread bubble, a smile), then home to their door with a basket of bread (`groceries`).
+  Shopping holds them until served and home (`updateRoutine`'s `hold`), but never past the evening; if
+  the stall shuts, the line breaks up. The routine's handed-in errand is general now (`assigned`).
+- **Verified:** 47 islands with a stall: the keeper and the angler served on all, the lumberjack on 40
+  (the stall shuts before he gets there from the forest on the rest), a line on 16, never two at the
+  counter; 40 islands of random rain, nobody stuck; browser, console clean.
 
 ### 2026-12-05 — The lumberjack
 

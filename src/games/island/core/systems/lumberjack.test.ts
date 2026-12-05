@@ -57,7 +57,7 @@ describe("the lumberjack's day", () => {
   });
 
   it('takes firewood to the bakery, and is home at night', () => {
-    const { state, man } = dayAt(0.55);
+    const { state, man } = dayAt(0.51);
     wait(state, 90);
     expect(man.activity).toBe('firewood');
     expect(man.atErrand).toBe(true);

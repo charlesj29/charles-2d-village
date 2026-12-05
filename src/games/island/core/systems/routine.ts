@@ -16,6 +16,7 @@ import { getDoorFrontTile, type World, type WorldObject } from '../world/world';
 import { rainyActivity, type RainSettings } from './rainyDay';
 import { freeSpots, sitOn, standUp } from './seat';
 import { pastureSpots, type PastureSpots } from './pastureChores';
+import { marketSpots, type MarketSpots } from './market';
 import { woodcutterSpots, type WoodcutterSpots } from './woodcutterSpots';
 import { jam, planErrandRoute, type Crowd } from './wander';
 
@@ -47,6 +48,8 @@ export interface RoutinePlaces {
   readonly post: PostOfficeSpots | null;
   /** The lumberjack's spots (null without his cabin). */
   readonly woodcutter: WoodcutterSpots | null;
+  /** The counter and the line before the market stall (null without one). */
+  readonly market: MarketSpots | null;
 }
 
 /** Where the postman stands at the post office: by the parcels, and by the letterbox; and his
@@ -102,6 +105,7 @@ const ACTIVITIES: readonly Activity[] = [
   'forest',
   'firewood',
   'stack',
+  'shop',
   'sort',
   'deliver',
   'lunch',
@@ -111,6 +115,9 @@ const ACTIVITIES: readonly Activity[] = [
   'shelter',
 ];
 const isActivity = (name: string): name is Activity => (ACTIVITIES as string[]).includes(name);
+
+/** Activities whose errand the game hands in, and changes as it goes. */
+const ASSIGNED: ReadonlySet<Activity> = new Set<Activity>(['deliver', 'mail', 'shop']);
 
 /** Outfits are roles: the farmer keeps house, the angler is the night owl, the baker bakes. */
 const ROLES_BY_LOOK: readonly VillagerRole[] = ['keeper', 'owl', 'baker'];
@@ -318,7 +325,8 @@ export function routinePlaces(world: World, roam: ReadonlySet<number>): RoutineP
   const springSpots = springObject ? spotsAround(springObject, world, roam) : [];
   const springSpot = springSpots.find((s) => s.facing === 'up') ?? springSpots[0];
   const campfireSeats = campfireSeatErrands(world, roam);
-  const farm = farmSpots(world, roam, stall);
+  const market = marketSpots(world, roam);
+  const farm = farmSpots(world, roam, stall, market);
   return {
     stall: stall ? (spotsAround(stall, world, roam)[0] ?? null) : null,
     well: well ? (spotsAround(well, world, roam).find((s) => s.facing !== 'down') ?? null) : null,
@@ -333,6 +341,7 @@ export function routinePlaces(world: World, roam: ReadonlySet<number>): RoutineP
     pasture: pastureSpots(world),
     post: postOfficeSpots(world, roam, bench),
     woodcutter: woodcutterSpots(world, roam),
+    market,
   };
 }
 
@@ -365,6 +374,7 @@ function farmSpots(
   world: World,
   roam: ReadonlySet<number>,
   stall: WorldObject | undefined,
+  market: MarketSpots | null,
 ): FarmSpots | null {
   const find = (kind: string): WorldObject | undefined =>
     world.objects.find((object) => object.kind === kind);
@@ -381,7 +391,12 @@ function farmSpots(
   // In front of the stall, never in the baker's own place (nor in the way to it, behind).
   const [bakers, ...round] = stall ? spotsAround(stall, world, roam) : [];
   const others = round.filter((s) => s.tile.x !== bakers?.tile.x || s.tile.y !== bakers.tile.y);
-  const stallFront = others.find((s) => s.facing === 'up');
+  // Before the stall, but never where the shoppers queue.
+  const counter = market?.counter.goal;
+  const fronts = others.filter(
+    (s) => s.facing === 'up' && (s.tile.x !== counter?.x || s.tile.y !== counter.y),
+  );
+  const stallFront = fronts[0];
   return {
     gate,
     trough: spot(trough.x + 2, trough.y, 'left'),
@@ -505,6 +520,9 @@ export function errandFor(
         return places.woodcutter.lunch ?? errandAt(places.woodcutter.chop);
       }
       return places.post?.lunch ?? (gatherSpot ? errandAt(gatherSpot) : null);
+    case 'shop':
+      // (their place in the line is handed in by the game)
+      return places.market?.counter ?? null;
     case 'chop':
       return places.woodcutter ? errandAt(places.woodcutter.chop) : null;
     case 'forest':
@@ -623,15 +641,19 @@ export function updateRoutine(
   campfire = false,
   /** A washing line to see to first (the keeper): stand there, then work on it. */
   laundry: Errand | null = null,
-  /** The next stop of the postman's round. */
-  delivery: Errand | null = null,
+  /** Where the game sends them now: the postman's next stop, a shopper's place in the line. */
+  assigned: Errand | null = null,
+  /** Stay at what they are doing whatever the clock says (a shopper in the line, or taking the bread home). */
+  hold = false,
 ): void {
   const scheduled = activityAt(schedule[villager.role], time);
-  const wanted = laundry
-    ? 'laundry'
-    : rain.raining
-      ? rainyActivity(villager.role, scheduled, places.stall !== null)
-      : scheduled;
+  const wanted = hold
+    ? villager.activity
+    : laundry
+      ? 'laundry'
+      : rain.raining
+        ? rainyActivity(villager.role, scheduled, places.stall !== null)
+        : scheduled;
   const free = !villager.talking && !villager.chat;
   if (wanted !== villager.activity && free) {
     switchActivity(villager, wanted, places, tileSizePx, campfire, laundry);
@@ -639,10 +661,9 @@ export function updateRoutine(
     // On to the next line.
     switchActivity(villager, wanted, places, tileSizePx, campfire, laundry);
   }
-  const onRound = villager.activity === 'deliver' || villager.activity === 'mail';
-  if (delivery && onRound && free && villager.errand !== delivery) {
-    // On to the next stop.
-    villager.errand = delivery;
+  if (assigned && ASSIGNED.has(villager.activity) && free && villager.errand !== assigned) {
+    // On to the next stop, or up the line.
+    villager.errand = assigned;
     villager.atErrand = false;
     villager.route = [];
   }

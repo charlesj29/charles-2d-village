@@ -30,6 +30,7 @@ export const CHORE_KEYS = {
   sandwich: 'chore_sandwich',
   tackle: 'chore_tackle',
   lantern: 'chore_lantern',
+  bread: 'chore_bread',
   lanternGlow: 'glow_lantern',
 } as const;
 export const BROOM_FRAME_COUNT = 4;
@@ -59,6 +60,10 @@ const C: Readonly<Record<string, Rgba>> = {
   N: hexToRgba('#36664a'),
   k: hexToRgba('#4a4a52'), // lantern frame
   y: hexToRgba('#ffd860'), // lantern light
+  W: hexToRgba('#9a6a34'), // wicker, shaded
+  L: hexToRgba('#e8b060'), // a loaf
+  M: hexToRgba('#c07a34'),
+  T: hexToRgba('#f6dca0'),
   Y: hexToRgba('#ffb030'),
 };
 
@@ -153,6 +158,9 @@ const LETTERS = ['ooooooo', 'obbabbo', 'oqqaqqo', 'obbabbo', 'ooooooo'];
 /** Half a sandwich. */
 const SANDWICH = ['.oooo.', 'obbbto', 'ovvvvo', 'obbbto', '.oooo.'];
 // prettier-ignore
+/** A small wicker basket of bread, home from the market. */
+const BREAD = ['.....oo...', '..oooLoo..', '.oLLTLLMo.', 'ohoooooho.', 'ohWhWhWho.', 'oWhWhWhWo.', '.ooooooo..'];
+// prettier-ignore
 /** The angler's tackle box, beside them on the dock. */
 const TACKLE = ['...ooo...', '..o...o..', 'ooooooooo', 'onnnnnnno', 'oNNbrNNNo', 'onnnnnnno', 'ooooooooo'];
 // prettier-ignore
@@ -189,6 +197,7 @@ export function paintChorePropSprites(): SpriteSource[] {
     { key: CHORE_KEYS.letter, frames: [fromRows(LETTER)] },
     { key: CHORE_KEYS.letters, frames: [fromRows(LETTERS)] },
     { key: CHORE_KEYS.sandwich, frames: [fromRows(SANDWICH)] },
+    { key: CHORE_KEYS.bread, frames: [fromRows(BREAD)] },
     { key: CHORE_KEYS.tackle, frames: [fromRows(TACKLE)] },
     { key: CHORE_KEYS.lantern, frames: [fromRows(LANTERN)] },
     { key: CHORE_KEYS.lanternGlow, frames: [lanternGlow()] },

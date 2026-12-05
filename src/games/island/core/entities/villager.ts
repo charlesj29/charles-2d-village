@@ -44,6 +44,8 @@ export type Activity =
   | 'forest'
   | 'firewood'
   | 'stack'
+  /** Shopping at the market stall in the morning (queueing, served, home with the bread). */
+  | 'shop'
   | 'sort'
   | 'deliver'
   | 'lunch'
@@ -115,10 +117,12 @@ export interface Villager extends Player {
   speedFactor: number;
   /** Carrying the basket of washing just taken in (home, or on to the next errand). */
   carrying: boolean;
+  /** Carrying a basket of bread home from the market. */
+  groceries: boolean;
 }
 
 /** What a villager's speech bubble shows. */
-export type BubbleKind = 'dots' | 'smile' | 'note' | 'wave' | 'fish' | 'heart' | 'letter';
+export type BubbleKind = 'dots' | 'smile' | 'note' | 'wave' | 'fish' | 'heart' | 'letter' | 'bread';
 
 export type VillagerRole = 'baker' | 'keeper' | 'owl' | 'rancher' | 'postman' | 'lumberjack';
 
@@ -166,6 +170,7 @@ export function createVillager(
     humIn: 5 + id * 3,
     speedFactor: 1,
     carrying: false,
+    groceries: false,
   };
 }
 

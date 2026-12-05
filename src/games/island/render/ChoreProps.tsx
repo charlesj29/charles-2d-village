@@ -109,6 +109,7 @@ function ChorePropsOf({
       letters: atlas.frame(CHORE_KEYS.letters),
       sandwich: atlas.frame(CHORE_KEYS.sandwich),
       tackle: atlas.frame(CHORE_KEYS.tackle),
+      bread: atlas.frame(CHORE_KEYS.bread),
     }),
     [atlas],
   );
@@ -133,6 +134,7 @@ function ChorePropsOf({
       letters: createSpriteGeometry(frames.letters),
       sandwich: createSpriteGeometry(frames.sandwich),
       tackle: createSpriteGeometry(frames.tackle),
+      bread: createSpriteGeometry(frames.bread),
     }),
     [atlas, frames],
   );
@@ -161,6 +163,7 @@ function ChorePropsOf({
   const letters = useRef<Mesh>(null);
   const sandwich = useRef<Mesh>(null);
   const tackle = useRef<Mesh>(null);
+  const bread = useRef<Mesh>(null);
 
   useFrame(({ clock }) => {
     const working = villager.atErrand && !villager.hidden;
@@ -223,6 +226,16 @@ function ChorePropsOf({
       if (fishing) {
         const [dx, dy] = TACKLE_BY_FACING[villager.facing];
         placeTopLeft(tackle.current, frames.tackle, x + dx, y + dy, standingSpriteZ(y + dy + 7));
+      }
+    }
+    if (bread.current) {
+      // A basket of bread from the market, at the hip on the side they face.
+      const shopping = !villager.hidden && villager.groceries;
+      bread.current.visible = shopping;
+      if (shopping) {
+        const side = villager.facing === 'left' ? -8 : villager.facing === 'down' ? -6 : 2;
+        const depth = villager.facing === 'up' ? z - IN_FRONT : z + IN_FRONT;
+        placeTopLeft(bread.current, frames.bread, x + side, y - 8, depth);
       }
     }
     if (basket.current) {
@@ -337,6 +350,7 @@ function ChorePropsOf({
       <mesh ref={pail} geometry={geometries.pail} material={material} visible={false} />
       <mesh ref={letter} geometry={geometries.letter} material={material} visible={false} />
       <mesh ref={letters} geometry={geometries.letters} material={material} visible={false} />
+      <mesh ref={bread} geometry={geometries.bread} material={material} visible={false} />
       <mesh ref={tackle} geometry={geometries.tackle} material={material} visible={false} />
       <mesh ref={sandwich} geometry={geometries.sandwich} material={material} visible={false} />
       <mesh ref={brush} geometry={geometries.brush} material={material} visible={false} />

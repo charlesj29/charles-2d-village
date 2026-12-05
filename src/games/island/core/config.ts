@@ -526,6 +526,8 @@ export interface IslandConfig {
   /** The postman's round. */
   /** The lumberjack: his big strides on the long walks (to the bakery, the gathering, home). */
   readonly woodcutter: { readonly paceFactor: number };
+  /** Shopping at the market stall: how long each is served, how near the line they join it. */
+  readonly market: { readonly serveSeconds: number; readonly joinTiles: number };
   readonly post: {
     /** His pace on the round, against a stroll. */
     readonly paceFactor: number;
@@ -1070,20 +1072,22 @@ export const ISLAND_CONFIG: IslandConfig = {
     baker: [
       [0.22, 'wander'],
       [0.27, 'bake'],
-      [0.55, 'wander'],
+      [0.62, 'wander'],
       [0.68, 'gather'],
       [0.9, 'home'],
     ],
     keeper: [
       [0.22, 'water'],
       [0.36, 'sweep'],
+      [0.44, 'shop'],
       [0.5, 'wander'],
       [0.68, 'gather'],
       [0.9, 'home'],
     ],
     owl: [
       [0.22, 'fish'],
-      [0.48, 'read'],
+      [0.43, 'shop'],
+      [0.49, 'read'],
       [0.55, 'soak'],
       [0.72, 'owl'],
     ],
@@ -1119,9 +1123,10 @@ export const ISLAND_CONFIG: IslandConfig = {
     lumberjack: [
       [0.22, 'chop'],
       [0.3, 'forest'],
-      [0.4, 'stack'],
-      [0.46, 'lunch'],
-      [0.52, 'firewood'],
+      [0.37, 'stack'],
+      [0.43, 'lunch'],
+      [0.49, 'firewood'],
+      [0.55, 'shop'],
       [0.6, 'wander'],
       [0.7, 'gather'],
       [0.86, 'home'],
@@ -1129,6 +1134,7 @@ export const ISLAND_CONFIG: IslandConfig = {
   },
   post: { paceFactor: 1.9, postSeconds: 3, waitSeconds: 8, giveUpSeconds: 45 },
   woodcutter: { paceFactor: 1.5 },
+  market: { serveSeconds: 3, joinTiles: 3 },
   weather: {
     rollEverySeconds: 10,
     startChance: 0.08,

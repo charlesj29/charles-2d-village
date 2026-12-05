@@ -88,6 +88,7 @@ import {
   updatePost,
   type PostState,
 } from '../systems/post';
+import { createMarket, marketErrand, updateMarket, type MarketState } from '../systems/market';
 import { senseRain, type RainSense } from '../systems/rainyDay';
 import { updateSky, type SkyState } from '../systems/sky';
 import { campfireEvening } from '../systems/campfire';
@@ -153,6 +154,8 @@ export interface GameState {
   readonly farm: FarmState;
   /** Old Tom's pasture: the hay in the rack, and its gate. */
   readonly pasture: PastureState;
+  /** The line at the market stall, and who has done their shopping. */
+  readonly market: MarketState;
   /** The postman's round (null without a post office). */
   readonly post: PostState | null;
   /** The island as Old Tom walks it (he alone can pass the pasture gate). */
@@ -337,6 +340,7 @@ export function createGameState(
     farm: createFarm(config.farm),
     pasture: { haySeconds: 0, gateOpen: false, tending: null },
     post: createPost(world, roam, letterbox),
+    market: createMarket(),
     sky: { amount: 0, topSeconds: 0 },
     ranchersIsland: worldThroughGate(world, places.pasture),
     // A visit on a dry day starts with the washing out.
@@ -704,6 +708,35 @@ function workOnTheWashing(
   if (keeper.hidden || (keeper.activity !== 'laundry' && keeper.atErrand)) keeper.carrying = false;
 }
 
+/** Shopping goes on until they are served and home with the bread (but never past the evening). */
+function stillShopping(
+  state: GameState,
+  villager: Villager,
+  time: number,
+  config: IslandConfig,
+): boolean {
+  if (villager.activity !== 'shop' || villager.hidden) return false;
+  const next = activityAt(config.villagerDay[villager.role], time);
+  if (next === 'gather' || next === 'home' || next === 'owl') return false;
+  return villager.groceries || state.market.queue.includes(villager.id) || joining(state, villager);
+}
+
+/** On the way to the line (not served yet today, the stall still open). */
+function joining(state: GameState, villager: Villager): boolean {
+  const baker = state.villagers.find((v) => v.role === 'baker');
+  return state.market.served.get(villager.id) !== state.day && baker?.activity === 'bake';
+}
+
+/** Where the game sends a villager now (the postman's round, the market's line), if anywhere. */
+function assignedErrand(state: GameState, villager: Villager): Errand | null {
+  if (villager.role === 'postman' && state.post) return postErrand(state.post);
+  const spots = state.routinePlaces.market;
+  if (villager.activity === 'shop' && spots) {
+    return marketErrand(state.market, spots, villager, state.day);
+  }
+  return null;
+}
+
 /** The postman's round: on to the next stop once a letter is posted. */
 function stepPost(state: GameState, crowd: Crowd, stepSeconds: number, config: IslandConfig): void {
   const postman = state.villagers.find((v) => v.role === 'postman');
@@ -751,6 +784,17 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
   };
   const laundry = laundryErrand(state, config, time);
   stepPost(state, crowd, stepSeconds, config);
+  if (state.routinePlaces.market) {
+    updateMarket(
+      state.market,
+      state.routinePlaces.market,
+      state.villagers,
+      state.day,
+      stepSeconds,
+      config.market,
+      tileSizePx,
+    );
+  }
   for (const villager of state.villagers) {
     const ground = villager.role === 'rancher' ? state.ranchersIsland : island;
     updateRoutine(
@@ -766,7 +810,8 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
       // (Nobody sits round the fire in the rain.)
       campfireEvening(state.day, config.campfire) && !rain.raining,
       villager.role === 'keeper' ? laundry : null,
-      villager.role === 'postman' && state.post ? postErrand(state.post) : null,
+      assignedErrand(state, villager),
+      stillShopping(state, villager, time, config),
     );
     if (villager.role === 'postman' && walksBriskly(villager) && !villager.atErrand) {
       villager.speedFactor = Math.max(villager.speedFactor, config.post.paceFactor);
