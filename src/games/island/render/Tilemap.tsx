@@ -6,6 +6,7 @@ import type { World } from '../core/world/world';
 import { ISLAND_CONFIG } from '../core/config';
 import { spriteCatalogFor } from './spriteCatalog';
 import { tileLayersAt } from './tileLayers';
+import { groundDetailsAt } from './groundDetails';
 import { buildChunkGeometryData } from './tilemapGeometry';
 import { createPatchTexture, isGrassSprite } from './grassPatches';
 import { showAnimationFrameAt } from './spriteMaterial';
@@ -38,7 +39,7 @@ function buildChunkGeometries(props: TilemapProps): BufferGeometry[] {
       const data = buildChunkGeometryData(
         region,
         tileSizePx,
-        (x, y) => tileLayersAt(world, x, y, catalog),
+        (x, y) => [...tileLayersAt(world, x, y, catalog), ...groundDetailsAt(world, x, y, catalog)],
         atlas.frame,
         isGrassSprite,
       );

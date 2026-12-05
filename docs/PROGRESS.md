@@ -103,6 +103,16 @@
 
 ## Session log
 
+### 2026-12-05 — Light pools at night, worn paths, livelier grass
+
+- **Done:** warm pools of light on the ground at night round every lamp post (each lit when its lamp
+  comes on) and in front of every building with lit windows (the village houses' going out with their
+  windows) (`render/LightPools`, `glow_*_pool` sprites in `assets/paintGround.ts`). Paths get a trodden
+  line down the middle, joined towards every neighbouring path tile (`path_wear_*`); the grass gets
+  clover patches, wildflower specks and the odd dry spot, clustered by map cells
+  (`render/groundDetails.ts`, layered after the tile and its edges).
+- **Verified:** tests; browser by day and at night, console clean.
+
 ### 2026-12-05 — Slow living: tea, sleep, sitting together
 
 - **Done:** at the cottage table, "Make tea" sits you on the chair nearest you (the two chairs now face

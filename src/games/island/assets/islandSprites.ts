@@ -9,6 +9,7 @@ import { paintCabinSprites } from './paintCabin';
 import { paintCampfireSprites } from './paintCampfire';
 import { paintWoodcutterSprites } from './paintWoodcutter';
 import { paintFestivalSprites } from './paintFestival';
+import { paintGroundSprites, paintLightPoolSprites } from './paintGround';
 import { paintCliffSprites } from './paintCliff';
 import { paintDeadwoodSprites } from './paintDeadwood';
 import { paintDuckSprites } from './paintDucks';
@@ -87,6 +88,8 @@ export function paintIslandSprites(): SpriteSource[] {
     ...paintCampfireSprites(),
     ...paintWoodcutterSprites(),
     ...paintFestivalSprites(),
+    ...paintGroundSprites(),
+    ...paintLightPoolSprites(),
     ...paintMusicSprites(),
     ...paintWaterLightSprites(),
     ...paintCatSprites(),
