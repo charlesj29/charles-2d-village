@@ -15,6 +15,7 @@ import {
   springBed,
   surf,
 } from './ambienceSounds';
+import { chop, croak, hoot, kettle } from './homeSounds';
 import { startTicker, type Ticker } from './ticker';
 import {
   bell,
@@ -42,7 +43,12 @@ export type AmbienceLayer =
   /** The hot spring: soft lapping and bubbles. */
   | 'spring'
   /** The rooster's dawn crow (how near the hen house you are). */
-  | 'rooster';
+  | 'rooster'
+  /** The kettle in the cottage, the lumberjack's axe, the owl at night, frogs after rain. */
+  | 'kettle'
+  | 'axe'
+  | 'owl'
+  | 'frogs';
 /** 0..1 per layer. */
 export type AmbienceLevels = Readonly<Record<AmbienceLayer, number>>;
 
@@ -59,6 +65,10 @@ export const AMBIENCE_LAYERS: readonly AmbienceLayer[] = [
   'guitar',
   'spring',
   'rooster',
+  'kettle',
+  'axe',
+  'owl',
+  'frogs',
 ];
 
 export interface AmbiencePlayerOptions {
@@ -80,6 +90,8 @@ export interface AmbiencePlayer {
   ringBell: () => void;
   /** The rooster crows once (heard as loud as the `rooster` layer allows). */
   crow: () => void;
+  /** The kettle comes to the boil and whistles (as loud as the `kettle` layer allows). */
+  boilKettle: () => void;
   dispose: () => void;
 }
 
@@ -94,6 +106,10 @@ const BIRD_GAP = { min: 1.8, max: 6.5 } as const;
 const CRACKLE_GAP = { min: 0.05, max: 0.45 } as const;
 const CHIME_GAP = { min: 2.5, max: 7 } as const;
 const BUBBLE_GAP = { min: 0.12, max: 0.9 } as const;
+/** Between the axe's chops, the owl's calls and the frogs' croaks (seconds). */
+const CHOP_GAP = { min: 1.3, max: 2.3 } as const;
+const HOOT_GAP = { min: 6, max: 13 } as const;
+const CROAK_GAP = { min: 0.4, max: 2.6 } as const;
 const CRICKETS = [
   { pitch: 4600, every: 0.72 },
   { pitch: 5150, every: 0.93 },
@@ -139,6 +155,10 @@ function buildGraph(context: AudioContext): Graph {
     guitar: layer(),
     spring: layer(),
     rooster: layer(),
+    kettle: layer(),
+    axe: layer(),
+    owl: layer(),
+    frogs: layer(),
   };
   const noise = noiseBuffer(context, 11);
   surf(context, noise, layers.waves);
@@ -166,6 +186,10 @@ export function createAmbiencePlayer(options: AmbiencePlayerOptions): AmbiencePl
     guitar: 0,
     spring: 0,
     rooster: 0,
+    kettle: 0,
+    axe: 0,
+    owl: 0,
+    frogs: 0,
   };
   const rng = createRng(RNG_SEED);
   const next = {
@@ -176,6 +200,9 @@ export function createAmbiencePlayer(options: AmbiencePlayerOptions): AmbiencePl
     strum: 0,
     chord: 0,
     bubble: 0,
+    chop: 0,
+    hoot: 0,
+    croak: 0,
     crickets: CRICKETS.map(() => 0),
   };
 
@@ -215,6 +242,22 @@ export function createAmbiencePlayer(options: AmbiencePlayerOptions): AmbiencePl
     while (levels.spring >= AUDIBLE && next.bubble < horizon) {
       bubble(context, layers.spring, Math.max(next.bubble, now), rng);
       next.bubble = Math.max(next.bubble, now) + rng.range(BUBBLE_GAP.min, BUBBLE_GAP.max);
+    }
+    if (levels.axe < AUDIBLE) next.chop = Math.max(next.chop, now);
+    while (levels.axe >= AUDIBLE && next.chop < horizon) {
+      const end = chop(context, noise, layers.axe, Math.max(next.chop, now), rng);
+      next.chop = end + rng.range(CHOP_GAP.min, CHOP_GAP.max);
+    }
+    // (The first call comes a little after the owl can be heard, not at once.)
+    if (levels.owl < AUDIBLE) next.hoot = Math.max(next.hoot, now + HOOT_GAP.min / 2);
+    while (levels.owl >= AUDIBLE && next.hoot < horizon) {
+      const end = hoot(context, layers.owl, Math.max(next.hoot, now), rng);
+      next.hoot = end + rng.range(HOOT_GAP.min, HOOT_GAP.max);
+    }
+    if (levels.frogs < AUDIBLE) next.croak = Math.max(next.croak, now);
+    while (levels.frogs >= AUDIBLE && next.croak < horizon) {
+      const end = croak(context, layers.frogs, Math.max(next.croak, now), rng);
+      next.croak = end + rng.range(CROAK_GAP.min, CROAK_GAP.max) / (0.5 + levels.frogs);
     }
     CRICKETS.forEach((cricket, i) => {
       let at = Math.max(next.crickets[i] ?? 0, now);
@@ -299,6 +342,10 @@ export function createAmbiencePlayer(options: AmbiencePlayerOptions): AmbiencePl
     crow: () => {
       if (!graph || graph.context.state !== 'running' || levels.rooster < AUDIBLE) return;
       crow(graph.context, graph.layers.rooster, graph.context.currentTime + 0.05);
+    },
+    boilKettle: () => {
+      if (!graph || graph.context.state !== 'running' || levels.kettle < AUDIBLE) return;
+      kettle(graph.context, graph.noise, graph.layers.kettle, graph.context.currentTime + 0.05);
     },
     dispose: () => {
       ticker?.stop();

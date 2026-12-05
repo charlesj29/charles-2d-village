@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type JSX, type MouseEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type JSX, type MouseEvent } from 'react';
 import { createMusicPlayer, type MusicPlayer } from '@/shared/audio/musicPlayer';
 import type { Song } from '@/shared/audio/song';
 import { ISLAND_CONFIG } from '../core/config';
 import { onIsland, villageTime, type GameState } from '../core/game/gameState';
 import { festiveMusicPlays } from '../core/systems/festival';
+import { tuneOfDay, type TuneOfDay } from '../core/systems/tuneOfDay';
 import { useIslandUiStore } from '../state';
 import './islandUi.css';
 
@@ -39,8 +40,11 @@ function SpeakerIcon({ muted }: { readonly muted: boolean }): JSX.Element {
   );
 }
 
-/** How often (ms) the festival is looked for: the festive tune comes in near the plaza. */
-const FESTIVAL_CHECK_MS = 1000;
+/** How often (ms) the clock and the festival are looked at: the tune follows the time of day. */
+const TUNE_CHECK_MS = 1000;
+
+/** Which tune is playing: one for the time of day, or the festive one. */
+type TuneName = TuneOfDay | 'festive';
 
 /** Is the festive tune for the player right now (a festival evening, by the plaza)? */
 function festiveNow(game: GameState): boolean {
@@ -59,43 +63,68 @@ function festiveNow(game: GameState): boolean {
 }
 
 interface MusicToggleProps {
+  /** The island tune: by day, and whenever there is no other. */
   readonly song: Song;
   /** Played instead on a festival evening near the plaza (with `game` to tell when). */
   readonly festive?: Song;
+  /** At dawn and through the night (with `game` to tell the time). */
+  readonly dawn?: Song;
+  readonly night?: Song;
   readonly game?: GameState;
+}
+
+/** The tune for now, of those there are. */
+function tuneNow(game: GameState | undefined, songs: Partial<Record<TuneName, Song>>): TuneName {
+  if (!game) return 'day';
+  if (songs.festive && festiveNow(game)) return 'festive';
+  const tune = tuneOfDay(villageTime(game), ISLAND_CONFIG.tunes);
+  return songs[tune] ? tune : 'day';
 }
 
 /**
  * Background music with a mute button (top-left) and the M key. Browsers only
  * allow sound after the visitor interacts, so the music starts on the first
- * key press or click; the mute choice is remembered for the next visit.
+ * key press or click; the mute choice is remembered for the next visit. The tune
+ * follows the time of day (and the festival), one fading into the next.
  */
-export function MusicToggle({ song, festive, game }: MusicToggleProps): JSX.Element {
+export function MusicToggle({ song, festive, dawn, night, game }: MusicToggleProps): JSX.Element {
   const isMuted = useIslandUiStore((state) => state.isMusicMuted);
   // Resting on a bench or touring: the music goes softer and warmer.
   const isMellow = useIslandUiStore((state) => state.calmMode !== null);
-  const playerRef = useRef<MusicPlayer | null>(null);
-  const festiveRef = useRef<MusicPlayer | null>(null);
+  const playersRef = useRef<Map<TuneName, MusicPlayer>>(new Map());
+  /** The players that have started (the first start fades in, and needs a gesture). */
+  const startedRef = useRef<Set<TuneName>>(new Set());
   const hasGestureRef = useRef(false);
-  const [isFestive, setFestive] = useState(false);
-  const festiveSoundRef = useRef(false);
-  useEffect(() => {
-    festiveSoundRef.current = isFestive;
-  }, [isFestive]);
+  const songs = useMemo(() => ({ day: song, festive, dawn, night }), [song, festive, dawn, night]);
+  const [tune, setTune] = useState<TuneName>(() => tuneNow(game, songs));
+  const tuneRef = useRef(tune);
+  /** The tune last played: a change of tune crossfades slowly, a mute is quick. */
+  const playedRef = useRef(tune);
 
-  // The festival, looked for on a timer (never per frame).
+  // The time of day and the festival, looked at on a timer (never per frame).
   useEffect(() => {
-    if (!game || !festive) return;
-    const id = window.setInterval(() => setFestive(festiveNow(game)), FESTIVAL_CHECK_MS);
+    if (!game) return;
+    const check = (): void => setTune(tuneNow(game, songs));
+    check();
+    const id = window.setInterval(check, TUNE_CHECK_MS);
     return () => window.clearInterval(id);
-  }, [game, festive]);
+  }, [game, songs]);
+
+  const startTune = (name: TuneName): void => {
+    const player = playersRef.current.get(name);
+    if (!player || startedRef.current.has(name)) return;
+    startedRef.current.add(name);
+    void player.start();
+  };
 
   useEffect(() => {
     useIslandUiStore.getState().setMusicMuted(readStoredMuted());
-    const player = createMusicPlayer(song, ISLAND_CONFIG.music);
-    playerRef.current = player;
-    const party = festive ? createMusicPlayer(festive, ISLAND_CONFIG.music) : null;
-    festiveRef.current = party;
+    const players = new Map<TuneName, MusicPlayer>();
+    for (const [name, tuneSong] of Object.entries(songs) as [TuneName, Song | undefined][]) {
+      if (tuneSong) players.set(name, createMusicPlayer(tuneSong, ISLAND_CONFIG.music));
+    }
+    playersRef.current = players;
+    startedRef.current = new Set();
 
     const onFirstGesture = (event: Event): void => {
       // A click on the button itself is handled by the toggle.
@@ -104,7 +133,11 @@ export function MusicToggle({ song, festive, game }: MusicToggleProps): JSX.Elem
       window.removeEventListener('pointerup', onFirstGesture);
       window.removeEventListener('keydown', onFirstGesture);
       if (useIslandUiStore.getState().isMusicMuted) return;
-      void (festiveSoundRef.current && party ? party : player).start();
+      const name = tuneRef.current;
+      const player = players.get(name);
+      if (!player || startedRef.current.has(name)) return;
+      startedRef.current.add(name);
+      void player.start();
     };
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.code !== TOGGLE_KEY || event.repeat || event.ctrlKey || event.metaKey) return;
@@ -119,28 +152,27 @@ export function MusicToggle({ song, festive, game }: MusicToggleProps): JSX.Elem
       window.removeEventListener('pointerup', onFirstGesture);
       window.removeEventListener('keydown', onFirstGesture);
       window.removeEventListener('keydown', onKeyDown);
-      player.dispose();
-      party?.dispose();
-      playerRef.current = null;
-      festiveRef.current = null;
+      for (const player of players.values()) player.dispose();
+      playersRef.current = new Map();
     };
-  }, [song, festive]);
+  }, [songs]);
 
-  // One tune at a time: the festive one by the plaza on a festival evening, the usual one otherwise.
+  // One tune at a time: the one for now plays, the others are quiet.
   useEffect(() => {
-    const player = playerRef.current;
-    const party = festiveRef.current;
-    if (!player) return;
-    const partying = isFestive && party !== null;
-    player.setMuted(isMuted || partying);
-    party?.setMuted(isMuted || !partying);
+    tuneRef.current = tune;
+    const fade =
+      playedRef.current !== tune
+        ? ISLAND_CONFIG.tunes.crossfadeSeconds
+        : ISLAND_CONFIG.music.fadeSeconds;
+    playedRef.current = tune;
+    for (const [name, player] of playersRef.current)
+      player.setMuted(isMuted || name !== tune, fade);
     if (isMuted || !hasGestureRef.current) return;
-    void (partying && party ? party : player).start();
-  }, [isMuted, isFestive]);
+    startTune(tune);
+  }, [isMuted, tune]);
 
   useEffect(() => {
-    playerRef.current?.setMellow(isMellow);
-    festiveRef.current?.setMellow(isMellow);
+    for (const player of playersRef.current.values()) player.setMellow(isMellow);
   }, [isMellow]);
 
   const toggle = (event: MouseEvent<HTMLButtonElement>): void => {

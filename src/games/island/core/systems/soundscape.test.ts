@@ -127,4 +127,40 @@ describe('soundscape', () => {
     const indoors = { world: buildInteriorWorld(definition), x: 3 * TILE, y: 3 * TILE };
     expect(soundscapeLevels(indoors, 0, 0, sea, settings, TILE).spring).toBe(0);
   });
+
+  it('hears the axe, the owl and the frogs from where they are, fading with distance', () => {
+    const here = spot(false);
+    const listener = { world: island, ...here };
+    const beside = { x: here.x + TILE, y: here.y };
+    const far = { x: here.x + 40 * TILE, y: here.y };
+    const near = soundscapeLevels(listener, 1, 0, sea, settings, TILE, null, false, {
+      axe: beside,
+      owl: beside,
+      frogs: [far, beside],
+    });
+    expect(near.axe).toBe(1);
+    expect(near.owl).toBe(1);
+    expect(near.frogs).toBe(1);
+    const away = soundscapeLevels(listener, 1, 0, sea, settings, TILE, null, false, {
+      axe: far,
+      owl: far,
+      frogs: [far],
+    });
+    expect(away.axe).toBe(0);
+    expect(away.owl).toBe(0);
+    expect(away.frogs).toBe(0);
+    // Nobody chopping, no owl, no frogs: silence.
+    const none = soundscapeLevels(listener, 1, 0, sea, settings, TILE);
+    expect([none.axe, none.owl, none.frogs, none.kettle]).toEqual([0, 0, 0, 0]);
+  });
+
+  it('lets the kettle be heard indoors only', () => {
+    const definition = Object.values(INTERIORS)[0];
+    if (!definition) throw new Error('no cottage');
+    const indoors = { world: buildInteriorWorld(definition), x: 3 * TILE, y: 3 * TILE };
+    expect(soundscapeLevels(indoors, 0, 0, sea, settings, TILE).kettle).toBe(1);
+    expect(
+      soundscapeLevels({ world: island, ...spot(false) }, 0, 0, sea, settings, TILE).kettle,
+    ).toBe(0);
+  });
 });

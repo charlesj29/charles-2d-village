@@ -730,11 +730,19 @@ export interface IslandConfig {
       readonly guitar: number;
       readonly spring: number;
       readonly rooster: number;
+      readonly kettle: number;
+      readonly axe: number;
+      readonly owl: number;
+      readonly frogs: number;
     };
     /** The evening guitar is loudest within `nearTiles` of the player, gone by `farTiles`. */
     readonly guitar: { readonly nearTiles: number; readonly farTiles: number };
     /** The rooster's crow is loudest within `nearTiles` of the hen house, gone by `farTiles`. */
     readonly rooster: { readonly nearTiles: number; readonly farTiles: number };
+    /** The lumberjack's axe, the owl's hoot and the frogs: loudest within `nearTiles`, gone by `farTiles`. */
+    readonly axe: { readonly nearTiles: number; readonly farTiles: number };
+    readonly owl: { readonly nearTiles: number; readonly farTiles: number };
+    readonly frogs: { readonly nearTiles: number; readonly farTiles: number };
     /** The campfire (while it burns) is loudest within `nearTiles` of it, gone by `farTiles`. */
     readonly campfire: { readonly nearTiles: number; readonly farTiles: number };
     /** The hot spring is loudest within `nearTiles` of it, gone by `farTiles`. */
@@ -754,6 +762,13 @@ export interface IslandConfig {
     readonly fireNearTiles: number;
     /** How often the UI updates the mix (ms). */
     readonly sampleMs: number;
+  };
+  /** Which tune plays when: a soft piano at dawn, the island tune by day, a slow guitar at night. */
+  readonly tunes: {
+    readonly dawn: readonly [from: number, to: number];
+    readonly night: readonly [from: number, to: number];
+    /** One tune fades into the next over this long (seconds). */
+    readonly crossfadeSeconds: number;
   };
   readonly music: {
     /** 0..1 master volume: background music should sit under the game, not over it. */
@@ -1291,11 +1306,18 @@ export const ISLAND_CONFIG: IslandConfig = {
       guitar: 0.3,
       spring: 0.3,
       rooster: 0.3,
+      kettle: 0.3,
+      axe: 0.25,
+      owl: 0.3,
+      frogs: 0.2,
     },
     guitar: { nearTiles: 3, farTiles: 14 },
     spring: { nearTiles: 2, farTiles: 9 },
     campfire: { nearTiles: 2, farTiles: 10 },
     rooster: { nearTiles: 4, farTiles: 30 },
+    axe: { nearTiles: 3, farTiles: 20 },
+    owl: { nearTiles: 3, farTiles: 18 },
+    frogs: { nearTiles: 2, farTiles: 12 },
     village: { nearTiles: 1, farTiles: 14 },
     bellTimes: [0.5, 0.75],
     waves: { nearTiles: 2, farTiles: 16, floor: 0.06 },
@@ -1303,6 +1325,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     fireNearTiles: 3,
     sampleMs: 250,
   },
+  tunes: { dawn: [0.2, 0.3], night: [0.86, 0.2], crossfadeSeconds: 4 },
   music: {
     volume: 0.55,
     fadeSeconds: 0.4,

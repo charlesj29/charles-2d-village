@@ -24,7 +24,8 @@ export interface MusicPlayerOptions {
 export interface MusicPlayer {
   /** Starts (or resumes) playback; must be called from a user gesture the first time. */
   start: () => Promise<void>;
-  setMuted: (muted: boolean) => void;
+  /** Fades out (or back in) over `fadeSeconds` (default: the options' `fadeSeconds`). */
+  setMuted: (muted: boolean, fadeSeconds?: number) => void;
   /** Softer and warmer (quiet moments), or back to normal; glides. */
   setMellow: (mellow: boolean) => void;
   /** Stops everything and releases the audio device. */
@@ -116,18 +117,18 @@ export function createMusicPlayer(song: Song, options: MusicPlayerOptions): Musi
       await context.resume();
       fadeTo(level(), options.fadeSeconds);
     },
-    setMuted: (value) => {
+    setMuted: (value, fadeSeconds = options.fadeSeconds) => {
       muted = value;
       const current = context;
       if (!current) return;
       if (muted) {
-        fadeTo(0, options.fadeSeconds);
+        fadeTo(0, fadeSeconds);
         // Once faded out, suspend the clock so a muted page costs nothing.
         window.setTimeout(() => {
           if (muted) void current.suspend();
-        }, options.fadeSeconds * 1000);
+        }, fadeSeconds * 1000);
       } else {
-        void current.resume().then(() => fadeTo(level(), options.fadeSeconds));
+        void current.resume().then(() => fadeTo(level(), fadeSeconds));
       }
     },
     setMellow: (value) => {

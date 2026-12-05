@@ -141,6 +141,65 @@ function lead(buses: VoiceBuses, note: Note, midi: number): void {
   tone(context, 'sine', midiToFrequency(midi) * 2, 0.15, env, span);
 }
 
+/**
+ * A soft upright piano for the morning: a struck tone that dies away (no sustain), its brighter
+ * overtones fading first, much of it into the echo like a quiet room.
+ */
+function piano(buses: VoiceBuses, note: Note, midi: number): void {
+  const { context } = buses;
+  const [env, end] = envelope(context, note, {
+    attack: 0.006,
+    peak: 0.1,
+    sustain: 0.05,
+    decay: 1.1,
+    release: 0.5,
+  });
+  const filter = context.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(3200, note.time);
+  filter.frequency.exponentialRampToValueAtTime(900, Math.max(end, note.time + 0.05));
+  env.connect(filter);
+  filter.connect(buses.mix);
+  const send = context.createGain();
+  send.gain.value = 0.35;
+  filter.connect(send).connect(buses.echo);
+  const frequency = midiToFrequency(midi);
+  const span = [note.time, end] as const;
+  tone(context, 'sine', frequency, 1, env, span);
+  tone(context, 'triangle', frequency * 2, 0.18, env, span);
+  tone(context, 'sine', frequency * 3, 0.05, env, span);
+}
+
+/**
+ * A nylon-string guitar for the night: a pluck (bright for an instant, closing fast to a warm
+ * tone) that rings on a little.
+ */
+function guitar(buses: VoiceBuses, note: Note, midi: number): void {
+  const { context } = buses;
+  const [env, end] = envelope(context, note, {
+    attack: 0.004,
+    peak: 0.09,
+    sustain: 0.12,
+    decay: 0.55,
+    release: 0.4,
+  });
+  const filter = context.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.Q.value = 0.7;
+  filter.frequency.setValueAtTime(2600, note.time);
+  filter.frequency.exponentialRampToValueAtTime(700, note.time + 0.25);
+  env.connect(filter);
+  filter.connect(buses.mix);
+  const send = context.createGain();
+  send.gain.value = 0.25;
+  filter.connect(send).connect(buses.echo);
+  const frequency = midiToFrequency(midi);
+  const span = [note.time, end] as const;
+  tone(context, 'triangle', frequency, 1, env, span);
+  tone(context, 'sawtooth', frequency, 0.12, env, span);
+  tone(context, 'sine', frequency * 2, 0.1, env, span);
+}
+
 /** A soft, round kick: a sine sweeping down. */
 function kick(buses: VoiceBuses, note: Note): void {
   const { context } = buses;
@@ -219,6 +278,12 @@ export function playVoice(
       return;
     case 'lead':
       for (const midi of notes) lead(buses, note, midi);
+      return;
+    case 'piano':
+      for (const midi of notes) piano(buses, note, midi);
+      return;
+    case 'guitar':
+      for (const midi of notes) guitar(buses, note, midi);
       return;
     case 'kick':
       kick(buses, note);

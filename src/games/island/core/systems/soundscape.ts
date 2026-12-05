@@ -29,7 +29,29 @@ export interface SoundscapeLevels {
   readonly spring: number;
   /** The rooster's crow comes through this loud here (by the hen house, or far off). */
   readonly rooster: number;
+  /** The kettle (only indoors: it boils when tea is made), the axe, the owl, the frogs. */
+  readonly kettle: number;
+  readonly axe: number;
+  readonly owl: number;
+  readonly frogs: number;
 }
+
+interface Spot {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** Where the occasional sounds come from right now (map pixels; null or none: not now). */
+export interface SoundSources {
+  /** The lumberjack, splitting logs at his block. */
+  readonly axe: Spot | null;
+  /** The owl in its tree (at night). */
+  readonly owl: Spot | null;
+  /** The frogs on the lake shore (after rain). */
+  readonly frogs: readonly Spot[];
+}
+
+export const NO_SOUND_SOURCES: SoundSources = { axe: null, owl: null, frogs: [] };
 
 /** Steps (8-way) from every tile to the sea, and to the village. */
 export interface Distances {
@@ -163,6 +185,7 @@ export function soundscapeLevels(
   musician: { readonly x: number; readonly y: number } | null = null,
   /** The beach campfire is burning (dusk to dawn). */
   campfireLit = false,
+  sources: SoundSources = NO_SOUND_SOURCES,
 ): SoundscapeLevels {
   const day = 1 - night;
   const birds = day * (1 - rain);
@@ -182,8 +205,16 @@ export function soundscapeLevels(
       guitar: 0,
       spring: 0,
       rooster: 0,
+      kettle: 1,
+      axe: 0,
+      owl: 0,
+      frogs: 0,
     };
   }
+  const near = (spot: Spot | null, range: { nearTiles: number; farTiles: number }): number =>
+    spot
+      ? fadeByTiles(Math.hypot(spot.x - listener.x, spot.y - listener.y) / tileSizePx, range)
+      : 0;
   const tx = Math.floor(listener.x / tileSizePx);
   const ty = Math.floor(listener.y / tileSizePx);
   const inside = tx >= 0 && ty >= 0 && tx < listener.world.width && ty < listener.world.height;
@@ -211,5 +242,9 @@ export function soundscapeLevels(
       : 0,
     spring: springLevel(listener, settings, tileSizePx),
     rooster: henHouseLevel(listener, settings, tileSizePx),
+    kettle: 0,
+    axe: near(sources.axe, settings.axe),
+    owl: near(sources.owl, settings.owl),
+    frogs: Math.max(0, ...sources.frogs.map((frog) => near(frog, settings.frogs))),
   };
 }

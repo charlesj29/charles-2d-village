@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { toIndex } from '@/shared/engine/grid';
-import { ISLAND_CONFIG } from '../core/config';
-import { generateValidWorld } from '../core/generation/testUtils';
-import { TileId } from '../core/world/tiles';
+import { ISLAND_CONFIG } from '../config';
+import { generateValidWorld } from '../generation/testUtils';
+import { TileId } from '../world/tiles';
 import { frogSpots, owlTree } from './critterSpots';
 
 const SEEDS = [46, 1, 7, ISLAND_CONFIG.generation.authoringSeed];

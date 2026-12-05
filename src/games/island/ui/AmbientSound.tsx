@@ -5,12 +5,15 @@ import type { GameState } from '../core/game/gameState';
 import { cameraFocus } from '../core/game/idleTour';
 import { ISLAND_MAP } from '../core/game/mapTravel';
 import { campfireLit } from '../core/systems/campfire';
+import { FROGS_FROM_WET, frogSpots, OWL_FROM_DARK, owlTree } from '../core/systems/critterSpots';
+import { wetness } from '../core/systems/puddles';
 import { shownTime, targetLighting } from '../core/systems/dayNight';
 import {
   groundAt,
   seaDistances,
   soundscapeLevels,
   villageDistances,
+  type SoundSources,
 } from '../core/systems/soundscape';
 import { eveningMusician } from '../core/systems/eveningMusic';
 import { roosterCrowing } from '../core/systems/rooster';
@@ -19,8 +22,31 @@ import { useIslandUiStore } from '../state';
 /** How often to check for a new footstep (ms): short, so steps land on the beat of the feet. */
 const FOOTSTEP_CHECK_MS = 30;
 
+/** The lumberjack swings his axe at his block, and at the fallen log by the forest. */
+const CHOPPING: ReadonlySet<string> = new Set(['chop', 'forest']);
+/** The owl's call comes from up in its tree, this far above its foot (tiles). */
+const OWL_UP_TILES = 1.5;
+
+/** Where the axe, the owl and the frogs are heard from now (see `SoundSources`). */
+function soundSources(
+  game: GameState,
+  night: number,
+  owl: { x: number; y: number } | null,
+  frogs: readonly { x: number; y: number }[],
+): SoundSources {
+  const chopper = game.villagers.find(
+    (v) => v.role === 'lumberjack' && CHOPPING.has(v.activity) && v.atErrand && !v.hidden,
+  );
+  return {
+    axe: chopper && !chopper.talking ? { x: chopper.x, y: chopper.y } : null,
+    owl: night >= OWL_FROM_DARK ? owl : null,
+    frogs: wetness(game.weather, ISLAND_CONFIG.afterRain) >= FROGS_FROM_WET ? frogs : [],
+  };
+}
+
 /**
- * Nature sounds under the music (surf, birds, crickets, rain, the fire). They
+ * Nature sounds under the music (surf, birds, crickets, rain, the fire; the axe, the owl, the
+ * frogs, the kettle at tea). They
  * start with the music on the first key press or click, and the same mute
  * button (M) silences both. The mix is sampled from the game a few times a
  * second (never per frame) from where the camera looks: the player, or the
@@ -36,6 +62,18 @@ export function AmbientSound({ game }: { readonly game: GameState }): null {
     () => ({ sea: seaDistances(island), village: villageDistances(island) }),
     [island],
   );
+  // Where the owl and the frogs live (fixed for the island).
+  const critters = useMemo(() => {
+    const tile = ISLAND_CONFIG.map.tileSizePx;
+    const tree = owlTree(island);
+    return {
+      owl: tree ? { x: (tree.x + 0.5) * tile, y: (tree.y + 1 - OWL_UP_TILES) * tile } : null,
+      frogs: frogSpots(island).map((spot) => ({
+        x: (spot.tile.x + 0.5) * tile,
+        y: (spot.tile.y + 0.5) * tile,
+      })),
+    };
+  }, [island]);
   const player = useMemo(
     () =>
       createAmbiencePlayer({
@@ -87,13 +125,25 @@ export function AmbientSound({ game }: { readonly game: GameState }): null {
           ISLAND_CONFIG.map.tileSizePx,
           eveningMusician(game.villagers),
           campfireLit(shownTime(mode, game.timeOfDay), ISLAND_CONFIG.campfire),
+          soundSources(game, night, critters.owl, critters.frogs),
         ),
       );
     };
     sample();
     const timer = window.setInterval(sample, settings.sampleMs);
     return () => window.clearInterval(timer);
-  }, [game, player, distances]);
+  }, [game, player, distances, critters]);
+
+  // The kettle: it boils and whistles each time you sit down to tea at the cottage table.
+  useEffect(() => {
+    let hadTea = game.cottageTea !== null;
+    const timer = window.setInterval(() => {
+      const tea = game.cottageTea !== null;
+      if (tea && !hadTea) player.boilKettle();
+      hadTea = tea;
+    }, ISLAND_CONFIG.ambience.sampleMs);
+    return () => window.clearInterval(timer);
+  }, [game, player]);
 
   // Footsteps: one sound per step the player takes, on the ground underfoot.
   useEffect(() => {

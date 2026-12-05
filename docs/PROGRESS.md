@@ -103,6 +103,18 @@
 
 ## Session log
 
+### 2026-12-05 — A tune for each time of day, little village sounds
+
+- **Done:** the music follows the day: the island tune on a soft piano at dawn (slow, broken chords),
+  the usual tune by day and in the evening, and on a slow nylon guitar through the night, each fading
+  into the next; the festive tune still wins on festival evenings, M still mutes all (`dawnTune.ts`,
+  `nightTune.ts`, new `piano` and `guitar` voices, `core/systems/tuneOfDay.ts`, config `tunes`). New
+  sounds (`shared/audio/homeSounds.ts`): the kettle boils and whistles when you sit down to tea at the
+  cottage, the lumberjack's axe from his block and the forest's edge, the owl's hoot from its tree at
+  night, frogs croaking by the lake after rain (config `ambience.axe`, `owl`, `frogs`).
+- **Verified:** tests (the tunes' shape, which tune when, the new layers by distance, the kettle
+  indoors only); browser with sound on, console clean.
+
 ### 2026-12-05 — The boat at the dock, the cat's day
 
 - **Done:** every other morning a little sailboat crosses the lake, moors beside the end of the dock,

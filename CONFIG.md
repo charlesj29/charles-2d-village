@@ -49,12 +49,15 @@ Change a value, save, and the page updates (`npm run dev`).
 
 ## Sound
 
-| Setting                 | What it does                                                                                                                                                              |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `music.volume`          | Music volume (0 to 1).                                                                                                                                                    |
-| `ambience.volume`       | Nature sounds volume, all together.                                                                                                                                       |
-| `ambience.layerVolumes` | Each sound on its own: waves, birds, crickets, rain, fire, chimes, chatter (village voices), steps, bell, guitar, spring (the hot spring). Set one to `0` to turn it off. |
-| `ambience.bellTimes`    | When the village bell rings.                                                                                                                                              |
+| Setting                                          | What it does                                                                                                                                                                                                |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tunes.dawn`, `tunes.night`                      | When the soft piano tune plays (dawn) and the slow guitar tune (night); the island tune plays the rest of the day.                                                                                          |
+| `tunes.crossfadeSeconds`                         | How long one tune takes to fade into the next.                                                                                                                                                              |
+| `music.volume`                                   | Music volume (0 to 1).                                                                                                                                                                                      |
+| `ambience.volume`                                | Nature sounds volume, all together.                                                                                                                                                                         |
+| `ambience.layerVolumes`                          | Each sound on its own: waves, birds, crickets, rain, fire, chimes, chatter (village voices), steps, bell, guitar, spring (the hot spring), rooster, kettle, axe, owl, frogs. Set one to `0` to turn it off. |
+| `ambience.axe`, `ambience.owl`, `ambience.frogs` | How near you must be to hear the lumberjack's axe, the owl at night, and the frogs after rain (full / gone, tiles).                                                                                         |
+| `ambience.bellTimes`                             | When the village bell rings.                                                                                                                                                                                |
 
 ## Life on the island
 

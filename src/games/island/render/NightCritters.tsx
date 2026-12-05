@@ -9,15 +9,13 @@ import type { GameState } from '../core/game/gameState';
 import { wetness } from '../core/systems/puddles';
 import { OBJECT_REGISTRY } from '../core/world/objects';
 import type { World } from '../core/world/world';
-import { frogSpots, owlTree } from './critterSpots';
+import { FROGS_FROM_WET, frogSpots, OWL_FROM_DARK, owlTree } from '../core/systems/critterSpots';
 import { DAYLIGHT, type LightingUniforms } from './lighting';
 import { objectSpriteKey } from './objectSpriteKeys';
 import { createSpriteGeometry } from './spriteGeometry';
 import { createSpriteMaterial, setAnimationFrame } from './spriteMaterial';
 import { GROUND_DECAL_Z, standingSpriteZ, worldYFromMapPx } from './worldSpace';
 
-/** The owl comes out once it is this dark (0..1, the lamps' evening light). */
-const OWL_FROM_DARK = 0.6;
 /** It blinks every few seconds, and now and then turns its head for a while. */
 const BLINK = { every: 4.3, for: 0.18 } as const;
 const TURN = { every: 11, for: 2.5 } as const;
@@ -25,8 +23,7 @@ const TURN = { every: 11, for: 2.5 } as const;
 const PERCH = { down: 0.5, across: 0.18 } as const;
 /** In front of the tree. */
 const IN_FRONT = 0.01;
-/** Frogs come out once the ground is this wet, and duck away from anyone this near (tiles). */
-const FROGS_FROM_WET = 0.15;
+/** Frogs duck away from anyone this near (tiles). */
 const SHY_TILES = 1.6;
 /** Each frog's round: a hop at its start, two croaks in the middle (seconds into the round). */
 const FROG_ROUND = { base: 6.5, spread: 1.7 } as const;

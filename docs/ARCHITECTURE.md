@@ -329,7 +329,12 @@ flowchart LR
   `danceMoves` (facing and stepping by the beat; `updateRoutine` takes the festival settings),
   `festiveMusicPlays`. `eveningMusician(villagers, festival)` makes the night owl the musician.
   `render/Festival` + `render/festivalStrings.ts` draw the evening; `ui/MusicToggle` swaps in the
-  festive tune (two players, one muted).
+  festive tune.
+- **A tune for each time of day:** `assets/dawnTune.ts` (the island tune as slow piano arpeggios)
+  and `assets/nightTune.ts` (strummed nylon guitar), derived from `CHILL_TUNE` with the `piano` and
+  `guitar` voices (`shared/audio/voices.ts`). `core/systems/tuneOfDay.ts` says which (config
+  `tunes`); `ui/MusicToggle` keeps one player per tune and plays the one for now (the festive one
+  wins), the others muted, crossfading over `tunes.crossfadeSeconds` (`setMuted(muted, seconds)`).
 - **Afternoon tea:** `core/systems/tea.ts`: `teaSpots` (once: per possible host, a table between two
   stools by their door, with clear ground round it), `teaToday` (the day's pair, in turn), `teaErrand`
   (handed to `updateRoutine` as `tea`, like laundry: it sets the activity). `render/TeaTable` lays it.
@@ -386,7 +391,11 @@ flowchart LR
   fades or hides and `MusicToggle` makes the music mellow. Nature sounds:
   `shared/audio/ambiencePlayer.ts` + `ambienceSounds.ts`, mixed by `core/systems/soundscape.ts`,
   driven by `ui/AmbientSound`. Village sounds (chimes, voices, footsteps by ground, the bell) are
-  in `shared/audio/villageSounds.ts`; footsteps follow `Player.footfalls`.
+  in `shared/audio/villageSounds.ts`; footsteps follow `Player.footfalls`. `shared/audio/homeSounds.ts`:
+  the kettle (a one-shot, `boilKettle`, when you sit down to tea at the cottage), the axe (while the
+  lumberjack chops), the owl (at night, from its tree) and frogs (after rain, from their spots):
+  `ui/AmbientSound` hands `soundscapeLevels` their `SoundSources`. The owl's tree and the frogs'
+  spots (`core/systems/critterSpots.ts`) are shared with `render/NightCritters`.
 - **Wildlife (D66):** rabbits (`core/systems/rabbits.ts`) and a duck family
   (`core/systems/ducks.ts`: the mother follows smoothed routes over open lake water from
   `waterPaths.ts`, the ducklings follow her) are simulated in `GameState` on the island.

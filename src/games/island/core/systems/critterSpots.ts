@@ -2,9 +2,13 @@
 // frogs' spots along the lake shore (land beside lake water, spread out). Pure.
 import { toIndex, type TilePoint } from '@/shared/engine/grid';
 import { hashCoords } from '@/shared/engine/random';
-import { TileId } from '../core/world/tiles';
-import type { World, WorldObject } from '../core/world/world';
+import { TileId } from '../world/tiles';
+import type { World, WorldObject } from '../world/world';
 
+/** The owl comes out once it is this dark (0..1, the lamps' evening light; also when it hoots). */
+export const OWL_FROM_DARK = 0.6;
+/** Frogs come out once the ground is this wet (and croak then). */
+export const FROGS_FROM_WET = 0.15;
 /** The owl's tree must be this near the well (tiles). */
 const OWL_TREE_REACH = 14;
 /** At most this many frogs, at least this far apart (tiles). */
