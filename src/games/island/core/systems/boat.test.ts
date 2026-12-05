@@ -53,7 +53,12 @@ describe('the boat', () => {
       const state = createGameState(generateValidWorld(seed), DRY);
       const { world, boat } = state;
       if (!boat) throw new Error('no boat');
-      const spots = [boat.meet.goal, ...boat.crates, ...(boat.watch ? [boat.watch.tile] : [])];
+      const spots = [
+        boat.meet.goal,
+        ...(boat.meetElse ? [boat.meetElse.goal] : []),
+        ...boat.crates,
+        ...(boat.watch ? [boat.watch.tile] : []),
+      ];
       const keys = new Set(spots.map((t) => `${String(t.x)},${String(t.y)}`));
       expect(keys.size).toBe(spots.length);
       const wait = state.routinePlaces.dockWait?.tile;
@@ -85,6 +90,16 @@ describe('the boat', () => {
     expect(cratesAt(BOAT.mooredAt + BOAT.crateEvery * 1.5, boat, BOAT)).toBe(1);
     expect(cratesAt(BOAT.leaveAt, boat, BOAT)).toBe(boat.crates.length);
     expect(cratesAt(BOAT.cratesGoneAt, boat, BOAT)).toBe(0);
+  });
+
+  it('sends the keeper to the other spot while the player stands on hers', () => {
+    const state = createGameState(generateValidWorld(46), DRY);
+    const boat = state.boat;
+    if (!boat?.meetElse) throw new Error('no second spot');
+    const day = [0, 1, 2, 3].find((d) => boatDay(d, BOAT)) ?? 0;
+    const middle = (BOAT.meet[0] + BOAT.meet[1]) / 2;
+    expect(boatVisit(day, middle, boat, BOAT, boat.meet.goal)).toBe(boat.meetElse);
+    expect(boatVisit(day, middle, boat, BOAT, { x: 0, y: 0 })).toBe(boat.meet);
   });
 
   it('comes on its days only, and the keeper meets it then', () => {

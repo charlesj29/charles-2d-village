@@ -37,7 +37,9 @@
   **Next:** pick new work from `docs/ROADMAP.md` with the user.
 - **Livelier village (agreed 2026-12-05, art approved from a picture):** market morning ✅, afternoon tea ✅, festival evenings ✅.
   **Next:** pick new work from `docs/ROADMAP.md` with the user.
-- **Slow living (agreed 2026-12-05):** tea at the cottage, sleeping until morning, sitting together ✅.
+- **Slow living (agreed 2026-12-05):** tea at the cottage, sleeping until morning, sitting together ✅;
+  the owl and frogs ✅, the boat and the cat's day ✅, tunes for the time of day and village sounds ✅,
+  the kid redrawn, a cozier cottage and polish ✅ (not pushed yet: the user said hold).
   **Next:** pick new work from `docs/ROADMAP.md` with the user.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -102,6 +104,16 @@
   M2. A stream was rejected because the brief requires the lake not to touch the sea.
 
 ## Session log
+
+### 2026-12-05 — Bug sweep after the slow-living batch
+
+- **Done:** a long audit (25 islands, 3.2 showery days each; stuck, overlaps, dancing, baskets,
+  animals on solid ground, a stranded cat, one batch with the player standing at the dock) and a
+  40-island rain soak. Fixed: the keeper waited for ever when the player stood on her spot by the
+  dock (a second spot now: `BoatPlaces.meetElse`); a tea table could stand on one of the well's
+  gathering spots, so a villager waited beside the tea (tea tables now keep off them); the cat no
+  longer naps on any villager's errand spot.
+- **Verified:** audit and soak clean; tests.
 
 ### 2026-12-05 — Art: the kid, a cozier cottage, polish
 

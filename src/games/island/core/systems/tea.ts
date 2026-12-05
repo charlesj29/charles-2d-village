@@ -50,8 +50,11 @@ export function teaSpots(
   roam: ReadonlySet<number>,
   villagers: readonly Villager[],
   doorSteps: readonly TilePoint[],
+  /** Spots others need meanwhile (where the evening gathering stands): the table and stools keep off them. */
+  keepClear: readonly TilePoint[] = [],
 ): ReadonlyMap<number, TeaSpot> {
   const steps = new Set(doorSteps.map((d) => toIndex(world, d.x, d.y)));
+  const taken = new Set(keepClear.map((t) => toIndex(world, t.x, t.y)));
   const inside = (x: number, y: number): boolean =>
     x >= 0 && y >= 0 && x < world.width && y < world.height;
   const clear = (x: number, y: number): boolean =>
@@ -59,7 +62,7 @@ export function teaSpots(
   const seat = (x: number, y: number): boolean => {
     if (!inside(x, y)) return false;
     const i = toIndex(world, x, y);
-    return roam.has(i) && !steps.has(i) && world.terrain[i] !== TileId.Path;
+    return roam.has(i) && !steps.has(i) && !taken.has(i) && world.terrain[i] !== TileId.Path;
   };
   const spots = new Map<number, TeaSpot>();
   for (const host of villagers) {

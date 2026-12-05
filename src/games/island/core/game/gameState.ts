@@ -347,6 +347,34 @@ export function createGameState(
   const animals = createAnimals(world, home, animalRng, config.animals, config.map.tileSizePx);
   const boat = boatPlaces(world, roam, places.dockWait ? [places.dockWait.tile] : []);
   const cat = animals.find((a) => a.kind === 'cat');
+  // (Tea runs into the evening: its table keeps off the gathering's spots.)
+  const teaPlaces = teaSpots(
+    world,
+    roam,
+    villagers,
+    doorSteps(world),
+    places.gather.map((spot) => spot.tile),
+  );
+  const lines = laundryLines(
+    world,
+    roam,
+    !weather.raining &&
+      duringTimes(config.dayNight.startTime, [config.laundry.hangOutAt, config.laundry.takeInAt]),
+  );
+  // Where the villagers stand for their errands (the cat naps clear of them).
+  const errandTiles = [
+    ...[places.well, places.stall, places.dock, places.dockWait].flatMap((s) =>
+      s ? [s.tile] : [],
+    ),
+    ...places.gather.map((s) => s.tile),
+    ...(places.market
+      ? [places.market.counter.goal, ...places.market.line.map((e) => e.goal)]
+      : []),
+    ...[...teaPlaces.values()].flatMap((t) => [t.table, t.left.goal, t.right.goal]),
+    ...lines.map((l) => l.spot.tile),
+    ...(letterbox ? [letterbox.goal] : []),
+    ...(boat ? [boat.meet.goal, ...(boat.meetElse ? [boat.meetElse.goal] : [])] : []),
+  ];
   const maps = new Map<string, World>([[ISLAND_MAP, world]]);
   for (const definition of Object.values(INTERIORS)) {
     maps.set(definition.id, buildInteriorWorld(definition));
@@ -379,7 +407,7 @@ export function createGameState(
     pasture: { haySeconds: 0, gateOpen: false, tending: null },
     post: createPost(world, roam, letterbox),
     market: createMarket(),
-    teaSpots: teaSpots(world, roam, villagers, doorSteps(world)),
+    teaSpots: teaPlaces,
     boat,
     catPlaces: catPlaces(
       world,
@@ -387,16 +415,12 @@ export function createGameState(
       doorSteps(world),
       places.campfireSeats.map((seat) => seat.goal),
       boat?.watch ?? null,
+      errandTiles,
     ),
     sky: { amount: 0, topSeconds: 0 },
     ranchersIsland: worldThroughGate(world, places.pasture),
     // A visit on a dry day starts with the washing out.
-    laundry: laundryLines(
-      world,
-      roam,
-      !weather.raining &&
-        duringTimes(config.dayNight.startTime, [config.laundry.hangOutAt, config.laundry.takeInAt]),
-    ),
+    laundry: lines,
     villagers,
     wanderRng,
     animals,
@@ -870,7 +894,12 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     festivalEvening(state.day, config.festival) && !rain.raining ? config.festival : null;
   const teaFor = (v: Villager): Errand | null => teaErrand(tea, v, time, rain.raining, config.tea);
   // (Nobody goes down to the boat in the rain.)
-  const boatIn = rain.raining ? null : boatVisit(state.day, time, state.boat, config.boat);
+  const playerTile = crowd.player
+    ? { x: Math.floor(crowd.player.x / tileSizePx), y: Math.floor(crowd.player.y / tileSizePx) }
+    : null;
+  const boatIn = rain.raining
+    ? null
+    : boatVisit(state.day, time, state.boat, config.boat, playerTile);
   const queueing = (v: Villager): boolean => state.market.queue.includes(v.id);
   stepPost(state, crowd, stepSeconds, config);
   if (state.routinePlaces.market) {

@@ -46,6 +46,8 @@ export function catPlaces(
   doorSteps: readonly TilePoint[],
   campfireStands: readonly TilePoint[],
   dockWatch: { readonly tile: TilePoint; readonly facing: Facing } | null,
+  /** Where villagers stand for their errands: no nap within a tile of these. */
+  keepClear: readonly TilePoint[] = [],
 ): CatPlaces {
   const blockedAt = (x: number, y: number): boolean =>
     x < 0 ||
@@ -60,7 +62,8 @@ export function catPlaces(
       if (world.terrain[i] !== TileId.Grass || blockedAt(x, y)) return false;
       // In the open: nothing standing just below it to throw shade on it.
       if (blockedAt(x, y + 1) || blockedAt(x - 1, y + 1) || blockedAt(x + 1, y + 1)) return false;
-      return doorSteps.every((d) => Math.abs(d.x - x) + Math.abs(d.y - y) > 2);
+      const clear = keepClear.every((k) => Math.max(Math.abs(k.x - x), Math.abs(k.y - y)) > 1);
+      return clear && doorSteps.every((d) => Math.abs(d.x - x) + Math.abs(d.y - y) > 2);
     })
     .sort(
       (a, b) =>

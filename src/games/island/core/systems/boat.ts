@@ -16,8 +16,10 @@ export interface BoatPlaces {
   readonly moor: TilePoint;
   /** The way it sails in (towards the shore). */
   readonly heading: Direction;
-  /** Where whoever meets it stands, on the shore by the dock, facing it. */
+  /** Where whoever meets it stands, on the shore by the dock, facing it; and another such spot,
+   * for when someone (the player) stands on the first. */
   readonly meet: Errand;
+  readonly meetElse: Errand | null;
   /** Where the crates are left. */
   readonly crates: readonly TilePoint[];
   /** Another spot on the shore by the dock (the cat watches the fishing from it), facing the dock. */
@@ -112,13 +114,20 @@ export function boatPlaces(
       }
     }
   }
-  const [meetTile, crateA, crateB, watchTile] = near;
+  const [meetTile, crateA, crateB, watchTile, elseTile] = near;
   if (!meetTile) return null;
+  const meetAt = (tile: TilePoint): Errand => ({
+    goal: tile,
+    facing: facingTowards(tile, moor),
+    bench: null,
+    goInside: false,
+  });
   return {
     from,
     moor,
     heading: BACK[out],
-    meet: { goal: meetTile, facing: facingTowards(meetTile, moor), bench: null, goInside: false },
+    meet: meetAt(meetTile),
+    meetElse: elseTile ? meetAt(elseTile) : null,
     crates: [crateA, crateB].filter((t) => t !== undefined),
     watch: watchTile ? { tile: watchTile, facing: facingTowards(watchTile, root) } : null,
   };
@@ -158,14 +167,21 @@ export function cratesAt(time: number, places: BoatPlaces, settings: BoatSetting
   return Math.min(places.crates.length, set);
 }
 
-/** The keeper goes down to meet it while it is moored (at the start of its stay). */
+/**
+ * The keeper goes down to meet it (from a little before it comes until just before it leaves); to
+ * the other spot while `taken` (the player stands on the first).
+ */
 export function boatVisit(
   day: number,
   time: number,
   places: BoatPlaces | null,
   settings: BoatSettings,
+  taken: TilePoint | null = null,
 ): Errand | null {
   if (!places || !boatDay(day, settings)) return null;
   const [from, to] = settings.meet;
-  return time >= from && time < to ? places.meet : null;
+  if (time < from || time >= to) return null;
+  const first = places.meet.goal;
+  const blocked = taken !== null && taken.x === first.x && taken.y === first.y;
+  return blocked && places.meetElse ? places.meetElse : places.meet;
 }

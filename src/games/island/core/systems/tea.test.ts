@@ -42,6 +42,20 @@ describe('afternoon tea', () => {
     },
   );
 
+  it.each([...SEEDS, 33])(
+    'keeps off the spots where the evening gathering stands (seed %i)',
+    (seed) => {
+      const state = afternoon(seed, 1);
+      const key = (t: { x: number; y: number }): string => `${String(t.x)},${String(t.y)}`;
+      const gather = new Set(state.routinePlaces.gather.map((spot) => key(spot.tile)));
+      for (const spot of state.teaSpots.values()) {
+        for (const t of [spot.table, spot.left.goal, spot.right.goal]) {
+          expect(gather.has(key(t))).toBe(false);
+        }
+      }
+    },
+  );
+
   it.each(SEEDS)('the day’s two sit facing each other across the table (seed %i)', (seed) => {
     for (const day of [1, 2, 3, 4]) {
       const state = afternoon(seed, day);
