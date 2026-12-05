@@ -25,6 +25,10 @@ export const ACTIVITY_GREETINGS: Readonly<Record<string, string>> = {
   milk: 'Easy, girl. Nearly done.',
   brush: 'Hold still, you. You will thank me later.',
   pastureCheck: 'One cow, one sheep, one llama. All present.',
+  chop: 'Stand back, chips fly! This lot is for the bakery oven.',
+  forest: 'Only the fallen ones. The forest gives plenty, if you let it.',
+  firewood: 'Firewood for the bakery! That bread does not bake itself.',
+  stack: 'Stack it tight, keep it dry. That is the whole secret.',
   sort: 'This one for the farm, that one for the cottage... Morning!',
   deliver: 'Morning post! Nobody is ever sorry to see me.',
   lunch: 'Best bench on the island, and a cheese sandwich.',
@@ -45,6 +49,10 @@ export const RAIN_GREETINGS: Readonly<Record<string, string>> = {
   hay: 'Dry hay on a wet day. They know how good they have it.',
   milk: 'Nice and dry under the roof, all of them. Not me.',
   brush: 'A wet day is a good day for a brush.',
+  chop: 'Wet wood, dry axe. We manage.',
+  forest: 'The forest smells best in the rain.',
+  firewood: 'Keeping the bundle dry under my arm. Mostly.',
+  stack: 'In under the roof, out of the wet.',
   sort: 'Keeping the letters dry. Me, not so much.',
   deliver: 'Rain or shine, the post goes out!',
   mail: 'The letters are dry. That is what the hood is for.',
@@ -61,7 +69,7 @@ export const TIME_GREETINGS: Readonly<Record<string, string>> = {
 };
 
 /**
- * Each villager's conversations, by look (farmer, the angler, baker, Old Tom, the postman). Talking again
+ * Each villager's conversations, by look (farmer, the angler, baker, Old Tom, the postman, the lumberjack). Talking again
  * moves on to the next one; each conversation is the pages of one message.
  */
 export const VILLAGER_TALKS: readonly (readonly (readonly string[])[])[] = [
@@ -130,6 +138,18 @@ export const VILLAGER_TALKS: readonly (readonly (readonly string[])[])[] = [
     [
       'My post office is the one with the red roof and the envelope over the door.',
       'Letters go in the orange box. I empty it every afternoon.',
+    ],
+  ],
+  // The lumberjack.
+  [
+    [
+      'I keep the whole island in firewood: the bakery oven, the fireplaces, the campfire.',
+      'Looking for Charles? His workspace is {studio} of here. Fine logs on that lodge, I must say.',
+    ],
+    ['I only take the fallen trees. The forest gives plenty, if you let it.'],
+    [
+      'On campfire evenings I bring the wood, and I have my own stump by the fire.',
+      'Come and sit with us when the sun goes down!',
     ],
   ],
 ];

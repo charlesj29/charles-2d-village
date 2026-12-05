@@ -8,6 +8,7 @@ import { GENERATION_STEPS } from '../pipeline';
 import { generateValidWorld } from '../testUtils';
 import { validateGeneration } from '../validate';
 import { CAMPFIRE_PATCH, placeCampfire } from './placeCampfire';
+import { placeCampfireStump } from './placeCampfireStump';
 
 describe('the beach campfire', () => {
   it.each([46, 1, 2, 3, 7, 12])(
@@ -54,12 +55,11 @@ describe('the beach campfire', () => {
   );
 
   it('is added near the end: only its patch (and a sandy strip to the beach) changes', () => {
-    const steps = GENERATION_STEPS.filter((step) => step !== placeCampfire);
+    // (The lumberjack's stump by the fire comes with it: see placeCampfireStump.test.ts.)
+    const all = GENERATION_STEPS.filter((step) => step !== placeCampfireStump);
+    const steps = all.filter((step) => step !== placeCampfire);
     const without = steps.reduce((c, step) => step(c), createInitialContext(46, ISLAND_CONFIG));
-    const withFire = GENERATION_STEPS.reduce(
-      (c, step) => step(c),
-      createInitialContext(46, ISLAND_CONFIG),
-    );
+    const withFire = all.reduce((c, step) => step(c), createInitialContext(46, ISLAND_CONFIG));
     const fire = withFire.objects.find((o) => o.kind === 'campfire');
     if (!fire) throw new Error('no campfire');
     const left = fire.x - 1;

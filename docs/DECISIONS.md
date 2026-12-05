@@ -1069,3 +1069,13 @@ _Superseded by D79._
 - **Decision:** his round is a list of stops that hands errands to the ordinary routine; he has no
   walking code of his own.
 - **Consequences:** five villagers and the player fill the campfire's six places: there is no spare.
+
+## D88 — Buildings outside the village share one site search
+
+- **Context:** the lumberjack's cabin needed the post office's placement (grass, a walkway, away from
+  home, only nature makes way) plus a forest round it and a yard.
+- **Decision:** `generation/buildingSite.ts` (`placeBuilding`) takes a plan: the kind, its walkway, its
+  yard, an extra score. The post office uses it unchanged (the default island bakes the same).
+- **Consequences:** the campfire's seventh place is a separate late step (`placeCampfireStump`), so the
+  campfire and everything placed after it keep their layout. Props drawn over someone take the depth of
+  their feet (as `CharacterSprite` does), so a held book or sandwich is never hidden behind them.

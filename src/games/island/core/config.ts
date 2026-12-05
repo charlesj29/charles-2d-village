@@ -140,6 +140,10 @@ export interface IslandConfig {
     readonly postOfficeHomesGapTiles: number;
     /** ...and stands at most this far from the village (further only if nothing fits). */
     readonly postOfficeReachTiles: number;
+    /** The lumberjack's cabin keeps at least this many tiles from the cottage and the workspace... */
+    readonly woodcutterHomesGapTiles: number;
+    /** ...and stands at most this far from the village (by the forest; further only if nothing fits). */
+    readonly woodcutterReachTiles: number;
   };
   /** The village's animals: the chickens and the cat, and the pasture's cow, sheep and llama. */
   readonly animals: {
@@ -515,11 +519,13 @@ export interface IslandConfig {
   };
   readonly villagerDay: Readonly<
     Record<
-      'baker' | 'keeper' | 'owl' | 'rancher' | 'postman',
+      'baker' | 'keeper' | 'owl' | 'rancher' | 'postman' | 'lumberjack',
       readonly (readonly [start: number, activity: string])[]
     >
   >;
   /** The postman's round. */
+  /** The lumberjack: his big strides on the long walks (to the bakery, the gathering, home). */
+  readonly woodcutter: { readonly paceFactor: number };
   readonly post: {
     /** His pace on the round, against a stroll. */
     readonly paceFactor: number;
@@ -848,6 +854,8 @@ export const ISLAND_CONFIG: IslandConfig = {
     pastureHomesGapTiles: 4,
     postOfficeHomesGapTiles: 5,
     postOfficeReachTiles: 8,
+    woodcutterHomesGapTiles: 5,
+    woodcutterReachTiles: 14,
   },
   animals: {
     enabled: true,
@@ -1106,8 +1114,21 @@ export const ISLAND_CONFIG: IslandConfig = {
       [0.7, 'gather'],
       [0.88, 'home'],
     ],
+    // The lumberjack: splits logs at his block, works on a fallen log at the forest's edge, stacks
+    // the woodpile, lunch on his stump, then firewood to the bakery, the village, the gathering.
+    lumberjack: [
+      [0.22, 'chop'],
+      [0.3, 'forest'],
+      [0.4, 'stack'],
+      [0.46, 'lunch'],
+      [0.52, 'firewood'],
+      [0.6, 'wander'],
+      [0.7, 'gather'],
+      [0.86, 'home'],
+    ],
   },
   post: { paceFactor: 1.9, postSeconds: 3, waitSeconds: 8, giveUpSeconds: 45 },
+  woodcutter: { paceFactor: 1.5 },
   weather: {
     rollEverySeconds: 10,
     startChance: 0.08,

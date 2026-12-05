@@ -26,6 +26,7 @@ import {
 } from './paintHouseParts';
 import { farmhouse } from './paintFarmhouse';
 import { postOffice } from './paintPostOffice';
+import { woodcutterCabin } from './paintWoodcutter';
 import { PALETTE } from './palette';
 
 const SIZE = 80;
@@ -248,6 +249,8 @@ const PAINTERS: Readonly<Record<string, () => Painted>> = {
   farmhouse,
   // The postman's, just outside the village (see paintPostOffice.ts).
   post_office: postOffice,
+  // The lumberjack's, by the forest (see paintWoodcutter.ts).
+  woodcutter_cabin: woodcutterCabin,
 };
 
 /** Where smoke leaves each house's chimney (sprite pixels from the top-left). */

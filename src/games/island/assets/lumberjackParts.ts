@@ -1,0 +1,137 @@
+// The lumberjack: a big, friendly uncle. A dark red beanie with a ribbed cuff, bushy
+// brows, a full brown beard down over his collar, a red-and-black plaid shirt with
+// braces, brown work trousers and boots; in the rain a mustard rain jacket, beanie
+// on. The same arm and leg geometry as everyone (see villagerParts.ts for the letters;
+// q is the plaid's dark line).
+import { COLOURED, withoutBackpack } from './characterTorsos';
+import { buildCharacterMaps, PLAYER_PARTS, type CharacterParts } from './playerFrames';
+import { EMPTY_ROW, type Rows } from './playerPixels';
+import type { VillagerCharacter } from './villagerParts';
+
+const HEADS = {
+  front: [
+    EMPTY_ROW,
+    EMPTY_ROW,
+    '.....oooooo.....',
+    '....oLLCCCCo....',
+    '...oLLCCCCCCo...',
+    '...oLCCCCCCco...',
+    '..orRrRrRrRrro..',
+    '..ohssssssssho..',
+    '..ohHHssssHHho..',
+    '..ohsossssosho..',
+    '..ohsossssosho..',
+    '..ohhhsSSshhho..',
+    '..ohhhhhhhhhho..',
+  ],
+  back: [
+    EMPTY_ROW,
+    EMPTY_ROW,
+    '.....oooooo.....',
+    '....oLLCCCCo....',
+    '...oLLCCCCCCo...',
+    '...oLCCCCCCco...',
+    '..orRrRrRrRrro..',
+    '..ohhhhhhhhhho..',
+    '..ohHhhhhhhHho..',
+    '..ohhhhhhhhhho..',
+    '..oHhhhhhhhhHo..',
+    '...ohhhhhhhho...',
+    '....oSssssSo....',
+  ],
+  side: [
+    EMPTY_ROW,
+    EMPTY_ROW,
+    '....oooooo......',
+    '...oLLCCCCo.....',
+    '..oLLCCCCCCo....',
+    '..oLCCCCCCCco...',
+    '..orRrRrRrRro...',
+    '..ohhhhssssso...',
+    '..ohhhhsHHsso...',
+    '..ohhhhssosso...',
+    '..ohhhsssossso..',
+    '..ohhhhhhhhSo...',
+    '...ohhhhhhho....',
+  ],
+} as const;
+
+/** Plaid on the shirt (J): dark lines down every third column and across one row. */
+const plaid = (rows: readonly string[]): string[] =>
+  rows.map((row, y) =>
+    [...row].map((c, x) => (c === 'J' && (x % 3 === 1 || y === 3) ? 'q' : c)).join(''),
+  );
+/** From the front: the beard comes down over the collar and the buttons. */
+const front = (rows: Rows): string[] =>
+  plaid(
+    rows.map((raw, y) => {
+      const row = raw.replace(/y/g, 'J');
+      if (y === 0) return '...ohhhhhhhho...';
+      if (y === 1) return row.slice(0, 6) + 'hHHh' + row.slice(10);
+      if (y === 2) return row.slice(0, 7) + 'hh' + row.slice(9);
+      return row;
+    }),
+  );
+/** From behind: braces down the plaid. */
+const back = (rows: Rows): string[] =>
+  plaid(
+    rows.map((row, y) =>
+      [...row.replace(/b/g, 'J').replace(/B/g, 'j')]
+        .map((c, x) => ((x === 5 || x === 10) && y > 0 && y < 5 && COLOURED.test(c) ? 'b' : c))
+        .join(''),
+    ),
+  );
+/** From the side: the beard in front, a brace down his side. */
+const side = (rows: Rows): string[] =>
+  plaid(
+    withoutBackpack(rows).map((row, y) => {
+      if (y === 0) return row.replace('jjw', 'hhh');
+      const brace = y < 5 && row[6] !== undefined && COLOURED.test(row[6]);
+      return brace ? row.slice(0, 6) + 'b' + row.slice(7) : row;
+    }),
+  );
+
+function parts(): CharacterParts {
+  const { frontTorso: f, backTorso: b, sideTorso: s } = PLAYER_PARTS;
+  return {
+    frontHead: HEADS.front,
+    backHead: HEADS.back,
+    sideHead: HEADS.side,
+    frontTorso: { stand: front(f.stand), swing: front(f.swing), pump: front(f.pump) },
+    backTorso: { stand: back(b.stand), swing: back(b.swing), pump: back(b.pump) },
+    sideTorso: { stand: side(s.stand), forward: side(s.forward), back: side(s.back) },
+  };
+}
+
+const COLOURS: Readonly<Record<string, string>> = {
+  o: '#3a2416',
+  s: '#f0b890',
+  S: '#c88a68',
+  h: '#8a5228',
+  H: '#5c3418',
+  L: '#e2584a',
+  C: '#b8342a',
+  c: '#84221a',
+  r: '#842218',
+  R: '#a02c22',
+  J: '#cc3a2e',
+  j: '#8c2420',
+  q: '#2c2224',
+  b: '#5a3a20',
+  B: '#3e2814',
+  w: '#cc3a2e',
+  p: '#6c5238',
+  P: '#4c3826',
+  k: '#3a2a1e',
+};
+
+const MAPS = buildCharacterMaps(parts());
+
+export const LUMBERJACK: VillagerCharacter = { name: 'lumberjack', maps: MAPS, palette: COLOURS };
+
+/** A plain mustard rain jacket over the plaid and the braces. */
+export const LUMBERJACK_IN_RAIN: VillagerCharacter = {
+  name: 'lumberjack in a rain jacket',
+  maps: MAPS,
+  palette: { ...COLOURS, J: '#dcaa3a', j: '#a87a22', q: '#dcaa3a', b: '#c8962e', B: '#a87a22' },
+};

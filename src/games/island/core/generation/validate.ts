@@ -36,6 +36,8 @@ export type ValidationIssueCode =
   | 'campfire-missing'
   | 'stargazing-missing'
   | 'post-office-missing'
+  | 'woodcutter-missing'
+  | 'campfire-stump-missing'
   | 'chicken-coop-missing'
   | 'pasture-missing';
 
@@ -264,6 +266,15 @@ export function validateGeneration(context: GenerationContext): ValidationIssue[
   const post = context.objects.some((object) => object.kind === 'post_office');
   if (context.village && !post) {
     issues.push(issue('post-office-missing', 'No room for the post office'));
+  }
+  // ...and its lumberjack, who has his own stump at the campfire.
+  const has = (test: (kind: string) => boolean): boolean =>
+    context.objects.some((object) => test(object.kind));
+  if (context.village && !has((kind) => kind === 'woodcutter_cabin')) {
+    issues.push(issue('woodcutter-missing', "No room for the lumberjack's cabin"));
+  }
+  if (has((kind) => kind === 'campfire') && !has((kind) => kind.startsWith('stump_seat_'))) {
+    issues.push(issue('campfire-stump-missing', 'No room for a seventh place at the campfire'));
   }
   return issues;
 }

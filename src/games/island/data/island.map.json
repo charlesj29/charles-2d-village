@@ -134,8 +134,6 @@
         ["rock",27,24],
         ["rock",29,24],
         ["rock",24,25],
-        ["rock",2,27],
-        ["rock",1,30],
         ["tree_pine",10,18],
         ["tree_pine",12,18],
         ["tree_pine",11,19],
@@ -169,12 +167,7 @@
         ["tree_small",12,24],
         ["bush",20,24],
         ["tree_giant",30,24],
-        ["tree_oak",5,25],
         ["tree_small",8,25],
-        ["tree_small",5,26],
-        ["tree_giant",0,28],
-        ["tree_small",2,28],
-        ["tree_pine",2,29],
         ["tree_small",9,29],
         ["tree_small",4,31],
         ["stump",20,28],
@@ -183,25 +176,20 @@
         ["branch",23,21],
         ["branch",10,22],
         ["branch",9,25],
-        ["branch",1,29],
         ["branch",3,31],
         ["flower_yellow",1,15],
         ["flower_yellow",6,17],
         ["flower_blue",11,17],
         ["flower_yellow",6,18],
         ["grass_tuft",19,23],
-        ["flower_yellow",4,24],
-        ["flower_blue",2,25],
-        ["flower_yellow",3,25],
         ["grass_tuft",13,25],
         ["grass_tuft",30,25],
-        ["flower_blue",1,26],
-        ["flower_blue",2,26],
-        ["grass_tuft",3,26],
-        ["grass_tuft",5,27],
         ["flower_white",0,30],
         ["lookout_left",0,18],
-        ["post_office",14,23]
+        ["post_office",14,23],
+        ["woodcutter_cabin",1,25],
+        ["chopping_block",1,29],
+        ["stump_seat",6,29]
       ]
     },
     {
@@ -989,7 +977,8 @@
         ["flower_yellow",7,18],
         ["log_bench",30,3],
         ["log_stool_right",30,5],
-        ["campfire",31,5]
+        ["campfire",31,5],
+        ["stump_seat_up",31,7]
       ]
     },
     {

@@ -78,6 +78,12 @@ export const OBJECT_KINDS = [
   'house_bakery',
   'farmhouse',
   'post_office',
+  'woodcutter_cabin',
+  'chopping_block',
+  'stump_seat',
+  'stump_seat_up',
+  'stump_seat_left',
+  'stump_seat_right',
 ] as const;
 
 export type ObjectKind = (typeof OBJECT_KINDS)[number];
@@ -183,6 +189,15 @@ function house(
     door: HOUSE_DOOR,
     litAtNight: true,
     interaction: says(message),
+  };
+}
+
+/** A stump to sit on that faces one way (by the campfire, towards the fire). */
+function stumpSeat(kind: ObjectKind, faces: Direction): ObjectDefinition {
+  return {
+    ...solid(kind, 'Tree stump', 'structure', '#80542c'),
+    spriteKey: 'stump_seat',
+    interaction: { sit: true, faces },
   };
 }
 
@@ -418,6 +433,30 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
     '#c44434',
     'The post office. The postman is out on his round most of the day.',
   ),
+  // The lumberjack's, at the edge of a forest: wider, with its woodshed.
+  woodcutter_cabin: {
+    ...house(
+      'woodcutter_cabin',
+      "Lumberjack's cabin",
+      '#6a4630',
+      "The lumberjack's cabin. It smells of fresh-cut pine.",
+    ),
+    footprint: { width: 6, height: 3 },
+  },
+  chopping_block: {
+    ...solid('chopping_block', 'Chopping block', 'structure', '#b88a52'),
+    interaction: says(
+      'A well-used chopping block. The firewood for the whole island is split here.',
+    ),
+  },
+  // Stumps to sit on: by the lumberjack's cabin, and his own at the campfire.
+  stump_seat: {
+    ...solid('stump_seat', 'Tree stump', 'structure', '#80542c'),
+    interaction: { sit: true },
+  },
+  stump_seat_up: stumpSeat('stump_seat_up', 'up'),
+  stump_seat_left: stumpSeat('stump_seat_left', 'left'),
+  stump_seat_right: stumpSeat('stump_seat_right', 'right'),
   house_bakery: house(
     'house_bakery',
     "Baker's shop",

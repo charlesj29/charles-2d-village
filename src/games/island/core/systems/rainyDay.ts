@@ -2,8 +2,8 @@
 // under a roof. The keeper fetches water, sweeps and walks about in a raincoat;
 // the baker keeps to the stall, under its awning; the night owl carries on in a
 // raincoat, but reads at home; Old Tom sees to his animals in his oilskin (milking
-// and brushing at their shelter); the postman delivers in his hood, but has his
-// sandwich at home. Only the evening gathering is called off (home,
+// and brushing at their shelter); the postman delivers in his hood and the lumberjack
+// works in his rain jacket, but they have their lunch at home. Only the evening gathering is called off (home,
 // until it stops). Bedtime stays bedtime. Pure: the routine asks this instead of
 // the schedule while it rains.
 import type { Activity, Villager, VillagerRole } from '../entities/villager';
@@ -28,6 +28,7 @@ export function rainyActivity(
     case 'owl':
       return scheduled === 'read' ? 'home' : scheduled;
     case 'postman':
+    case 'lumberjack':
       return scheduled === 'lunch' ? 'home' : scheduled;
     case 'keeper':
     case 'rancher':

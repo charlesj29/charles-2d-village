@@ -13,7 +13,7 @@ type SocialSettings = IslandConfig['social'];
 /** Activities during which a villager will stop to chat (not in the middle of a chore). */
 const SOCIAL_ACTIVITIES = new Set(['wander', 'gather', 'owl']);
 /** Chores that bring out a hum. */
-const HUMMING_CHORES = new Set(['bake', 'sweep', 'fish', 'water', 'read', 'sort']);
+const HUMMING_CHORES = new Set(['bake', 'sweep', 'fish', 'water', 'read', 'sort', 'chop', 'stack']);
 /** Gathered (the evening by the well, the night owl on its bench): they chat across a wider circle. */
 const GATHERED = new Set(['gather', 'owl']);
 /** What a speaker shows in turn during a chat. */

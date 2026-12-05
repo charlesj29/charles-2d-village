@@ -16,6 +16,7 @@ import { getDoorFrontTile, type World, type WorldObject } from '../world/world';
 import { rainyActivity, type RainSettings } from './rainyDay';
 import { freeSpots, sitOn, standUp } from './seat';
 import { pastureSpots, type PastureSpots } from './pastureChores';
+import { woodcutterSpots, type WoodcutterSpots } from './woodcutterSpots';
 import { jam, planErrandRoute, type Crowd } from './wander';
 
 /** The places the village's day happens (null where this island has none). */
@@ -44,6 +45,8 @@ export interface RoutinePlaces {
   readonly pasture: PastureSpots | null;
   /** The postman's spots before the post office (null without one). */
   readonly post: PostOfficeSpots | null;
+  /** The lumberjack's spots (null without his cabin). */
+  readonly woodcutter: WoodcutterSpots | null;
 }
 
 /** Where the postman stands at the post office: by the parcels, and by the letterbox; and his
@@ -95,6 +98,10 @@ const ACTIVITIES: readonly Activity[] = [
   'milk',
   'brush',
   'pastureCheck',
+  'chop',
+  'forest',
+  'firewood',
+  'stack',
   'sort',
   'deliver',
   'lunch',
@@ -325,6 +332,7 @@ export function routinePlaces(world: World, roam: ReadonlySet<number>): RoutineP
     farm,
     pasture: pastureSpots(world),
     post: postOfficeSpots(world, roam, bench),
+    woodcutter: woodcutterSpots(world, roam),
   };
 }
 
@@ -396,7 +404,9 @@ function campfireSeatErrands(world: World, roam: ReadonlySet<number>): Errand[] 
   if (!fire) return [];
   const seats = world.objects.filter(
     (o) =>
-      (o.kind === 'log_bench' || o.kind === 'log_stool_right' || o.kind === 'log_stool_left') &&
+      (o.kind === 'log_bench' ||
+        o.kind.startsWith('log_stool_') ||
+        o.kind.startsWith('stump_seat_')) &&
       Math.abs(o.x - fire.x) <= CAMPFIRE_SEAT_RADIUS &&
       Math.abs(o.y - fire.y) <= CAMPFIRE_SEAT_RADIUS,
   );
@@ -437,7 +447,13 @@ export function errandFor(
   const gatherSpot = places.gather[gatherIndex % Math.max(1, places.gather.length)];
   // A campfire evening: the gathering (and the night owl) sit round the fire instead.
   const seats = places.campfireSeats;
-  const fireSeat = campfire && seats.length > 0 ? seats[gatherIndex % seats.length] : undefined;
+  // (The lumberjack sits on his own stump; the others take the log seats in turn.)
+  const own =
+    villager.role === 'lumberjack'
+      ? seats.find((s) => s.bench?.kind.startsWith('stump_seat_'))
+      : undefined;
+  const fireSeat =
+    campfire && seats.length > 0 ? (own ?? seats[gatherIndex % seats.length]) : undefined;
   if (fireSeat && (activity === 'gather' || activity === 'owl')) return fireSeat;
   switch (activity) {
     case 'bake':
@@ -484,7 +500,19 @@ export function errandFor(
       // (the stops along the round are handed in by the game)
       return places.post ? errandAt(places.post.letterbox) : null;
     case 'lunch':
+      // The lumberjack on the stump in his yard; the postman on the plaza bench.
+      if (villager.role === 'lumberjack' && places.woodcutter) {
+        return places.woodcutter.lunch ?? errandAt(places.woodcutter.chop);
+      }
       return places.post?.lunch ?? (gatherSpot ? errandAt(gatherSpot) : null);
+    case 'chop':
+      return places.woodcutter ? errandAt(places.woodcutter.chop) : null;
+    case 'forest':
+      return places.woodcutter ? errandAt(places.woodcutter.forest) : null;
+    case 'firewood':
+      return places.woodcutter ? errandAt(places.woodcutter.firewood) : null;
+    case 'stack':
+      return places.woodcutter ? errandAt(places.woodcutter.stack) : null;
     case 'soak':
       // Walk up to the pool, then step in (it seats them like a bench).
       return places.spring

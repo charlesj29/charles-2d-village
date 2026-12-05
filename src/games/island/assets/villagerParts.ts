@@ -14,6 +14,7 @@ import {
 import { EMPTY_ROW, type Rows } from './playerPixels';
 import { ANGLER, ANGLER_IN_RAIN } from './anglerParts';
 import { COLOURED, withoutBackpack } from './characterTorsos';
+import { LUMBERJACK, LUMBERJACK_IN_RAIN } from './lumberjackParts';
 import { POSTMAN, POSTMAN_IN_RAIN } from './postmanParts';
 
 // ── Heads (13 rows: the top ones are free for hats) ─────────────────────────
@@ -300,12 +301,14 @@ export const VILLAGER_CHARACTERS: readonly VillagerCharacter[] = [
     },
   },
   POSTMAN,
+  // The lumberjack (see lumberjackParts.ts).
+  LUMBERJACK,
 ];
 
 /**
  * Rainy-day outfits, by look: the keeper in a slate-blue raincoat (straw hat on); the night owl in a dark-green rain
  * jacket (bucket hat on); Old
- * Tom in a dark green oilskin and black boots (cap on); the postman in an orange hood.
+ * Tom in a dark green oilskin and black boots (cap on); the postman in an orange hood; the lumberjack in a mustard rain jacket.
  */
 export const VILLAGER_RAINCOATS: ReadonlyMap<number, VillagerCharacter> = new Map([
   [
@@ -357,4 +360,5 @@ export const VILLAGER_RAINCOATS: ReadonlyMap<number, VillagerCharacter> = new Ma
     },
   ],
   [4, POSTMAN_IN_RAIN],
+  [5, LUMBERJACK_IN_RAIN],
 ]);

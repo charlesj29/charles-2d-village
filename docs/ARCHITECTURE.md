@@ -298,6 +298,15 @@ flowchart LR
 - **The night owl:** a young angler (`assets/anglerParts.ts`, look 1). `ChoreProps` puts a tackle box
   behind him while he fishes; `render/OwlLantern` lights a lantern at his feet on the plaza bench
   after dark (sprite in the untinted `DAYLIGHT` material, a soft `glow_lantern` in the mist material).
+- **The lumberjack:** `generation/steps/placeWoodcutter.ts` (after the post office) puts the 6×3
+  `woodcutter_cabin` with a `chopping_block` and a `stump_seat` in its yard where the most trees stand round
+  it (a summed-area count), through `generation/buildingSite.ts` (`placeBuilding`: the site search the
+  post office uses too). `placeCampfireStump.ts` adds a `stump_seat_up/left/right` in the walkway round
+  the campfire; `errandFor` gives it to him. `core/systems/woodcutterSpots.ts` (`routinePlaces.woodcutter`):
+  beside the block, before the woodshed, the stump, the forest's edge (a tile among trees with open ground
+  to one side, for the fallen log), beside the bakery's door. `render/WoodcutterProps`: the axe (stuck in the
+  block, raised, coming down), the log on the block, chips, the fallen log (the `log_bench` sprite), the
+  firewood bundle. `config.woodcutter.paceFactor`: his long walks.
 - **The postman:** `generation/steps/placePostOffice.ts` (last, before the spawn) puts the
   `post_office` just outside the village (near it, near a trail, with room round it; only nature
   outside the village makes way). He lives there (`POSTMAN_LOOK`, role `postman`, no house in the

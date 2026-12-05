@@ -16,6 +16,7 @@ import { createPlayer, playerFootY, type Player } from '../entities/player';
 import {
   bumpsInto,
   createVillager,
+  LUMBERJACK_LOOK,
   POSTMAN_LOOK,
   RANCHER_LOOK,
   type Errand,
@@ -247,6 +248,14 @@ function createVillagers(world: World, roam: ReadonlySet<number>, tileSizePx: nu
     const door = getDoorFrontTile(office);
     villagers.push(
       createVillager(villagers.length, POSTMAN_LOOK, door, home, tileSizePx, 'postman', roam),
+    );
+  }
+  // The lumberjack lives in his cabin by the forest.
+  const cabin = world.objects.find((object) => object.kind === 'woodcutter_cabin');
+  if (cabin) {
+    const door = getDoorFrontTile(cabin);
+    villagers.push(
+      createVillager(villagers.length, LUMBERJACK_LOOK, door, home, tileSizePx, 'lumberjack', roam),
     );
   }
   return villagers;
@@ -716,6 +725,9 @@ function stepPost(state: GameState, crowd: Crowd, stepSeconds: number, config: I
   );
 }
 
+/** The lumberjack's long walks: from his cabin by the forest to the village, the campfire, home. */
+const LONG_WALKS: ReadonlySet<string> = new Set(['firewood', 'gather', 'home']);
+
 function stepVillagers(state: GameState, stepSeconds: number, config: IslandConfig): void {
   const tileSizePx = config.map.tileSizePx;
   // Villagers live on the island; the player only gets in their way when out there too.
@@ -758,6 +770,9 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     );
     if (villager.role === 'postman' && walksBriskly(villager) && !villager.atErrand) {
       villager.speedFactor = Math.max(villager.speedFactor, config.post.paceFactor);
+    }
+    if (villager.role === 'lumberjack' && LONG_WALKS.has(villager.activity) && !villager.atErrand) {
+      villager.speedFactor = Math.max(villager.speedFactor, config.woodcutter.paceFactor);
     }
     updateVillager(
       villager,

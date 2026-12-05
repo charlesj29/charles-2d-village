@@ -38,6 +38,12 @@ export type Activity =
   | 'pastureCheck'
   /** The postman's: sorting letters at the post office, his round, a sandwich on the plaza bench,
    * the rest of the round and emptying the letterbox. */
+  /** The lumberjack's: splitting logs at his block, a fallen log at the forest's edge, firewood
+   * to the bakery, stacking the woodpile (and lunch, like the postman). */
+  | 'chop'
+  | 'forest'
+  | 'firewood'
+  | 'stack'
   | 'sort'
   | 'deliver'
   | 'lunch'
@@ -114,12 +120,14 @@ export interface Villager extends Player {
 /** What a villager's speech bubble shows. */
 export type BubbleKind = 'dots' | 'smile' | 'note' | 'wave' | 'fish' | 'heart' | 'letter';
 
-export type VillagerRole = 'baker' | 'keeper' | 'owl' | 'rancher' | 'postman';
+export type VillagerRole = 'baker' | 'keeper' | 'owl' | 'rancher' | 'postman' | 'lumberjack';
 
 /** Old Tom's outfit (the fourth look; the village houses take turns among the first three). */
 export const RANCHER_LOOK = 3;
 /** The postman's (the fifth). */
 export const POSTMAN_LOOK = 4;
+/** The lumberjack's (the sixth). */
+export const LUMBERJACK_LOOK = 5;
 
 export function createVillager(
   id: number,

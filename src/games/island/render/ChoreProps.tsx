@@ -167,7 +167,8 @@ function ChorePropsOf({
     const doing = working ? villager.activity : null;
     const x = Math.round(villager.x);
     const y = Math.round(villager.y);
-    const z = standingSpriteZ(y);
+    // At the depth of their feet, like the villager themselves (just in front, or behind).
+    const z = standingSpriteZ(Math.round(playerFootY(villager.y, ISLAND_CONFIG.player)));
     const t = clock.elapsedTime;
 
     if (broom.current) {

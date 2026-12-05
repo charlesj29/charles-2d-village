@@ -33,7 +33,8 @@
 - **Postman (agreed 2026-12-01):** the post office and his day ✅, letters in the cottage mailbox ✅.
   **Next:** pick new work from `docs/ROADMAP.md` with the user.
 - **Lumberjack + night owl (agreed 2026-12-05, looks approved from a picture):** the night owl as a
-  young angler ✅. **Next:** the lumberjack, his cabin and his stump at the campfire.
+  young angler ✅, the lumberjack with his cabin and his stump at the campfire ✅.
+  **Next:** pick new work from `docs/ROADMAP.md` with the user.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 
@@ -97,6 +98,24 @@
   M2. A stream was rejected because the brief requires the lake not to touch the sea.
 
 ## Session log
+
+### 2026-12-05 — The lumberjack
+
+- **Done:** a big bearded uncle in a red beanie and a plaid shirt with braces (`assets/lumberjackParts.ts`;
+  a mustard rain jacket in the rain) and his log cabin with a woodshed at the edge of a forest
+  (`assets/paintWoodcutter.ts`), with a chopping block and a stump in front. His day: splits logs at the
+  block (the axe swings, chips fly), works on a fallen log at the forest's edge, stacks the woodpile,
+  lunch on his stump, firewood to the bakery (left beside its door), the village, the gathering (his own
+  stump by the campfire: a seventh place, so there is still one for you), home. Rain: he works on, lunch at
+  home. Where the site is found is shared with the post office now (`generation/buildingSite.ts`; the
+  default island bakes the same as before it).
+- **Fixed on the way:** props held over the body (the book on the bench, the sandwich) were drawn just
+  behind their holder; they now take the holder's foot depth.
+- **Verified:** 151 islands: a cabin by a forest (median 28 trees round it, 10 tiles from the village) and
+  the stump, none re-rolled; his whole day on 40 of 41 islands (one skips stacking); 40 islands of random
+  rain, nobody stuck; browser (chopping, the forest, lunch, firewood, rain, the campfire), console clean.
+- **Not done:** the postman does not deliver to the cabin: with it his round ran past the gathering on
+  14 of 121 islands. His round moved from 10 AM to the afternoon to fit lunch at home.
 
 ### 2026-12-05 — The night owl becomes a young angler
 
