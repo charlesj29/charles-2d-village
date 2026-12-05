@@ -94,6 +94,8 @@ report.
 
 - ✅ A post office and a postman, on his round every day.
 - ✅ Letters for you in the cottage mailbox.
+- ✅ The night owl as a young angler (a tackle box on the dock, a lantern on the bench at night).
+- The lumberjack and his cabin by the forest, with his own stump at the campfire.
 
 ## Later ideas
 

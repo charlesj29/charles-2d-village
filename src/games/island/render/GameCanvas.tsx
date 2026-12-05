@@ -14,6 +14,7 @@ import { GameLoop } from './GameLoop';
 import { Campfire } from './Campfire';
 import { FarmGrain } from './FarmGrain';
 import { MailboxFlag } from './MailboxFlag';
+import { OwlLantern } from './OwlLantern';
 import { Pasture } from './Pasture';
 import { HotSpring } from './HotSpring';
 import { InteractPrompt } from './InteractPrompt';
@@ -174,6 +175,7 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       <PlayerSprite state={game} atlas={atlas} lighting={lighting} />
       {mapId === ISLAND_MAP && <VillagerSprites state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <ChoreProps state={game} atlas={atlas} lighting={lighting} />}
+      {mapId === ISLAND_MAP && <OwlLantern state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && (
         <Laundry state={game} atlas={atlas} lighting={lighting} isBreezy={isBreezy} />
       )}

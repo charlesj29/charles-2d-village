@@ -38,6 +38,14 @@ const BASKET_ABOVE_FEET_PX = 9;
 /** Where a sitting reader's lap is: the sitting sprite is lifted onto the seat. */
 const LAP_ABOVE_FEET_PX = 12;
 
+/** Where the tackle box goes (its top-left, from the feet), behind whichever way the angler faces. */
+const TACKLE_BY_FACING = {
+  up: [-4, 2],
+  down: [-4, -14],
+  left: [5, -3],
+  right: [-14, -3],
+} as const satisfies Record<string, readonly [number, number]>;
+
 type RodKey = typeof CHORE_KEYS.rodSide | typeof CHORE_KEYS.rodDown | typeof CHORE_KEYS.rodUp;
 
 /** Each facing: which rod, where its top-left goes (from the feet), where the bobber floats, and depth. */
@@ -100,6 +108,7 @@ function ChorePropsOf({
       letter: atlas.frame(CHORE_KEYS.letter),
       letters: atlas.frame(CHORE_KEYS.letters),
       sandwich: atlas.frame(CHORE_KEYS.sandwich),
+      tackle: atlas.frame(CHORE_KEYS.tackle),
     }),
     [atlas],
   );
@@ -123,6 +132,7 @@ function ChorePropsOf({
       letter: createSpriteGeometry(frames.letter),
       letters: createSpriteGeometry(frames.letters),
       sandwich: createSpriteGeometry(frames.sandwich),
+      tackle: createSpriteGeometry(frames.tackle),
     }),
     [atlas, frames],
   );
@@ -150,6 +160,7 @@ function ChorePropsOf({
   const letter = useRef<Mesh>(null);
   const letters = useRef<Mesh>(null);
   const sandwich = useRef<Mesh>(null);
+  const tackle = useRef<Mesh>(null);
 
   useFrame(({ clock }) => {
     const working = villager.atErrand && !villager.hidden;
@@ -203,6 +214,14 @@ function ChorePropsOf({
           y + pose.bobber[1] + bob,
           standingSpriteZ(y + pose.bobber[1]),
         );
+      }
+    }
+    if (tackle.current) {
+      // The tackle box behind the angler, on the same plank.
+      tackle.current.visible = fishing;
+      if (fishing) {
+        const [dx, dy] = TACKLE_BY_FACING[villager.facing];
+        placeTopLeft(tackle.current, frames.tackle, x + dx, y + dy, standingSpriteZ(y + dy + 7));
       }
     }
     if (basket.current) {
@@ -317,6 +336,7 @@ function ChorePropsOf({
       <mesh ref={pail} geometry={geometries.pail} material={material} visible={false} />
       <mesh ref={letter} geometry={geometries.letter} material={material} visible={false} />
       <mesh ref={letters} geometry={geometries.letters} material={material} visible={false} />
+      <mesh ref={tackle} geometry={geometries.tackle} material={material} visible={false} />
       <mesh ref={sandwich} geometry={geometries.sandwich} material={material} visible={false} />
       <mesh ref={brush} geometry={geometries.brush} material={material} visible={false} />
     </group>

@@ -1,4 +1,4 @@
-// The villagers: three new characters with their own heads (the half of a
+// The villagers: new characters with their own heads (the half of a
 // chibi sprite that gives it its identity), clothes and colours. Their bodies
 // keep the explorer's arm and leg geometry, so they plug into the same smooth
 // animation (playerFrames.ts). Each character is one pixel per letter:
@@ -12,6 +12,8 @@ import {
   type CharacterParts,
 } from './playerFrames';
 import { EMPTY_ROW, type Rows } from './playerPixels';
+import { ANGLER, ANGLER_IN_RAIN } from './anglerParts';
+import { COLOURED, withoutBackpack } from './characterTorsos';
 import { POSTMAN, POSTMAN_IN_RAIN } from './postmanParts';
 
 // ── Heads (13 rows: the top ones are free for hats) ─────────────────────────
@@ -62,55 +64,6 @@ const FARMER_HEADS = {
     '...ohhssossso...',
     '...ohhsWwwwo....',
     '....ohWwwwo.....',
-  ],
-} as const;
-
-/** Girl: red hair with long braids tied with blue ribbons, rosy cheeks. */
-const GIRL_HEADS = {
-  front: [
-    EMPTY_ROW,
-    EMPTY_ROW,
-    '.....oooooo.....',
-    '...oohhhhhhoo...',
-    '..ohhhhhhhhhho..',
-    '..ohHhhhhhhHho..',
-    '..ohhhhhhhhhho..',
-    '..ohhsssssshho..',
-    '..ohssssssssho..',
-    '..ohssssssssho..',
-    '.ohhsossssoshho.',
-    '.ohhossSSssohho.',
-    '.oro..oSSo..oro.',
-  ],
-  back: [
-    EMPTY_ROW,
-    EMPTY_ROW,
-    '.....oooooo.....',
-    '...oohhhhhhoo...',
-    '..ohhhhhhhhhho..',
-    '..ohHhhhhhhHho..',
-    '..ohhhhhhhhhho..',
-    '..ohhhHhhHhhho..',
-    '..ohhhhhhhhhho..',
-    '..ohHhhhhhhHho..',
-    '.ohhhhhhhhhhhho.',
-    '.ohhoohhhhoohho.',
-    '.oro..oSSo..oro.',
-  ],
-  side: [
-    EMPTY_ROW,
-    EMPTY_ROW,
-    '....oooooo......',
-    '...ohhhhhhoo....',
-    '..ohhhhhhhhho...',
-    '..ohHhhhhhhhho..',
-    '..ohhhhhhhhhho..',
-    '..ohhhhhsssso...',
-    '..ohhhhssssso...',
-    '..ohhhhsssssso..',
-    '..ohhhhssossso..',
-    '.ohhohhsSsso....',
-    '.oro.ohhoSo.....',
   ],
 } as const;
 
@@ -214,28 +167,6 @@ const TOM_HEADS = {
 
 // ── Bodies, derived from the explorer's torso shapes ────────────────────────
 
-const COLOURED = /[^.o]/;
-
-/**
- * Removes the explorer's backpack (b/B) from a side-view torso and repairs
- * the outline: stray outline pixels go, and the exposed edge gets one.
- */
-function withoutBackpack(rows: Rows): string[] {
-  const grid = rows.map((row) => [...row].map((c) => (c === 'b' || c === 'B' ? '.' : c)));
-  const at = (x: number, y: number): string => grid[y]?.[x] ?? '.';
-  const near = (x: number, y: number, test: (c: string) => boolean): boolean =>
-    [at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)].some(test);
-  const pruned = grid.map((row, y) =>
-    row.map((c, x) => (c === 'o' && !near(x, y, (n) => COLOURED.test(n)) ? '.' : c)),
-  );
-  const coloured = (c: string | undefined): boolean => c !== undefined && COLOURED.test(c);
-  return pruned.map((row) =>
-    row
-      .map((c, x) => (c === '.' && (coloured(row[x - 1]) || coloured(row[x + 1])) ? 'o' : c))
-      .join(''),
-  );
-}
-
 /** From behind, the explorer's backpack becomes plain clothes (the villagers carry nothing). */
 function plainBack(rows: Rows): string[] {
   return rows.map((row) => row.replace(/b/g, 'J').replace(/B/g, 'j'));
@@ -324,26 +255,8 @@ export const VILLAGER_CHARACTERS: readonly VillagerCharacter[] = [
       P: '#2f6228',
     },
   },
-  {
-    name: 'girl',
-    maps: buildCharacterMaps(character(GIRL_HEADS, true)),
-    palette: {
-      ...BASE,
-      h: '#d4542e',
-      H: '#9a3418',
-      r: '#5aa0e0',
-      b: '#5aa0e0',
-      s: '#fad6b8',
-      S: '#eca48a',
-      J: '#4a78d0',
-      j: '#2e52a0',
-      B: '#2e52a0',
-      y: '#fbfbf4',
-      p: '#6a4430',
-      P: '#4a2e20',
-      k: '#3a2418',
-    },
-  },
+  // The night owl, a young angler (see anglerParts.ts).
+  ANGLER,
   // (Old Tom, below, is the fourth look: the village houses take turns among the first three.)
   {
     name: 'baker',
@@ -390,8 +303,8 @@ export const VILLAGER_CHARACTERS: readonly VillagerCharacter[] = [
 ];
 
 /**
- * Rainy-day outfits, by look: the keeper in a slate-blue raincoat (straw hat on); the girl (the night owl) in a yellow raincoat with the hood up
- * (her hair becomes the hood, so it frames her face the same way), no apron, and red boots; Old
+ * Rainy-day outfits, by look: the keeper in a slate-blue raincoat (straw hat on); the night owl in a dark-green rain
+ * jacket (bucket hat on); Old
  * Tom in a dark green oilskin and black boots (cap on); the postman in an orange hood.
  */
 export const VILLAGER_RAINCOATS: ReadonlyMap<number, VillagerCharacter> = new Map([
@@ -417,29 +330,7 @@ export const VILLAGER_RAINCOATS: ReadonlyMap<number, VillagerCharacter> = new Ma
       },
     },
   ],
-  [
-    1,
-    {
-      name: 'girl in a raincoat',
-      maps: buildCharacterMaps(character(GIRL_HEADS, false)),
-      palette: {
-        ...BASE,
-        h: '#f2c230',
-        H: '#c9951c',
-        r: '#f2c230',
-        b: '#f2c230',
-        s: '#fad6b8',
-        S: '#eca48a',
-        J: '#f2c230',
-        j: '#c9951c',
-        B: '#c9951c',
-        y: '#fbfbf4',
-        p: '#f2c230',
-        P: '#c9951c',
-        k: '#c2453a',
-      },
-    },
-  ],
+  [1, ANGLER_IN_RAIN],
   [
     3,
     {

@@ -32,6 +32,8 @@
   when the user asks. **Next:** pick new work from `docs/ROADMAP.md` with the user.
 - **Postman (agreed 2026-12-01):** the post office and his day ✅, letters in the cottage mailbox ✅.
   **Next:** pick new work from `docs/ROADMAP.md` with the user.
+- **Lumberjack + night owl (agreed 2026-12-05, looks approved from a picture):** the night owl as a
+  young angler ✅. **Next:** the lumberjack, his cabin and his stump at the campfire.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 
@@ -95,6 +97,15 @@
   M2. A stream was rejected because the brief requires the lake not to touch the sea.
 
 ## Session log
+
+### 2026-12-05 — The night owl becomes a young angler
+
+- **Done:** the night owl's outfit was the first villager's ("the girl") and said nothing about
+  fishing. Now a young man in an olive bucket hat, a khaki fishing vest over a striped shirt and green
+  rubber boots (`assets/anglerParts.ts`; a dark-green rain jacket in the rain). A tackle box behind
+  him on the dock; a lit lantern at his feet on the plaza bench after dark (`render/OwlLantern`, its own
+  light and glow; not by the campfire). `withoutBackpack` moved to `assets/characterTorsos.ts`.
+- **Verified:** browser (the dock, the bench at night, the rain), console clean.
 
 ### 2026-12-01 — Letters in the cottage mailbox
 

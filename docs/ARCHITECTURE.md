@@ -295,6 +295,9 @@ flowchart LR
   `ChoreProps` the armful of hay, stool, pail and brush (shown, and he sits with
   `seat.sitHere`, only while `pasture.tending`: the animal is in its place). In the rain
   `choreErrand` moves milking and brushing to the shelter, in front of where the animal stands.
+- **The night owl:** a young angler (`assets/anglerParts.ts`, look 1). `ChoreProps` puts a tackle box
+  behind him while he fishes; `render/OwlLantern` lights a lantern at his feet on the plaza bench
+  after dark (sprite in the untinted `DAYLIGHT` material, a soft `glow_lantern` in the mist material).
 - **The postman:** `generation/steps/placePostOffice.ts` (last, before the spawn) puts the
   `post_office` just outside the village (near it, near a trail, with room round it; only nature
   outside the village makes way). He lives there (`POSTMAN_LOOK`, role `postman`, no house in the

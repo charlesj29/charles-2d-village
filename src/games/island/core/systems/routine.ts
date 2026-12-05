@@ -105,7 +105,7 @@ const ACTIVITIES: readonly Activity[] = [
 ];
 const isActivity = (name: string): name is Activity => (ACTIVITIES as string[]).includes(name);
 
-/** Outfits are roles: the farmer keeps house, the girl is the night owl, the baker bakes. */
+/** Outfits are roles: the farmer keeps house, the angler is the night owl, the baker bakes. */
 const ROLES_BY_LOOK: readonly VillagerRole[] = ['keeper', 'owl', 'baker'];
 /** How far round the well (tiles) the evening gathering spreads. */
 const GATHER_RADIUS = 3;

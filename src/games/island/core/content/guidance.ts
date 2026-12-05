@@ -61,7 +61,7 @@ export const TIME_GREETINGS: Readonly<Record<string, string>> = {
 };
 
 /**
- * Each villager's conversations, by look (farmer, girl, baker, Old Tom, the postman). Talking again
+ * Each villager's conversations, by look (farmer, the angler, baker, Old Tom, the postman). Talking again
  * moves on to the next one; each conversation is the pages of one message.
  */
 export const VILLAGER_TALKS: readonly (readonly (readonly string[])[])[] = [
@@ -77,7 +77,7 @@ export const VILLAGER_TALKS: readonly (readonly (readonly string[])[])[] = [
     ],
     ['Mind the haystacks.'],
   ],
-  // The girl.
+  // The night owl, a young angler.
   [
     [
       "Have you been to Charles's Workspace yet?",
