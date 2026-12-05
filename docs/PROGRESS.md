@@ -103,6 +103,18 @@
 
 ## Session log
 
+### 2026-12-05 — The boat at the dock, the cat's day
+
+- **Done:** every other morning a little sailboat crosses the lake, moors beside the end of the dock,
+  and its sailor lifts two crates ashore one at a time before sailing off again; the keeper walks down
+  to meet it (the washing waits for it), not in the rain (`core/systems/boat.ts`, `render/BoatAtDock`,
+  `assets/paintBoat.ts`, config `boat`). The cat has a day now (`core/systems/catDay.ts`): it naps in a
+  sunny spot in the village at midday, sits on the shore by the dock watching while the night owl
+  fishes, sleeps by the campfire on campfire nights, and walks home afterwards.
+- **Verified:** tests (the boat's places on six islands, its timetable, the keeper meeting it; the
+  cat's naps, the dock, the fire and home again on four islands; the washing on a boat morning);
+  browser, console clean.
+
 ### 2026-12-05 — The owl at night, frogs after rain
 
 - **Done:** at night an owl sits in the tree nearest the village well, blinking and now and then

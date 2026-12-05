@@ -110,6 +110,7 @@ const ACTIVITIES: readonly Activity[] = [
   'stack',
   'shop',
   'tea',
+  'boat',
   'sort',
   'deliver',
   'lunch',
@@ -502,7 +503,8 @@ export function errandFor(
       return gatherSpot ? errandAt(gatherSpot) : null;
     case 'laundry':
     case 'tea':
-      return null; // (the line to see to, or the table, is handed in by the game)
+    case 'boat':
+      return null; // (the line to see to, the table, the shore by the dock: handed in by the game)
     case 'coopOpen':
     case 'coopClose':
       return places.farm ? errandAt(places.farm.gate) : null;
@@ -686,17 +688,21 @@ export function updateRoutine(
   tea: Errand | null = null,
   /** A festival evening (its settings: how they dance), or null. */
   festival: IslandConfig['festival'] | null = null,
+  /** The boat is in: down to the shore by the dock to meet it. */
+  meet: Errand | null = null,
 ): void {
   const scheduled = activityAt(schedule[villager.role], time);
   const wanted = hold
     ? villager.activity
-    : laundry
-      ? 'laundry'
-      : tea
-        ? 'tea'
-        : rain.raining
-          ? rainyActivity(villager.role, scheduled, places.stall !== null)
-          : scheduled;
+    : meet
+      ? 'boat'
+      : laundry
+        ? 'laundry'
+        : tea
+          ? 'tea'
+          : rain.raining
+            ? rainyActivity(villager.role, scheduled, places.stall !== null)
+            : scheduled;
   // (Coming out of a neighbour's door: not while someone else stands on its step.)
   const doorstepTaken =
     villager.hidden &&
@@ -715,7 +721,8 @@ export function updateRoutine(
     !rain.raining &&
     timeLeftAt(schedule[villager.role], time) < (rain.comeBackFor ?? 0);
   const free = !villager.talking && !villager.chat && !doorstepTaken && !notWorthIt;
-  const chore = hold ? null : (laundry ?? tea);
+  // (The boat waits for nobody: the washing can wait for it.)
+  const chore = hold ? null : (meet ?? laundry ?? tea);
   if (wanted !== villager.activity && free) {
     // Home because of the rain (not because it is bedtime)?
     villager.rainedIn = wanted === 'home' && scheduled !== 'home';

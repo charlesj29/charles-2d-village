@@ -15,6 +15,7 @@ import { DOG_FRAME_COUNT } from './paintPuppy';
 import { SLEEPING_CAT_FRAME_COUNT, SLEEPING_CAT_KEY } from './paintCat';
 import { BROOM_FRAME_COUNT, CHORE_KEYS } from './paintChoreProps';
 import { FESTIVAL_KEYS } from './paintFestival';
+import { BOAT_KEYS } from './paintBoat';
 import { CRITTER_KEYS } from './paintCritters';
 import { LAUNDRY_FRAME_COUNT, LAUNDRY_WASH_KEYS } from './paintLaundry';
 import { FIRE_FRAME_COUNT } from './paintFurniture';
@@ -22,6 +23,13 @@ import { FLOWER_FRAME_COUNT } from './paintObjects';
 import { fenceSpriteKey } from './paintStructures';
 import { WATER_FRAME_COUNT } from './paintTiles';
 import { EDGE_MATERIALS } from './paintTransitions';
+
+/** The owl, the frog and the boat: three frames each. */
+const THREE_FRAME_KEYS: readonly string[] = [
+  ...Object.values(CRITTER_KEYS),
+  BOAT_KEYS.side,
+  BOAT_KEYS.end,
+];
 
 describe('island sprites', () => {
   const atlas = createIslandAtlas();
@@ -131,9 +139,7 @@ describe('island sprites', () => {
                                     ? LAUNDRY_FRAME_COUNT
                                     : source.key === FESTIVAL_KEYS.sparkler
                                       ? 2
-                                      : (Object.values(CRITTER_KEYS) as string[]).includes(
-                                            source.key,
-                                          )
+                                      : THREE_FRAME_KEYS.includes(source.key)
                                         ? 3
                                         : 1;
       expect(source.frames.length, source.key).toBe(expected);

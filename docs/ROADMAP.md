@@ -105,6 +105,7 @@ report.
 - ✅ Tea at the cottage table, sleeping until morning in the cottage bed, villagers who talk when you
   sit beside them.
 - ✅ The owl at night, frogs after rain.
+- ✅ The boat at the dock (the keeper meets it), the cat's day.
 - More on the list (not planned yet): fishing at the dock, feeding the ducks, petting the cat and the
   puppy, a rainbow after rain, a golden hour, window silhouettes, falling leaves, an owl at night, frogs
   after rain, a boat at the dock, a community garden, the cat's day, a tune for each time of day,

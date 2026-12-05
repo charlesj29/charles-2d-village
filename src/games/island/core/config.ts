@@ -370,6 +370,23 @@ export interface IslandConfig {
     readonly sparkSeconds: number;
     readonly sparkRisePx: number;
   };
+  /** The boat: some mornings it sails across the lake to the dock and leaves crates on the shore. */
+  readonly boat: {
+    /** It comes every this many days (0: never), starting on day `offsetDays`. */
+    readonly everyDays: number;
+    readonly offsetDays: number;
+    /** Its morning (island time, 0..1): sets out, moors by the dock, casts off, gone. */
+    readonly arriveAt: number;
+    readonly mooredAt: number;
+    readonly leaveAt: number;
+    readonly goneAt: number;
+    /** The keeper is down by the dock to meet it (island time, from / to: she sets off early, it is a walk). */
+    readonly meet: readonly [number, number];
+    /** The sailor sets a crate on the shore every this long (island time) after mooring. */
+    readonly crateEvery: number;
+    /** The crates are taken up to the village by this time. */
+    readonly cratesGoneAt: number;
+  };
   /** Old Tom's chicken run: grain, eggs. */
   readonly farm: {
     /** Grain he scatters lies by the trough this long (seconds): the hens keep coming to it. */
@@ -1041,6 +1058,17 @@ export const ISLAND_CONFIG: IslandConfig = {
     sparks: 5,
     sparkSeconds: 1.6,
     sparkRisePx: 22,
+  },
+  boat: {
+    everyDays: 2,
+    offsetDays: 0,
+    arriveAt: 0.26,
+    mooredAt: 0.29,
+    leaveAt: 0.4,
+    goneAt: 0.43,
+    meet: [0.235, 0.38],
+    crateEvery: 0.012,
+    cratesGoneAt: 0.62,
   },
   farm: { grainSeconds: 25, eggsPerMorning: 3, collectSeconds: 3, haySeconds: 30 },
   laundry: { hangOutAt: 0.3, takeInAt: 0.5, pieceSeconds: 1.2 },

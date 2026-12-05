@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ISLAND_CONFIG, type IslandConfig } from '../config';
 import { createGameState, stepGame, type GameState } from '../game/gameState';
 import { generateValidWorld } from '../generation/testUtils';
+import { boatDay } from './boat';
 import { laundryOut, workOnLaundry, type LaundryLine } from './laundry';
 import { NO_RAIN_YET, type Weather } from './weather';
 
@@ -28,8 +29,8 @@ const dry: Weather = {
 
 function villageAt(time: number): GameState {
   const state = createGameState(generateValidWorld(46), STILL);
-  // The player waits indoors, so nobody has to walk round them.
-  Object.assign(state, { mapId: 'cottage', timeOfDay: time });
+  // The player waits indoors, so nobody has to walk round them. (Day 1: no boat to meet.)
+  Object.assign(state, { mapId: 'cottage', timeOfDay: time, day: 1 });
   return state;
 }
 
@@ -92,5 +93,19 @@ describe('the washing', () => {
     for (const line of evening.laundry) line.stage = 2;
     wait(evening, 90);
     expect(evening.laundry.every((l) => l.stage === 0)).toBe(true);
+  });
+
+  it('on a boat morning she meets the boat first, then hangs the washing out', () => {
+    const state = villageAt(settings.hangOutAt + 0.01);
+    Object.assign(state, { day: 0 });
+    expect(boatDay(0, ISLAND_CONFIG.boat)).toBe(true);
+    for (const line of state.laundry) line.stage = 0;
+    wait(state, 5);
+    expect(keeperOf(state).activity).toBe('boat');
+    // (The clock stands still here: on to when the boat has gone.)
+    state.timeOfDay = ISLAND_CONFIG.boat.meet[1] + 0.001;
+    wait(state, 90);
+    expect(keeperOf(state).activity).not.toBe('boat');
+    expect(state.laundry.every((l) => l.stage === 2)).toBe(true);
   });
 });

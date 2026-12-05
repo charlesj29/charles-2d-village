@@ -41,12 +41,14 @@ export interface PastureState {
 }
 
 /**
- * An animal wanted somewhere: at a spot (map pixels), or at any free place along the rack
+ * An animal wanted somewhere (by Old Tom, or the cat by its own day: see `catDay`): at a spot (map pixels), or at any free place along the rack
  * (`spot` null); and which way to stand there.
  */
 export interface Call {
   readonly spot: { readonly x: number; readonly y: number } | null;
   readonly facing: Animal['facing'];
+  /** How it settles there (the cat curls up to nap); standing, by default. */
+  readonly pose?: Animal['pose'];
 }
 
 /** How many tiles ahead of him Tom swings the gate open. */

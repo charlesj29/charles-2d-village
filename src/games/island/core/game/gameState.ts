@@ -94,6 +94,9 @@ import {
 import { createMarket, marketErrand, updateMarket, type MarketState } from '../systems/market';
 import { festivalEvening, danceMoves, festivalPartners } from '../systems/festival';
 import { teaErrand, teaSpots, teaToday, type TeaSpot } from '../systems/tea';
+import { boatPlaces, boatVisit, type BoatPlaces } from '../systems/boat';
+import { catCall, catPlaces, type CatPlaces } from '../systems/catDay';
+import type { Call } from '../systems/pastureChores';
 import { createCompany, companyLine, updateCompany, type Company } from '../systems/company';
 import { senseRain, type RainSense } from '../systems/rainyDay';
 import { updateSky, type SkyState } from '../systems/sky';
@@ -169,6 +172,10 @@ export interface GameState {
   readonly pasture: PastureState;
   /** Where each villager could host afternoon tea (by villager id). */
   readonly teaSpots: ReadonlyMap<number, TeaSpot>;
+  /** Where the boat comes to on its mornings (null without a dock it can moor by). */
+  readonly boat: BoatPlaces | null;
+  /** The cat's places in its day: sunny naps, watching the fishing, by the campfire. */
+  readonly catPlaces: CatPlaces;
   /** The line at the market stall, and who has done their shopping. */
   readonly market: MarketState;
   /** The postman's round (null without a post office). */
@@ -337,6 +344,9 @@ export function createGameState(
     config.afterRain.fieldPuddles,
   );
   const animalRng = createRng(world.generationSeed ^ ANIMAL_SEED_SALT);
+  const animals = createAnimals(world, home, animalRng, config.animals, config.map.tileSizePx);
+  const boat = boatPlaces(world, roam, places.dockWait ? [places.dockWait.tile] : []);
+  const cat = animals.find((a) => a.kind === 'cat');
   const maps = new Map<string, World>([[ISLAND_MAP, world]]);
   for (const definition of Object.values(INTERIORS)) {
     maps.set(definition.id, buildInteriorWorld(definition));
@@ -370,6 +380,14 @@ export function createGameState(
     post: createPost(world, roam, letterbox),
     market: createMarket(),
     teaSpots: teaSpots(world, roam, villagers, doorSteps(world)),
+    boat,
+    catPlaces: catPlaces(
+      world,
+      cat?.home ?? new Set(home),
+      doorSteps(world),
+      places.campfireSeats.map((seat) => seat.goal),
+      boat?.watch ?? null,
+    ),
     sky: { amount: 0, topSeconds: 0 },
     ranchersIsland: worldThroughGate(world, places.pasture),
     // A visit on a dry day starts with the washing out.
@@ -381,7 +399,7 @@ export function createGameState(
     ),
     villagers,
     wanderRng,
-    animals: createAnimals(world, home, animalRng, config.animals, config.map.tileSizePx),
+    animals,
     animalRng,
     villageHome: new Set(home),
     rabbits: createRabbits(world, meadow, wanderRng, config.rabbits, config.map.tileSizePx),
@@ -652,14 +670,21 @@ function stepAnimals(state: GameState, stepSeconds: number, config: IslandConfig
       bedtime - config.animals.chicksToBedEarly,
       bedtime,
     ];
-    const ownRest =
-      // (whatever the weather: a chick already inside stays in when a shower starts)
-      animal.kind === 'chick' && rest !== 'sleep' && duringTimes(villageTime(state), chickBedtime)
+    // The cat's day (by day; at night only to sleep by the campfire).
+    const catWish = animal.kind === 'cat' ? catWants(state, animal, config) : null;
+    const catAnswers =
+      catWish !== null && (rest === 'free' || (rest === 'sleep' && catWish.pose === 'sleep'));
+    const ownRest = catAnswers
+      ? 'free'
+      : // (whatever the weather: a chick already inside stays in when a shower starts)
+        animal.kind === 'chick' && rest !== 'sleep' && duringTimes(villageTime(state), chickBedtime)
         ? 'sleep'
         : rest;
     const called = isGrazer(animal.kind)
       ? callFor(animal, state.pasture, tom, state.routinePlaces.pasture, tileSizePx)
-      : null;
+      : catAnswers
+        ? catWish
+        : null;
     updateAnimal(
       animal,
       island,
@@ -687,6 +712,27 @@ function stepAnimals(state: GameState, stepSeconds: number, config: IslandConfig
       called,
     );
   }
+}
+
+/** Where the cat wants to be now (see `catCall`), or null for its usual pottering about. */
+function catWants(state: GameState, cat: Animal, config: IslandConfig): Call | null {
+  const tileSizePx = config.map.tileSizePx;
+  const island = state.maps.get(ISLAND_MAP) ?? state.world;
+  const tile = (x: number, y: number): number =>
+    toIndex(island, Math.floor(x / tileSizePx), Math.floor(y / tileSizePx));
+  const here = tile(cat.x, cat.y);
+  const outside = !cat.home.has(here) && here !== tile(cat.shelter.x, cat.shelter.y);
+  return catCall(
+    cat,
+    state.catPlaces,
+    villageTime(state),
+    state.day,
+    state.weather.intensity >= config.rainyDay.shelterAt,
+    state.villagers.find((v) => v.role === 'owl') ?? null,
+    outside,
+    config.campfire,
+    tileSizePx,
+  );
 }
 
 /** What the hen house says: asleep behind a shut door, fresh eggs, collected, settling in. */
@@ -823,6 +869,8 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
   const festival =
     festivalEvening(state.day, config.festival) && !rain.raining ? config.festival : null;
   const teaFor = (v: Villager): Errand | null => teaErrand(tea, v, time, rain.raining, config.tea);
+  // (Nobody goes down to the boat in the rain.)
+  const boatIn = rain.raining ? null : boatVisit(state.day, time, state.boat, config.boat);
   const queueing = (v: Villager): boolean => state.market.queue.includes(v.id);
   stepPost(state, crowd, stepSeconds, config);
   if (state.routinePlaces.market) {
@@ -858,6 +906,7 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
       stillShopping(state, villager, time, config) && !(teaFor(villager) && !queueing(villager)),
       teaFor(villager),
       festival,
+      villager.role === 'keeper' ? boatIn : null,
     );
     if (villager.role === 'postman' && walksBriskly(villager) && !villager.atErrand) {
       villager.speedFactor = Math.max(villager.speedFactor, config.post.paceFactor);

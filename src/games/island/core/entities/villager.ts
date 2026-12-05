@@ -48,6 +48,8 @@ export type Activity =
   | 'shop'
   /** Afternoon tea at a neighbour's doorstep (or indoors there, in the rain). */
   | 'tea'
+  /** Down by the dock to meet the boat (the keeper, on a boat morning). */
+  | 'boat'
   | 'sort'
   | 'deliver'
   | 'lunch'

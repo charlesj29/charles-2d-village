@@ -457,7 +457,9 @@ function comeWhenCalled(
     if (Math.hypot(place.x - animal.x, place.y - animal.y) <= ARRIVE_PX) {
       animal.target = null;
       animal.facing = called.facing;
-      animal.tended = called.spot !== null;
+      animal.pose = called.pose ?? 'idle';
+      // (Old Tom's animals stand still for him; the cat just sits, or naps.)
+      animal.tended = called.spot !== null && animal.kind !== 'cat';
       return true;
     }
     animal.target = { x: place.x, y: place.y };
@@ -717,7 +719,8 @@ export function updateAnimal(
   animal.waited = 0;
   animal.jammed = Math.max(0, animal.jammed - stepSeconds / 2);
   // Solid things (and, wandering, the edge of its ground) stop it: rest here instead.
-  const homeward = rest !== 'free' && !animal.fleeing;
+  // (Called somewhere: it may leave its ground on the way, as on the way home.)
+  const homeward = (rest !== 'free' || answering) && !animal.fleeing;
   if (world.blocked[tile] !== 0 || (!homeward && !home.has(tile))) {
     animal.target = null;
     animal.fleeing = false;

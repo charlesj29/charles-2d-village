@@ -302,6 +302,16 @@ flowchart LR
   line behind it), `MarketState` (`GameState.market`: the queue, who is served today, their way home),
   `updateMarket` (before the routine: the line, serving) and `marketErrand` (handed to `updateRoutine` as
   its `assigned` errand). `Villager.groceries` draws the bread basket (`ChoreProps`).
+- **The boat:** `core/systems/boat.ts`: `boatPlaces` (from the dock: where it sails in from, where it
+  moors beside the end, the keeper's spot on the shore, the crates' spots, a spot for the cat; never
+  the fisher's `dockWait`), `boatDay`, `boatAt` (where it is at a time), `cratesAt`, `boatVisit`
+  (handed to `updateRoutine` as its `meet` errand: the keeper's `'boat'` activity, before the washing).
+  `render/BoatAtDock` draws the boat (side view mirrored, or end on) and the crates.
+- **The cat's day:** `core/systems/catDay.ts`: `catPlaces` (sunny naps in the village, the dock spot,
+  beside the campfire) and `catCall`, a `Call` like Old Tom's (with an optional `pose`: napping) that
+  `stepAnimals` hands the cat: a nap at midday, watching while the night owl fishes, asleep by the fire
+  on campfire nights (it answers then instead of sleeping at home), and home again when it has
+  wandered off. Called animals may leave their ground on the way.
 - **Night and after-rain visitors:** `render/NightCritters` (render-only, from the clock): the owl
   (`owlTree`, visible once the lamps' evening light passes 0.6) and frogs (`frogSpots`, out while
   `wetness` is up).
