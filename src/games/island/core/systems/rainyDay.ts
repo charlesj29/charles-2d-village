@@ -12,6 +12,8 @@ export interface RainSettings {
   /** Raining hard enough to seek shelter. */
   readonly raining: boolean;
   readonly hurryFactor: number;
+  /** Home out of the rain: come back out only for at least this much of the day (see config). */
+  readonly comeBackFor?: number;
 }
 
 export function rainyActivity(

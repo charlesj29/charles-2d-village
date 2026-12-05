@@ -124,12 +124,13 @@ export function updateMarket(
     const near = Math.abs(at.x - end.goal.x) + Math.abs(at.y - end.goal.y) <= settings.joinTiles;
     if (near) market.queue.push(v.id);
   }
-  // Baskets go down at home (or once they have gone on to something else).
+  // Baskets go down at home (or once they have gone on to something else; to tea, they come along).
   for (const v of villagers) {
     if (!v.groceries) continue;
     const home = market.homeward.get(v.id);
     const atDoor = home !== undefined && v.atErrand && v.errand === home;
-    if (v.hidden || atDoor || (v.activity !== 'shop' && v.atErrand)) v.groceries = false;
+    const goneOn = v.activity !== 'shop' && (v.activity !== 'tea' || v.atErrand);
+    if (v.hidden || atDoor || goneOn) v.groceries = false;
   }
   const baker = villagers.find((v) => v.role === 'baker');
   const minding = baker !== undefined && baker.activity === 'bake' && baker.atErrand;

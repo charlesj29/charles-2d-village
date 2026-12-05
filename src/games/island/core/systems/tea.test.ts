@@ -79,9 +79,14 @@ describe('afternoon tea', () => {
     Object.assign(state, { timeOfDay: 0.76 });
     Object.assign(state.weather, { raining: false, intensity: 0 });
     state.rainSense.raining = false;
-    stepGame(state, STEP, still);
-    expect(tea.guest.hidden).toBe(false);
-    expect(Math.floor(tea.guest.x / TILE)).toBe(tea.host.door.x);
-    expect(Math.floor(tea.guest.y / TILE)).toBe(tea.host.door.y);
+    // The host comes out first; the guest once the doorstep is clear, out of that same door.
+    let firstStep: { x: number; y: number } | null = null;
+    for (let i = 0; i < 10 / STEP && !firstStep; i++) {
+      stepGame(state, STEP, still);
+      if (!tea.guest.hidden)
+        firstStep = { x: Math.floor(tea.guest.x / TILE), y: Math.floor(tea.guest.y / TILE) };
+    }
+    expect(firstStep).toEqual(tea.host.door);
+    expect(tea.host.hidden).toBe(false);
   });
 });

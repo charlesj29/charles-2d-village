@@ -147,6 +147,13 @@ export function activityAt(
   return isActivity(current) ? current : 'wander';
 }
 
+/** How much of the day is left before the schedule moves on from what it says now. */
+export function timeLeftAt(schedule: readonly (readonly [number, string])[], time: number): number {
+  const t = time - Math.floor(time);
+  const next = schedule.find(([start]) => start > t)?.[0] ?? (schedule[0]?.[0] ?? 0) + 1;
+  return next - t;
+}
+
 /**
  * Where villagers may walk on errands: every open, walkable tile on the
  * island, except the strips behind the village houses (they'd look as if on
@@ -690,9 +697,28 @@ export function updateRoutine(
         : rain.raining
           ? rainyActivity(villager.role, scheduled, places.stall !== null)
           : scheduled;
-  const free = !villager.talking && !villager.chat;
+  // (Coming out of a neighbour's door: not while someone else stands on its step.)
+  const doorstepTaken =
+    villager.hidden &&
+    villager.indoorsAt !== null &&
+    crowd.villagers.some(
+      (v) =>
+        v !== villager &&
+        Math.floor(v.x / tileSizePx) === villager.indoorsAt?.x &&
+        Math.floor(v.y / tileSizePx) === villager.indoorsAt.y,
+    );
+  // The rain stopped, but what they were doing is nearly over: they go on home (or stay in).
+  const notWorthIt =
+    villager.rainedIn &&
+    villager.activity === 'home' &&
+    wanted !== 'home' &&
+    !rain.raining &&
+    timeLeftAt(schedule[villager.role], time) < (rain.comeBackFor ?? 0);
+  const free = !villager.talking && !villager.chat && !doorstepTaken && !notWorthIt;
   const chore = hold ? null : (laundry ?? tea);
   if (wanted !== villager.activity && free) {
+    // Home because of the rain (not because it is bedtime)?
+    villager.rainedIn = wanted === 'home' && scheduled !== 'home';
     switchActivity(villager, wanted, places, tileSizePx, campfire, chore, festival !== null);
   } else if (chore && free && villager.errand && !sameTile(villager.errand.goal, chore.goal)) {
     // On to the next line (or in, out of the rain).

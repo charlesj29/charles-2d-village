@@ -484,6 +484,11 @@ export interface IslandConfig {
     readonly hurryFactor: number;
     /** How long rain (or dry weather) lasts before the villagers change what they do (seconds). */
     readonly reactSeconds: number;
+    /**
+     * Home out of the rain, they only come back out when it stops if there is at least this much of
+     * what they were doing left (a fraction of the day: 0.05 is about an hour and a quarter on the island clock).
+     */
+    readonly comeBackFor: number;
   };
   /**
    * Each villager's day: from each start time (fraction of a day: 0.25 = 6 AM,
@@ -1074,7 +1079,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     maxRestSeconds: 6,
     giveUpSeconds: 1.5,
   },
-  rainyDay: { shelterAt: 0.35, hurryFactor: 1.7, reactSeconds: 5 },
+  rainyDay: { shelterAt: 0.35, hurryFactor: 1.7, reactSeconds: 5, comeBackFor: 0.05 },
   social: {
     chatRangeTiles: 2,
     chatSeconds: 6,

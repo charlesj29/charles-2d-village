@@ -101,6 +101,18 @@
 
 ## Session log
 
+### 2026-12-05 — Bug sweep of the village
+
+- **Checked:** 25 islands × 3 days (campfire, festival, well) with random showers, every rule that should
+  always hold (nobody stuck, nobody on anybody, nobody in a wall, home at night, baskets put away,
+  dancing only at festivals); kept as `core/game/villageDays.test.ts` (one island, three days).
+- **Fixed:** two coming out of one door at once after indoor tea (the guest waits until the step is
+  clear; each villager now sees who is out at their own turn); the lumberjack carrying his bread basket
+  to the gathering (put away once shopping is over, unless off to tea); villagers walking back to a
+  gathering that was nearly over when a shower stopped (only those rained in, and only with
+  `rainyDay.comeBackFor` of it left).
+- **Left as is:** after a far-off campfire some walk home until about 11:30 PM (a long walk, not stuck).
+
 ### 2026-12-05 — Festival evenings
 
 - **Done:** the evenings take turns: the campfire (the first, as you arrive), the festival, the well

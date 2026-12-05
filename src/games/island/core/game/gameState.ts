@@ -798,6 +798,7 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
   const rain = {
     raining: state.rainSense.raining,
     hurryFactor: config.rainyDay.hurryFactor,
+    comeBackFor: config.rainyDay.comeBackFor,
   };
   const laundry = laundryErrand(state, config, time);
   const tea = teaToday(state.day, state.villagers, state.teaSpots);
@@ -819,12 +820,14 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
   }
   for (const villager of state.villagers) {
     const ground = villager.role === 'rancher' ? state.ranchersIsland : island;
+    // Who is out right now (someone may just have come out of a door, or gone in).
+    const here = { ...crowd, villagers: state.villagers.filter((v) => !v.hidden) };
     updateRoutine(
       villager,
       time,
       state.routinePlaces,
       ground,
-      crowd,
+      here,
       state.wanderRng,
       config.villagerDay,
       tileSizePx,
@@ -847,7 +850,7 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     updateVillager(
       villager,
       ground,
-      crowd,
+      here,
       state.wanderRng,
       stepSeconds,
       config.villagers,

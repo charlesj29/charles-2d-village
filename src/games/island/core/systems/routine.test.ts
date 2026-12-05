@@ -95,6 +95,16 @@ describe('the village day', () => {
     }
   });
 
+  it('but not when the gathering is nearly over: then they go on home', () => {
+    const state = villageAt(0.87);
+    Object.assign(state.weather, { raining: true, intensity: 1, timeLeft: 1e9 });
+    wait(state, 30);
+    expect(byRole(state, 'baker').activity).toBe('home');
+    Object.assign(state.weather, { raining: false, intensity: 0, timeLeft: 1e9 });
+    wait(state, 60);
+    for (const role of ['keeper', 'baker']) expect(byRole(state, role).activity, role).toBe('home');
+  });
+
   it('comes back out to the gathering if the rain stops before bedtime', () => {
     const state = villageAt(0.74);
     Object.assign(state.weather, { raining: true, intensity: 1, timeLeft: 1e9 });
