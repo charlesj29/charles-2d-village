@@ -3,7 +3,7 @@
 // soft shade along the bottom and right, and a tiny tail pointing down at the
 // speaker. The icons are drawn from soft round shapes with their own outline
 // (like the animals): chat dots, a smiley, a musical note, a waving hand, a
-// caught fish, a heart, a letter and a loaf of bread.
+// caught fish, a heart, a letter, a loaf of bread and a cup of tea.
 //
 // Size: a 13×12 balloon (narrower than a character, 16, so it sits lightly over
 // a head) with well-rounded corners, holding a 9×9 icon; the tail adds two rows.
@@ -52,6 +52,8 @@ const COLORS: Readonly<Record<string, Rgba>> = {
   b: hexToRgba('#e8b060'),
   B: hexToRgba('#c07a34'),
   t: hexToRgba('#f6dca0'),
+  // Tea.
+  q: hexToRgba('#c8803a'),
   // Heart.
   r: hexToRgba('#e8505a'),
   R: hexToRgba('#b8343e'),
@@ -210,6 +212,30 @@ function bread(): SoftGrid {
   return g;
 }
 
+/** A cup of tea, steaming. */
+// prettier-ignore
+const CUP = [
+  '..C.C...',
+  '...C.C..',
+  '........',
+  'kkkkkk..',
+  'kqqqqkkk',
+  'kwwwwk.k',
+  'kwwwwkkk',
+  '.kwwk...',
+  '..kk....',
+];
+
+function cup(): SoftGrid {
+  const g = softGrid(ICON, ICON);
+  CUP.forEach((row, y) => {
+    [...row].forEach((ink, x) => {
+      if (ink !== '.' && x < ICON) put(g, x + 1, y, ink);
+    });
+  });
+  return g;
+}
+
 function dots(): SoftGrid {
   const g = softGrid(ICON, ICON);
   for (const x of [1, 4, 7]) {
@@ -228,6 +254,7 @@ const ICONS: Readonly<Record<BubbleKind, () => SoftGrid>> = {
   heart,
   letter,
   bread,
+  tea: cup,
 };
 
 function bubble(kind: BubbleKind): PixelCanvas {
@@ -252,6 +279,7 @@ export const BUBBLE_KINDS: readonly BubbleKind[] = [
   'heart',
   'letter',
   'bread',
+  'tea',
 ];
 
 export function paintBubbleSprites(): SpriteSource[] {

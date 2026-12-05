@@ -528,6 +528,8 @@ export interface IslandConfig {
   readonly woodcutter: { readonly paceFactor: number };
   /** Shopping at the market stall: how long each is served, how near the line they join it. */
   readonly market: { readonly serveSeconds: number; readonly joinTiles: number };
+  /** Afternoon tea between two neighbours (times of day: 0.62 = about 3 PM). */
+  readonly tea: { readonly from: number; readonly to: number };
   readonly post: {
     /** His pace on the round, against a stroll. */
     readonly paceFactor: number;
@@ -997,7 +999,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     sparkRisePx: 22,
   },
   farm: { grainSeconds: 25, eggsPerMorning: 3, collectSeconds: 3, haySeconds: 30 },
-  laundry: { hangOutAt: 0.3, takeInAt: 0.64, pieceSeconds: 1.2 },
+  laundry: { hangOutAt: 0.3, takeInAt: 0.5, pieceSeconds: 1.2 },
   stargazing: {
     minGapTiles: 6,
     choices: 3,
@@ -1135,6 +1137,7 @@ export const ISLAND_CONFIG: IslandConfig = {
   post: { paceFactor: 1.9, postSeconds: 3, waitSeconds: 8, giveUpSeconds: 45 },
   woodcutter: { paceFactor: 1.5 },
   market: { serveSeconds: 3, joinTiles: 3 },
+  tea: { from: 0.62, to: 0.74 },
   weather: {
     rollEverySeconds: 10,
     startChance: 0.08,

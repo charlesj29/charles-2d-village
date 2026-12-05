@@ -11,13 +11,17 @@ import type { BubbleKind, Villager } from '../entities/villager';
 type SocialSettings = IslandConfig['social'];
 
 /** Activities during which a villager will stop to chat (not in the middle of a chore). */
-const SOCIAL_ACTIVITIES = new Set(['wander', 'gather', 'owl']);
+const SOCIAL_ACTIVITIES = new Set(['wander', 'gather', 'owl', 'tea']);
 /** Chores that bring out a hum. */
 const HUMMING_CHORES = new Set(['bake', 'sweep', 'fish', 'water', 'read', 'sort', 'chop', 'stack']);
 /** Gathered (the evening by the well, the night owl on its bench): they chat across a wider circle. */
-const GATHERED = new Set(['gather', 'owl']);
+const GATHERED = new Set(['gather', 'owl', 'tea']);
 /** What a speaker shows in turn during a chat. */
 const CHAT_BUBBLES: readonly BubbleKind[] = ['dots', 'smile', 'dots', 'note'];
+/** Over tea, now and then a cup. */
+const TEA_BUBBLES: readonly BubbleKind[] = ['dots', 'smile', 'tea', 'dots'];
+const bubblesFor = (v: Villager): readonly BubbleKind[] =>
+  v.activity === 'tea' ? TEA_BUBBLES : CHAT_BUBBLES;
 
 function facingTowards(from: Player, to: Player): Direction {
   const dx = to.x - from.x;
@@ -38,7 +42,7 @@ function startChat(a: Villager, b: Villager, rng: Rng, settings: SocialSettings)
   b.chat = { partner: a.id, seconds: settings.chatSeconds };
   if (!a.sitting) a.facing = facingTowards(a, b);
   if (!b.sitting) b.facing = facingTowards(b, a);
-  say(a, rng.pick(CHAT_BUBBLES), settings.chatTurnSeconds);
+  say(a, rng.pick(bubblesFor(a)), settings.chatTurnSeconds);
 }
 
 /** One fixed step of village social life. */
@@ -72,7 +76,7 @@ export function updateSocial(
     // The turn passes when the speaker's bubble runs out (the lower id hands it over).
     if (!v.bubble && !partner.bubble && v.id < partner.id) {
       const nextSpeaker = rng.chance(0.5) ? v : partner;
-      say(nextSpeaker, rng.pick(CHAT_BUBBLES), settings.chatTurnSeconds);
+      say(nextSpeaker, rng.pick(bubblesFor(nextSpeaker)), settings.chatTurnSeconds);
     }
   }
 

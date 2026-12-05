@@ -302,6 +302,9 @@ flowchart LR
   line behind it), `MarketState` (`GameState.market`: the queue, who is served today, their way home),
   `updateMarket` (before the routine: the line, serving) and `marketErrand` (handed to `updateRoutine` as
   its `assigned` errand). `Villager.groceries` draws the bread basket (`ChoreProps`).
+- **Afternoon tea:** `core/systems/tea.ts`: `teaSpots` (once: per possible host, a table between two
+  stools by their door, with clear ground round it), `teaToday` (the day's pair, in turn), `teaErrand`
+  (handed to `updateRoutine` as `tea`, like laundry: it sets the activity). `render/TeaTable` lays it.
 - **The lumberjack:** `generation/steps/placeWoodcutter.ts` (after the post office) puts the 6×3
   `woodcutter_cabin` with a `chopping_block` and a `stump_seat` in its yard where the most trees stand round
   it (a summed-area count), through `generation/buildingSite.ts` (`placeBuilding`: the site search the

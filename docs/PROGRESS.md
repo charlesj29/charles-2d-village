@@ -35,8 +35,8 @@
 - **Lumberjack + night owl (agreed 2026-12-05, looks approved from a picture):** the night owl as a
   young angler ✅, the lumberjack with his cabin and his stump at the campfire ✅.
   **Next:** pick new work from `docs/ROADMAP.md` with the user.
-- **Livelier village (agreed 2026-12-05, art approved from a picture):** market morning ✅.
-  **Next:** afternoon tea, then festival evenings.
+- **Livelier village (agreed 2026-12-05, art approved from a picture):** market morning ✅, afternoon tea ✅.
+  **Next:** festival evenings.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 
@@ -100,6 +100,20 @@
   M2. A stream was rejected because the brief requires the lake not to touch the sea.
 
 ## Session log
+
+### 2026-12-05 — Afternoon tea
+
+- **Done:** every afternoon two neighbours have tea at the host's doorstep (`core/systems/tea.ts`; in
+  turn: the keeper and the baker host the baker, the keeper or the lumberjack). A little laid table between
+  two stools (`render/TeaTable`, only while they sit), on three tiles near the door that nothing solid
+  touches (no fence, wall or tree, in the row or round it), off the paths and the door steps. They sit
+  facing each other (`Errand.sitFacing`) and chat, with a cup bubble now and then. In the rain both go
+  into the host's house, and the guest comes back out of that door (`Villager.indoorsAt`). The keeper
+  takes the washing in at noon now (it ran into tea time).
+- **Fixed on the way:** walking past someone seated is for benches only (a tea guest bumped into the
+  host on her stool).
+- **Verified:** 41 islands × 4 days: both seated every time; 40 islands of random rain, nobody stuck;
+  browser, console clean.
 
 ### 2026-12-05 — Market morning
 

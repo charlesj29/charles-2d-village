@@ -25,6 +25,7 @@ export const ACTIVITY_GREETINGS: Readonly<Record<string, string>> = {
   milk: 'Easy, girl. Nearly done.',
   brush: 'Hold still, you. You will thank me later.',
   pastureCheck: 'One cow, one sheep, one llama. All present.',
+  tea: 'Tea? Sit down, there is always another cup.',
   shop: 'The rye goes fast in the mornings. Fingers crossed!',
   chop: 'Stand back, chips fly! This lot is for the bakery oven.',
   forest: 'Only the fallen ones. The forest gives plenty, if you let it.',

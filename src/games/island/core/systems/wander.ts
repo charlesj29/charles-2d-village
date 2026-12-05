@@ -67,8 +67,8 @@ function occupiedTiles(
   }
   for (const other of crowd.villagers) {
     if (other === villager || (villager.squeezing > 0 && onTheMove(other))) continue;
-    // Someone sitting keeps their feet in: there is room to walk past, on the way somewhere.
-    if (other.sitting && villager.errand) continue;
+    // Someone on a bench keeps their feet in: there is room to walk past, on the way somewhere.
+    if (other.sitting && other.errand?.bench && villager.errand) continue;
     occupied.add(tileIndexOf(world, other, tileSizePx));
     const next = other.route[0];
     if (next) occupied.add(toIndex(world, next.x, next.y));

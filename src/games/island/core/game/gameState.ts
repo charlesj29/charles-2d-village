@@ -23,6 +23,7 @@ import {
   type Villager,
 } from '../entities/villager';
 import { villageHouses, villagerSpawns, wanderTiles } from '../world/village';
+import { OBJECT_REGISTRY } from '../world/objects';
 import { getDoorFrontTile, type World } from '../world/world';
 import { updatePlayerAnimation } from '../systems/animation';
 import { readMovementIntent, type IslandAction, type MovementIntent } from '../systems/controls';
@@ -89,6 +90,7 @@ import {
   type PostState,
 } from '../systems/post';
 import { createMarket, marketErrand, updateMarket, type MarketState } from '../systems/market';
+import { teaErrand, teaSpots, teaToday, type TeaSpot } from '../systems/tea';
 import { senseRain, type RainSense } from '../systems/rainyDay';
 import { updateSky, type SkyState } from '../systems/sky';
 import { campfireEvening } from '../systems/campfire';
@@ -154,6 +156,8 @@ export interface GameState {
   readonly farm: FarmState;
   /** Old Tom's pasture: the hay in the rack, and its gate. */
   readonly pasture: PastureState;
+  /** Where each villager could host afternoon tea (by villager id). */
+  readonly teaSpots: ReadonlyMap<number, TeaSpot>;
   /** The line at the market stall, and who has done their shopping. */
   readonly market: MarketState;
   /** The postman's round (null without a post office). */
@@ -264,6 +268,11 @@ function createVillagers(world: World, roam: ReadonlySet<number>, tileSizePx: nu
   return villagers;
 }
 
+/** The tile before every door on the island (nobody sets a tea table there). */
+function doorSteps(world: World): TilePoint[] {
+  return world.objects.flatMap((o) => (OBJECT_REGISTRY[o.kind].door ? [getDoorFrontTile(o)] : []));
+}
+
 /** The villagers out and about (not indoors for the night), if the player is out there too. */
 function villagersOut(state: GameState): Villager[] {
   return onIsland(state) ? state.villagers.filter((villager) => !villager.hidden) : [];
@@ -301,6 +310,7 @@ export function createGameState(
     bench: null,
     goInside: false,
   };
+  const villagers = createVillagers(world, roam, config.map.tileSizePx);
   const meadow = rabbitMeadow(world, config.rabbits);
   const water = duckWater(world);
   const birdRng = createRng(world.generationSeed ^ BIRD_SEED_SALT);
@@ -341,6 +351,7 @@ export function createGameState(
     pasture: { haySeconds: 0, gateOpen: false, tending: null },
     post: createPost(world, roam, letterbox),
     market: createMarket(),
+    teaSpots: teaSpots(world, roam, villagers, doorSteps(world)),
     sky: { amount: 0, topSeconds: 0 },
     ranchersIsland: worldThroughGate(world, places.pasture),
     // A visit on a dry day starts with the washing out.
@@ -350,7 +361,7 @@ export function createGameState(
       !weather.raining &&
         duringTimes(config.dayNight.startTime, [config.laundry.hangOutAt, config.laundry.takeInAt]),
     ),
-    villagers: createVillagers(world, roam, config.map.tileSizePx),
+    villagers,
     wanderRng,
     animals: createAnimals(world, home, animalRng, config.animals, config.map.tileSizePx),
     animalRng,
@@ -783,6 +794,9 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     hurryFactor: config.rainyDay.hurryFactor,
   };
   const laundry = laundryErrand(state, config, time);
+  const tea = teaToday(state.day, state.villagers, state.teaSpots);
+  const teaFor = (v: Villager): Errand | null => teaErrand(tea, v, time, rain.raining, config.tea);
+  const queueing = (v: Villager): boolean => state.market.queue.includes(v.id);
   stepPost(state, crowd, stepSeconds, config);
   if (state.routinePlaces.market) {
     updateMarket(
@@ -811,7 +825,9 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
       campfireEvening(state.day, config.campfire) && !rain.raining,
       villager.role === 'keeper' ? laundry : null,
       assignedErrand(state, villager),
-      stillShopping(state, villager, time, config),
+      // (Tea comes before taking the bread home: the basket goes to tea too.)
+      stillShopping(state, villager, time, config) && !(teaFor(villager) && !queueing(villager)),
+      teaFor(villager),
     );
     if (villager.role === 'postman' && walksBriskly(villager) && !villager.atErrand) {
       villager.speedFactor = Math.max(villager.speedFactor, config.post.paceFactor);

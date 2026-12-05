@@ -31,6 +31,7 @@ export const CHORE_KEYS = {
   tackle: 'chore_tackle',
   lantern: 'chore_lantern',
   bread: 'chore_bread',
+  teaTable: 'chore_tea_table',
   lanternGlow: 'glow_lantern',
 } as const;
 export const BROOM_FRAME_COUNT = 4;
@@ -64,6 +65,10 @@ const C: Readonly<Record<string, Rgba>> = {
   L: hexToRgba('#e8b060'), // a loaf
   M: hexToRgba('#c07a34'),
   T: hexToRgba('#f6dca0'),
+  E: hexToRgba('#c84a3a'), // tablecloth
+  F: hexToRgba('#f0e0c0'),
+  Q: hexToRgba('#5aa0e0'), // the teapot's spout
+  X: hexToRgba('#c8c8d4'), // china, shaded
   Y: hexToRgba('#ffb030'),
 };
 
@@ -161,6 +166,26 @@ const SANDWICH = ['.oooo.', 'obbbto', 'ovvvvo', 'obbbto', '.oooo.'];
 /** A small wicker basket of bread, home from the market. */
 const BREAD = ['.....oo...', '..oooLoo..', '.oLLTLLMo.', 'ohoooooho.', 'ohWhWhWho.', 'oWhWhWhWo.', '.ooooooo..'];
 // prettier-ignore
+/** A little table for afternoon tea: a red-checked cloth, a teapot and a cup. */
+const TEA_TABLE = [
+  '................',
+  '......oo........',
+  '.....obbo.......',
+  '...oobbXboo.....',
+  '..oQbbbbXbo.oo..',
+  '...obbbXXo.obXo.',
+  '....ooooo..oooo.',
+  '.oooooooooooooo.',
+  'oFEFEFEFEFEFEFEo',
+  'oEFEFEFEFEFEFEFo',
+  '.oooooooooooooo.',
+  '...oh......ho...',
+  '...oh......ho...',
+  '...oh......ho...',
+  '...oo......oo...',
+  '................',
+];
+// prettier-ignore
 /** The angler's tackle box, beside them on the dock. */
 const TACKLE = ['...ooo...', '..o...o..', 'ooooooooo', 'onnnnnnno', 'oNNbrNNNo', 'onnnnnnno', 'ooooooooo'];
 // prettier-ignore
@@ -197,6 +222,7 @@ export function paintChorePropSprites(): SpriteSource[] {
     { key: CHORE_KEYS.letter, frames: [fromRows(LETTER)] },
     { key: CHORE_KEYS.letters, frames: [fromRows(LETTERS)] },
     { key: CHORE_KEYS.sandwich, frames: [fromRows(SANDWICH)] },
+    { key: CHORE_KEYS.teaTable, frames: [fromRows(TEA_TABLE)] },
     { key: CHORE_KEYS.bread, frames: [fromRows(BREAD)] },
     { key: CHORE_KEYS.tackle, frames: [fromRows(TACKLE)] },
     { key: CHORE_KEYS.lantern, frames: [fromRows(LANTERN)] },

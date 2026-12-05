@@ -14,7 +14,7 @@ import { isWalkableTile, TileId } from '../world/tiles';
 import { villageTiles, wanderTiles } from '../world/village';
 import { getDoorFrontTile, type World, type WorldObject } from '../world/world';
 import { rainyActivity, type RainSettings } from './rainyDay';
-import { freeSpots, sitOn, standUp } from './seat';
+import { freeSpots, sitHere, sitOn, standUp } from './seat';
 import { pastureSpots, type PastureSpots } from './pastureChores';
 import { marketSpots, type MarketSpots } from './market';
 import { woodcutterSpots, type WoodcutterSpots } from './woodcutterSpots';
@@ -106,6 +106,7 @@ const ACTIVITIES: readonly Activity[] = [
   'firewood',
   'stack',
   'shop',
+  'tea',
   'sort',
   'deliver',
   'lunch',
@@ -486,7 +487,8 @@ export function errandFor(
     case 'gather':
       return gatherSpot ? errandAt(gatherSpot) : null;
     case 'laundry':
-      return null; // (the line to see to is handed in by the game)
+    case 'tea':
+      return null; // (the line to see to, or the table, is handed in by the game)
     case 'coopOpen':
     case 'coopClose':
       return places.farm ? errandAt(places.farm.gate) : null;
@@ -567,10 +569,12 @@ function switchActivity(
 ): void {
   standUp(villager);
   if (villager.hidden) {
-    // Out of the front door for the day.
+    // Out of the front door for the day (or a neighbour's, after tea there).
+    const door = villager.indoorsAt ?? villager.door;
+    villager.indoorsAt = null;
     villager.hidden = false;
-    villager.x = (villager.door.x + 0.5) * tileSizePx;
-    villager.y = (villager.door.y + 0.5) * tileSizePx;
+    villager.x = (door.x + 0.5) * tileSizePx;
+    villager.y = (door.y + 0.5) * tileSizePx;
     villager.previousX = villager.x;
     villager.previousY = villager.y;
   }
@@ -588,7 +592,11 @@ function arrive(villager: Villager, errand: Errand, tileSizePx: number, crowd: C
   villager.facing = errand.facing;
   const others = crowd.player ? [crowd.player, ...crowd.villagers] : crowd.villagers;
   if (errand.bench) sitOn(villager, errand.bench, tileSizePx, others);
-  if (errand.goInside) villager.hidden = true;
+  if (errand.sitFacing) sitHere(villager, errand.sitFacing);
+  if (errand.goInside) {
+    villager.hidden = true;
+    villager.indoorsAt = sameTile(errand.goal, villager.door) ? null : errand.goal;
+  }
 }
 
 /** Is there room on this campfire seat, at the place the errand leads to? */
@@ -645,21 +653,26 @@ export function updateRoutine(
   assigned: Errand | null = null,
   /** Stay at what they are doing whatever the clock says (a shopper in the line, or taking the bread home). */
   hold = false,
+  /** Tea at a neighbour's: sit at the table (or go in, in the rain). */
+  tea: Errand | null = null,
 ): void {
   const scheduled = activityAt(schedule[villager.role], time);
   const wanted = hold
     ? villager.activity
     : laundry
       ? 'laundry'
-      : rain.raining
-        ? rainyActivity(villager.role, scheduled, places.stall !== null)
-        : scheduled;
+      : tea
+        ? 'tea'
+        : rain.raining
+          ? rainyActivity(villager.role, scheduled, places.stall !== null)
+          : scheduled;
   const free = !villager.talking && !villager.chat;
+  const chore = hold ? null : (laundry ?? tea);
   if (wanted !== villager.activity && free) {
-    switchActivity(villager, wanted, places, tileSizePx, campfire, laundry);
-  } else if (laundry && free && villager.errand && !sameTile(villager.errand.goal, laundry.goal)) {
-    // On to the next line.
-    switchActivity(villager, wanted, places, tileSizePx, campfire, laundry);
+    switchActivity(villager, wanted, places, tileSizePx, campfire, chore);
+  } else if (chore && free && villager.errand && !sameTile(villager.errand.goal, chore.goal)) {
+    // On to the next line (or in, out of the rain).
+    switchActivity(villager, wanted, places, tileSizePx, campfire, chore);
   }
   if (assigned && ASSIGNED.has(villager.activity) && free && villager.errand !== assigned) {
     // On to the next stop, or up the line.

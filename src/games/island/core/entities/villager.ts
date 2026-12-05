@@ -46,6 +46,8 @@ export type Activity =
   | 'stack'
   /** Shopping at the market stall in the morning (queueing, served, home with the bread). */
   | 'shop'
+  /** Afternoon tea at a neighbour's doorstep (or indoors there, in the rain). */
+  | 'tea'
   | 'sort'
   | 'deliver'
   | 'lunch'
@@ -63,6 +65,8 @@ export interface Errand {
   readonly bench: WorldObject | null;
   /** Go indoors on arrival (home for the night). */
   readonly goInside: boolean;
+  /** Sit down right there on arrival, facing this way (on a stool of their own: tea). */
+  readonly sitFacing?: Direction;
 }
 
 /**
@@ -119,10 +123,13 @@ export interface Villager extends Player {
   carrying: boolean;
   /** Carrying a basket of bread home from the market. */
   groceries: boolean;
+  /** The door they went in by, if indoors somewhere else than home (tea at a neighbour's). */
+  indoorsAt: TilePoint | null;
 }
 
 /** What a villager's speech bubble shows. */
-export type BubbleKind = 'dots' | 'smile' | 'note' | 'wave' | 'fish' | 'heart' | 'letter' | 'bread';
+export type BubbleKind =
+  'dots' | 'smile' | 'note' | 'wave' | 'fish' | 'heart' | 'letter' | 'bread' | 'tea';
 
 export type VillagerRole = 'baker' | 'keeper' | 'owl' | 'rancher' | 'postman' | 'lumberjack';
 
@@ -171,6 +178,7 @@ export function createVillager(
     speedFactor: 1,
     carrying: false,
     groceries: false,
+    indoorsAt: null,
   };
 }
 
