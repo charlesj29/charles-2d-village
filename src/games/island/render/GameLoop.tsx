@@ -57,7 +57,9 @@ export function GameLoop({ state }: GameLoopProps): null {
       setOverlayOpen(state, ui.isResumeOpen);
     }
     // Door transitions: darken while fading out; swap the map (React rebuilds the scene).
-    const dark = state.transition?.phase === 'out';
+    // (Asleep: dark from falling asleep until the morning comes.)
+    const dark =
+      state.transition?.phase === 'out' || (state.sleep !== null && state.sleep.phase !== 'in');
     if (dark !== shownDark.current) {
       shownDark.current = dark;
       useIslandUiStore.getState().setScreenDark(dark);

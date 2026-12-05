@@ -1,0 +1,44 @@
+// What you see at the cottage when you rest: the bed, waking up, and the quiet lines
+// villagers say when you sit down beside them.
+
+/** The bed by day. */
+export const NOT_SLEEPY = "Not sleepy yet. It's a lovely day out there.";
+/** Waking up in the morning. */
+export const GOOD_MORNING = 'You slept well. Good morning! The birds are up already.';
+/** The table with nowhere to sit. */
+export const NO_CHAIR = 'Somewhere to sit first, then tea.';
+
+/** Where you sit together. */
+export type SeatPlace = 'bench' | 'campfire' | 'spring';
+
+/** A villager sitting beside you says one of these now and then (in turn), by place and time. */
+export const SITTING_TOGETHER: Readonly<
+  Record<SeatPlace, Readonly<Record<'day' | 'night', readonly string[]>>>
+> = {
+  bench: {
+    day: [
+      'Nice spot, this. You can hear the whole village from here.',
+      'Sometimes I just sit and count the clouds. I lose count every time.',
+      'No hurry today. There never is, really.',
+      'Smell that? The bread must be out of the oven.',
+    ],
+    night: [
+      'The lamps make everything look softer, don’t they?',
+      'Listen... you can hear the sea from here.',
+      'Can’t sleep either? Me neither. I like the quiet.',
+    ],
+  },
+  campfire: {
+    day: ['A fire is nice even in daylight. Just to sit by.'],
+    night: [
+      'Nothing beats a fire and good company.',
+      'Look at the sparks go up. Like little stars going home.',
+      'I could sit here all night. Some nights I do.',
+      'Warm hands, full belly. That is a good day.',
+    ],
+  },
+  spring: {
+    day: ['Ahh... this is the life.', 'Careful, it’s warmer at the back.'],
+    night: ['A soak under the stars. Can’t beat it.', 'I always sleep like a log after this.'],
+  },
+};

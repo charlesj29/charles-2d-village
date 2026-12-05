@@ -19,5 +19,7 @@ export function actionLabel(game: GameState): string | null {
     return isSoakSeat(interactTarget.object) ? 'Soak' : 'Sit';
   }
   if (interactTarget.panel) return 'Look';
+  if (interactTarget.sleep) return 'Sleep';
+  if (interactTarget.tea) return 'Make tea';
   return READABLE.has(interactTarget.object.kind) ? 'Read' : 'Look';
 }

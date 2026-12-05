@@ -25,6 +25,10 @@ export type InteractTarget =
       readonly panel?: PanelOpen;
       /** A bench: sit down on it. */
       readonly sit?: boolean;
+      /** The bed: off to sleep. */
+      readonly sleep?: boolean;
+      /** The table: a cup of tea. */
+      readonly tea?: boolean;
     }
   | { readonly kind: 'villager'; readonly villager: Villager; readonly pages: readonly string[] }
   | { readonly kind: 'animal'; readonly animal: Animal; readonly pages: readonly string[] };
@@ -139,6 +143,8 @@ export function findInteractTarget(
   const live = settings.livePages?.(object);
   if (live) return { kind: 'object', object, pages: live };
   if ('sit' in interaction) return { kind: 'object', object, pages: [], sit: true };
+  if ('sleep' in interaction) return { kind: 'object', object, pages: [], sleep: true };
+  if ('tea' in interaction) return { kind: 'object', object, pages: [], tea: true };
   if ('panel' in interaction) {
     const page = interaction.pagePerTile ? tileX - object.x : 0;
     return { kind: 'object', object, pages: [], panel: { id: interaction.panel, page } };

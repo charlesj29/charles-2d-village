@@ -553,6 +553,25 @@ export interface IslandConfig {
     readonly music: readonly [from: number, to: number];
     readonly musicRangeTiles: number;
   };
+  /**
+   * Sleeping in the cottage bed: you can from `sleepyFrom` until `sleepyUntil` (times of day), and
+   * wake at `wakeAt`; the night passes in `asleepSeconds` of darkness.
+   */
+  readonly sleep: {
+    readonly sleepyFrom: number;
+    readonly sleepyUntil: number;
+    readonly wakeAt: number;
+    readonly asleepSeconds: number;
+  };
+  /**
+   * Sitting beside a villager who sits too (within `nearTiles`): they first speak after
+   * `firstAfterSeconds`, then every `everySeconds`.
+   */
+  readonly company: {
+    readonly firstAfterSeconds: number;
+    readonly everySeconds: number;
+    readonly nearTiles: number;
+  };
   /** Afternoon tea between two neighbours (times of day: 0.62 = about 3 PM). */
   readonly tea: { readonly from: number; readonly to: number };
   readonly post: {
@@ -1163,6 +1182,8 @@ export const ISLAND_CONFIG: IslandConfig = {
   woodcutter: { paceFactor: 1.5 },
   market: { serveSeconds: 3, joinTiles: 3 },
   tea: { from: 0.62, to: 0.74 },
+  sleep: { sleepyFrom: 0.7, sleepyUntil: 0.22, wakeAt: 0.24, asleepSeconds: 1.6 },
+  company: { firstAfterSeconds: 6, everySeconds: 45, nearTiles: 2.5 },
   festival: {
     everyDays: 3,
     offsetDays: 1,

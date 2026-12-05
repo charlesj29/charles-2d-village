@@ -38,6 +38,8 @@ export const OBJECT_KINDS = [
   'bed',
   'table',
   'chair',
+  'chair_right',
+  'chair_left',
   'bookshelf',
   'fireplace',
   'fireplace_small',
@@ -132,6 +134,10 @@ export interface ObjectDefinition {
 export type Interaction =
   | { readonly pages: readonly string[] }
   | { readonly panel: PanelId; readonly pagePerTile?: boolean }
+  /** The bed: sleep until morning (in the evening and at night). */
+  | { readonly sleep: true }
+  /** The cottage table: sit down to a cup of tea. */
+  | { readonly tea: true }
   | {
       readonly sit: true;
       readonly soak?: true;
@@ -282,13 +288,27 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
   // Furniture (interiors). Wall pieces stand on the row in front of the back wall.
   bed: {
     ...solid('bed', 'Bed', 'structure', '#c84848', { width: 2, height: 2 }),
-    interaction: says('Looks comfy. Maybe a nap later.'),
+    interaction: { sleep: true },
   },
-  table: solid('table', 'Table', 'structure', '#9a6436', { width: 2, height: 1 }),
+  table: {
+    ...solid('table', 'Table', 'structure', '#9a6436', { width: 2, height: 1 }),
+    interaction: { tea: true },
+  },
   chair: {
     ...solid('chair', 'Chair', 'structure', '#9a6436'),
     // Like a bench: Space (or a tap) sits down, Space stands up again.
     interaction: { sit: true },
+  },
+  // The cottage's chairs, either side of the table: sitting, you face it.
+  chair_right: {
+    ...solid('chair_right', 'Chair', 'structure', '#9a6436'),
+    spriteKey: 'chair',
+    interaction: { sit: true, faces: 'right' },
+  },
+  chair_left: {
+    ...solid('chair_left', 'Chair', 'structure', '#9a6436'),
+    spriteKey: 'chair',
+    interaction: { sit: true, faces: 'left' },
   },
   bookshelf: {
     ...solid('bookshelf', 'Bookshelf', 'structure', '#7a4a28', { width: 2, height: 1 }),

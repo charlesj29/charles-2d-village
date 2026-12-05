@@ -32,6 +32,8 @@ export const CHORE_KEYS = {
   lantern: 'chore_lantern',
   bread: 'chore_bread',
   teaTable: 'chore_tea_table',
+  teapot: 'cottage_teapot',
+  teacup: 'cottage_teacup',
   lanternGlow: 'glow_lantern',
 } as const;
 export const BROOM_FRAME_COUNT = 4;
@@ -186,6 +188,12 @@ const TEA_TABLE = [
   '................',
 ];
 // prettier-ignore
+/** The cottage teapot (white china, a blue band). */
+const TEAPOT = ['...oo....', '..obbo...', '.obbbbo..', 'oQbbbbXoo', '.oQQQQXo.', '.obbbXXo.', '..ooooo..'];
+// prettier-ignore
+/** A cup of tea on its saucer. */
+const TEACUP = ['ooooo..', 'oMMMoo.', 'obbbo.o', 'obbboo.', '.ooo...', 'ooooo..'];
+// prettier-ignore
 /** The angler's tackle box, beside them on the dock. */
 const TACKLE = ['...ooo...', '..o...o..', 'ooooooooo', 'onnnnnnno', 'oNNbrNNNo', 'onnnnnnno', 'ooooooooo'];
 // prettier-ignore
@@ -222,6 +230,8 @@ export function paintChorePropSprites(): SpriteSource[] {
     { key: CHORE_KEYS.letter, frames: [fromRows(LETTER)] },
     { key: CHORE_KEYS.letters, frames: [fromRows(LETTERS)] },
     { key: CHORE_KEYS.sandwich, frames: [fromRows(SANDWICH)] },
+    { key: CHORE_KEYS.teapot, frames: [fromRows(TEAPOT)] },
+    { key: CHORE_KEYS.teacup, frames: [fromRows(TEACUP)] },
     { key: CHORE_KEYS.teaTable, frames: [fromRows(TEA_TABLE)] },
     { key: CHORE_KEYS.bread, frames: [fromRows(BREAD)] },
     { key: CHORE_KEYS.tackle, frames: [fromRows(TACKLE)] },

@@ -62,6 +62,7 @@ import { startTalking, updateVillager, type Crowd } from '../systems/wander';
 import type { Transition } from '../systems/doors';
 import { buildInteriorWorld, INTERIORS } from '../world/interiors';
 import { checkDoors, ISLAND_MAP, stepTransition } from './mapTravel';
+import { finishTea, goToBed, makeTea, stepSleep, type CottageTea, type Sleep } from './cottageLife';
 import { stepIdleTour } from './idleTour';
 import { sitOn, standUp, stepClimb } from '../systems/seat';
 import {
@@ -73,6 +74,7 @@ import {
   ANIMAL_LINES,
 } from '../content/guidance';
 import { LETTER_WAITING } from '../content/letters';
+import { NO_CHAIR } from '../content/cottage';
 import { createFarm, updateFarm, type FarmState } from '../systems/farm';
 import {
   callFor,
@@ -92,6 +94,7 @@ import {
 import { createMarket, marketErrand, updateMarket, type MarketState } from '../systems/market';
 import { festivalEvening, danceMoves, festivalPartners } from '../systems/festival';
 import { teaErrand, teaSpots, teaToday, type TeaSpot } from '../systems/tea';
+import { createCompany, companyLine, updateCompany, type Company } from '../systems/company';
 import { senseRain, type RainSense } from '../systems/rainyDay';
 import { updateSky, type SkyState } from '../systems/sky';
 import { campfireEvening } from '../systems/campfire';
@@ -146,6 +149,12 @@ export interface GameState {
   dialog: Dialog | null;
   /** The portfolio panel, if open; the UI closes it (the player stands still meanwhile). */
   panel: PanelOpen | null;
+  /** Asleep in the cottage bed (the night passes in the dark), or null. */
+  sleep: Sleep | null;
+  /** A cup of tea at the cottage table, while you sit at it. */
+  cottageTea: CottageTea | null;
+  /** Sitting beside a villager who is sitting too: now and then they say something. */
+  readonly company: Company;
   /** A page over the game (the Résumé) is open: the player stands still. */
   overlayOpen: boolean;
   /** Walking to a tapped spot (touch or mouse), if any; keys take over at once. */
@@ -347,6 +356,9 @@ export function createGameState(
     dialog: null,
     panel: null,
     overlayOpen: false,
+    sleep: null,
+    cottageTea: null,
+    company: createCompany(),
     autoWalk: null,
     stick: null,
     timeOfDay: config.dayNight.startTime,
@@ -441,6 +453,10 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
     player.moving = false;
     state.interactTarget = null;
     state.autoWalk = null;
+  } else if (state.sleep) {
+    stepSleep(state, stepSeconds, config);
+    player.moving = false;
+    state.interactTarget = null;
   } else if (state.dialog) {
     if (consumePress(input, 'interact')) turnPage(state, state.dialog);
     player.moving = false;
@@ -504,9 +520,11 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
       player.moving = false;
       state.interactTarget = null;
     } else if ((consumePress(input, 'interact') || interactNow) && state.interactTarget) {
-      openDialog(state, tileSizePx);
+      openDialog(state, config);
     }
   }
+  finishTea(state);
+  sitTogether(state, stepSeconds, config);
   updateSky(state.sky, player, stepSeconds, config.stargazing);
   updatePlayerAnimation(player, stepSeconds, config.player, tileSizePx);
   clearPresses(input);
@@ -930,7 +948,8 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
   };
 }
 
-function openDialog(state: GameState, tileSizePx: number): void {
+function openDialog(state: GameState, config: IslandConfig): void {
+  const tileSizePx = config.map.tileSizePx;
   const target = state.interactTarget;
   if (!target) return;
   state.player.moving = false;
@@ -945,6 +964,14 @@ function openDialog(state: GameState, tileSizePx: number): void {
     state.panel = target.panel;
     return;
   }
+  if (target.kind === 'object' && target.sleep) {
+    goToBed(state, config.sleep);
+    return;
+  }
+  if (target.kind === 'object' && target.tea) {
+    if (!makeTea(state, target.object, tileSizePx)) state.dialog = { pages: [NO_CHAIR], page: 0 };
+    return;
+  }
   state.dialog = { pages: target.pages, page: 0 };
   state.player.moving = false;
   if (target.kind === 'object' && target.object.kind === 'mailbox' && state.post) {
@@ -954,6 +981,30 @@ function openDialog(state: GameState, tileSizePx: number): void {
     startTalking(target.villager, state.player);
     target.villager.timesTalked += 1;
   }
+}
+
+/**
+ * Sitting beside a sitting villager (out on the island, nothing else open): now and then they say
+ * something quiet, and give a smile.
+ */
+function sitTogether(state: GameState, stepSeconds: number, config: IslandConfig): void {
+  const busy =
+    state.dialog !== null || state.panel !== null || state.overlayOpen || !onIsland(state);
+  const mate = busy
+    ? null
+    : updateCompany(
+        state.company,
+        state.player,
+        state.villagers,
+        stepSeconds,
+        config.company,
+        config.map.tileSizePx,
+      );
+  if (!mate) return;
+  const phase = dayPhase(villageTime(state));
+  const night = phase === 'evening' || phase === 'night';
+  state.dialog = { pages: [companyLine(mate, state.company.said - 1, night)], page: 0 };
+  mate.bubble = { kind: 'smile', seconds: config.social.waveSeconds };
 }
 
 /** Space shows the next page; after the last one it closes the message. */

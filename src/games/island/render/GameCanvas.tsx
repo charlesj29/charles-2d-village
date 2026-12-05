@@ -18,6 +18,7 @@ import { OwlLantern } from './OwlLantern';
 import { WoodcutterProps } from './WoodcutterProps';
 import { TeaTable } from './TeaTable';
 import { Festival } from './Festival';
+import { CottageTea } from './CottageTea';
 import { Pasture } from './Pasture';
 import { HotSpring } from './HotSpring';
 import { InteractPrompt } from './InteractPrompt';
@@ -180,6 +181,7 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       {mapId === ISLAND_MAP && <ChoreProps state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <OwlLantern state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <TeaTable state={game} atlas={atlas} lighting={lighting} />}
+      {mapId === 'cottage' && <CottageTea state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && (
         <Festival world={world} state={game} atlas={atlas} lighting={lighting} />
       )}

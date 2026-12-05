@@ -302,6 +302,11 @@ flowchart LR
   line behind it), `MarketState` (`GameState.market`: the queue, who is served today, their way home),
   `updateMarket` (before the routine: the line, serving) and `marketErrand` (handed to `updateRoutine` as
   its `assigned` errand). `Villager.groceries` draws the bread basket (`ChoreProps`).
+- **Slow moments:** `core/game/cottageLife.ts`: `goToBed` / `stepSleep` (`GameState.sleep`: fade out, the
+  clock jumps to `sleep.wakeAt`, fade in; `render/GameLoop` darkens the screen meanwhile) and `makeTea` /
+  `finishTea` (`GameState.cottageTea`, drawn by `render/CottageTea`). Interactions `{ sleep: true }` (the
+  bed) and `{ tea: true }` (the table). `core/systems/company.ts` (`GameState.company`): sitting beside a
+  sitting villager, `updateCompany` says when they speak and `companyLine` what.
 - **Festival evenings:** `core/systems/festival.ts`: `festivalEvening`, `festivalPlaces` (the dance floor
   pairs, the watching seat, the poles), `festivalPartners` (set once on `Villager.festivalSpot`),
   `danceMoves` (facing and stepping by the beat; `updateRoutine` takes the festival settings),

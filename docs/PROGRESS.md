@@ -37,6 +37,8 @@
   **Next:** pick new work from `docs/ROADMAP.md` with the user.
 - **Livelier village (agreed 2026-12-05, art approved from a picture):** market morning ✅, afternoon tea ✅, festival evenings ✅.
   **Next:** pick new work from `docs/ROADMAP.md` with the user.
+- **Slow living (agreed 2026-12-05):** tea at the cottage, sleeping until morning, sitting together ✅.
+  **Next:** pick new work from `docs/ROADMAP.md` with the user.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 
@@ -100,6 +102,18 @@
   M2. A stream was rejected because the brief requires the lake not to touch the sea.
 
 ## Session log
+
+### 2026-12-05 — Slow living: tea, sleep, sitting together
+
+- **Done:** at the cottage table, "Make tea" sits you on the chair nearest you (the two chairs now face
+  the table) with a cup and the teapot, steam curling up from the cup, until you stand
+  (`core/game/cottageLife.ts`, `render/CottageTea`). The bed: from the evening on you sleep, the screen
+  darkens, the night passes and you wake at dawn (the next day's, before midnight) to "Good morning";
+  by day it says you are not sleepy yet (`config.sleep`). Sitting beside a villager who sits too (a bench,
+  the campfire, the hot spring), they say something quiet after a little while, then now and then
+  (`core/systems/company.ts`, lines in `content/cottage.ts`, `config.company`).
+- **Verified:** tests (the night passes, the morning is the right day, tea starts and ends, the lines
+  come and repeat); browser (tea, the dark, waking up, a line on the bench), console clean.
 
 ### 2026-12-05 — Bug sweep of the village
 
