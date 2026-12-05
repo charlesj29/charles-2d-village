@@ -35,8 +35,8 @@
 - **Lumberjack + night owl (agreed 2026-12-05, looks approved from a picture):** the night owl as a
   young angler ✅, the lumberjack with his cabin and his stump at the campfire ✅.
   **Next:** pick new work from `docs/ROADMAP.md` with the user.
-- **Livelier village (agreed 2026-12-05, art approved from a picture):** market morning ✅, afternoon tea ✅.
-  **Next:** festival evenings.
+- **Livelier village (agreed 2026-12-05, art approved from a picture):** market morning ✅, afternoon tea ✅, festival evenings ✅.
+  **Next:** pick new work from `docs/ROADMAP.md` with the user.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 
@@ -100,6 +100,22 @@
   M2. A stream was rejected because the brief requires the lake not to touch the sea.
 
 ## Session log
+
+### 2026-12-05 — Festival evenings
+
+- **Done:** the evenings take turns: the campfire (the first, as you arrive), the festival, the well
+  (`campfire.everyDays` 3; `festival.everyDays`/`offsetDays`). On a festival evening
+  (`core/systems/festival.ts`) the night owl plays the guitar on the plaza bench with Old Tom beside him,
+  and the rest dance in pairs on the plaza (`routinePlaces.festival.floor`, `Villager.festivalSpot`):
+  facing each other, stepping and turning on the beat, resting between dances. `render/Festival`: strings
+  of paper lanterns (lit) and flags across the plaza between two festival poles put up for the evening
+  and the lamp posts nearby (`render/festivalStrings.ts`), fireworks at the end of the evening, the
+  kid's sparkler. A festive version of the island tune (`assets/festiveTune.ts`: quicker, brighter, a
+  kick on every beat) plays by the plaza instead of the usual one (`ui/MusicToggle`, checked every
+  second; M mutes both). Rain calls it off.
+- **Verified:** 41 islands: pairs dance, the musician plays, Old Tom watches; strings on 150 of 151
+  islands (one has no posts to tie them to: it still dances); 40 islands of random rain, nobody stuck;
+  browser (the dance, the strings, fireworks, the sparkler, the tune switching), console clean.
 
 ### 2026-12-05 — Afternoon tea
 

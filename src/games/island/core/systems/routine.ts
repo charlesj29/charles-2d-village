@@ -16,6 +16,7 @@ import { getDoorFrontTile, type World, type WorldObject } from '../world/world';
 import { rainyActivity, type RainSettings } from './rainyDay';
 import { freeSpots, sitHere, sitOn, standUp } from './seat';
 import { pastureSpots, type PastureSpots } from './pastureChores';
+import { danceMoves, festivalPlaces, type FestivalPlaces } from './festival';
 import { marketSpots, type MarketSpots } from './market';
 import { woodcutterSpots, type WoodcutterSpots } from './woodcutterSpots';
 import { jam, planErrandRoute, type Crowd } from './wander';
@@ -40,6 +41,8 @@ export interface RoutinePlaces {
   readonly spring: { readonly object: WorldObject; readonly spot: Spot } | null;
   /** Sitting round the campfire: one errand per seat (walk up in front of it, then sit). */
   readonly campfireSeats: readonly Errand[];
+  /** The plaza on a festival evening: places to dance, a seat to watch from. */
+  readonly festival: FestivalPlaces;
   /** Old Tom's spots round the chicken run (null without one). */
   readonly farm: FarmSpots | null;
   /** His spots in the pasture (null without one). */
@@ -338,6 +341,7 @@ export function routinePlaces(world: World, roam: ReadonlySet<number>): RoutineP
     gather,
     spring: springObject && springSpot ? { object: springObject, spot: springSpot } : null,
     campfireSeats,
+    festival: festivalPlaces(world, roam, gather, bench),
     farm,
     pasture: pastureSpots(world),
     post: postOfficeSpots(world, roam, bench),
@@ -459,6 +463,8 @@ export function errandFor(
   places: RoutinePlaces,
   gatherIndex: number,
   campfire = false,
+  /** A festival evening: the gathering dances on the plaza (Old Tom watches from the bench). */
+  festival = false,
 ): Errand | null {
   const gatherSpot = places.gather[gatherIndex % Math.max(1, places.gather.length)];
   // A campfire evening: the gathering (and the night owl) sit round the fire instead.
@@ -471,6 +477,7 @@ export function errandFor(
   const fireSeat =
     campfire && seats.length > 0 ? (own ?? seats[gatherIndex % seats.length]) : undefined;
   if (fireSeat && (activity === 'gather' || activity === 'owl')) return fireSeat;
+  if (festival && activity === 'gather' && villager.festivalSpot) return villager.festivalSpot;
   switch (activity) {
     case 'bake':
       return places.stall ? errandAt(places.stall) : null;
@@ -549,6 +556,20 @@ export function errandFor(
   }
 }
 
+/** At their place on the dance floor (on a festival evening; Old Tom's seat is not one). */
+export function dancing(villager: Villager): boolean {
+  const spot = villager.festivalSpot;
+  return (
+    spot !== null &&
+    spot.bench === null &&
+    villager.activity === 'gather' &&
+    villager.atErrand &&
+    villager.errand === spot &&
+    !villager.talking &&
+    !villager.chat
+  );
+}
+
 /** Turns between sweeping this way and that, every quarter of an hour on the island clock. */
 const SWEEP_TURNS_PER_DAY = 96;
 
@@ -566,6 +587,7 @@ function switchActivity(
   tileSizePx: number,
   campfire: boolean,
   chore: Errand | null = null,
+  festival = false,
 ): void {
   standUp(villager);
   if (villager.hidden) {
@@ -579,7 +601,7 @@ function switchActivity(
     villager.previousY = villager.y;
   }
   villager.activity = activity;
-  villager.errand = chore ?? errandFor(villager, activity, places, villager.id, campfire);
+  villager.errand = chore ?? errandFor(villager, activity, places, villager.id, campfire, festival);
   villager.atErrand = false;
   villager.route = [];
   villager.stuckTime = 0;
@@ -655,6 +677,8 @@ export function updateRoutine(
   hold = false,
   /** Tea at a neighbour's: sit at the table (or go in, in the rain). */
   tea: Errand | null = null,
+  /** A festival evening (its settings: how they dance), or null. */
+  festival: IslandConfig['festival'] | null = null,
 ): void {
   const scheduled = activityAt(schedule[villager.role], time);
   const wanted = hold
@@ -669,10 +693,10 @@ export function updateRoutine(
   const free = !villager.talking && !villager.chat;
   const chore = hold ? null : (laundry ?? tea);
   if (wanted !== villager.activity && free) {
-    switchActivity(villager, wanted, places, tileSizePx, campfire, chore);
+    switchActivity(villager, wanted, places, tileSizePx, campfire, chore, festival !== null);
   } else if (chore && free && villager.errand && !sameTile(villager.errand.goal, chore.goal)) {
     // On to the next line (or in, out of the rain).
-    switchActivity(villager, wanted, places, tileSizePx, campfire, chore);
+    switchActivity(villager, wanted, places, tileSizePx, campfire, chore, festival !== null);
   }
   if (assigned && ASSIGNED.has(villager.activity) && free && villager.errand !== assigned) {
     // On to the next stop, or up the line.
@@ -691,7 +715,12 @@ export function updateRoutine(
   if (villager.atErrand) {
     // Back to the work after a chat; a sweeper turns round now and then to do the other side.
     if (!villager.sitting && !villager.hidden) {
-      villager.facing = villager.activity === 'sweep' ? sweepFacing(time) : errand.facing;
+      villager.facing =
+        villager.activity === 'sweep'
+          ? sweepFacing(time)
+          : festival && dancing(villager)
+            ? danceMoves(time, errand.facing, festival).facing
+            : errand.facing;
     }
     return;
   }

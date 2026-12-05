@@ -125,6 +125,8 @@ export interface Villager extends Player {
   groceries: boolean;
   /** The door they went in by, if indoors somewhere else than home (tea at a neighbour's). */
   indoorsAt: TilePoint | null;
+  /** Where they are on a festival evening (a place to dance, or a seat to watch from). */
+  festivalSpot: Errand | null;
 }
 
 /** What a villager's speech bubble shows. */
@@ -179,6 +181,7 @@ export function createVillager(
     carrying: false,
     groceries: false,
     indoorsAt: null,
+    festivalSpot: null,
   };
 }
 

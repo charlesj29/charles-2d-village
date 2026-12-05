@@ -8,6 +8,7 @@ import { ISLAND_CONFIG } from '../core/config';
 import { playerFootY } from '../core/entities/player';
 import type { GameState } from '../core/game/gameState';
 import { eveningMusician } from '../core/systems/eveningMusic';
+import { festivalEvening } from '../core/systems/festival';
 import type { LightingUniforms } from './lighting';
 import { seatLiftPx } from './seatLift';
 import { createSpriteGeometry } from './spriteGeometry';
@@ -60,7 +61,8 @@ export function EveningMusic({ state, atlas, lighting }: EveningMusicProps): JSX
   const notes = useRef<(Mesh | null)[]>([]);
 
   useFrame(({ clock }) => {
-    const player = eveningMusician(state.villagers);
+    const festival = festivalEvening(state.day, ISLAND_CONFIG.festival) && !state.rainSense.raining;
+    const player = eveningMusician(state.villagers, festival);
     if (guitar.current) guitar.current.visible = player !== null;
     notes.current.forEach((mesh) => {
       if (mesh) mesh.visible = false;

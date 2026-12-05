@@ -98,7 +98,7 @@ report.
 - ✅ The lumberjack and his cabin by the forest, with his own stump at the campfire.
 - ✅ Market morning: villagers queue at the stall and take bread home.
 - ✅ Afternoon tea between neighbours (indoors in the rain).
-- Festival evenings: lanterns, flags, dancing, a sparkler, fireworks (campfire, festival, well in turn).
+- ✅ Festival evenings: lanterns, flags, dancing, a sparkler, fireworks, a festive tune (campfire, festival, well in turn).
 
 ## Later ideas
 

@@ -528,6 +528,26 @@ export interface IslandConfig {
   readonly woodcutter: { readonly paceFactor: number };
   /** Shopping at the market stall: how long each is served, how near the line they join it. */
   readonly market: { readonly serveSeconds: number; readonly joinTiles: number };
+  /**
+   * Festival evenings (in turn with the campfire's and the well's): every `everyDays` days, from day
+   * `offsetDays`. Dancing in beats (a fraction of the day each; 0.0017 = about half a second): this
+   * many to a dance, this many resting. Lanterns and flags are up `decorated` (times of day),
+   * fireworks go up `fireworks`, one every `fireworkEverySeconds`; the kid's sparkler until `sparklerUntil`.
+   */
+  readonly festival: {
+    readonly everyDays: number;
+    readonly offsetDays: number;
+    readonly danceBeat: number;
+    readonly danceBeats: number;
+    readonly restBeats: number;
+    readonly decorated: readonly [from: number, to: number];
+    readonly fireworks: readonly [from: number, to: number];
+    readonly fireworkEverySeconds: number;
+    readonly sparklerUntil: number;
+    /** The festive tune plays then (times of day), within this many tiles of the well. */
+    readonly music: readonly [from: number, to: number];
+    readonly musicRangeTiles: number;
+  };
   /** Afternoon tea between two neighbours (times of day: 0.62 = about 3 PM). */
   readonly tea: { readonly from: number; readonly to: number };
   readonly post: {
@@ -991,7 +1011,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     maxSeaTiles: 3,
     choices: 3,
     litTimes: [0.68, 0.25],
-    everyDays: 2,
+    everyDays: 3,
     glowOpacity: 0.45,
     glowFlicker: 0.08,
     sparks: 5,
@@ -1138,6 +1158,19 @@ export const ISLAND_CONFIG: IslandConfig = {
   woodcutter: { paceFactor: 1.5 },
   market: { serveSeconds: 3, joinTiles: 3 },
   tea: { from: 0.62, to: 0.74 },
+  festival: {
+    everyDays: 3,
+    offsetDays: 1,
+    danceBeat: 0.0017,
+    danceBeats: 24,
+    restBeats: 10,
+    decorated: [0.6, 0.93],
+    fireworks: [0.79, 0.86],
+    fireworkEverySeconds: 1.1,
+    sparklerUntil: 0.8,
+    music: [0.68, 0.88],
+    musicRangeTiles: 16,
+  },
   weather: {
     rollEverySeconds: 10,
     startChance: 0.08,

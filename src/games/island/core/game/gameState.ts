@@ -90,6 +90,7 @@ import {
   type PostState,
 } from '../systems/post';
 import { createMarket, marketErrand, updateMarket, type MarketState } from '../systems/market';
+import { festivalEvening, danceMoves, festivalPartners } from '../systems/festival';
 import { teaErrand, teaSpots, teaToday, type TeaSpot } from '../systems/tea';
 import { senseRain, type RainSense } from '../systems/rainyDay';
 import { updateSky, type SkyState } from '../systems/sky';
@@ -106,6 +107,7 @@ import {
 import { updateSocial } from '../systems/villagerSocial';
 import {
   activityAt,
+  dancing,
   roamTiles,
   roleFor,
   routinePlaces,
@@ -311,6 +313,10 @@ export function createGameState(
     goInside: false,
   };
   const villagers = createVillagers(world, roam, config.map.tileSizePx);
+  for (const [id, spot] of festivalPartners(villagers, places.festival)) {
+    const villager = villagers.find((v) => v.id === id);
+    if (villager) villager.festivalSpot = spot;
+  }
   const meadow = rabbitMeadow(world, config.rabbits);
   const water = duckWater(world);
   const birdRng = createRng(world.generationSeed ^ BIRD_SEED_SALT);
@@ -795,6 +801,8 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
   };
   const laundry = laundryErrand(state, config, time);
   const tea = teaToday(state.day, state.villagers, state.teaSpots);
+  const festival =
+    festivalEvening(state.day, config.festival) && !rain.raining ? config.festival : null;
   const teaFor = (v: Villager): Errand | null => teaErrand(tea, v, time, rain.raining, config.tea);
   const queueing = (v: Villager): boolean => state.market.queue.includes(v.id);
   stepPost(state, crowd, stepSeconds, config);
@@ -828,6 +836,7 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
       // (Tea comes before taking the bread home: the basket goes to tea too.)
       stillShopping(state, villager, time, config) && !(teaFor(villager) && !queueing(villager)),
       teaFor(villager),
+      festival,
     );
     if (villager.role === 'postman' && walksBriskly(villager) && !villager.atErrand) {
       villager.speedFactor = Math.max(villager.speedFactor, config.post.paceFactor);
@@ -845,6 +854,10 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
       config.player,
       tileSizePx,
     );
+    // Dancing: stepping on the spot.
+    if (festival && dancing(villager)) {
+      villager.moving = danceMoves(time, villager.facing, festival).stepping;
+    }
     updatePlayerAnimation(villager, stepSeconds, config.player, tileSizePx);
   }
   workOnTheWashing(state, config, time, stepSeconds);

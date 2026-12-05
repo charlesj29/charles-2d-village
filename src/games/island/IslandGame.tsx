@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, type JSX } from 'react';
 import { createRandomSeed } from '@/shared/engine/random';
 import { CHILL_TUNE } from './assets/chillTune';
+import { FESTIVE_TUNE } from './assets/festiveTune';
 import { ISLAND_CONFIG } from './core/config';
 import { createGameState } from './core/game/gameState';
 import { loadWorld } from './loadWorld';
@@ -106,7 +107,7 @@ export function IslandGame({ seed, onNewIsland, onHome }: IslandGameProps): JSX.
       <div className={`island-hud-stack${calmClass}`}>
         <HudMenu>
           <DayNightToggle />
-          <MusicToggle song={CHILL_TUNE} />
+          <MusicToggle song={CHILL_TUNE} festive={FESTIVE_TUNE} game={game} />
           <ResumeButton />
           {switcher}
           <ZoomButtons />

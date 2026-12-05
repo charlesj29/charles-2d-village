@@ -302,6 +302,12 @@ flowchart LR
   line behind it), `MarketState` (`GameState.market`: the queue, who is served today, their way home),
   `updateMarket` (before the routine: the line, serving) and `marketErrand` (handed to `updateRoutine` as
   its `assigned` errand). `Villager.groceries` draws the bread basket (`ChoreProps`).
+- **Festival evenings:** `core/systems/festival.ts`: `festivalEvening`, `festivalPlaces` (the dance floor
+  pairs, the watching seat, the poles), `festivalPartners` (set once on `Villager.festivalSpot`),
+  `danceMoves` (facing and stepping by the beat; `updateRoutine` takes the festival settings),
+  `festiveMusicPlays`. `eveningMusician(villagers, festival)` makes the night owl the musician.
+  `render/Festival` + `render/festivalStrings.ts` draw the evening; `ui/MusicToggle` swaps in the
+  festive tune (two players, one muted).
 - **Afternoon tea:** `core/systems/tea.ts`: `teaSpots` (once: per possible host, a table between two
   stools by their door, with clear ground round it), `teaToday` (the day's pair, in turn), `teaErrand`
   (handed to `updateRoutine` as `tea`, like laundry: it sets the activity). `render/TeaTable` lays it.
