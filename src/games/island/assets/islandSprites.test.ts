@@ -15,6 +15,7 @@ import { DOG_FRAME_COUNT } from './paintPuppy';
 import { SLEEPING_CAT_FRAME_COUNT, SLEEPING_CAT_KEY } from './paintCat';
 import { BROOM_FRAME_COUNT, CHORE_KEYS } from './paintChoreProps';
 import { FESTIVAL_KEYS } from './paintFestival';
+import { CRITTER_KEYS } from './paintCritters';
 import { LAUNDRY_FRAME_COUNT, LAUNDRY_WASH_KEYS } from './paintLaundry';
 import { FIRE_FRAME_COUNT } from './paintFurniture';
 import { FLOWER_FRAME_COUNT } from './paintObjects';
@@ -87,7 +88,7 @@ describe('island sprites', () => {
     }
   });
 
-  it('animates only water, flowers, characters, the fire, animals, rabbits, ducks, butterflies, the cat, the broom, the washing and the sparkler, each with its frame count', () => {
+  it('animates only water, flowers, characters, the fire, animals, rabbits, ducks, butterflies, the cat, the broom, the washing, the sparkler, the owl and the frogs, each with its frame count', () => {
     for (const source of paintIslandSprites()) {
       const isWater = /^tile_(deep_sea|shallow_sea|lake_water|lake_shallow)\./.test(source.key);
       const isFlower = /^flower_(red|yellow|blue|white)$/.test(source.key);
@@ -130,7 +131,11 @@ describe('island sprites', () => {
                                     ? LAUNDRY_FRAME_COUNT
                                     : source.key === FESTIVAL_KEYS.sparkler
                                       ? 2
-                                      : 1;
+                                      : (Object.values(CRITTER_KEYS) as string[]).includes(
+                                            source.key,
+                                          )
+                                        ? 3
+                                        : 1;
       expect(source.frames.length, source.key).toBe(expected);
     }
   });

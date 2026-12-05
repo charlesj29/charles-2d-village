@@ -103,6 +103,15 @@
 
 ## Session log
 
+### 2026-12-05 — The owl at night, frogs after rain
+
+- **Done:** at night an owl sits in the tree nearest the village well, blinking and now and then
+  turning its head, its eyes lit by themselves (`render/NightCritters`, `assets/paintCritters.ts`). After
+  rain, frogs come out on the lake shore (spread-out spots, `render/critterSpots.ts`): they sit,
+  croak with the throat puffed out, hop now and then with a ring on the water beside them, and duck
+  away when you come close.
+- **Verified:** tests (the owl's tree, the frogs' spots); browser, console clean.
+
 ### 2026-12-05 — Sitting from the side looks like sitting
 
 - **Done:** the side-view sitting frame of every character (you and all the villagers, rain outfits

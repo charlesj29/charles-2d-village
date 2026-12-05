@@ -302,6 +302,9 @@ flowchart LR
   line behind it), `MarketState` (`GameState.market`: the queue, who is served today, their way home),
   `updateMarket` (before the routine: the line, serving) and `marketErrand` (handed to `updateRoutine` as
   its `assigned` errand). `Villager.groceries` draws the bread basket (`ChoreProps`).
+- **Night and after-rain visitors:** `render/NightCritters` (render-only, from the clock): the owl
+  (`owlTree`, visible once the lamps' evening light passes 0.6) and frogs (`frogSpots`, out while
+  `wetness` is up).
 - **Ground details and light pools:** `render/groundDetails.ts` adds overlays after `tileLayersAt`'s
   layers (the path's trodden line by its path neighbours; clover, flowers and dry spots in grass, by
   coarse cells so they cluster). `render/LightPools` lays soft warm pools (mist material) round lamp

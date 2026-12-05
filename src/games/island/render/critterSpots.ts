@@ -1,0 +1,71 @@
+// Where the small visitors sit: the owl's tree (the one nearest the village well) and the
+// frogs' spots along the lake shore (land beside lake water, spread out). Pure.
+import { toIndex, type TilePoint } from '@/shared/engine/grid';
+import { hashCoords } from '@/shared/engine/random';
+import { TileId } from '../core/world/tiles';
+import type { World, WorldObject } from '../core/world/world';
+
+/** The owl's tree must be this near the well (tiles). */
+const OWL_TREE_REACH = 14;
+/** At most this many frogs, at least this far apart (tiles). */
+const FROGS = 4;
+const FROG_GAP = 4;
+const FROG_SEED = 0xf20f;
+
+/** The tree nearest the village well (null without one, or without a tree near it). */
+export function owlTree(world: World): WorldObject | null {
+  const well = world.objects.find((o) => o.kind === 'well');
+  if (!well) return null;
+  let best: { tree: WorldObject; distance: number } | null = null;
+  for (const o of world.objects) {
+    if (!o.kind.startsWith('tree_')) continue;
+    const distance = Math.hypot(o.x - well.x, o.y - well.y);
+    if (distance > OWL_TREE_REACH) continue;
+    if (!best || distance < best.distance) best = { tree: o, distance };
+  }
+  return best?.tree ?? null;
+}
+
+const isLake = (id: number | undefined): boolean =>
+  id === TileId.LakeShallow || id === TileId.LakeWater;
+
+/** Shore spots for the frogs (each with the lake tile it faces, for its splash). */
+export function frogSpots(world: World): { tile: TilePoint; water: TilePoint }[] {
+  const at = (x: number, y: number): number | undefined =>
+    x >= 0 && y >= 0 && x < world.width && y < world.height
+      ? world.terrain[toIndex(world, x, y)]
+      : undefined;
+  const shore: { tile: TilePoint; water: TilePoint; rank: number }[] = [];
+  for (let y = 0; y < world.height; y++) {
+    for (let x = 0; x < world.width; x++) {
+      const id = at(x, y);
+      if (id !== TileId.Grass && id !== TileId.Sand) continue;
+      if (world.blocked[toIndex(world, x, y)] !== 0) continue;
+      const water = (
+        [
+          [0, 1],
+          [0, -1],
+          [1, 0],
+          [-1, 0],
+        ] as const
+      ).find(([dx, dy]) => isLake(at(x + dx, y + dy)));
+      if (!water) continue;
+      shore.push({
+        tile: { x, y },
+        water: { x: x + water[0], y: y + water[1] },
+        rank: hashCoords(x, y, FROG_SEED),
+      });
+    }
+  }
+  shore.sort((a, b) => a.rank - b.rank);
+  const chosen: { tile: TilePoint; water: TilePoint }[] = [];
+  for (const spot of shore) {
+    if (chosen.length >= FROGS) break;
+    const roomy = chosen.every(
+      (c) =>
+        Math.max(Math.abs(c.tile.x - spot.tile.x), Math.abs(c.tile.y - spot.tile.y)) >= FROG_GAP,
+    );
+    if (roomy) chosen.push({ tile: spot.tile, water: spot.water });
+  }
+  return chosen;
+}
