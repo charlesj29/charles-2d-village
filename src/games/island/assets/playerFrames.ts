@@ -74,6 +74,21 @@ function sitting(head: Rows, torso: Rows, legs: Rows): string[] {
   return [EMPTY_ROW, EMPTY_ROW, ...head, ...torso, hip, ...legs.slice(3)];
 }
 
+/**
+ * Sitting, seen from the side (facing right): the thighs reach forward from the hips to the knee,
+ * the shins drop straight down to the feet in front, the upper body one row lower than standing.
+ */
+const SIDE_SITTING_LEGS: Rows = [
+  '...opppppppppo..',
+  '..........oPpo..',
+  '.........okkkko.',
+  '.........oooooo.',
+];
+
+function sideSitting(head: Rows, torso: Rows): string[] {
+  return [EMPTY_ROW, ...head, ...torso, ...SIDE_SITTING_LEGS];
+}
+
 /** Paints over a frame whose upper body sits `down` rows lower than usual. */
 function overlay(rows: Rows, pixels: readonly OverlayPixel[], down: number): string[] {
   const grid = rows.map((row) => [...row]);
@@ -189,7 +204,7 @@ function sideStrip(parts: CharacterParts): string[][] {
     compose(blink(head), stand),
     ...walk.map((pose) => compose(head, pose)),
     ...run.map((pose) => compose(head, pose)),
-    sitting(head, t.stand, l.stand),
+    sideSitting(head, t.stand),
   ];
 }
 

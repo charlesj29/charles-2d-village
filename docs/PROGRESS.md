@@ -103,6 +103,14 @@
 
 ## Session log
 
+### 2026-12-05 — Sitting from the side looks like sitting
+
+- **Done:** the side-view sitting frame of every character (you and all the villagers, rain outfits
+  too) now has the thighs reaching forward to the knee and the shins down to the feet, the body a row
+  lower (`assets/playerFrames.ts` `sideSitting`); before, it was the standing legs cut short. Seen on
+  the cottage chairs, the campfire's stools and the tea stools.
+- **Verified:** sprite tests; browser (tea at the cottage table, the campfire), console clean.
+
 ### 2026-12-05 — Light pools at night, worn paths, livelier grass
 
 - **Done:** warm pools of light on the ground at night round every lamp post (each lit when its lamp
