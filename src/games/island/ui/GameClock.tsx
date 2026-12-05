@@ -1,6 +1,7 @@
 import { useEffect, useState, type JSX } from 'react';
 import { ISLAND_CONFIG } from '../core/config';
-import type { GameState } from '../core/game/gameState';
+import { seasonOf, skipSeason, type GameState } from '../core/game/gameState';
+import type { Season } from '../core/systems/seasons';
 import { clockLabel12, dayPhase, shownTime, type DayPhase } from '../core/systems/dayNight';
 import { useIslandUiStore } from '../state';
 import './islandUi.css';
@@ -17,7 +18,17 @@ interface ClockFace {
   /** Picks the icon and the night look. */
   readonly phase: DayPhase;
   readonly icon: ClockIcon;
+  /** The season (the next one, once it has blended in more than half). */
+  readonly season: Season;
 }
+
+function seasonShown(game: GameState): Season {
+  const now = seasonOf(game, ISLAND_CONFIG);
+  return now.blend > 0.5 ? now.next : now.season;
+}
+
+/** On the dev server, F4 moves on to the next season (to look at each one). */
+const SEASON_KEY = 'F4';
 
 function readClock(game: GameState): ClockFace {
   const time = shownTime(useIslandUiStore.getState().dayNightMode, game.timeOfDay);
@@ -26,6 +37,7 @@ function readClock(game: GameState): ClockFace {
     ...clockLabel12(time),
     phase,
     icon: game.weather.intensity > RAINY ? 'rain' : phase,
+    season: seasonShown(game),
   };
 }
 
@@ -41,6 +53,57 @@ const HORIZON = '#b86b3c';
 const CLOUD = '#e8edf2';
 const CLOUD_SHADE = '#a9b4c2';
 const DROP = '#5aa2e0';
+const PETAL = '#f4a6c0';
+const PETAL_SHADE = '#d8789a';
+const LEAF = '#5db24e';
+const LEAF_SHADE = '#3f9142';
+const MAPLE = '#e8762c';
+const MAPLE_SHADE = '#b84a1c';
+const SNOW = '#7fb2e8';
+const SNOW_SHADE = '#4a7cc0';
+
+// Small (10×10) season marks: a blossom, a summer leaf, a maple leaf, a snowflake.
+// prettier-ignore
+const SEASON_ICONS: Readonly<Record<Season, Pixels>> = {
+  spring: [
+    [4, 0, 2, 3, PETAL], [0, 4, 3, 2, PETAL], [7, 4, 3, 2, PETAL], [1, 7, 3, 2, PETAL], [6, 7, 3, 2, PETAL],
+    [3, 3, 4, 4, PETAL_SHADE], [4, 4, 2, 2, SUN],
+  ],
+  summer: [
+    [5, 0, 3, 1, LEAF], [3, 1, 6, 2, LEAF], [2, 3, 6, 2, LEAF], [1, 5, 5, 2, LEAF], [1, 7, 3, 1, LEAF],
+    [3, 3, 1, 1, LEAF_SHADE], [4, 4, 1, 1, LEAF_SHADE], [2, 6, 1, 1, LEAF_SHADE], [0, 8, 2, 2, LEAF_SHADE],
+  ],
+  autumn: [
+    [4, 0, 2, 2, MAPLE], [1, 2, 8, 2, MAPLE], [0, 4, 10, 2, MAPLE], [2, 6, 6, 2, MAPLE],
+    [4, 2, 2, 6, MAPLE_SHADE], [4, 8, 2, 2, MAPLE_SHADE],
+  ],
+  winter: [
+    [4, 0, 2, 10, SNOW], [0, 4, 10, 2, SNOW], [1, 1, 2, 2, SNOW_SHADE], [7, 1, 2, 2, SNOW_SHADE],
+    [1, 7, 2, 2, SNOW_SHADE], [7, 7, 2, 2, SNOW_SHADE], [4, 4, 2, 2, SNOW_SHADE],
+  ],
+};
+
+const SEASON_NAMES: Readonly<Record<Season, string>> = {
+  spring: 'Spring',
+  summer: 'Summer',
+  autumn: 'Autumn',
+  winter: 'Winter',
+};
+
+function SeasonIconImage({ season }: { readonly season: Season }): JSX.Element {
+  return (
+    <svg
+      className="island-clock-season"
+      viewBox="0 0 10 10"
+      aria-hidden="true"
+      shapeRendering="crispEdges"
+    >
+      {SEASON_ICONS[season].map(([x, y, width, height, fill], i) => (
+        <rect key={i} x={x} y={y} width={width} height={height} fill={fill} />
+      ))}
+    </svg>
+  );
+}
 
 // prettier-ignore
 const ICONS: Readonly<Record<ClockIcon, Pixels>> = {
@@ -95,7 +158,8 @@ function ClockIconImage({ icon }: { readonly icon: ClockIcon }): JSX.Element {
 
 /**
  * The island clock, top right: a little parchment plaque (like the message
- * box) with a pixel sun, moon or rain cloud and a 12-hour time ("8:15 AM").
+ * box) with a pixel sun, moon or rain cloud, a 12-hour time ("8:15 AM") and a small mark for
+ * the season.
  * It shows the held noon or midnight when the day/night button holds one, and
  * samples the game a few times a second (never per frame).
  */
@@ -109,17 +173,31 @@ export function GameClock({ game }: { readonly game: GameState }): JSX.Element {
     return () => window.clearInterval(timer);
   }, [game]);
 
+  useEffect(() => {
+    if (!import.meta.env.DEV) return; // a dev-server tool, like F3
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.code !== SEASON_KEY) return;
+      event.preventDefault();
+      skipSeason(game);
+      setFace(readClock(game));
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [game]);
+
   return (
     <div
       className={`island-clock${face.phase === 'night' ? ' is-night' : ''}`}
       role="timer"
-      aria-label={`${face.time} ${face.half}`}
+      aria-label={`${face.time} ${face.half}, ${SEASON_NAMES[face.season]}`}
+      title={SEASON_NAMES[face.season]}
     >
       <ClockIconImage icon={face.icon} />
       <span className="island-clock-time">
         {face.time}
         <span className="island-clock-half">{face.half}</span>
       </span>
+      <SeasonIconImage season={face.season} />
     </div>
   );
 }

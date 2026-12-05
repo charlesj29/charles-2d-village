@@ -1,0 +1,52 @@
+// The seasons: spring, summer, autumn and winter in turn, each lasting a few island days. The
+// island starts in the season the visitor's calendar says (handed in from outside: core never
+// reads the clock), then moves on. Near the end of a season the next one blends in over a day,
+// so the island never changes all at once. Pure.
+import type { IslandConfig } from '../config';
+
+export const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
+export type Season = (typeof SEASONS)[number];
+
+type SeasonSettings = IslandConfig['seasons'];
+
+export interface SeasonNow {
+  readonly season: Season;
+  /** The season after it, and how far it has blended in (0: not at all, 1: fully). */
+  readonly next: Season;
+  readonly blend: number;
+}
+
+/** The season a calendar month falls in (0 = January), as in the north: winter round New Year. */
+export function calendarSeason(month: number): Season {
+  const m = ((Math.floor(month) % 12) + 12) % 12;
+  if (m >= 2 && m <= 4) return 'spring';
+  if (m >= 5 && m <= 7) return 'summer';
+  if (m >= 8 && m <= 10) return 'autumn';
+  return 'winter';
+}
+
+/** The season after this one. */
+export function seasonAfter(season: Season): Season {
+  return SEASONS[(SEASONS.indexOf(season) + 1) % SEASONS.length] ?? 'spring';
+}
+
+/**
+ * The season on an island day (counted from the arrival, which starts in `start`) at a time of
+ * day, and how far the next one has blended in (over the season's last `blendDays`).
+ */
+export function seasonNow(
+  day: number,
+  timeOfDay: number,
+  start: Season,
+  settings: SeasonSettings,
+): SeasonNow {
+  const length = Math.max(1, settings.lengthDays);
+  const passed = Math.floor(Math.max(0, day) / length);
+  const season = SEASONS[(SEASONS.indexOf(start) + passed) % SEASONS.length] ?? start;
+  const next = seasonAfter(season);
+  const into = (Math.max(0, day) % length) + (timeOfDay - Math.floor(timeOfDay));
+  const blendDays = Math.min(length, Math.max(0, settings.blendDays));
+  const blend =
+    blendDays > 0 ? Math.min(1, Math.max(0, (into - (length - blendDays)) / blendDays)) : 0;
+  return { season, next, blend };
+}

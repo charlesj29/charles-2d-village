@@ -97,6 +97,7 @@ import { teaErrand, teaSpots, teaToday, type TeaSpot } from '../systems/tea';
 import { boatPlaces, boatVisit, type BoatPlaces } from '../systems/boat';
 import { catCall, catPlaces, type CatPlaces } from '../systems/catDay';
 import type { Call } from '../systems/pastureChores';
+import { seasonAfter, seasonNow, type Season, type SeasonNow } from '../systems/seasons';
 import { createCompany, companyLine, updateCompany, type Company } from '../systems/company';
 import { senseRain, type RainSense } from '../systems/rainyDay';
 import { updateSky, type SkyState } from '../systems/sky';
@@ -188,6 +189,8 @@ export interface GameState {
   timeOfDay: number;
   /** Days gone by since arriving (counts up at midnight): some evenings are campfire evenings. */
   day: number;
+  /** The season the visit started in (the visitor's calendar, set by the app; see `seasonOf`). */
+  seasonStart: Season;
   /**
    * The time the scene shows when the day/night button holds day or night
    * (null: follow the clock). Villagers keep to it, so a held night is quiet.
@@ -296,6 +299,16 @@ function villagersOut(state: GameState): Villager[] {
   return onIsland(state) ? state.villagers.filter((villager) => !villager.hidden) : [];
 }
 
+/** The season now, and how far the next has blended in. */
+export function seasonOf(state: GameState, config: IslandConfig): SeasonNow {
+  return seasonNow(state.day, state.timeOfDay, state.seasonStart, config.seasons);
+}
+
+/** On to the next season at once (a dev-server key, to look at each season). */
+export function skipSeason(state: GameState): void {
+  state.seasonStart = seasonAfter(state.seasonStart);
+}
+
 /** The time the village keeps: the held day or night, otherwise the clock. */
 export function villageTime(state: GameState): number {
   return state.heldTime ?? state.timeOfDay;
@@ -401,6 +414,7 @@ export function createGameState(
     stick: null,
     timeOfDay: config.dayNight.startTime,
     day: 0,
+    seasonStart: config.seasons.start,
     heldTime: null,
     routinePlaces: places,
     farm: createFarm(config.farm),

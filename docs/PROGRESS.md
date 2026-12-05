@@ -105,6 +105,16 @@
 
 ## Session log
 
+### 2026-12-06 — Seasons, phase 1: the season clock
+
+- **Done:** the island keeps seasons (spring, summer, autumn, winter; 3 island days each), starting
+  from the visitor's calendar month, the next blending in over the last day
+  (`core/systems/seasons.ts`, config `seasons`, `GameState.seasonStart` set in `IslandGame`). The clock
+  plaque shows a small mark for the season (blossom, leaf, maple leaf, snowflake); F4 on the dev
+  server moves on a season. Nothing looks different yet: that comes in phase 3, after the pictures.
+- **Verified:** tests (calendar, order, length, blend); browser, console clean.
+- **Next:** phase 2: a still picture of the island in each season, for the user's approval.
+
 ### 2026-12-05 — Second sweep, and a festival evening in the studio (user request)
 
 - **Fixed:** windows showed bright daylight at night (now a night pane, `WINDOW_NIGHT_KEY`, fades in

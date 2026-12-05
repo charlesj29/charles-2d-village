@@ -250,6 +250,13 @@
   image-rendering: pixelated;
 }
 
+/* The season's small mark, after the time. */
+.island-clock-season {
+  width: 1rem;
+  height: 1rem;
+  image-rendering: pixelated;
+}
+
 .island-clock-time {
   font-size: 1.15rem;
   font-weight: 700;
@@ -354,6 +361,11 @@
 
   .island-clock-time {
     font-size: 0.9rem;
+  }
+
+  .island-clock-season {
+    width: 0.75rem;
+    height: 0.75rem;
   }
 
   .island-clock-half {

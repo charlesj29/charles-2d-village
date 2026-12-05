@@ -6,6 +6,7 @@ import { FESTIVE_TUNE } from './assets/festiveTune';
 import { NIGHT_TUNE } from './assets/nightTune';
 import { ISLAND_CONFIG } from './core/config';
 import { createGameState } from './core/game/gameState';
+import { calendarSeason } from './core/systems/seasons';
 import { loadWorld } from './loadWorld';
 import { GameCanvas } from './render/GameCanvas';
 import { useIslandUiStore } from './state';
@@ -48,10 +49,15 @@ export function IslandGame({ seed, onNewIsland, onHome }: IslandGameProps): JSX.
   const calmMode = useIslandUiStore((state) => state.calmMode);
   const calmClass = calmMode ? ` is-${calmMode}` : '';
   const showTouchControls = isTouchFirst() && ISLAND_CONFIG.touch.controls;
-  const game = useMemo(
-    () => (result.ok ? createGameState(result.world, ISLAND_CONFIG, createRandomSeed()) : null),
-    [result],
-  );
+  const game = useMemo(() => {
+    if (!result.ok) return null;
+    const state = createGameState(result.world, ISLAND_CONFIG, createRandomSeed());
+    // The visit starts in the season of the visitor's calendar (core never reads the clock).
+    if (ISLAND_CONFIG.seasons.followCalendar) {
+      state.seasonStart = calendarSeason(new Date().getMonth());
+    }
+    return state;
+  }, [result]);
 
   // A new island starts outdoors with no message, and fades in.
   useLayoutEffect(() => {

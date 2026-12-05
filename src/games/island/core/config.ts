@@ -767,6 +767,15 @@ export interface IslandConfig {
     /** How often the UI updates the mix (ms). */
     readonly sampleMs: number;
   };
+  /** The seasons: spring, summer, autumn, winter in turn (summer is the island as painted). */
+  readonly seasons: {
+    /** Each season lasts this many island days; the next blends in over its last `blendDays`. */
+    readonly lengthDays: number;
+    readonly blendDays: number;
+    /** Start in the season of the visitor's calendar month (else in `start`). */
+    readonly followCalendar: boolean;
+    readonly start: 'spring' | 'summer' | 'autumn' | 'winter';
+  };
   /** Which tune plays when: a soft piano at dawn, the island tune by day, a slow guitar at night. */
   readonly tunes: {
     readonly dawn: readonly [from: number, to: number];
@@ -1332,6 +1341,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     fireNearTiles: 3,
     sampleMs: 250,
   },
+  seasons: { lengthDays: 3, blendDays: 1, followCalendar: true, start: 'summer' },
   tunes: { dawn: [0.2, 0.3], night: [0.86, 0.2], crossfadeSeconds: 4 },
   music: {
     volume: 0.55,
