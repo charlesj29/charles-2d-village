@@ -312,6 +312,11 @@ flowchart LR
   `stepAnimals` hands the cat: a nap at midday, watching while the night owl fishes, asleep by the fire
   on campfire nights (it answers then instead of sleeping at home), and home again when it has
   wandered off. Called animals may leave their ground on the way.
+- **Art notes:** the kid is drawn like the villagers (`assets/paintKid.ts`: letter rows, outlined
+  by `outlined`), same size, keys and frames as before. The lumberjack is broader (`broad` in
+  `lumberjackParts.ts`); his cabin roof has moss. `render/NightWater` also glints the sun off the
+  sea by day (`seaGlintSpots`). Fireworks go up as a rocket with a sparkling tail
+  (`FESTIVAL_KEYS.rocket`) before bursting, and the last burst frame drops glittering trails.
 - **Night and after-rain visitors:** `render/NightCritters` (render-only, from the clock): the owl
   (`owlTree`, visible once the lamps' evening light passes 0.6) and frogs (`frogSpots`, out while
   `wetness` is up).
@@ -439,7 +444,10 @@ flowchart LR
   map and places the player (`core/systems/doors.ts`), then fades in. `GameLoop` mirrors
   `mapId` and the dark phase to zustand; `GameCanvas` rebuilds the map-keyed layers and
   `ui/ScreenFade` fades the screen. Indoors, lighting turns warm at night and the camera
-  zooms to fit the room.
+  zooms to fit the room. By day `render/Sunbeams` lays a soft beam (mist material) under each
+  window (`render/windowTiles.ts`: the upper wall's window variant), dimmed by rain. The cottage
+  has a kitchen corner (`kitchen_stove`, a `wall_shelf` on the wall above) and a `rug_round`
+  (`assets/paintKitchen.ts`).
 - `GameState` is created by `IslandGame` (one per world) and passed to both `GameCanvas`
   (which drives it) and the UI overlays (which read it).
 - Dev only: `window.__islandRenderer` exposes the WebGL renderer for performance and cleanup

@@ -43,6 +43,9 @@ const COTTAGE: InteriorDefinition = {
   ],
   furniture: [
     { kind: 'bookshelf', x: 2, y: 2 },
+    // The kitchen corner beside the fire: the counter and stove, cups and jars on a shelf above.
+    { kind: 'kitchen_stove', x: 4, y: 2 },
+    { kind: 'wall_shelf', x: 4, y: 1 },
     { kind: 'fireplace', x: 6, y: 2 },
     // The cat, curled up asleep beside the fire.
     { kind: 'cat_sleeping', x: 8, y: 3 },
@@ -50,6 +53,7 @@ const COTTAGE: InteriorDefinition = {
     { kind: 'floor_lamp', x: 12, y: 2 },
     { kind: 'plant', x: 1, y: 2 },
     { kind: 'rug', x: 5, y: 4 },
+    { kind: 'rug_round', x: 9, y: 5 },
     { kind: 'table', x: 2, y: 6 },
     { kind: 'chair_right', x: 1, y: 6 },
     { kind: 'chair_left', x: 4, y: 6 },

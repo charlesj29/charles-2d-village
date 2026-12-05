@@ -1,7 +1,8 @@
 // Where light falls on the water, and when. Stars and the moon are reflected
 // at night (now and then a shooting star crosses the lake); golden sparkles
-// dance on the lake at sunrise and sunset. Spots are picked once per island
+// dance on the lake at sunrise and sunset, and the sun glints white off the sea by day. Spots are picked once per island
 // (the same island, the same stars); pure.
+import { distanceField, EIGHT_DIRECTIONS } from '@/shared/engine/grid';
 import { hashCoords } from '@/shared/engine/random';
 import type { IslandConfig } from '../core/config';
 import { getTileDefinition, isLakeTile } from '../core/world/tiles';
@@ -29,17 +30,18 @@ export function within(time: number, [from, to]: readonly [number, number]): boo
 const isWater = (world: World, i: number): boolean =>
   getTileDefinition(world.terrain[i] ?? 0).waterBody !== null;
 
-/** Up to `count` lake (or sea) tiles, picked by a hash: the same each time. */
+/** Up to `count` lake (or sea) tiles, picked by a hash: the same each time (`keep`: only these). */
 function pickWater(
   world: World,
   count: number,
   where: 'lake' | 'sea',
   salt: number,
   tileSizePx: number,
+  keep: (index: number) => boolean = () => true,
 ): WaterSpot[] {
   const tiles: number[] = [];
   world.terrain.forEach((id, i) => {
-    if (isWater(world, i) && isLakeTile(id) === (where === 'lake')) tiles.push(i);
+    if (isWater(world, i) && isLakeTile(id) === (where === 'lake') && keep(i)) tiles.push(i);
   });
   return tiles
     .map((i) => ({ i, rank: hashCoords(i % world.width, Math.floor(i / world.width), salt) }))
@@ -63,6 +65,20 @@ export function starSpots(world: World, settings: WaterSettings, tileSizePx: num
 /** Where the low sun sparkles: on the lake (it is where people look). */
 export function glintSpots(world: World, settings: WaterSettings, tileSizePx: number): WaterSpot[] {
   return pickWater(world, settings.glints, 'lake', 0x611e, tileSizePx);
+}
+
+/** Where the midday sun glints: on the sea, near the shore (where people look). */
+export function seaGlintSpots(
+  world: World,
+  settings: WaterSettings,
+  tileSizePx: number,
+): WaterSpot[] {
+  const fromLand = distanceField(world, (i) => !isWater(world, i), EIGHT_DIRECTIONS);
+  const nearShore = (i: number): boolean => {
+    const steps = fromLand[i] ?? -1;
+    return steps >= 1 && steps <= settings.seaGlintReachTiles;
+  };
+  return pickWater(world, settings.seaGlints, 'sea', 0x5ea9, tileSizePx, nearShore);
 }
 
 /** The moon on the lake: by its middle, or null without a lake. */

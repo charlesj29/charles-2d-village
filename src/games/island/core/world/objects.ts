@@ -47,6 +47,9 @@ export const OBJECT_KINDS = [
   'plant',
   'floor_lamp',
   'cat_sleeping',
+  'kitchen_stove',
+  'wall_shelf',
+  'rug_round',
   'laundry_line',
   'chicken_coop',
   'fence_gate',
@@ -403,6 +406,19 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
     interaction: says('Fast asleep by the fire, purring softly.'),
   },
   floor_lamp: { ...solid('floor_lamp', 'Floor lamp', 'structure', '#e0c070'), litAtNight: true },
+  // The cottage's kitchen corner: the counter and stove (with the kettle), a shelf above it.
+  kitchen_stove: {
+    ...solid('kitchen_stove', 'Stove', 'structure', '#4a4852', { width: 2, height: 1 }),
+    interaction: says('The kettle sits on the stove, ready for tea.'),
+  },
+  wall_shelf: {
+    ...solid('wall_shelf', 'Shelf', 'structure', '#a87038', { width: 2, height: 1 }),
+    wallMounted: true,
+  },
+  rug_round: {
+    ...decoration('rug_round', 'Round rug', 'ground', '#c8a064'),
+    footprint: { width: 3, height: 2 },
+  },
   // The Developer's Studio: each portfolio piece opens a part of the portfolio.
   desk_laptop: studioPiece('desk_laptop', 'Desk with laptop', '#9a6436', 2),
   phone_wall: studioPiece('phone_wall', 'Phones on a shelf', '#3a3a48', 6, true, true),

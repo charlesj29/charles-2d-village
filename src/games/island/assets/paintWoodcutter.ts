@@ -203,6 +203,28 @@ function woodshed(c: PixelCanvas): void {
   }
 }
 
+/** Cushions of moss on the old shakes, mostly low down where the roof stays damp: [x, y, width]. */
+const MOSS: readonly (readonly [x: number, y: number, width: number])[] = [
+  [8, 38, 5],
+  [20, 30, 4],
+  [30, 21, 3],
+  [36, 40, 6],
+  [52, 34, 4],
+  [57, 43, 5],
+  [3, 44, 4],
+];
+
+/** Each cushion: a light top, the green, a dark underside. */
+function moss(c: PixelCanvas): void {
+  const green = PALETTE.moss;
+  for (const [x, y, width] of MOSS) {
+    fillRect(c, x + 1, y - 1, width - 2, 1, green.light);
+    fillRect(c, x, y, width, 1, green.base);
+    fillRect(c, x, y + 1, width, 1, green.dark);
+    setPixel(c, x + 1, y, green.light);
+  }
+}
+
 export function woodcutterCabin(): { canvas: PixelCanvas; chimneyTop: { x: number; y: number } } {
   const c = createPixelCanvas(96, 80);
   woodshed(c);
@@ -219,6 +241,7 @@ export function woodcutterCabin(): { canvas: PixelCanvas; chimneyTop: { x: numbe
   );
   fillRect(c, 16, 15, 33, 1, SHAKES.light);
   fillRect(c, 16, 14, 33, 1, SHAKES.outline);
+  moss(c);
   const wall = { left: 3, right: 61, top: 47, bottom: 73 };
   logWall(c, wall);
   fillRect(c, wall.left - 1, wall.top, 1, wall.bottom - wall.top + 1, O);

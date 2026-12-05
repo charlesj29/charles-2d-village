@@ -1,4 +1,4 @@
-// The lumberjack: a big, friendly uncle. A dark red beanie with a ribbed cuff, bushy
+// The lumberjack: a big, broad-shouldered, friendly uncle. A dark red beanie with a ribbed cuff, bushy
 // brows, a full brown beard down over his collar, a red-and-black plaid shirt with
 // braces, brown work trousers and boots; in the rain a mustard rain jacket, beanie
 // on. The same arm and leg geometry as everyone (see villagerParts.ts for the letters;
@@ -56,6 +56,18 @@ const HEADS = {
   ],
 } as const;
 
+/**
+ * A broad build: square shoulders and a wide middle, a pixel wider each side than everyone's
+ * (the shoulder row, the row under it and the belt row; the arms' rows are left as they are).
+ */
+const broad = (rows: readonly string[], shoulder: string): string[] =>
+  rows.map((row, y) => {
+    if (y === 0) return row.replace(/^.{3}o(.{8})o.{3}$/, `..o${shoulder}$1${shoulder}o..`);
+    if (y !== 1 && y !== 5) return row;
+    const left = row.startsWith('..o') ? '.oj' + row.slice(3) : row;
+    return left.endsWith('o..') ? left.slice(0, -3) + 'jo.' : left;
+  });
+
 /** Plaid on the shirt (J): dark lines down every third column and across one row. */
 const plaid = (rows: readonly string[]): string[] =>
   rows.map((row, y) =>
@@ -97,8 +109,16 @@ function parts(): CharacterParts {
     frontHead: HEADS.front,
     backHead: HEADS.back,
     sideHead: HEADS.side,
-    frontTorso: { stand: front(f.stand), swing: front(f.swing), pump: front(f.pump) },
-    backTorso: { stand: back(b.stand), swing: back(b.swing), pump: back(b.pump) },
+    frontTorso: {
+      stand: broad(front(f.stand), 'j'),
+      swing: broad(front(f.swing), 'j'),
+      pump: broad(front(f.pump), 'j'),
+    },
+    backTorso: {
+      stand: broad(back(b.stand), 'j'),
+      swing: broad(back(b.swing), 'j'),
+      pump: broad(back(b.pump), 'j'),
+    },
     sideTorso: { stand: side(s.stand), forward: side(s.forward), back: side(s.back) },
   };
 }

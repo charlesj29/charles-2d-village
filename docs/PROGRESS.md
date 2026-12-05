@@ -103,6 +103,17 @@
 
 ## Session log
 
+### 2026-12-05 — Art: the kid, a cozier cottage, polish
+
+- **Done:** the kid redrawn in the villagers' chunky outlined style (front, back, side; stand, walk,
+  throw, cheer: `assets/paintKid.ts`). The cottage gets a kitchen corner beside the fire (a counter
+  with a loaf, a little iron stove with a copper kettle), a shelf of cups and jars above it, a round
+  braided rug, and soft sunbeams through the windows by day (`render/Sunbeams`). Polish: a broader
+  lumberjack, moss on his cabin roof, the sun glinting off the sea near the shore by day, and
+  fireworks that go up on a sparkling rocket trail and fall in glittering streaks.
+- **Verified:** tests (sprites, the windows, the sea's glints; the cottage still lets you sit, have
+  tea and sleep); browser pictures of each, console clean.
+
 ### 2026-12-05 — A tune for each time of day, little village sounds
 
 - **Done:** the music follows the day: the island tune on a soft piano at dawn (slow, broken chords),

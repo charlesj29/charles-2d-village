@@ -664,6 +664,10 @@ export interface IslandConfig {
     readonly stars: number;
     readonly lakeStars: number;
     readonly glints: number;
+    /** The sun glinting off the sea by day: how many spots, at most how far out from the shore, and when. */
+    readonly seaGlints: number;
+    readonly seaGlintReachTiles: number;
+    readonly day: readonly [from: number, to: number];
     readonly night: readonly [from: number, to: number];
     readonly dawn: readonly [from: number, to: number];
     readonly dusk: readonly [from: number, to: number];
@@ -1276,6 +1280,9 @@ export const ISLAND_CONFIG: IslandConfig = {
     stars: 60,
     lakeStars: 16,
     glints: 24,
+    seaGlints: 120,
+    seaGlintReachTiles: 8,
+    day: [0.3, 0.72],
     night: [0.83, 0.2],
     dawn: [0.21, 0.3],
     dusk: [0.72, 0.81],

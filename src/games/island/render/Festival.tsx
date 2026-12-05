@@ -27,7 +27,10 @@ const POLE_FOOT_UP = 4;
 const FIREWORK_Z = 45;
 /** At most this many bursts in the sky at once, each lasting this long (seconds). */
 const BURSTS = 4;
-const BURST_SECONDS = 0.9;
+const BURST_SECONDS = 1.2;
+/** Before it bursts, the rocket goes up for this long, from this far below (map pixels). */
+const RISE = { seconds: 0.5, px: 50 } as const;
+const ROCKET_FLICKER_SECONDS = 0.08;
 /** Where bursts open, round the well (map pixels): this far to each side, this high above it. */
 const SKY = { side: 90, low: 40, high: 150 } as const;
 /** The sparkler is held up in the kid's hand (from their feet), and flickers this fast. */
@@ -79,6 +82,7 @@ export function Festival({ world, state, atlas, lighting }: FestivalProps): JSX.
       flags: keys.flags.map((k) => createSpriteGeometry(atlas.frame(k))),
       bursts: keys.bursts.map((k) => createSpriteGeometry(atlas.frame(k))),
       sparkler: createSpriteGeometry(atlas.frame(FESTIVAL_KEYS.sparkler)),
+      rocket: createSpriteGeometry(atlas.frame(FESTIVAL_KEYS.rocket)),
       pole: createSpriteGeometry(atlas.frame(FESTIVAL_KEYS.pole)),
     }),
     [atlas, keys],
@@ -86,10 +90,12 @@ export function Festival({ world, state, atlas, lighting }: FestivalProps): JSX.
   const material = useMemo(() => createSpriteMaterial(atlas.texture, lighting), [atlas, lighting]);
   const lit = useMemo(() => createSpriteMaterial(atlas.texture, DAYLIGHT), [atlas]);
   const sparkMaterial = useMemo(() => createSpriteMaterial(atlas.texture, DAYLIGHT), [atlas]);
+  const rocketMaterial = useMemo(() => createSpriteMaterial(atlas.texture, DAYLIGHT), [atlas]);
   useEffect(
     () => () => {
       geometries.dot.dispose();
       geometries.sparkler.dispose();
+      geometries.rocket.dispose();
       geometries.pole.dispose();
       [...geometries.lanterns, ...geometries.flags, ...geometries.bursts].forEach((g) =>
         g.dispose(),
@@ -100,10 +106,12 @@ export function Festival({ world, state, atlas, lighting }: FestivalProps): JSX.
   useEffect(() => () => material.dispose(), [material]);
   useEffect(() => () => lit.dispose(), [lit]);
   useEffect(() => () => sparkMaterial.dispose(), [sparkMaterial]);
+  useEffect(() => () => rocketMaterial.dispose(), [rocketMaterial]);
   const group = useRef<Group>(null);
   const dots = useRef<InstancedMesh>(null);
   const hangings = useRef<(Mesh | null)[]>([]);
   const bursts = useRef<(Mesh | null)[]>([]);
+  const rockets = useRef<(Mesh | null)[]>([]);
   const sparkler = useRef<Mesh>(null);
 
   // The strings never move: placed once.
@@ -129,22 +137,32 @@ export function Festival({ world, state, atlas, lighting }: FestivalProps): JSX.
     const sky = festival && dry && well !== undefined && duringTimes(time, settings.fireworks);
     const t = clock.elapsedTime;
     const every = settings.fireworkEverySeconds;
+    showAnimationFrameAt(rocketMaterial, t, ROCKET_FLICKER_SECONDS, 2);
     bursts.current.forEach((mesh, slot) => {
-      if (!mesh) return;
+      const rocket = rockets.current[slot];
+      if (!mesh || !rocket) return;
       const n = Math.floor(t / every) - slot;
       const age = t - n * every;
-      mesh.visible = sky && age < BURST_SECONDS;
-      if (!mesh.visible || !well) return;
+      // Up it goes (its tail sparkling), then it bursts, and the sparks fall.
+      rocket.visible = sky && age < RISE.seconds;
+      const burstAge = age - RISE.seconds;
+      mesh.visible = sky && burstAge >= 0 && burstAge < BURST_SECONDS;
+      if ((!mesh.visible && !rocket.visible) || !well) return;
       const h = hash(n);
+      const x = Math.round((well.x + 1) * tile + ((h >>> 4) % (SKY.side * 2)) - SKY.side);
+      const y = Math.round(well.y * tile - SKY.low - ((h >>> 12) % (SKY.high - SKY.low)));
+      if (rocket.visible) {
+        const below = Math.round(RISE.px * (1 - age / RISE.seconds));
+        rocket.position.set(x, worldYFromMapPx(y + below), FIREWORK_Z);
+        return;
+      }
       const frame = Math.min(
         FIREWORK_FRAMES - 1,
-        Math.floor((age / BURST_SECONDS) * FIREWORK_FRAMES),
+        Math.floor((burstAge / BURST_SECONDS) * FIREWORK_FRAMES),
       );
       const geometry = geometries.bursts[(h % FIREWORK_COLOURS) * FIREWORK_FRAMES + frame];
       if (geometry && mesh.geometry !== geometry) mesh.geometry = geometry;
-      const x = (well.x + 1) * tile + ((h >>> 4) % (SKY.side * 2)) - SKY.side;
-      const y = well.y * tile - SKY.low - ((h >>> 12) % (SKY.high - SKY.low));
-      mesh.position.set(Math.round(x), worldYFromMapPx(Math.round(y)), FIREWORK_Z);
+      mesh.position.set(x, worldYFromMapPx(y), FIREWORK_Z);
     });
     // The kid's sparkler, once the evening comes.
     const kid = state.playmates?.kid;
@@ -204,15 +222,24 @@ export function Festival({ world, state, atlas, lighting }: FestivalProps): JSX.
         ))}
       </group>
       {Array.from({ length: BURSTS }, (_, i) => (
-        <mesh
-          key={i}
-          ref={(mesh) => {
-            bursts.current[i] = mesh;
-          }}
-          geometry={geometries.bursts[0]}
-          material={lit}
-          visible={false}
-        />
+        <group key={i}>
+          <mesh
+            ref={(mesh) => {
+              bursts.current[i] = mesh;
+            }}
+            geometry={geometries.bursts[0]}
+            material={lit}
+            visible={false}
+          />
+          <mesh
+            ref={(mesh) => {
+              rockets.current[i] = mesh;
+            }}
+            geometry={geometries.rocket}
+            material={rocketMaterial}
+            visible={false}
+          />
+        </group>
       ))}
       <mesh
         ref={sparkler}

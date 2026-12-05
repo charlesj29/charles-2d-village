@@ -137,7 +137,8 @@ describe('island sprites', () => {
                                   ? BROOM_FRAME_COUNT
                                   : source.key.startsWith(LAUNDRY_WASH_KEYS.full)
                                     ? LAUNDRY_FRAME_COUNT
-                                    : source.key === FESTIVAL_KEYS.sparkler
+                                    : source.key === FESTIVAL_KEYS.sparkler ||
+                                        source.key === FESTIVAL_KEYS.rocket
                                       ? 2
                                       : THREE_FRAME_KEYS.includes(source.key)
                                         ? 3

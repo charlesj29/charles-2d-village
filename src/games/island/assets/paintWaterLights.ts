@@ -1,6 +1,7 @@
 // Light on the water: a reflected star (bright and dim), the moon's
 // reflection broken up by ripples (two shimmering frames), a golden sparkle of
-// the low sun (bright and dim) and a shooting star's streak. All are drawn
+// the low sun (bright and dim), a shooting star's streak, and the midday sun glinting white off
+// the sea (bright and dim). All are drawn
 // untinted, so they glow against the dark (or golden) water.
 import type { SpriteSource } from '@/shared/render/atlasLayout';
 import {
@@ -19,6 +20,8 @@ export const WATER_LIGHT_KEYS = {
   glintBright: 'water_glint_bright',
   glintDim: 'water_glint_dim',
   shootingStar: 'water_shooting_star',
+  sunBright: 'water_sun_bright',
+  sunDim: 'water_sun_dim',
 } as const;
 
 const STAR_BRIGHT = ['.s.', 'sws', '.s.'];
@@ -67,6 +70,9 @@ const MOON_B = [
 
 const GLINT_BRIGHT = ['..g..', '..y..', 'gyWyg', '..y..', '..g..'];
 const GLINT_DIM = ['.....', '..g..', '.gyg.', '..g..', '.....'];
+/** The midday sun glinting white off the sea: a cross, or a smaller one. */
+const SUN_BRIGHT = ['..w..', '..W..', 'wWWWw', '..W..', '..w..'];
+const SUN_DIM = ['.w.', 'wWw', '.w.'];
 
 // Falling down to the right: a bright head and a fading tail behind it.
 const SHOOTING_STAR = [
@@ -110,5 +116,7 @@ export function paintWaterLightSprites(): SpriteSource[] {
     { key: WATER_LIGHT_KEYS.glintBright, frames: [fromRows(GLINT_BRIGHT)] },
     { key: WATER_LIGHT_KEYS.glintDim, frames: [fromRows(GLINT_DIM)] },
     { key: WATER_LIGHT_KEYS.shootingStar, frames: [fromRows(SHOOTING_STAR)] },
+    { key: WATER_LIGHT_KEYS.sunBright, frames: [fromRows(SUN_BRIGHT)] },
+    { key: WATER_LIGHT_KEYS.sunDim, frames: [fromRows(SUN_DIM)] },
   ];
 }

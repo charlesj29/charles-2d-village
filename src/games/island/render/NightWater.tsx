@@ -11,6 +11,7 @@ import { createSpriteMaterial } from './spriteMaterial';
 import {
   glintSpots,
   moonSpot,
+  seaGlintSpots,
   shootingStarAt,
   starSpots,
   twinkle,
@@ -54,7 +55,7 @@ function show(mesh: Mesh | null | undefined, geometry: BufferGeometry | null): v
 /**
  * Light on the water: at night the stars and the moon are reflected on the sea
  * and the lake, twinkling, and now and then a shooting star streaks across the
- * lake; at sunrise and sunset the low sun sparkles gold on it. Drawn untinted
+ * lake; at sunrise and sunset the low sun sparkles gold on it, and by day it glints off the sea. Drawn untinted
  * (they are light, not paint) and only under a clear sky.
  */
 export function NightWater({ state, atlas, sceneTime }: NightWaterProps): JSX.Element {
@@ -63,6 +64,7 @@ export function NightWater({ state, atlas, sceneTime }: NightWaterProps): JSX.El
   const world = state.world;
   const stars = useMemo(() => starSpots(world, settings, tile), [world, settings, tile]);
   const glints = useMemo(() => glintSpots(world, settings, tile), [world, settings, tile]);
+  const sunGlints = useMemo(() => seaGlintSpots(world, settings, tile), [world, settings, tile]);
   const moon = useMemo(() => moonSpot(world, tile), [world, tile]);
   const frames = useMemo(() => {
     const entries = Object.values(WATER_LIGHT_KEYS).map((key) => [key, atlas.frame(key)] as const);
@@ -75,9 +77,11 @@ export function NightWater({ state, atlas, sceneTime }: NightWaterProps): JSX.El
   const material = useMemo(() => createSpriteMaterial(atlas.texture), [atlas]);
   useEffect(() => () => geometries.forEach((g) => g.dispose()), [geometries]);
   useEffect(() => () => material.dispose(), [material]);
-  // One mesh per light, in this order: the stars, the sparkles, the moon, the shooting star.
+  // One mesh per light, in this order: the stars, the sparkles, the sun's glints, the moon, the
+  // shooting star.
   const meshes = useRef<(Mesh | null)[]>([]);
-  const moonSlot = stars.length + glints.length;
+  const sunSlot = stars.length + glints.length;
+  const moonSlot = sunSlot + sunGlints.length;
   const streakSlot = moonSlot + 1;
 
   const geometry = (key: Key): BufferGeometry | null => geometries.get(key) ?? null;
@@ -89,6 +93,7 @@ export function NightWater({ state, atlas, sceneTime }: NightWaterProps): JSX.El
     const clear = state.weather.intensity < CLOUDED_OVER;
     const night = clear && within(time, settings.night);
     const golden = clear && (within(time, settings.dawn) || within(time, settings.dusk));
+    const sunny = clear && within(time, settings.day);
 
     const lights = (
       firstSlot: number,
@@ -114,6 +119,15 @@ export function NightWater({ state, atlas, sceneTime }: NightWaterProps): JSX.El
       settings.twinkleSeconds / 2,
       'water_glint_bright',
       'water_glint_dim',
+    );
+    // (The sea's glints flicker quicker: small waves catching the sun.)
+    lights(
+      sunSlot,
+      sunGlints,
+      sunny,
+      settings.twinkleSeconds / 3,
+      'water_sun_bright',
+      'water_sun_dim',
     );
 
     const moonKey: Key =
