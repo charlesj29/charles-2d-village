@@ -1,5 +1,5 @@
 // Where the small visitors sit: the owl's tree (the one nearest the village well) and the
-// frogs' spots along the lake shore (land beside lake water, spread out). Pure.
+// frogs' spots along the lake shore (land beside lake water, spread out, away from the dock). Pure.
 import { toIndex, type TilePoint } from '@/shared/engine/grid';
 import { hashCoords } from '@/shared/engine/random';
 import { TileId } from '../world/tiles';
@@ -15,6 +15,8 @@ const OWL_TREE_REACH = 14;
 const FROGS = 4;
 const FROG_GAP = 4;
 const FROG_SEED = 0xf20f;
+/** The shore by the dock is busy (the fisher, the boat's crates, the keeper, the cat): frogs keep this far off (tiles). */
+const DOCK_GAP = 2;
 
 /** The tree nearest the village well (null without one, or without a tree near it). */
 export function owlTree(world: World): WorldObject | null {
@@ -39,12 +41,18 @@ export function frogSpots(world: World): { tile: TilePoint; water: TilePoint }[]
     x >= 0 && y >= 0 && x < world.width && y < world.height
       ? world.terrain[toIndex(world, x, y)]
       : undefined;
+  const dock: TilePoint[] = [];
+  for (let y = 0; y < world.height; y++) {
+    for (let x = 0; x < world.width; x++) if (at(x, y) === TileId.Dock) dock.push({ x, y });
+  }
+  const byDock = (x: number, y: number): boolean =>
+    dock.some((d) => Math.max(Math.abs(d.x - x), Math.abs(d.y - y)) <= DOCK_GAP);
   const shore: { tile: TilePoint; water: TilePoint; rank: number }[] = [];
   for (let y = 0; y < world.height; y++) {
     for (let x = 0; x < world.width; x++) {
       const id = at(x, y);
       if (id !== TileId.Grass && id !== TileId.Sand) continue;
-      if (world.blocked[toIndex(world, x, y)] !== 0) continue;
+      if (world.blocked[toIndex(world, x, y)] !== 0 || byDock(x, y)) continue;
       const water = (
         [
           [0, 1],

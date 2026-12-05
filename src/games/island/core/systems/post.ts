@@ -188,7 +188,13 @@ export function onHisRound(postman: Villager): boolean {
 
 /** No dawdling on the round, nor on the way to his sandwich, nor home (it can be a long way). */
 export function walksBriskly(postman: Villager): boolean {
-  return onHisRound(postman) || postman.activity === 'lunch' || postman.activity === 'home';
+  // (And to the gathering: from the post office it is a long way to the plaza.)
+  return (
+    onHisRound(postman) ||
+    postman.activity === 'lunch' ||
+    postman.activity === 'home' ||
+    postman.activity === 'gather'
+  );
 }
 
 /**

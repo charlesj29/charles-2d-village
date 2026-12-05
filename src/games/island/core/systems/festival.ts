@@ -110,15 +110,32 @@ function polePairs(
 export function festivalPartners(
   villagers: readonly Villager[],
   places: FestivalPlaces,
+  /** The gathering spots round the well: those with no place on the floor stand at a free one. */
+  gather: readonly Spot[] = [],
 ): Map<number, Errand> {
   const partners = new Map<number, Errand>();
+  const used = [...places.floor.map((e) => e.goal), ...(places.watch ? [places.watch.goal] : [])];
+  const spare = gather.filter((s) => !used.some((t) => t.x === s.tile.x && t.y === s.tile.y));
   const dancers = villagers.filter((v) => v.role !== 'owl' && v.role !== 'rancher');
+  let next = 0;
   dancers.forEach((v, i) => {
     const place = places.floor[i];
+    const aside = place ? undefined : spare[next++];
     if (place) partners.set(v.id, place);
+    else if (aside) partners.set(v.id, errandAt(aside.tile, aside.facing));
   });
+  // Old Tom watches from the bench (or, with none, from a free spot); the night owl plays on the
+  // bench, or, with none, stands at a free spot too.
   const tom = villagers.find((v) => v.role === 'rancher');
-  if (tom && places.watch) partners.set(tom.id, places.watch);
+  const owl = villagers.find((v) => v.role === 'owl');
+  for (const [v, seat] of [
+    [tom, places.watch],
+    [owl, null],
+  ] as const) {
+    if (!v) continue;
+    const aside = seat ?? spare[next++];
+    if (aside) partners.set(v.id, 'tile' in aside ? errandAt(aside.tile, aside.facing) : aside);
+  }
   return partners;
 }
 

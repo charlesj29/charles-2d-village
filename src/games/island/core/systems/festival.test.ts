@@ -24,6 +24,38 @@ function festivalEveningAt(seed: number, time = 0.66): GameState {
 }
 
 describe('festival evenings', () => {
+  it.each([...SEEDS, 14])(
+    'gives everyone a festival place of their own, bench or no bench (seed %i)',
+    (seed) => {
+      const state = createGameState(generateValidWorld(seed), DRY);
+      const goals = state.villagers.flatMap((v) => (v.festivalSpot ? [v.festivalSpot.goal] : []));
+      const keys = goals.map((g) => `${String(g.x)},${String(g.y)}`);
+      expect(new Set(keys).size).toBe(keys.length);
+      // Everyone who comes to the festival has one (the night owl's bench is his, if there is one).
+      const without = state.villagers.filter(
+        (v) => !v.festivalSpot && !(v.role === 'owl' && state.routinePlaces.bench),
+      );
+      expect(without.map((v) => v.role)).toEqual([]);
+    },
+  );
+
+  it.each(SEEDS)(
+    'everyone is at the festival before the fireworks, tea or no tea (seed %i)',
+    (seed) => {
+      const state = createGameState(generateValidWorld(seed), DRY);
+      // From the arrival on, a whole day to the festival evening (as it really goes).
+      Object.assign(state, { mapId: 'cottage' });
+      const day = [1, 2, 3, 4].find((d) => festivalEvening(d, SETTINGS)) ?? 1;
+      while (!(state.day === day && state.timeOfDay >= SETTINGS.fireworks[0])) {
+        stepGame(state, STEP, DRY);
+      }
+      const late = state.villagers.filter((v) => v.activity === 'gather' && !v.atErrand);
+      expect(late.map((v) => v.role)).toEqual([]);
+      expect(state.villagers.some((v) => v.activity === 'tea')).toBe(false);
+    },
+    120000,
+  );
+
   it('take turns with the campfire and the well: the campfire first, then the festival', () => {
     const kinds = [0, 1, 2, 3, 4, 5].map((day) =>
       campfireEvening(day, ISLAND_CONFIG.campfire)

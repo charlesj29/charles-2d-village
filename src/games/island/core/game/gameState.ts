@@ -329,7 +329,7 @@ export function createGameState(
     goInside: false,
   };
   const villagers = createVillagers(world, roam, config.map.tileSizePx);
-  for (const [id, spot] of festivalPartners(villagers, places.festival)) {
+  for (const [id, spot] of festivalPartners(villagers, places.festival, places.gather)) {
     const villager = villagers.find((v) => v.id === id);
     if (villager) villager.festivalSpot = spot;
   }
@@ -889,9 +889,10 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     comeBackFor: config.rainyDay.comeBackFor,
   };
   const laundry = laundryErrand(state, config, time);
-  const tea = teaToday(state.day, state.villagers, state.teaSpots);
   const festival =
     festivalEvening(state.day, config.festival) && !rain.raining ? config.festival : null;
+  // No tea on a festival evening: it would run into the festival (the two would miss the start).
+  const tea = festival ? null : teaToday(state.day, state.villagers, state.teaSpots);
   const teaFor = (v: Villager): Errand | null => teaErrand(tea, v, time, rain.raining, config.tea);
   // (Nobody goes down to the boat in the rain.)
   const playerTile = crowd.player

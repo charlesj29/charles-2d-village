@@ -485,7 +485,9 @@ export function errandFor(
   const fireSeat =
     campfire && seats.length > 0 ? (own ?? seats[gatherIndex % seats.length]) : undefined;
   if (fireSeat && (activity === 'gather' || activity === 'owl')) return fireSeat;
-  if (festival && activity === 'gather' && villager.festivalSpot) return villager.festivalSpot;
+  // A festival evening: at their place for it (the night owl too, if there is no bench to play on).
+  const festive = activity === 'gather' || (activity === 'owl' && !places.bench);
+  if (festival && festive && villager.festivalSpot) return villager.festivalSpot;
   switch (activity) {
     case 'bake':
       return places.stall ? errandAt(places.stall) : null;

@@ -7,6 +7,7 @@ import type { SpriteSource } from '@/shared/render/atlasLayout';
 import {
   createPixelCanvas,
   fillRect,
+  hexToRgba,
   setPixel,
   type PixelCanvas,
 } from '@/shared/render/pixelCanvas';
@@ -18,6 +19,9 @@ export const WALL_PIECES = {
   lower: 'tile_wall_lower',
   top: 'tile_wall',
 } as const;
+
+/** The night sky in a window: laid over the glass of the window wall piece after dark. */
+export const WINDOW_NIGHT_KEY = 'window_night';
 
 const PLANK_HEIGHT = 4;
 
@@ -51,6 +55,23 @@ function upperWall(withWindow: boolean): PixelCanvas {
     setPixel(canvas, 5, 6, PALETTE.cabin.shine);
     setPixel(canvas, 9, 6, PALETTE.cabin.shine);
   }
+  return canvas;
+}
+
+/** Just the window's panes (as `upperWall` lays them out), a deep night blue with a star or two. */
+function windowNight(): PixelCanvas {
+  const canvas = createPixelCanvas(TILE_PX, TILE_PX);
+  const sky = {
+    deep: hexToRgba('#1c2648'),
+    high: hexToRgba('#2c3a66'),
+    star: hexToRgba('#f4ecc0'),
+  };
+  fillRect(canvas, 4, 5, 3, 3, sky.high);
+  fillRect(canvas, 9, 5, 3, 3, sky.high);
+  fillRect(canvas, 4, 9, 3, 4, sky.deep);
+  fillRect(canvas, 9, 9, 3, 4, sky.deep);
+  setPixel(canvas, 5, 6, sky.star);
+  setPixel(canvas, 10, 10, sky.star);
   return canvas;
 }
 
@@ -109,5 +130,6 @@ export function paintInteriorSprites(): SpriteSource[] {
     ...variants(WALL_PIECES.lower, 1, () => lowerWall()),
     ...variants(WALL_PIECES.top, 2, (rng) => wallTop(rng)),
     ...variants('tile_doormat', 1, (rng) => doormat(rng)),
+    { key: WINDOW_NIGHT_KEY, frames: [windowNight()] },
   ];
 }

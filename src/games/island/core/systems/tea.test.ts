@@ -57,7 +57,8 @@ describe('afternoon tea', () => {
   );
 
   it.each(SEEDS)('the day’s two sit facing each other across the table (seed %i)', (seed) => {
-    for (const day of [1, 2, 3, 4]) {
+    // (Not on a festival evening (day 1): no tea then. These four days take each pair in turn.)
+    for (const day of [0, 2, 3, 5]) {
       const state = afternoon(seed, day);
       const tea = teaToday(day, state.villagers, state.teaSpots);
       if (!tea) throw new Error('no tea');

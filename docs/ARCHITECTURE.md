@@ -333,7 +333,8 @@ flowchart LR
 - **Festival evenings:** `core/systems/festival.ts`: `festivalEvening`, `festivalPlaces` (the dance floor
   pairs, the watching seat, the poles), `festivalPartners` (set once on `Villager.festivalSpot`),
   `danceMoves` (facing and stepping by the beat; `updateRoutine` takes the festival settings),
-  `festiveMusicPlays`. `eveningMusician(villagers, festival)` makes the night owl the musician.
+  `festiveMusicPlays`. No afternoon tea on a festival evening (it would run into it). Dancers with
+  no room on the floor, and Old Tom and the night owl where there is no bench, get free gathering spots. `eveningMusician(villagers, festival)` makes the night owl the musician.
   `render/Festival` + `render/festivalStrings.ts` draw the evening; `ui/MusicToggle` swaps in the
   festive tune.
 - **A tune for each time of day:** `assets/dawnTune.ts` (the island tune as slow piano arpeggios)
@@ -446,7 +447,8 @@ flowchart LR
   `mapId` and the dark phase to zustand; `GameCanvas` rebuilds the map-keyed layers and
   `ui/ScreenFade` fades the screen. Indoors, lighting turns warm at night and the camera
   zooms to fit the room. By day `render/Sunbeams` lays a soft beam (mist material) under each
-  window (`render/windowTiles.ts`: the upper wall's window variant), dimmed by rain. The cottage
+  window (`render/windowTiles.ts`: the upper wall's window variant; not one whose glass a hung piece
+  paints over), dimmed by rain; after dark a night pane (`WINDOW_NIGHT_KEY`) covers the glass. The cottage
   has a kitchen corner (`kitchen_stove`, a `wall_shelf` on the wall above) and a `rug_round`
   (`assets/paintKitchen.ts`).
 - `GameState` is created by `IslandGame` (one per world) and passed to both `GameCanvas`

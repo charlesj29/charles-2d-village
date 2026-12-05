@@ -105,6 +105,21 @@
 
 ## Session log
 
+### 2026-12-05 — Second sweep, and a festival evening in the studio (user request)
+
+- **Fixed:** windows showed bright daylight at night (now a night pane, `WINDOW_NIGHT_KEY`, fades in
+  after dark); sunbeams fell from windows hidden behind the studio's cork board (a window counts only
+  where nothing hung below is painted over its glass); frogs could sit in the boat's crates (they keep
+  2 tiles off the dock); on festival evenings the tea pair sat at tea while the festival began and
+  arrived late (no tea on festival evenings; the postman walks briskly to the gathering); on an
+  island with no plaza bench, Old Tom and the night owl stood on dancers' spots (they get free
+  spots; a dancer with no room on the floor too).
+- **Studio picture:** `public/portfolio/island.webp` is now a festival evening at dusk (800×525,
+  pixel scale 2, uncropped pixels): lanterns over the plaza, everyone round the well, the kid's
+  sparkler, a firework over the rooftops.
+- **Verified:** tests (festival places of their own, everyone there before the fireworks, frogs off
+  the dock, windows); 25-island audit and 40-island soak clean; browser pictures.
+
 ### 2026-12-05 — Bug sweep after the slow-living batch
 
 - **Done:** a long audit (25 islands, 3.2 showery days each; stuck, overlaps, dancing, baskets,

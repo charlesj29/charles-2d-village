@@ -29,6 +29,13 @@ describe('where the small visitors sit', () => {
         world.terrain[toIndex(world, water.x, water.y)],
       );
       expect(Math.abs(tile.x - water.x) + Math.abs(tile.y - water.y)).toBe(1);
+      // Clear of the busy shore by the dock.
+      for (let dy = -2; dy <= 2; dy++) {
+        for (let dx = -2; dx <= 2; dx++) {
+          const t = world.terrain[toIndex(world, tile.x + dx, tile.y + dy)];
+          expect(t).not.toBe(TileId.Dock);
+        }
+      }
     }
     for (const a of spots) {
       for (const b of spots) {
