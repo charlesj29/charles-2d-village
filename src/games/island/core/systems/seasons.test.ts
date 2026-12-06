@@ -12,6 +12,7 @@ import {
   SEASONS,
   snowsInstead,
   winterAmount,
+  winterTint,
 } from './seasons';
 import { wetness } from './puddles';
 import { wearsWinterCoat } from './rainyDay';
@@ -116,5 +117,14 @@ describe('the seasons', () => {
     expect(winterAmount({ season: 'winter', next: 'spring', blend: 0.25 })).toBe(0.75);
     expect(winterAmount({ season: 'autumn', next: 'winter', blend: 0.4 })).toBe(0.4);
     expect(winterAmount({ season: 'summer', next: 'autumn', blend: 0.9 })).toBe(0);
+  });
+
+  it('cools the light outdoors as far as winter is in', () => {
+    const cold = [0.9, 0.95, 1] as const;
+    expect(winterTint([1, 1, 1], 0, cold)).toEqual([1, 1, 1]);
+    expect(winterTint([1, 1, 1], 1, cold)).toEqual([0.9, 0.95, 1]);
+    const half = winterTint([0.5, 0.5, 0.5], 0.5, cold);
+    expect(half[0]).toBeCloseTo(0.475);
+    expect(half[2]).toBeCloseTo(0.5);
   });
 });

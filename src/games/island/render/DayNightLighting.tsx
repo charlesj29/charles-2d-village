@@ -3,8 +3,9 @@ import { useRef } from 'react';
 import { Color, type Scene } from 'three';
 import { approach } from '@/shared/engine/math';
 import { ISLAND_CONFIG } from '../core/config';
-import type { GameState } from '../core/game/gameState';
+import { seasonOf, type GameState } from '../core/game/gameState';
 import { targetLighting } from '../core/systems/dayNight';
+import { winterAmount, winterTint } from '../core/systems/seasons';
 import { rainyTint } from '../core/systems/weather';
 import { useIslandUiStore } from '../state';
 import type { LightingUniforms } from './lighting';
@@ -44,10 +45,14 @@ export function DayNightLighting({ state, lighting, background }: DayNightLighti
     const mode = useIslandUiStore.getState().dayNightMode;
     const indoor = state.world.indoor === true;
     const target = targetLighting(mode, state.timeOfDay, indoor);
-    // Rain greys the daylight outdoors (rooms keep their lamplight).
+    // Rain greys the daylight outdoors and winter cools it (rooms keep their lamplight).
     const tint = indoor
       ? target.tint
-      : rainyTint(target.tint, state.weather.intensity, ISLAND_CONFIG.weather);
+      : winterTint(
+          rainyTint(target.tint, state.weather.intensity, ISLAND_CONFIG.weather),
+          winterAmount(seasonOf(state, ISLAND_CONFIG)),
+          ISLAND_CONFIG.seasons.winterLight,
+        );
     const goal = [...tint, target.lights];
     // Start at the right light; afterwards ease towards it.
     const now = (current.current ??= goal);

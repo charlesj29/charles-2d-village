@@ -45,8 +45,8 @@ const UNTOUCHED = [
   'house_stone',
   'cabin',
   'studio',
-  'tile_path.0',
-  'tile_deep_sea.0',
+  'lamp_post',
+  'barrel',
   'fence',
   'rock.0',
   'plant',
@@ -63,6 +63,9 @@ describe('the atlas through the seasons', () => {
       'flower_red',
       'tile_sand.0',
       'shadow_small',
+      'tile_path.0',
+      'tile_deep_sea.0',
+      'tile_lake_shallow.0',
     ]) {
       expect(isSeasonal(key), key).toBe(true);
     }
@@ -125,6 +128,52 @@ describe('the atlas through the seasons', () => {
     expect(changedColours('winter')).toEqual(new Set([...tomatoes, ...corn, ...greens]));
     painter.show(at('summer'));
     expect(pixelsOf('market_stall')).toEqual(painted);
+  });
+
+  it('winter: slush on the paths, still ice on the lake edge, a darker sea', () => {
+    painter.show(at('summer'));
+    const water = atlas.frame('tile_lake_shallow.0');
+    const frameOf = (key: string, n: number): number[] => {
+      const f = atlas.frame(key);
+      const out: number[] = [];
+      for (let y = f.y; y < f.y + f.height; y++) {
+        for (let x = f.x + n * f.width; x < f.x + (n + 1) * f.width; x++) {
+          const i = (y * image.width + x) * 4;
+          out.push(
+            ((image.data[i] ?? 0) << 16) |
+              ((image.data[i + 1] ?? 0) << 8) |
+              (image.data[i + 2] ?? 0),
+          );
+        }
+      }
+      return out;
+    };
+    expect(water.frameCount).toBeGreaterThan(1);
+    // In summer the ripples move...
+    expect(frameOf('tile_lake_shallow.0', 1)).not.toEqual(frameOf('tile_lake_shallow.0', 0));
+    const lightness = (rgb: number): number =>
+      (Math.max(rgb >> 16, (rgb >> 8) & 255, rgb & 255) +
+        Math.min(rgb >> 16, (rgb >> 8) & 255, rgb & 255)) /
+      510;
+    const mean = (values: number[]): number => values.reduce((a, b) => a + b, 0) / values.length;
+    const summerSea = mean(pixelsOf('tile_deep_sea.0').map(lightness));
+    const summerPath = pixelsOf('tile_path.0');
+    painter.show(at('winter'));
+    // ...in winter the ice holds still (every frame the first one), the sea is darker...
+    for (let n = 1; n < water.frameCount; n++) {
+      expect(frameOf('tile_lake_shallow.0', n)).toEqual(frameOf('tile_lake_shallow.0', 0));
+    }
+    expect(mean(pixelsOf('tile_deep_sea.0').map(lightness))).toBeLessThan(summerSea);
+    // ...and the path is slush: a pale grey, the most of it.
+    const path = pixelsOf('tile_path.0');
+    expect(path).not.toEqual(summerPath);
+    expect(mean(path.map(lightness))).toBeGreaterThan(0.75);
+    // (Grey, not tan: as much blue in it as red, mostly.)
+    const cold = path.filter((rgb) => (rgb & 255) >= rgb >> 16).length;
+    expect(cold / path.length).toBeGreaterThan(0.6);
+    // (As winter goes the ripples come back through the thawing ice.)
+    painter.show(at('summer'));
+    expect(asPainted()).toBe(true);
   });
 
   it('hangs the festival in the colours of each season (summer as painted)', () => {

@@ -2,9 +2,10 @@
 // `seasonColours`) are set to the season's colours, blended towards the next season's as it comes
 // in. The painted (summer) colours are kept, so any season can be shown again, summer exactly as
 // painted. Only a few times per change of season does it repaint (the blend goes in steps), never
-// per frame.
+// per frame. A sprite can stand still in a season (the frozen lake edge): all its frames then show
+// the first frame's colours.
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
-import { isSeasonal, seasonColour } from '../assets/seasonColours';
+import { isSeasonal, seasonColour, stillInSeason } from '../assets/seasonColours';
 import { SEASONS, type Season, type SeasonNow } from '../core/systems/seasons';
 
 /** The blend goes in this many steps (each a repaint of the seasonal pixels). */
@@ -40,21 +41,36 @@ function collectPixels(atlas: SpriteAtlas): Pixels {
     // (Each sprite has only a few colours: worked out once each.)
     const known = new Map<number, readonly number[]>();
     const isShadow = key.startsWith('shadow_') ? 1 : 0;
+    const still = SEASONS.map((season) => frame.frameCount > 1 && stillInSeason(season, key));
+    const rgbAt = (x: number, y: number): number => {
+      const i = (y * image.width + x) * 4;
+      return (
+        ((image.data[i] ?? 0) << 16) | ((image.data[i + 1] ?? 0) << 8) | (image.data[i + 2] ?? 0)
+      );
+    };
     for (let y = frame.y; y < frame.y + frame.height; y++) {
       for (let x = frame.x; x < frame.x + width; x++) {
         const i = (y * image.width + x) * 4;
         if ((image.data[i + 3] ?? 0) === 0) continue;
-        const rgb =
-          ((image.data[i] ?? 0) << 16) | ((image.data[i + 1] ?? 0) << 8) | (image.data[i + 2] ?? 0);
+        const rgb = rgbAt(x, y);
         let seasonal = known.get(rgb);
         if (!seasonal) {
           seasonal = SEASONS.map((season) => seasonColour(season, key, rgb) ?? UNCHANGED);
           known.set(rgb, seasonal);
         }
+        // Standing still: the same pixel of the first frame, in the season's colours.
+        const first = frame.x + ((x - frame.x) % frame.width);
+        const firstRgb = rgbAt(first, y);
         at.push(i);
         painted.push(rgb);
         shadow.push(isShadow);
-        SEASONS.forEach((season, s) => colours[season].push(seasonal[s] ?? UNCHANGED));
+        SEASONS.forEach((season, s) =>
+          colours[season].push(
+            still[s] && first !== x
+              ? (seasonColour(season, key, firstRgb) ?? firstRgb)
+              : (seasonal[s] ?? UNCHANGED),
+          ),
+        );
       }
     }
   }

@@ -377,7 +377,12 @@ flowchart LR
   after winter; `render/Snowman` draws its four stages). It is solid: playmates keep its spot clear,
   villagers get it as `Crowd.solid` (always gone round, never squeezed past), the player and the
   animals bump into it (`standingThings`). The lake's shallow edge freezes in winter (`seasonColours`,
-  `LAKE_EDGE`); the boat stays home then (`snowingSeason` in gameState and `BoatAtDock`).
+  `LAKE_EDGE`: still ice, `ICE`; `stillInSeason` makes `render/seasonAtlas` give every frame the first
+  frame's colours, so the ripples stop); the boat stays home then (`snowingSeason` in gameState and
+  `BoatAtDock`). The rest of winter's world: slush on the paths (`SLUSH`, the trodden line
+  `path_wear_*` muddier, `SLUSH_WEAR`; the grass edge's shadow line grey), the open water a little
+  darker and colder (`OPEN_WATER`), and a cooler daylight outdoors (`winterTint` with
+  `seasons.winterLight`, applied in `render/DayNightLighting` after the rain's grey).
 - **A tune for each time of day:** `assets/dawnTune.ts` (the island tune as slow piano arpeggios)
   and `assets/nightTune.ts` (strummed nylon guitar), derived from `CHILL_TUNE` with the `piano` and
   `guitar` voices (`shared/audio/voices.ts`). `core/systems/tuneOfDay.ts` says which (config

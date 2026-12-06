@@ -108,6 +108,15 @@
 
 ## Session log
 
+### 2026-12-06 — Winter's world: slushy paths, still ice, a colder sea and light (user request)
+
+- **Done:** in winter the paths turn a trodden grey slush with a muddy line down the middle (the
+  plaza too), the lake's frozen edge is still ice (no more ripples; a shine and small cracks, white
+  glints), the sea and the open lake go a little darker and colder, and the daylight outdoors is a
+  touch cooler (`seasons.winterLight`); all of it blends in and out with the season.
+- **Verified:** tests (the ice's frames all alike in winter and moving in summer, the sea darker, the
+  paths pale slush, summer exactly as painted, the winter light); browser pictures; console clean.
+
 ### 2026-12-06 — Snow on the village's things; market crates by season (user request)
 
 - **Done:** in winter snow settles on everything outdoors that has a top: fences and gates,

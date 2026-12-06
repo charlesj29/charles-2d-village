@@ -104,3 +104,14 @@ export function winterAmount(now: SeasonNow): number {
   if (now.season === 'winter') return now.next === 'winter' ? 1 : 1 - now.blend;
   return now.next === 'winter' ? now.blend : 0;
 }
+
+/** The light outdoors made colder by winter (`winterLight`, in as far as winter is). */
+export function winterTint(
+  tint: readonly [number, number, number],
+  wintry: number,
+  winterLight: readonly [number, number, number],
+): [number, number, number] {
+  const k = Math.max(0, Math.min(1, wintry));
+  const towards = (i: 0 | 1 | 2): number => tint[i] * (1 + (winterLight[i] - 1) * k);
+  return [towards(0), towards(1), towards(2)];
+}

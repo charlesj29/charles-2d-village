@@ -1,11 +1,13 @@
 // How the island's colours turn with the seasons. Summer is the island as painted; the other
 // seasons recolour only the ground (grass tiles, their edges and details), the trees, bushes, grass
 // tufts and flowers, the market's crates (each season's produce), and in winter the soft shadows,
-// the beach sand, the lake's frozen edge and snow on the dock's planks. Everything else (people,
+// the beach sand, the paths (trodden slush), the lake's frozen edge (still ice), a colder sea and
+// snow on the dock's planks. Everything else (people,
 // animals, buildings, water, paths, props) is never touched. Each rule takes a painted colour and
 // gives the season's, or null to leave it. Pure.
 import type { Season } from '../core/systems/seasons';
 import { FESTIVAL_PAIRS } from './paintFestival';
+import { PALETTE, type Ramp } from './palette';
 
 type Hsl = readonly [h: number, s: number, l: number];
 type Rule = (colour: Hsl) => Hsl | null;
@@ -15,6 +17,54 @@ const LEAFY = /^(tree_oak|tree_giant|tree_small|bush)/;
 const SAND = /^(tile_sand|edge_sand_|corner_sand_)/;
 /** The lake's shallow edge (and where it laps over its neighbours): frozen in winter. */
 const LAKE_EDGE = /^(tile_lake_shallow|edge_lake_shallow_|corner_lake_shallow_)/;
+/** The open water (sea, its shallows, the middle of the lake): a little darker and colder in winter. */
+const OPEN_WATER =
+  /^(tile_deep_sea|tile_shallow_sea|edge_shallow_sea_|corner_shallow_sea_|tile_lake_water)/;
+const PATH = /^tile_path/;
+/** The trodden line along the paths (`groundDetails`): the earth shows through the slush there. */
+const PATH_WEAR = /^path_wear_/;
+/** The grass's edges, whose soft shadow line falls on the path. */
+const GRASS_EDGE = /^(edge_grass_|corner_grass_)/;
+
+type RampHex = Readonly<Record<keyof Ramp, string>>;
+const rgbOf = (c: readonly number[]): number =>
+  ((c[0] ?? 0) << 16) | ((c[1] ?? 0) << 8) | (c[2] ?? 0);
+/** Each painted colour of a ramp, mapped to its counterpart (exact colours, nothing else). */
+function rampMap(from: Ramp, to: RampHex): ReadonlyMap<number, number> {
+  const keys = ['outline', 'dark', 'base', 'light', 'highlight'] as const;
+  return new Map(keys.map((k) => [rgbOf(from[k]), Number.parseInt(to[k].slice(1), 16)]));
+}
+/** Slush on the paths: a trodden grey, darker than the snow beside it so the way still shows. */
+const SLUSH = rampMap(PALETTE.path, {
+  outline: '#7c6c54',
+  dark: '#a8a49c',
+  base: '#c6ccd4',
+  light: '#d4d9e0',
+  highlight: '#e2e6ec',
+});
+/** Down the middle, where feet have worn through: muddy, the tan of the path showing. */
+const SLUSH_WEAR = rampMap(PALETTE.path, {
+  outline: '#6c5c46',
+  dark: '#a8987c',
+  base: '#b8b0a0',
+  light: '#bcbab4',
+  highlight: '#d4d9e0',
+});
+/** The grass edge's shadow line, on slush: a soft grey. */
+const SNOW_EDGE_SHADOW: ReadonlyMap<number, number> = new Map([
+  [rgbOf(PALETTE.path.dark), 0xaab2bc],
+]);
+/**
+ * Still ice on the lake's edge: the ripples (held still, see `stillInSeason`) become a shine along
+ * the top and a thin crack below it, the glints white.
+ */
+const ICE = rampMap(PALETTE.lakeShallow, {
+  outline: '#6f94b0',
+  dark: '#8fb0c8',
+  base: '#c4dcea',
+  light: '#dcecf6',
+  highlight: '#ffffff',
+});
 
 const clamp = (v: number, low = 0, high = 1): number => Math.max(low, Math.min(high, v));
 const isGreen = ([h, s]: Hsl): boolean => h >= 60 && h <= 175 && s > 0.12;
@@ -92,6 +142,10 @@ function winterRule(key: string): Rule | null {
       h >= 170 && h <= 215 && s > 0.2
         ? [202, clamp(s * 0.35), clamp(0.8 + (l - 0.6) * 0.5, 0.7, 0.96)]
         : null;
+  }
+  // The open water goes a little darker and colder (the foam stays white).
+  if (OPEN_WATER.test(key)) {
+    return ([h, s, l]) => (h >= 185 && h <= 230 && s > 0.2 ? [h + 4, s * 0.82, l - 0.05] : null);
   }
   // The beach goes a frosty pale.
   if (SAND.test(key)) {
@@ -185,6 +239,18 @@ function festivalMap(season: Exclude<Season, 'summer'>): ReadonlyMap<number, num
   return map;
 }
 
+/**
+ * Winter's exact colour maps, tried before the rules: slush on the paths (and where the grass
+ * edge's shadow line falls on them), still ice on the lake's edge.
+ */
+function winterExact(key: string): ReadonlyMap<number, number> | null {
+  if (PATH.test(key)) return SLUSH;
+  if (PATH_WEAR.test(key)) return SLUSH_WEAR;
+  if (GRASS_EDGE.test(key)) return SNOW_EDGE_SHADOW;
+  if (LAKE_EDGE.test(key)) return ICE;
+  return null;
+}
+
 const RULES: Readonly<Record<Exclude<Season, 'summer'>, (key: string) => Rule | null>> = {
   spring: springRule,
   autumn: autumnRule,
@@ -198,6 +264,9 @@ export function isSeasonal(key: string): boolean {
     LEAFY.test(key) ||
     SAND.test(key) ||
     LAKE_EDGE.test(key) ||
+    OPEN_WATER.test(key) ||
+    PATH.test(key) ||
+    PATH_WEAR.test(key) ||
     DOCK.test(key) ||
     key.startsWith('tree_pine') ||
     key.startsWith('flower_') ||
@@ -207,11 +276,21 @@ export function isSeasonal(key: string): boolean {
   );
 }
 
+/**
+ * Whether a sprite's animation stands still in a season (the lake's frozen edge in winter): every
+ * frame then takes the season's colours of the first frame.
+ */
+export function stillInSeason(season: Season, key: string): boolean {
+  return season === 'winter' && key.startsWith('tile_lake_shallow');
+}
+
 /** A sprite's painted colour (0xRRGGBB) in a season, or null where it stays as painted. */
 export function seasonColour(season: Season, key: string, rgb: number): number | null {
   if (season === 'summer') return null;
   if (key === MARKET_STALL) return MARKET_CRATES[season][rgb] ?? null;
   if (FESTIVAL_HANGING.test(key)) return FESTIVAL_MAPS[season].get(rgb) ?? null;
+  const exact = season === 'winter' ? winterExact(key)?.get(rgb) : undefined;
+  if (exact !== undefined) return exact;
   const rule = RULES[season](key);
   if (!rule) return null;
   const next = rule(toHsl(rgb));

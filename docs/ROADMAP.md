@@ -133,6 +133,7 @@ recoloured; festivals unchanged for now.
   night.
 - ✅ Snow on the village's things in winter (fences, benches, posts, rocks, the dock); the market's
   crates follow the seasons.
+- ✅ Winter's world: slushy paths, still ice on the lake's edge, a colder sea and a cooler light.
 
 ## Later ideas
 

@@ -791,6 +791,8 @@ export interface IslandConfig {
     /** Drifting on the breeze: this many times the usual leaves (spring petals, autumn leaves). */
     readonly petalsFactor: number;
     readonly autumnLeavesFactor: number;
+    /** Winter's colder light outdoors: the daylight is multiplied by this at the height of winter. */
+    readonly winterLight: readonly [r: number, g: number, b: number];
   };
   /** Which tune plays when: a soft piano at dawn, the island tune by day, a slow guitar at night. */
   readonly tunes: {
@@ -1371,6 +1373,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     snowHush: 0.15,
     petalsFactor: 1.5,
     autumnLeavesFactor: 2,
+    winterLight: [0.93, 0.965, 1],
   },
   tunes: { dawn: [0.2, 0.3], night: [0.86, 0.2], crossfadeSeconds: 4 },
   music: {
