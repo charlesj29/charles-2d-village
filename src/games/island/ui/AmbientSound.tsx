@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { createAmbiencePlayer } from '@/shared/audio/ambiencePlayer';
 import { ISLAND_CONFIG } from '../core/config';
-import { snowingSeason, wetGround, type GameState } from '../core/game/gameState';
+import { seasonOf, snowingSeason, wetGround, type GameState } from '../core/game/gameState';
+import { seasonLife } from '../core/systems/seasons';
 import { cameraFocus } from '../core/game/idleTour';
 import { ISLAND_MAP } from '../core/game/mapTravel';
 import { campfireLit } from '../core/systems/campfire';
@@ -125,11 +126,15 @@ export function AmbientSound({ game }: { readonly game: GameState }): null {
         campfireLit(shownTime(mode, game.timeOfDay), ISLAND_CONFIG.campfire),
         soundSources(game, night, critters.owl, critters.frogs),
       );
-      // Snow falls quietly: only a hush of the rain's sound.
+      // Snow falls quietly (only a hush of the rain's sound); crickets and birds by the season.
       const snowing = snowingSeason(game, ISLAND_CONFIG);
-      player.setLevels(
-        snowing ? { ...levels, rain: levels.rain * ISLAND_CONFIG.seasons.snowHush } : levels,
-      );
+      const life = seasonLife(seasonOf(game, ISLAND_CONFIG));
+      player.setLevels({
+        ...levels,
+        rain: snowing ? levels.rain * ISLAND_CONFIG.seasons.snowHush : levels.rain,
+        crickets: life.crickets ? levels.crickets : 0,
+        birds: levels.birds * life.birds,
+      });
     };
     sample();
     const timer = window.setInterval(sample, settings.sampleMs);

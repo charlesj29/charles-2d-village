@@ -105,6 +105,18 @@
 
 ## Session log
 
+### 2026-12-06 — Seasons, phase 5: life through the year
+
+- **Done:** in winter the villagers wrap up warm: the keeper in a cranberry wool coat, the night owl
+  in a navy pea coat, the baker in a brick cardigan, Old Tom in a tweed jacket (the postman keeps his
+  orange uniform, the lumberjack his plaid; no coats in the hot spring). Butterflies and fireflies in
+  spring and summer only; crickets on summer and autumn nights; half the little birds (and their
+  song) away in winter; the hot spring steams thicker in autumn and more in winter; pumpkins in the
+  market stall's crate in autumn (`seasonLife`, `VILLAGER_WINTER_COATS`, `wearsWinterCoat`).
+- **Verified:** tests (who is out in which season, the coat rule, the pumpkins change only the
+  crate); browser: coats in winter, pumpkins in autumn; console clean.
+- **Next:** the bug sweep in every season.
+
 ### 2026-12-06 — Seasons, phase 4: seasonal weather
 
 - **Done:** in winter snow falls instead of rain: soft flakes in two sizes, swaying and drifting

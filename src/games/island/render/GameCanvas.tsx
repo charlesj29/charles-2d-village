@@ -5,7 +5,7 @@ import { createIslandAtlas } from '../assets/islandSprites';
 import { WATER_FRAME_COUNT } from '../assets/paintTiles';
 import { ISLAND_CONFIG } from '../core/config';
 import { interpolatedPlayerPosition, seasonOf, type GameState } from '../core/game/gameState';
-import { driftOf } from '../core/systems/seasons';
+import { driftOf, seasonLife } from '../core/systems/seasons';
 import { ISLAND_MAP } from '../core/game/mapTravel';
 import { cameraFocus, noteActivity } from '../core/game/idleTour';
 import { useIslandUiStore } from '../state';
@@ -121,6 +121,14 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
   );
   // The washing hangs still in the rain.
   const drift = useCallback(() => driftOf(seasonOf(game, ISLAND_CONFIG)), [game]);
+  const butterfliesOut = useCallback(
+    () => seasonLife(seasonOf(game, ISLAND_CONFIG)).butterflies,
+    [game],
+  );
+  const firefliesOut = useCallback(
+    () => seasonLife(seasonOf(game, ISLAND_CONFIG)).fireflies,
+    [game],
+  );
   const isBreezy = useCallback(() => game.weather.intensity < WET_WASHING, [game]);
   // The breeze: a little stronger as a shower comes on, calmer at night.
   const wind = useCallback(
@@ -240,7 +248,13 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
         <Campfire world={world} atlas={atlas} lighting={lighting} sceneTime={sceneTime} />
       )}
       {mapId === ISLAND_MAP && (
-        <Butterflies world={world} atlas={atlas} lighting={lighting} raining={raining} />
+        <Butterflies
+          world={world}
+          atlas={atlas}
+          lighting={lighting}
+          raining={raining}
+          inSeason={butterfliesOut}
+        />
       )}
       {mapId === ISLAND_MAP && (
         <BirdSprites
@@ -252,7 +266,13 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
         />
       )}
       {mapId === ISLAND_MAP && (
-        <Fireflies world={world} atlas={atlas} lighting={lighting} raining={raining} />
+        <Fireflies
+          world={world}
+          atlas={atlas}
+          lighting={lighting}
+          raining={raining}
+          inSeason={firefliesOut}
+        />
       )}
       {mapId === ISLAND_MAP && <NightWater state={game} atlas={atlas} sceneTime={sceneTime} />}
       {mapId === ISLAND_MAP && (

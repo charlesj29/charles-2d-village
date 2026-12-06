@@ -11,7 +11,8 @@ import {
 } from '../assets/paintHotSpring';
 import { ISLAND_CONFIG } from '../core/config';
 import type { Player } from '../core/entities/player';
-import type { GameState } from '../core/game/gameState';
+import { seasonOf, type GameState } from '../core/game/gameState';
+import { seasonLife } from '../core/systems/seasons';
 import { SOAK_SEATS_PX } from '../core/systems/seat';
 import { OBJECT_REGISTRY } from '../core/world/objects';
 import type { World } from '../core/world/world';
@@ -126,7 +127,12 @@ export function HotSpring({
       );
     });
     // Steam: puffs taking turns, each rising and drifting a little, fading in and away.
-    const thickness = steamThickness(sceneTime(), state.weather.intensity, settings);
+    // (Thicker on a cold day: autumn, and more so in winter.)
+    const thickness = Math.min(
+      1,
+      steamThickness(sceneTime(), state.weather.intensity, settings) *
+        seasonLife(seasonOf(state, ISLAND_CONFIG)).steam,
+    );
     puffs.current.forEach((mesh, i) => {
       const material = steamMaterials[i];
       const spot = SPRING_STEAM_SPOTS[i % SPRING_STEAM_SPOTS.length];

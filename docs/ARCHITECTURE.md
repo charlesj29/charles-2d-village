@@ -352,6 +352,12 @@ flowchart LR
   flakes in two sizes when it snows (a tint of their own, nearer white; no lake rings);
   `render/DriftingLeaves` sends petals, leaves, more autumn leaves or nothing; `ui/AmbientSound`
   hushes the rain sound; `ui/GameClock` shows a snow cloud.
+  Life: `seasonLife` (butterflies and fireflies in spring and summer, crickets in summer and autumn,
+  half the little birds in winter, thicker hot-spring steam in the cold), read by `render/Butterflies`,
+  `Fireflies`, `BirdSprites`, `HotSpring` and `ui/AmbientSound`. Winter coats:
+  `VILLAGER_WINTER_COATS` (palette swaps, `villagerCoatKey`) and `wearsWinterCoat` (rainyDay.ts),
+  chosen before the raincoat in `render/VillagerSprites`. Autumn pumpkins on the market stall: two
+  exact colours in `seasonColours`.
 - **A tune for each time of day:** `assets/dawnTune.ts` (the island tune as slow piano arpeggios)
   and `assets/nightTune.ts` (strummed nylon guitar), derived from `CHILL_TUNE` with the `piano` and
   `guitar` voices (`shared/audio/voices.ts`). `core/systems/tuneOfDay.ts` says which (config

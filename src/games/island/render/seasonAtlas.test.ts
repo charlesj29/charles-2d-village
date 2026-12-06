@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createIslandAtlas } from '../assets/islandSprites';
+import { PALETTE } from '../assets/palette';
 import { isSeasonal } from '../assets/seasonColours';
 import { SEASONS, type SeasonNow } from '../core/systems/seasons';
 import { createSeasonPainter } from './seasonAtlas';
@@ -7,6 +8,11 @@ import { createSeasonPainter } from './seasonAtlas';
 const atlas = createIslandAtlas();
 const image = atlas.texture.image as { data: Uint8Array; width: number };
 const painted = Uint8Array.from(image.data);
+const paintedBytes = painted;
+/** The produce crate's colours, as painted (the pumpkins replace these). */
+const toRgb = (c: readonly number[]): number =>
+  ((c[0] ?? 0) << 16) | ((c[1] ?? 0) << 8) | (c[2] ?? 0);
+const PALETTE_CHECK = { petal: toRgb(PALETTE.flowers.red.petal), dark: toRgb(PALETTE.quilt.dark) };
 /** Every byte of the atlas as painted? */
 const asPainted = (): boolean => image.data.every((v, i) => v === painted[i]);
 const painter = createSeasonPainter(atlas);
@@ -43,7 +49,6 @@ const UNTOUCHED = [
   'tile_deep_sea.0',
   'fence',
   'rock.0',
-  'market_stall',
   'plant',
 ];
 
@@ -100,5 +105,24 @@ describe('the atlas through the seasons', () => {
     expect(pixelsOf('shadow_small')).not.toEqual(pixelsOf('shadow_small', painted));
     painter.show(at('summer'));
     expect(asPainted()).toBe(true);
+  });
+
+  it('fills the market stall with pumpkins in autumn (the awning stays as it is)', () => {
+    expect(PALETTE_CHECK.petal).toBe(0xf05050);
+    expect(PALETTE_CHECK.dark).toBe(0x8a2a2a);
+    painter.show(at('autumn'));
+    const autumn = pixelsOf('market_stall');
+    const painted = pixelsOf('market_stall', paintedBytes);
+    const changed = autumn.filter((c, i) => c !== painted[i]);
+    expect(changed.length).toBeGreaterThan(0);
+    // Only the crate's two colours changed, into pumpkin oranges.
+    expect(new Set(painted.filter((c, i) => c !== autumn[i]))).toEqual(
+      new Set([0xf05050, 0x8a2a2a]),
+    );
+    for (const season of ['spring', 'winter'] as const) {
+      painter.show(at(season));
+      expect(pixelsOf('market_stall')).toEqual(painted);
+    }
+    painter.show(at('summer'));
   });
 });

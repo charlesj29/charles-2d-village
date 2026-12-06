@@ -2,12 +2,18 @@ import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef, type JSX } from 'react';
 import type { Group } from 'three';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
-import { hasRaincoat, villagerRaincoatKey, villagerSpriteKey } from '../assets/paintPlayer';
+import {
+  hasRaincoat,
+  hasWinterCoat,
+  villagerCoatKey,
+  villagerRaincoatKey,
+  villagerSpriteKey,
+} from '../assets/paintPlayer';
 import { ISLAND_CONFIG } from '../core/config';
-import { wearsRaincoat } from '../core/systems/rainyDay';
+import { wearsRaincoat, wearsWinterCoat } from '../core/systems/rainyDay';
 import type { Direction } from '../core/entities/player';
 import type { Villager } from '../core/entities/villager';
-import type { GameState } from '../core/game/gameState';
+import { snowingSeason, type GameState } from '../core/game/gameState';
 import { CharacterSprite } from './CharacterSprite';
 import type { LightingUniforms } from './lighting';
 
@@ -22,9 +28,13 @@ function VillagerSprite({
   ...props
 }: VillagerSpritesProps & { readonly villager: Villager }): JSX.Element {
   const { state } = props;
-  // Their outfit, or (out in the rain, if they have one) their raincoat.
+  // Their outfit; in winter (if they have one) their coat; or out in the rain their raincoat.
   const keyFor = useMemo(
     () => (facing: Direction) => {
+      const winter = snowingSeason(state, ISLAND_CONFIG);
+      if (hasWinterCoat(villager.look) && wearsWinterCoat(villager, winter)) {
+        return villagerCoatKey(villager.look, facing);
+      }
       const raining = state.weather.intensity >= ISLAND_CONFIG.rainyDay.shelterAt;
       return hasRaincoat(villager.look) && wearsRaincoat(villager, raining)
         ? villagerRaincoatKey(villager.look, facing)

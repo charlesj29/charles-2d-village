@@ -22,6 +22,8 @@ interface FirefliesProps {
   readonly lighting: LightingUniforms;
   /** True while it rains: the fireflies hide. */
   readonly raining: () => boolean;
+  /** Out this season? (Spring and summer: see `seasonLife`.) */
+  readonly inSeason?: () => boolean;
 }
 
 /**
@@ -29,7 +31,13 @@ interface FirefliesProps {
  * (the window-light material: untinted, and only drawn once the lamps are on),
  * drift slowly, and blink on and off, each in its own rhythm.
  */
-export function Fireflies({ world, atlas, lighting, raining }: FirefliesProps): JSX.Element {
+export function Fireflies({
+  world,
+  atlas,
+  lighting,
+  raining,
+  inSeason = () => true,
+}: FirefliesProps): JSX.Element {
   const groupRef = useRef<Group>(null);
   const flies = useMemo(() => {
     const settings = ISLAND_CONFIG.fireflies;
@@ -56,7 +64,7 @@ export function Fireflies({ world, atlas, lighting, raining }: FirefliesProps): 
   const meshes = useRef<(Mesh | null)[]>([]);
 
   useFrame(({ clock }) => {
-    if (groupRef.current) groupRef.current.visible = !raining();
+    if (groupRef.current) groupRef.current.visible = !raining() && inSeason();
     const drift = ISLAND_CONFIG.fireflies.driftPx;
     flies.forEach((fly, i) => {
       const mesh = meshes.current[i];

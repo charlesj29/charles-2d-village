@@ -6,7 +6,8 @@ import { BIRD_FRAMES, birdKey, GULL_KEYS } from '../assets/paintBirds';
 import { bubbleKey } from '../assets/paintBubbles';
 import { SHADOW_KEYS } from '../assets/paintShadows';
 import { ISLAND_CONFIG } from '../core/config';
-import type { GameState } from '../core/game/gameState';
+import { seasonOf, type GameState } from '../core/game/gameState';
+import { seasonLife } from '../core/systems/seasons';
 import type { Bird } from '../core/systems/birds';
 import { gullPose, gullSpots } from './gullFlight';
 import type { LightingUniforms } from './lighting';
@@ -210,6 +211,7 @@ export function BirdSprites({
   raining,
 }: BirdSpritesProps): JSX.Element {
   const awake = (): boolean => within(sceneTime(), ISLAND_CONFIG.birds.awake);
+  const birdsShare = (): number => seasonLife(seasonOf(state, ISLAND_CONFIG)).birds;
   return (
     <group>
       {state.birds.map((bird) => (
@@ -219,7 +221,8 @@ export function BirdSprites({
           state={state}
           atlas={atlas}
           lighting={lighting}
-          awake={awake}
+          // (In winter, every other little bird is away.)
+          awake={() => awake() && (bird.id % 2 === 0 || birdsShare() >= 1)}
         />
       ))}
       <Seagulls

@@ -6,12 +6,14 @@ import {
   calendarSeason,
   driftOf,
   seasonAfter,
+  seasonLife,
   seasonNow,
   seasonShown,
   SEASONS,
   snowsInstead,
 } from './seasons';
 import { wetness } from './puddles';
+import { wearsWinterCoat } from './rainyDay';
 
 const SETTINGS = { ...ISLAND_CONFIG.seasons, lengthDays: 3, blendDays: 1 };
 
@@ -82,5 +84,29 @@ describe('the seasons', () => {
     state.seasonStart = 'winter';
     expect(snowingSeason(state, ISLAND_CONFIG)).toBe(true);
     expect(wetGround(state, ISLAND_CONFIG)).toBe(0);
+  });
+
+  it('brings butterflies and fireflies in spring and summer, crickets in summer and autumn', () => {
+    const life = (season: (typeof SEASONS)[number]) =>
+      seasonLife({ season, next: seasonAfter(season), blend: 0 });
+    expect(SEASONS.map((s) => life(s).butterflies)).toEqual([true, true, false, false]);
+    expect(SEASONS.map((s) => life(s).fireflies)).toEqual([true, true, false, false]);
+    expect(SEASONS.map((s) => life(s).crickets)).toEqual([false, true, true, false]);
+    expect(life('winter').birds).toBeLessThan(1);
+    expect(life('summer').birds).toBe(1);
+    expect(life('winter').steam).toBeGreaterThan(life('summer').steam);
+  });
+
+  it('wraps the villagers up warm in winter, but not in the hot spring nor indoors', () => {
+    const state = createGameState(generateValidWorld(46), ISLAND_CONFIG);
+    const villager = state.villagers.find((v) => !v.hidden) ?? state.villagers[0];
+    if (!villager) throw new Error('no villager');
+    Object.assign(villager, { hidden: false, activity: 'wander' });
+    expect(wearsWinterCoat(villager, true)).toBe(true);
+    expect(wearsWinterCoat(villager, false)).toBe(false);
+    Object.assign(villager, { activity: 'soak' });
+    expect(wearsWinterCoat(villager, true)).toBe(false);
+    Object.assign(villager, { activity: 'wander', hidden: true });
+    expect(wearsWinterCoat(villager, true)).toBe(false);
   });
 });

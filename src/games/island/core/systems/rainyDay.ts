@@ -75,3 +75,8 @@ export function wearsRaincoat(villager: Villager, raining: boolean): boolean {
     villager.activity !== 'soak'
   );
 }
+
+/** In winter they wrap up warm whenever they are out (not while soaking in the hot spring). */
+export function wearsWinterCoat(villager: Villager, winter: boolean): boolean {
+  return winter && !villager.hidden && villager.activity !== 'soak';
+}

@@ -125,7 +125,7 @@ recoloured; festivals unchanged for now.
   stay as they are for now).
 - ✅ Phase 3: the recolouring (only listed sprites; summer and characters untouched), blended in.
 - ✅ Phase 4: seasonal weather: petals, falling leaves, snow instead of rain (no puddles or frogs).
-- Phase 5: life touches: winter coats, the hot spring in winter, insects and birds by season, pumpkins.
+- ✅ Phase 5: life touches: winter coats, the hot spring in winter, insects and birds by season, pumpkins.
 
 ## Later ideas
 

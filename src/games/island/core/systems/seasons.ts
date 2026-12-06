@@ -74,3 +74,27 @@ const DRIFTS: Readonly<Record<Season, Drift>> = {
 export function driftOf(now: SeasonNow): Drift {
   return DRIFTS[seasonShown(now)];
 }
+
+/** Who is about in a season (and how the hot spring steams in the cold). */
+export interface SeasonLife {
+  /** Butterflies by day and fireflies at night: spring and summer. */
+  readonly butterflies: boolean;
+  readonly fireflies: boolean;
+  /** Crickets sing on summer and autumn nights. */
+  readonly crickets: boolean;
+  /** The share of the little birds about (fewer in winter), for their song too. */
+  readonly birds: number;
+  /** The hot spring's steam, as a share of its usual (thicker in the cold). */
+  readonly steam: number;
+}
+
+const LIFE: Readonly<Record<Season, SeasonLife>> = {
+  spring: { butterflies: true, fireflies: true, crickets: false, birds: 1, steam: 1 },
+  summer: { butterflies: true, fireflies: true, crickets: true, birds: 1, steam: 1 },
+  autumn: { butterflies: false, fireflies: false, crickets: true, birds: 1, steam: 1.2 },
+  winter: { butterflies: false, fireflies: false, crickets: false, birds: 0.5, steam: 1.6 },
+};
+
+export function seasonLife(now: SeasonNow): SeasonLife {
+  return LIFE[seasonShown(now)];
+}

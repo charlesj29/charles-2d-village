@@ -1,6 +1,7 @@
 // How the island's colours turn with the seasons. Summer is the island as painted; the other
 // seasons recolour only the ground (grass tiles, their edges and details), the trees, bushes, grass
-// tufts and flowers, and in winter the soft shadows and the beach sand. Everything else (people,
+// tufts and flowers, in winter the soft shadows and the beach sand, and in autumn the market's
+// pumpkins. Everything else (people,
 // animals, buildings, water, paths, props) is never touched. Each rule takes a painted colour and
 // gives the season's, or null to leave it. Pure.
 import type { Season } from '../core/systems/seasons';
@@ -88,6 +89,13 @@ function winterRule(key: string): Rule | null {
   return null;
 }
 
+/**
+ * Autumn at the market: the red produce crate holds pumpkins (its two colours only, exactly as
+ * painted: the awning's reds are other colours and stay).
+ */
+const PUMPKINS: Readonly<Record<number, number>> = { 0xf05050: 0xe8762c, 0x8a2a2a: 0xa8481c };
+const MARKET_STALL = 'market_stall';
+
 const RULES: Readonly<Record<Exclude<Season, 'summer'>, (key: string) => Rule | null>> = {
   spring: springRule,
   autumn: autumnRule,
@@ -102,13 +110,15 @@ export function isSeasonal(key: string): boolean {
     SAND.test(key) ||
     key.startsWith('tree_pine') ||
     key.startsWith('flower_') ||
-    key.startsWith('shadow_')
+    key.startsWith('shadow_') ||
+    key === MARKET_STALL
   );
 }
 
 /** A sprite's painted colour (0xRRGGBB) in a season, or null where it stays as painted. */
 export function seasonColour(season: Season, key: string, rgb: number): number | null {
   if (season === 'summer') return null;
+  if (key === MARKET_STALL) return season === 'autumn' ? (PUMPKINS[rgb] ?? null) : null;
   const rule = RULES[season](key);
   if (!rule) return null;
   const next = rule(toHsl(rgb));

@@ -54,10 +54,18 @@ interface ButterfliesProps {
   readonly lighting: LightingUniforms;
   /** True while it rains: the butterflies hide. */
   readonly raining: () => boolean;
+  /** Out this season? (Spring and summer: see `seasonLife`.) */
+  readonly inSeason?: () => boolean;
 }
 
 /** A few butterflies flitting between flowers near the start (daytime only, not in the rain). */
-export function Butterflies({ world, atlas, lighting, raining }: ButterfliesProps): JSX.Element {
+export function Butterflies({
+  world,
+  atlas,
+  lighting,
+  raining,
+  inSeason = () => true,
+}: ButterfliesProps): JSX.Element {
   const groupRef = useRef<Group>(null);
   const routes = useMemo(
     () =>
@@ -72,7 +80,7 @@ export function Butterflies({ world, atlas, lighting, raining }: ButterfliesProp
 
   useFrame(() => {
     if (groupRef.current) {
-      groupRef.current.visible = lighting.uLightsOn.value < LIGHTS_ON && !raining();
+      groupRef.current.visible = lighting.uLightsOn.value < LIGHTS_ON && !raining() && inSeason();
     }
   });
 

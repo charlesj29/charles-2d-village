@@ -6,7 +6,7 @@ import {
   type PixelCanvas,
 } from '@/shared/render/pixelCanvas';
 import { PLAYER_PIXEL_MAPS, type CharacterMaps } from './playerFrames';
-import { VILLAGER_CHARACTERS, VILLAGER_RAINCOATS } from './villagerParts';
+import { VILLAGER_CHARACTERS, VILLAGER_RAINCOATS, VILLAGER_WINTER_COATS } from './villagerParts';
 import { PLAYER_HEIGHT, PLAYER_PALETTE, PLAYER_WIDTH } from './playerPixels';
 
 /** Atlas key of the player's animation strip for a direction (frames in `PLAYER_FRAMES` order). */
@@ -51,6 +51,14 @@ export function villagerRaincoatKey(look: number, direction: Facing): string {
 /** True if this look has a rainy-day outfit. */
 export const hasRaincoat = (look: number): boolean => VILLAGER_RAINCOATS.has(look);
 
+/** Atlas key of a villager's winter coat strip (only looks with one have it). */
+export function villagerCoatKey(look: number, direction: Facing): string {
+  return `villager_${String(look)}_coat_${direction}`;
+}
+
+/** True if this look has a winter coat. */
+export const hasWinterCoat = (look: number): boolean => VILLAGER_WINTER_COATS.has(look);
+
 function strip(
   key: string,
   maps: CharacterMaps,
@@ -75,5 +83,10 @@ export function paintPlayerSprites(): SpriteSource[] {
       strip(villagerRaincoatKey(look, direction), character.maps, direction, character.palette),
     ),
   );
-  return [...player, ...villagers, ...raincoats];
+  const coats = [...VILLAGER_WINTER_COATS].flatMap(([look, character]) =>
+    FACINGS.map((direction) =>
+      strip(villagerCoatKey(look, direction), character.maps, direction, character.palette),
+    ),
+  );
+  return [...player, ...villagers, ...raincoats, ...coats];
 }
