@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { pressKey } from '@/shared/engine/input';
 import { ISLAND_CONFIG, type IslandConfig } from '../config';
-import { anglerOnYourCatch, FISH } from '../content/fish';
+import { anglerOnYourCatch, BOAT_COMING, FISH } from '../content/fish';
 import { createVillager } from '../entities/villager';
+import { boatDay } from '../systems/boat';
 import { ISLAND_KEY_BINDINGS } from '../systems/controls';
 import { makeTestWorld, TEST_TILE } from '../systems/testWorld';
+import { loadBakedIsland } from '../world/bakedIsland';
+import { TileId } from '../world/tiles';
 import { createGameState, stepGame, tapAt, type GameState } from './gameState';
 import { anglerNews, toldTheAngler } from './dockFishing';
 
@@ -142,5 +145,51 @@ describe('the angler', () => {
     state.fishing.caught.set('goldenCarp', 1);
     expect(anglerNews(state, angler)).toBe('goldenCarp');
     expect(anglerOnYourCatch('goldenCarp')).toContain('golden carp');
+  });
+});
+
+describe('fishing and the boat', () => {
+  /** The baked island on a boat day in summer, the player on the planks beside the boat's mooring. */
+  function besideTheMooring(time: number): GameState {
+    const state = createGameState(loadBakedIsland(), DRY);
+    const { boat } = state;
+    if (!boat) throw new Error('no boat');
+    state.seasonStart = 'summer';
+    state.day = Array.from({ length: 20 }, (_, d) => d).find((d) => boatDay(d, DRY.boat)) ?? 0;
+    state.timeOfDay = time;
+    const steps = [
+      [0, 1, 'up'],
+      [0, -1, 'down'],
+      [1, 0, 'left'],
+      [-1, 0, 'right'],
+    ] as const;
+    const stand = steps
+      .map(([dx, dy, facing]) => ({ x: boat.moor.x + dx, y: boat.moor.y + dy, facing }))
+      .find((s) => state.world.terrain[s.y * state.world.width + s.x] === TileId.Dock);
+    if (!stand) throw new Error('no planks beside the mooring');
+    Object.assign(state.player, {
+      x: (stand.x + 0.5) * TEST_TILE,
+      y: (stand.y + 0.5) * TEST_TILE,
+      previousX: (stand.x + 0.5) * TEST_TILE,
+      previousY: (stand.y + 0.5) * TEST_TILE,
+      facing: stand.facing,
+    });
+    stepGame(state, STEP, DRY);
+    return state;
+  }
+
+  it('no line goes in where the boat is moored; once it has gone, it does', () => {
+    expect(besideTheMooring(DRY.boat.mooredAt + 0.001).interactTarget?.kind).not.toBe('water');
+    expect(besideTheMooring(DRY.boat.goneAt + 0.01).interactTarget?.kind).toBe('water');
+  });
+
+  it('the boat sailing in over the float: the line comes in, with a word why', () => {
+    const state = besideTheMooring(DRY.boat.arriveAt - 0.0005);
+    press(state);
+    expect(state.fishing.line).not.toBeNull();
+    state.timeOfDay = DRY.boat.mooredAt;
+    stepGame(state, STEP, DRY);
+    expect(state.fishing.line).toBeNull();
+    expect(state.dialog?.pages).toEqual([BOAT_COMING]);
   });
 });

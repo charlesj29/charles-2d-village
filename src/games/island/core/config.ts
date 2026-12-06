@@ -600,7 +600,7 @@ export interface IslandConfig {
   };
   /**
    * Fishing off the dock: a fish bites after a random wait between the two (seconds), and lets
-   * go again if not struck within `biteWindowSeconds`.
+   * go again if not struck within `biteWindowSeconds`; in the rain the wait is `rainWaitFactor` of it.
    */
   readonly fishing: FishingSettings;
   /** Afternoon tea between two neighbours (times of day: 0.62 = about 3 PM). */
@@ -1266,7 +1266,7 @@ export const ISLAND_CONFIG: IslandConfig = {
   woodcutter: { paceFactor: 1.5 },
   market: { serveSeconds: 3, joinTiles: 3 },
   tea: { from: 0.62, to: 0.74 },
-  fishing: { biteAfterSeconds: [4, 10], biteWindowSeconds: 1.1 },
+  fishing: { biteAfterSeconds: [4, 10], biteWindowSeconds: 1.1, rainWaitFactor: 0.6 },
   sleep: { sleepyFrom: 0.7, sleepyUntil: 0.22, wakeAt: 0.24, asleepSeconds: 1.6 },
   company: { firstAfterSeconds: 6, everySeconds: 45, nearTiles: 2.5 },
   festival: {

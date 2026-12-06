@@ -111,6 +111,9 @@ export function catchPages(id: FishId, newKinds: number | null): readonly string
     : [caught, `A new one this visit: ${String(newKinds)} of ${String(FISH_IDS.length)} kinds.`];
 }
 
+/** The boat sails in where the float is: the line comes in. */
+export const BOAT_COMING = 'Here comes the boat! You wind your line in to let it by.';
+
 /** What the angler says when you've been fishing: about the best thing you've caught. */
 export function anglerOnYourCatch(best: FishId): string {
   if (best === 'goldenCarp')

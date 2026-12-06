@@ -128,3 +128,11 @@ describe('what bites', () => {
     expect(FISH.goldenCarp.prize).toBe(Math.max(...prizes));
   });
 });
+
+describe('in the rain', () => {
+  it('they bite sooner', () => {
+    const dry = castLine(createRng(9), SETTINGS);
+    const wet = castLine(createRng(9), SETTINGS, true);
+    expect(wet.seconds).toBeCloseTo(dry.seconds * SETTINGS.rainWaitFactor, 6);
+  });
+});

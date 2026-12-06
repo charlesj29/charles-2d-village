@@ -2,7 +2,7 @@
 // sits a while, then a fish bites (the float dips): Space while it bites reels it in, a little
 // late and it lets go and the wait starts again. Space before a bite, or walking off, winds the
 // line in empty. What bites depends on the season and on day or night. In winter the shallows
-// are ice: only the open water takes a line. Pure: randomness from the rng handed in.
+// are ice: only the open water takes a line. In the rain they bite sooner. Pure: randomness from the rng handed in.
 import { isInBounds, toIndex, type TilePoint } from '@/shared/engine/grid';
 import type { Rng } from '@/shared/engine/random';
 import { FISH, FISH_IDS, type FishId } from '../content/fish';
@@ -16,6 +16,8 @@ export interface FishingSettings {
   readonly biteAfterSeconds: readonly [min: number, max: number];
   /** How long a bite lasts: strike within this or it lets go. */
   readonly biteWindowSeconds: number;
+  /** In the rain they bite better: the wait is this share of it. */
+  readonly rainWaitFactor: number;
 }
 
 /** A line in the water. */
@@ -40,11 +42,12 @@ export function fishableWater(
   return tile === TileId.LakeWater || (tile === TileId.LakeShallow && !shallowsFrozen);
 }
 
-const waitForBite = (rng: Rng, settings: FishingSettings): number =>
-  rng.range(settings.biteAfterSeconds[0], settings.biteAfterSeconds[1]);
+const waitForBite = (rng: Rng, settings: FishingSettings, raining: boolean): number =>
+  rng.range(settings.biteAfterSeconds[0], settings.biteAfterSeconds[1]) *
+  (raining ? settings.rainWaitFactor : 1);
 
-export function castLine(rng: Rng, settings: FishingSettings): Fishing {
-  return { phase: 'waiting', seconds: waitForBite(rng, settings), age: 0 };
+export function castLine(rng: Rng, settings: FishingSettings, raining = false): Fishing {
+  return { phase: 'waiting', seconds: waitForBite(rng, settings, raining), age: 0 };
 }
 
 /** Time passes on the line: a bite comes, and goes again if not struck in time. */
@@ -53,6 +56,7 @@ export function stepFishing(
   rng: Rng,
   stepSeconds: number,
   settings: FishingSettings,
+  raining = false,
 ): 'bite' | 'missed' | null {
   fishing.age += stepSeconds;
   fishing.seconds -= stepSeconds;
@@ -63,7 +67,7 @@ export function stepFishing(
     return 'bite';
   }
   fishing.phase = 'waiting';
-  fishing.seconds = waitForBite(rng, settings);
+  fishing.seconds = waitForBite(rng, settings, raining);
   return 'missed';
 }
 

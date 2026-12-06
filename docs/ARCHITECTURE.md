@@ -337,7 +337,9 @@ flowchart LR
   `GameState.fishing` (the line, its own rng seeded per visit, this visit's catches, `landed` while
   the message shows, what the angler was told) and plays it: a `{ kind: 'water' }` interact target
   (`InteractionSettings.canFish`) casts; `stepGame` runs `stepLine` while a line is in (after the
-  panel branch); `tapAt` strikes. `render/PlayerFishing` draws the rod and float (`render/rodPose.ts`,
+  panel branch); `tapAt` strikes. The float keeps clear of the boat (`boatNear`: no cast near it; it winds the line
+  in if it sails in over the float). In the rain the wait is shorter (`fishing.rainWaitFactor`).
+  `render/PlayerFishing` draws the rod and float (`render/rodPose.ts`,
   shared with `ChoreProps`), the 'bite' bubble and the catch held up; `ui/AmbientSound` plays the
   plop and splash (`shared/audio/waterSounds.ts`).
 - **Slow moments:** `core/game/cottageLife.ts`: `goToBed` / `stepSleep` (`GameState.sleep`: fade out, the

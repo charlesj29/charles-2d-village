@@ -108,6 +108,19 @@
 
 ## Session log
 
+### 2026-12-07 — Fishing: a cross-check (user request)
+
+- **Done:** the float keeps clear of the boat (no cast within a tile and a half of it on its days;
+  if it sails in over the float, the line comes in with a word why: `BOAT_COMING`). Fish bite
+  sooner in the rain (config `fishing.rainWaitFactor`), as the angler always said. The angler,
+  while fishing, now invites you to have a go off the dock (fishing was hard to discover).
+- **Checked, fine as it is:** every generated island can fish off its dock in summer (the dock
+  always reaches lake water); all 50 sampled seeds also have open water there for winter. The
+  phone button reads "Reel in" / "Reel in!"; the idle tour waits while a line is in; the arrow
+  shows over the water before a cast; the sounds' noise buffer is long enough.
+- **Verified:** tests (the moored boat, the boat sailing in over the float, the rain); browser
+  (the arrow over the water); `npm run check` green.
+
 ### 2026-12-06 — Fishing off the dock (user request)
 
 - **Done:** standing on the dock facing open water, Space (or the interact button: "Fish") casts. The

@@ -1,9 +1,10 @@
 // Fishing off the dock, as the game plays it: Space at the water casts, Space on a bite lands the
 // catch (a message, and a tally for this visit), Space before one or a step away winds the line
 // in. The angler hears about your best catch. The rules of the line are in `systems/fishing`.
+import type { TilePoint } from '@/shared/engine/grid';
 import type { Rng } from '@/shared/engine/random';
 import type { IslandConfig } from '../config';
-import { catchPages, type FishId } from '../content/fish';
+import { BOAT_COMING, catchPages, type FishId } from '../content/fish';
 import type { Villager } from '../entities/villager';
 import { bestCatch, castLine, chooseCatch, stepFishing, type Fishing } from '../systems/fishing';
 import type { MovementIntent } from '../systems/controls';
@@ -13,6 +14,8 @@ import type { GameState } from './gameState';
 export interface DockFishing {
   /** The line in the water, if any (the player stands still while it is). */
   line: Fishing | null;
+  /** The water tile the float is on (while a line is in). */
+  water: TilePoint | null;
   readonly rng: Rng;
   /** What has been caught this visit, and how many of each. */
   readonly caught: Map<FishId, number>;
@@ -22,27 +25,35 @@ export interface DockFishing {
   toldAngler: FishId | null;
 }
 
-/** When the fish is caught: what bites depends on it. */
+/** When the line is in: what bites depends on the season and the time, how soon on the rain. */
 export interface CatchTime {
   readonly season: Season;
   readonly night: boolean;
+  readonly raining: boolean;
 }
 
 export function createDockFishing(rng: Rng): DockFishing {
-  return { line: null, rng, caught: new Map(), landed: null, toldAngler: null };
+  return { line: null, water: null, rng, caught: new Map(), landed: null, toldAngler: null };
 }
 
 /** Space at the water: the line goes in. */
-export function castFrom(state: GameState, config: IslandConfig): void {
+export function castFrom(
+  state: GameState,
+  config: IslandConfig,
+  water: TilePoint,
+  raining: boolean,
+): void {
   state.player.moving = false;
   state.autoWalk = null;
   state.interactTarget = null;
-  state.fishing.line = castLine(state.fishing.rng, config.fishing);
+  state.fishing.line = castLine(state.fishing.rng, config.fishing, raining);
+  state.fishing.water = water;
 }
 
 /**
  * One step with the line in: the player stands still and waits. A step that would take them
- * away winds the line in (a key held towards the water doesn't: they can't walk into it anyway).
+ * away winds the line in (a key held towards the water doesn't: they can't walk into it anyway),
+ * and so does the boat sailing in over the float (`boatOnFloat`).
  */
 export function stepLine(
   state: GameState,
@@ -51,6 +62,7 @@ export function stepLine(
   stepSeconds: number,
   config: IslandConfig,
   when: CatchTime,
+  boatOnFloat: boolean,
 ): void {
   const { fishing, player } = state;
   const line = fishing.line;
@@ -58,6 +70,11 @@ export function stepLine(
   player.moving = false;
   state.interactTarget = null;
   state.autoWalk = null;
+  if (boatOnFloat) {
+    fishing.line = null;
+    state.dialog = { pages: [BOAT_COMING], page: 0 };
+    return;
+  }
   if (interact) {
     strike(state, when);
     return;
@@ -66,7 +83,7 @@ export function stepLine(
     fishing.line = null;
     return;
   }
-  stepFishing(line, fishing.rng, stepSeconds, config.fishing);
+  stepFishing(line, fishing.rng, stepSeconds, config.fishing, when.raining);
 }
 
 /** Space (or a tap) with the line in: on a bite the fish comes up; before one, the line comes in. */

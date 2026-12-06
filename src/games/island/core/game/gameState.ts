@@ -112,7 +112,7 @@ import {
 import { createMarket, marketErrand, updateMarket, type MarketState } from '../systems/market';
 import { festivalEvening, danceMoves, festivalPartners } from '../systems/festival';
 import { teaErrand, teaSpots, teaToday, type TeaSpot } from '../systems/tea';
-import { boatPlaces, boatVisit, type BoatPlaces } from '../systems/boat';
+import { boatAt, boatDay, boatPlaces, boatVisit, type BoatPlaces } from '../systems/boat';
 import { festivalTreeSpot } from '../systems/festivalTreeSpot';
 import { catCall, catPlaces, type CatPlaces } from '../systems/catDay';
 import type { Call } from '../systems/pastureChores';
@@ -597,7 +597,9 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
   } else if (state.fishing.line) {
     const intent = state.stick ?? readMovementIntent(input);
     const interact = consumePress(input, 'interact');
-    stepLine(state, intent, interact, stepSeconds, config, catchTime(state, config));
+    const { water } = state.fishing;
+    const boatOnFloat = water !== null && boatNear(state, config, water);
+    stepLine(state, intent, interact, stepSeconds, config, catchTime(state, config), boatOnFloat);
   } else {
     // The joystick (phones) or the keys; either takes over from a walk to a tap.
     let intent = state.stick ?? readMovementIntent(input);
@@ -1109,11 +1111,26 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
   );
 }
 
-/** What bites now depends on the season and on whether it is night. */
+/** How near the boat (it sails in to moor beside the dock's end) keeps a float away from it (tiles). */
+const BOAT_CLEARANCE_TILES = 1.5;
+
+/** Whether the boat is out on the water near a tile right now (on its days, but not in winter). */
+function boatNear(state: GameState, config: IslandConfig, tile: TilePoint): boolean {
+  if (!state.boat || !boatDay(state.day, config.boat) || snowingSeason(state, config)) return false;
+  const boat = boatAt(villageTime(state), state.boat, config.boat);
+  return (
+    boat !== null &&
+    Math.abs(boat.x - tile.x) < BOAT_CLEARANCE_TILES &&
+    Math.abs(boat.y - tile.y) < BOAT_CLEARANCE_TILES
+  );
+}
+
+/** What bites now depends on the season and on whether it is night; in the rain, sooner. */
 function catchTime(state: GameState, config: IslandConfig): CatchTime {
   return {
     season: seasonShown(seasonOf(state, config)),
     night: isNightForFish(dayPhase(villageTime(state))),
+    raining: state.weather.intensity >= config.rainyDay.shelterAt,
   };
 }
 
@@ -1163,9 +1180,11 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
     },
     animals: onIsland(state) ? animalsAbout(state).filter((a) => isGrazer(a.kind)) : [],
     animalPages: (animal) => ANIMAL_LINES[animal.kind] ?? [],
-    // Off the dock (in winter the shallows are ice: only open water).
+    // Off the dock (in winter the shallows are ice: only open water), clear of the boat.
     canFish: (stand, water) =>
-      onIsland(state) && fishableWater(state.world, stand, water, snowingSeason(state, config)),
+      onIsland(state) &&
+      fishableWater(state.world, stand, water, snowingSeason(state, config)) &&
+      !boatNear(state, config, water),
   };
 }
 
@@ -1196,7 +1215,7 @@ function openDialog(state: GameState, config: IslandConfig): void {
     return;
   }
   if (target.kind === 'water') {
-    castFrom(state, config);
+    castFrom(state, config, target.tile, catchTime(state, config).raining);
     return;
   }
   if (target.kind === 'object' && target.tea) {
