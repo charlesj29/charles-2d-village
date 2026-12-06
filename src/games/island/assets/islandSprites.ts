@@ -13,6 +13,7 @@ import { paintGroundSprites, paintLightPoolSprites } from './paintGround';
 import { paintBoatSprites } from './paintBoat';
 import { paintFestivalSeasonSprites } from './paintFestivalSeasons';
 import { paintKitchenSprites } from './paintKitchen';
+import { paintObjectSnow } from './paintObjectSnow';
 import { paintRoofSnow } from './paintRoofSnow';
 import { paintSnowmanSprites } from './paintSnowman';
 import { paintCritterSprites } from './paintCritters';
@@ -112,7 +113,12 @@ export function paintIslandSprites(): SpriteSource[] {
     ...paintSmokeSprites(),
     ...paintUiSprites(),
   ];
-  return [...sprites, ...paintWindowLights(sprites, LIT_SPRITE_KEYS), ...paintRoofSnow(sprites)];
+  return [
+    ...sprites,
+    ...paintWindowLights(sprites, LIT_SPRITE_KEYS),
+    ...paintRoofSnow(sprites),
+    ...paintObjectSnow(sprites),
+  ];
 }
 
 /** Builds the island's texture atlas. The caller owns it and must call `dispose()`. */

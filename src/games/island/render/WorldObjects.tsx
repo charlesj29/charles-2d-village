@@ -187,11 +187,13 @@ export function WorldObjects({
     () =>
       batches
         .filter(([key]) => atlas.has(roofSnowKey(key)))
+        // (the market stall draws its own, swapping with it at night)
+        .filter(([key]) => !(sceneTime && key === MARKET_STALL_KEY))
         .map(([key, instances]) => {
           const over = instances.map((i) => ({ ...i, z: i.z + SNOW_Z_OFFSET }));
           return [roofSnowKey(key), over] as const;
         }),
-    [batches, atlas],
+    [batches, atlas, sceneTime],
   );
   const shadowBatches = useMemo(
     () => [...placeObjectShadows(world.objects, tileSizePx)],
@@ -218,6 +220,7 @@ export function WorldObjects({
               instances={instances}
               material={material}
               sceneTime={sceneTime}
+              snowMaterial={snowMaterial}
             />
           ))}
       {batches

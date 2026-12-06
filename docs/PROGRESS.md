@@ -108,6 +108,18 @@
 
 ## Session log
 
+### 2026-12-06 — Snow on the village's things; market crates by season (user request)
+
+- **Done:** in winter snow settles on everything outdoors that has a top: fences and gates,
+  benches, lamp posts, signs, the mailbox, crates and barrels, the troughs, rocks, stumps and the
+  haystack (a cap where open sky is above, deeper on the rounded things), the well's roof and the
+  stall's awning (not what stands under them), and a dusting on the dock's planks; it fades in and
+  out with the roof snow. The market's crates now show what the stall says it has: strawberries and
+  greens in spring, tomatoes, sweet corn and greens in summer (the middle crate was orange),
+  pumpkins and gourds in autumn, squash, potatoes and cabbages in winter.
+- **Verified:** tests (snow only on top surfaces, never under the roofs; each season's crates,
+  summer as painted); browser pictures approved by the user; console clean.
+
 ### 2026-12-06 — Two small edge cases from the cross-check (user request)
 
 - **Done:** the market stall says what it has by the season (strawberries in spring, tomatoes and

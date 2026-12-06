@@ -79,7 +79,7 @@ function marketStall(): PixelCanvas {
   fillRect(c, 2, 31, 44, 2, WOOD.light);
   for (let x = 8; x < 46; x += 8) fillRect(c, x, 33, 1, 10, WOOD.dark);
   crate(c, 4, 20, PALETTE.flowers.red.petal, PALETTE.quilt.dark);
-  crate(c, 18, 20, PALETTE.fire.mid, PALETTE.terracotta.base);
+  crate(c, 18, 20, PALETTE.flowers.yellow.petal, PALETTE.flowers.yellow.shade); // sweet corn
   crate(c, 32, 20, PALETTE.moss.light, PALETTE.moss.base);
   for (const x of STALL_LOAVES.xs) loaf(c, x, STALL_LOAVES.top);
   return c;

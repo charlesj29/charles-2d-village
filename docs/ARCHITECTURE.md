@@ -358,11 +358,15 @@ flowchart LR
   `VILLAGER_WINTER_COATS` (palette swaps, `villagerCoatKey`) and `wearsWinterCoat` (rainyDay.ts),
   chosen before the raincoat in `render/VillagerSprites`; the kid (`kidWinterKey`: a red coat, a blue
   woolly hat) and the player (`playerWinterKey`: a red scarf for the white collar) wrap up too. The
-  market stall's "Today:" line follows the season (`MARKET_STALL_TODAY`, in the game's live pages). Autumn pumpkins on the market stall: two
-  exact colours in `seasonColours`. Snow on the roofs: `assets/paintRoofSnow.ts` paints a `<key>_snow`
+  market stall's "Today:" line follows the season (`MARKET_STALL_TODAY`, in the game's live pages). The market's crates follow it too
+  (`MARKET_CRATES` in `seasonColours`: exact colour maps for the painted tomatoes, corn and greens). Snow on the roofs: `assets/paintRoofSnow.ts` paints a `<key>_snow`
   overlay per building (`ROOF_RAMPS`: its roof colours; the connected patches reaching the top half
   of the sprite; outlines left bare; icicles under the eaves), drawn blended by `render/WorldObjects`
-  (and `Pasture` for the shelter) and faded in with `winterAmount`. Festivals by season: the lanterns'
+  (and `Pasture` for the shelter) and faded in with `winterAmount`. Snow on the village's things: `assets/paintObjectSnow.ts` paints
+  the same `<key>_snow` overlay for fences, benches, lamp posts, crates, rocks, stumps and the like
+  (`SNOW_DEPTHS`): a cap wherever a pixel has open sky above it, never under a roof (`UNDER_ROOF`:
+  the well, the market stall, which draws its own open/closed snow in `MarketStall`); the dock's
+  planks get a dusting in `seasonColours`. Festivals by season: the lanterns'
   and flags' colours (`FESTIVAL_PAIRS`) map to each season's in `seasonColours`; `render/FestivalDecor`
   sets out flower baskets (spring) or carved pumpkins with glowing faces (autumn) beside the poles, or a
   fir tree with twinkling lights (winter) at `GameState.festivalTree` (`core/systems/festivalTreeSpot.ts`,

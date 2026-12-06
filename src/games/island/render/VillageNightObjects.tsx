@@ -3,10 +3,11 @@ import { useEffect, useMemo, useRef, type JSX } from 'react';
 import type { Mesh } from 'three';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { MARKET_STALL_CLOSED_KEY } from '../assets/paintPlaza';
+import { roofSnowKey } from '../assets/paintRoofSnow';
 import { ISLAND_CONFIG } from '../core/config';
 import type { SpriteInstance } from './objectSprites';
 import { createSpriteGeometry } from './spriteGeometry';
-import type { SpriteMaterial } from './spriteMaterial';
+import type { MistMaterial, SpriteMaterial } from './spriteMaterial';
 import { isHouseAsleep, isStallOpen, MARKET_STALL_KEY } from './villageNight';
 
 type Batch = readonly [key: string, instances: readonly SpriteInstance[]];
@@ -76,7 +77,12 @@ interface MarketStallProps {
   readonly instances: readonly SpriteInstance[];
   readonly material: SpriteMaterial;
   readonly sceneTime: () => number;
+  /** Snow on it in winter (faded in with winter: see `WorldObjects`). */
+  readonly snowMaterial?: MistMaterial;
 }
+
+/** Its snow sits a hair in front of it. */
+const STALL_SNOW_IN_FRONT = 0.0005;
 
 /** The market stall: open by day; awning rolled up and crates covered at night. */
 export function MarketStall({
@@ -84,17 +90,32 @@ export function MarketStall({
   instances,
   material,
   sceneTime,
+  snowMaterial,
 }: MarketStallProps): JSX.Element {
   const open = useMemo(() => createSpriteGeometry(atlas.frame(MARKET_STALL_KEY)), [atlas]);
   const closed = useMemo(() => createSpriteGeometry(atlas.frame(MARKET_STALL_CLOSED_KEY)), [atlas]);
+  const openSnow = useMemo(
+    () => createSpriteGeometry(atlas.frame(roofSnowKey(MARKET_STALL_KEY))),
+    [atlas],
+  );
+  const closedSnow = useMemo(
+    () => createSpriteGeometry(atlas.frame(roofSnowKey(MARKET_STALL_CLOSED_KEY))),
+    [atlas],
+  );
   useEffect(() => () => open.dispose(), [open]);
   useEffect(() => () => closed.dispose(), [closed]);
+  useEffect(() => () => openSnow.dispose(), [openSnow]);
+  useEffect(() => () => closedSnow.dispose(), [closedSnow]);
   const meshes = useRef<(Mesh | null)[]>([]);
+  const snowMeshes = useRef<(Mesh | null)[]>([]);
 
   useFrame(() => {
-    const geometry = isStallOpen(sceneTime(), ISLAND_CONFIG.villageNight) ? open : closed;
+    const isOpen = isStallOpen(sceneTime(), ISLAND_CONFIG.villageNight);
+    const geometry = isOpen ? open : closed;
     for (const mesh of meshes.current)
       if (mesh && mesh.geometry !== geometry) mesh.geometry = geometry;
+    const snow = isOpen ? openSnow : closedSnow;
+    for (const mesh of snowMeshes.current) if (mesh && mesh.geometry !== snow) mesh.geometry = snow;
   });
 
   return (
@@ -110,6 +131,18 @@ export function MarketStall({
           position={[instance.x, instance.y, instance.z]}
         />
       ))}
+      {snowMaterial &&
+        instances.map((instance, i) => (
+          <mesh
+            key={`snow${String(i)}`}
+            ref={(mesh) => {
+              snowMeshes.current[i] = mesh;
+            }}
+            geometry={openSnow}
+            material={snowMaterial}
+            position={[instance.x, instance.y, instance.z + STALL_SNOW_IN_FRONT]}
+          />
+        ))}
     </group>
   );
 }

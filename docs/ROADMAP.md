@@ -131,6 +131,8 @@ recoloured; festivals unchanged for now.
 - ✅ Winter: the kid builds a snowman (it melts after winter); the lake freezes along its edge.
 - ✅ A festival for each season: spring blossom fair, summer as it was, autumn harvest, winter lantern
   night.
+- ✅ Snow on the village's things in winter (fences, benches, posts, rocks, the dock); the market's
+  crates follow the seasons.
 
 ## Later ideas
 

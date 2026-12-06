@@ -107,23 +107,24 @@ describe('the atlas through the seasons', () => {
     expect(asPainted()).toBe(true);
   });
 
-  it('fills the market stall with pumpkins in autumn (the awning stays as it is)', () => {
+  it('fills the market crates with each season’s produce (the awning stays as it is)', () => {
     expect(PALETTE_CHECK.petal).toBe(0xf05050);
     expect(PALETTE_CHECK.dark).toBe(0x8a2a2a);
-    painter.show(at('autumn'));
-    const autumn = pixelsOf('market_stall');
     const painted = pixelsOf('market_stall', paintedBytes);
-    const changed = autumn.filter((c, i) => c !== painted[i]);
-    expect(changed.length).toBeGreaterThan(0);
-    // Only the crate's two colours changed, into pumpkin oranges.
-    expect(new Set(painted.filter((c, i) => c !== autumn[i]))).toEqual(
-      new Set([0xf05050, 0x8a2a2a]),
-    );
-    for (const season of ['spring', 'winter'] as const) {
+    const changedColours = (season: 'spring' | 'autumn' | 'winter'): Set<number> => {
       painter.show(at(season));
-      expect(pixelsOf('market_stall')).toEqual(painted);
-    }
+      const now = pixelsOf('market_stall');
+      return new Set(painted.filter((c, i) => c !== now[i]));
+    };
+    const tomatoes = [0xf05050, 0x8a2a2a];
+    const corn = [0xf8d838, 0xc8a018];
+    const greens = [0x58945a, 0x3e7444];
+    // Only the crates' own colours ever change (strawberries, pumpkins, squash...).
+    expect(changedColours('spring')).toEqual(new Set([...tomatoes, ...corn]));
+    expect(changedColours('autumn')).toEqual(new Set([...tomatoes, ...corn]));
+    expect(changedColours('winter')).toEqual(new Set([...tomatoes, ...corn, ...greens]));
     painter.show(at('summer'));
+    expect(pixelsOf('market_stall')).toEqual(painted);
   });
 
   it('hangs the festival in the colours of each season (summer as painted)', () => {

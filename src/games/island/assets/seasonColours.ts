@@ -1,7 +1,7 @@
 // How the island's colours turn with the seasons. Summer is the island as painted; the other
 // seasons recolour only the ground (grass tiles, their edges and details), the trees, bushes, grass
-// tufts and flowers, in winter the soft shadows, the beach sand and the lake's frozen edge, and in autumn the market's
-// pumpkins. Everything else (people,
+// tufts and flowers, the market's crates (each season's produce), and in winter the soft shadows,
+// the beach sand, the lake's frozen edge and snow on the dock's planks. Everything else (people,
 // animals, buildings, water, paths, props) is never touched. Each rule takes a painted colour and
 // gives the season's, or null to leave it. Pure.
 import type { Season } from '../core/systems/seasons';
@@ -84,6 +84,8 @@ function winterRule(key: string): Rule | null {
     return (c) => (c[1] > 0.1 ? snow(0.9, 0.8 + c[2] * 0.15, 0) : null);
   // Shadows on snow are blue.
   if (key.startsWith('shadow_')) return () => [222, 0.35, 0.22];
+  // Snow on the dock's planks (the boards' lit tops; the seams between them stay).
+  if (DOCK.test(key)) return ([, , l]) => (l > 0.5 ? snow(0.9, 0.9 + (l - 0.5) * 0.1, 0) : null);
   // The lake freezes along its shallow edge: pale blue ice (the open water stays open).
   if (LAKE_EDGE.test(key)) {
     return ([h, s, l]) =>
@@ -100,10 +102,39 @@ function winterRule(key: string): Rule | null {
 }
 
 /**
- * Autumn at the market: the red produce crate holds pumpkins (its two colours only, exactly as
- * painted: the awning's reds are other colours and stay).
+ * The market's crates through the year, matching what the stall says it has (`MARKET_STALL_TODAY`).
+ * As painted (summer): tomatoes, sweet corn, greens. Spring: strawberries and fresh greens; autumn:
+ * pumpkins and gourds; winter: squash, potatoes and cabbages. Only the crates' own colours change,
+ * exactly as painted (the awning's reds and the bread are other colours and stay).
  */
-const PUMPKINS: Readonly<Record<number, number>> = { 0xf05050: 0xe8762c, 0x8a2a2a: 0xa8481c };
+const TOMATO = { fruit: 0xf05050, shade: 0x8a2a2a } as const;
+const CORN = { fruit: 0xf8d838, shade: 0xc8a018 } as const;
+const GREENS = { fruit: 0x58945a, shade: 0x3e7444 } as const;
+const MARKET_CRATES: Readonly<Record<Exclude<Season, 'summer'>, Readonly<Record<number, number>>>> =
+  {
+    spring: {
+      [TOMATO.fruit]: 0xe83a4a,
+      [TOMATO.shade]: 0xa02030,
+      [CORN.fruit]: 0xb4dc6a,
+      [CORN.shade]: 0x7aa840,
+    },
+    autumn: {
+      [TOMATO.fruit]: 0xe8762c,
+      [TOMATO.shade]: 0xa8481c,
+      [CORN.fruit]: 0xf0a040,
+      [CORN.shade]: 0xc07020,
+    },
+    winter: {
+      [TOMATO.fruit]: 0xd8903a,
+      [TOMATO.shade]: 0xa0602a,
+      [CORN.fruit]: 0xc8a070,
+      [CORN.shade]: 0x8a6a44,
+      [GREENS.fruit]: 0xb0d098,
+      [GREENS.shade]: 0x7a9a68,
+    },
+  };
+/** The dock's planks: the lit tops of the boards gather snow in winter. */
+const DOCK = /^tile_dock_/;
 const MARKET_STALL = 'market_stall';
 
 /**
@@ -167,6 +198,7 @@ export function isSeasonal(key: string): boolean {
     LEAFY.test(key) ||
     SAND.test(key) ||
     LAKE_EDGE.test(key) ||
+    DOCK.test(key) ||
     key.startsWith('tree_pine') ||
     key.startsWith('flower_') ||
     key.startsWith('shadow_') ||
@@ -178,7 +210,7 @@ export function isSeasonal(key: string): boolean {
 /** A sprite's painted colour (0xRRGGBB) in a season, or null where it stays as painted. */
 export function seasonColour(season: Season, key: string, rgb: number): number | null {
   if (season === 'summer') return null;
-  if (key === MARKET_STALL) return season === 'autumn' ? (PUMPKINS[rgb] ?? null) : null;
+  if (key === MARKET_STALL) return MARKET_CRATES[season][rgb] ?? null;
   if (FESTIVAL_HANGING.test(key)) return FESTIVAL_MAPS[season].get(rgb) ?? null;
   const rule = RULES[season](key);
   if (!rule) return null;
