@@ -12,7 +12,7 @@ export const KID_FRAME_COUNT = 5;
 export const KID_VIEWS = ['front', 'back', 'side'] as const;
 export type KidView = (typeof KID_VIEWS)[number];
 export const kidKey = (view: KidView): string => `kid_${view}`;
-/** The kid in winter clothes (a red coat, a blue woolly hat). */
+/** The kid in winter clothes (a red coat, a blue knitted bobble hat, a yellow scarf). */
 export const kidWinterKey = (view: KidView): string => `kid_winter_${view}`;
 
 export const BALL_KEY = 'ball';

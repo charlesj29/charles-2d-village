@@ -20,7 +20,7 @@ import { POSTMAN, POSTMAN_IN_RAIN } from './postmanParts';
 // ── Heads (13 rows: the top ones are free for hats) ─────────────────────────
 
 /** Old farmer: wide straw hat with a red band, grey hair, white beard. */
-const FARMER_HEADS = {
+export const FARMER_HEADS = {
   front: [
     EMPTY_ROW,
     '.....oooooo.....',
@@ -69,7 +69,7 @@ const FARMER_HEADS = {
 } as const;
 
 /** Baker: tall white chef's hat, round face, a bushy brown moustache. */
-const BAKER_HEADS = {
+export const BAKER_HEADS = {
   front: [
     '.....oooooo.....',
     '....owwwwwwo....',
@@ -118,7 +118,7 @@ const BAKER_HEADS = {
 } as const;
 
 /** Old Tom, who keeps the animals: a brown flat cap, bushy brows, a grey-brown beard. */
-const TOM_HEADS = {
+export const TOM_HEADS = {
   front: [
     EMPTY_ROW,
     EMPTY_ROW,
@@ -201,7 +201,7 @@ const SIDE_NO_PACK = {
 
 const keep = (rows: Rows): string[] => [...rows];
 
-function character(
+export function character(
   heads: { readonly front: Rows; readonly back: Rows; readonly side: Rows },
   apron: boolean,
 ): CharacterParts {
@@ -362,47 +362,3 @@ export const VILLAGER_RAINCOATS: ReadonlyMap<number, VillagerCharacter> = new Ma
   [4, POSTMAN_IN_RAIN],
   [5, LUMBERJACK_IN_RAIN],
 ]);
-
-/** A villager's everyday look with some colours changed (the same pixels). */
-const recoloured = (
-  look: number,
-  name: string,
-  colours: Readonly<Record<string, string>>,
-): VillagerCharacter | null => {
-  const base = VILLAGER_CHARACTERS[look];
-  return base ? { name, maps: base.maps, palette: { ...base.palette, ...colours } } : null;
-};
-
-/**
- * Winter coats, by look: the keeper in a cranberry wool coat and brown trousers, the night owl in
- * a navy pea coat, the baker in a brick-red cardigan (apron on), Old Tom in a tweed jacket over his
- * overalls. (The postman keeps his orange uniform, the lumberjack his warm plaid.)
- */
-export const VILLAGER_WINTER_COATS: ReadonlyMap<number, VillagerCharacter> = new Map(
-  (
-    [
-      [
-        0,
-        recoloured(0, 'farmer in a winter coat', {
-          J: '#b8404a',
-          j: '#86283a',
-          b: '#86283a',
-          B: '#5e1c28',
-          p: '#6a5240',
-          P: '#4a382a',
-        }),
-      ],
-      [1, recoloured(1, 'angler in a pea coat', { J: '#3c5a8c', j: '#283e66', B: '#283e66' })],
-      [
-        2,
-        recoloured(2, 'baker in a cardigan', {
-          J: '#a8483c',
-          j: '#7a2e26',
-          b: '#a8483c',
-          B: '#7a2e26',
-        }),
-      ],
-      [3, recoloured(3, 'Old Tom in a tweed jacket', { J: '#8a6a48', j: '#5e4630' })],
-    ] as const
-  ).flatMap(([look, character]) => (character ? [[look, character] as const] : [])),
-);

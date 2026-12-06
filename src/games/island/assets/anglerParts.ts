@@ -117,7 +117,9 @@ const COLOURS: Readonly<Record<string, string>> = {
   k: '#3e7a48',
 };
 
-const MAPS = buildCharacterMaps(parts());
+/** The angler's parts (the winter outfit wraps them up). */
+export const ANGLER_PARTS: CharacterParts = parts();
+const MAPS = buildCharacterMaps(ANGLER_PARTS);
 
 export const ANGLER: VillagerCharacter = { name: 'angler', maps: MAPS, palette: COLOURS };
 

@@ -190,9 +190,12 @@ const COLOURS: Readonly<Record<string, string>> = {
   k: '#2c2420',
 };
 
+/** The postman's everyday parts (the winter outfit wraps them up). */
+export const POSTMAN_PARTS: CharacterParts = parts(CAP);
+
 export const POSTMAN: VillagerCharacter = {
   name: 'postman',
-  maps: buildCharacterMaps(parts(CAP)),
+  maps: buildCharacterMaps(POSTMAN_PARTS),
   palette: COLOURS,
 };
 

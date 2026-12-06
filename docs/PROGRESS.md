@@ -108,6 +108,23 @@
 
 ## Session log
 
+### 2026-12-06 — Proper winter clothes (user request)
+
+- **Done:** in winter everyone wraps up properly: the player wears an orange knitted bobble hat (the
+  cap's colours) and a red scarf with its end hanging down; the kid a blue bobble hat and a yellow
+  scarf over the red coat; the keeper an oatmeal bobble hat and a green scarf; the night owl a mustard
+  bobble hat and a red scarf; the baker a mustard scarf (chef's hat on), Old Tom a rust scarf (flat
+  cap on), the postman a cream scarf (cap on). Front, back and side views. The lumberjack stays as he
+  is (beanie, and his beard over his collar).
+- **Checked for bugs after today's art:** sitters on snowy benches and stumps draw in front of the
+  snow cap (their feet are a pixel in front of the seat); no indoor floor uses the path tile (no
+  slush indoors); nothing else reads the light's tint (the snowfall's own brighter tint follows it);
+  the kid's extra headroom row leaves their feet where they were; the snow overlays are only on
+  objects that never move or swap (the stall's own, swapping open and closed); a winter night and
+  the blend from autumn into winter look right; console clean.
+- **Verified:** tests (every outfit has every frame and view at the everyday size, blinking as
+  ever; the scarf only a pixel past the collar; the kid the same size all year); browser pictures.
+
 ### 2026-12-06 — Winter's world: slushy paths, still ice, a colder sea and light (user request)
 
 - **Done:** in winter the paths turn a trodden grey slush with a muddy line down the middle (the

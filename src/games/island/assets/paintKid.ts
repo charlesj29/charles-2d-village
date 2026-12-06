@@ -1,9 +1,11 @@
 // The village kid, drawn like the villagers: one pixel per letter, chunky dark outlines, a skin
 // shade, two-pixel-wide limbs. A brown bob (with a fringe), a yellow dress with a white collar and
 // a red sash bow at the back, white socks and red shoes. Three views (front, back, side facing
-// left) of five frames: stand, two walk steps, throw (an arm up) and cheer (both arms up).
+// left) of five frames: stand, two walk steps, throw (an arm up) and cheer (both arms up). In
+// winter: a red coat, a blue knitted bobble hat and a yellow scarf (`WINTER_HAT`, `scarfed`).
+// A row of headroom above the head leaves space for the bobble.
 //   . transparent  o outline  h/H hair/shade  s/S skin/shade  p cheeks  d/D dress/shade
-//   w collar and socks  r sash  k shoes
+//   w collar and socks  r sash  k shoes  (winter: f/F scarf  E/e hat  M/m cuff  u/U bobble)
 // The parts are drawn without their outer edge; `outlined` adds it all round.
 import {
   createPixelCanvas,
@@ -18,7 +20,9 @@ const FRAMES = { stand: 0, walk0: 1, walk1: 2, throw: 3, cheer: 4 } as const;
 export type KidPaintView = 'front' | 'back' | 'side';
 
 const WIDTH = 14;
-const HEIGHT = 19;
+const HEIGHT = 20;
+/** The head starts one row down (headroom for the winter hat's bobble). */
+const HEAD_TOP = 1;
 
 const COLOURS: Readonly<Record<string, string>> = {
   o: PLAYER_PALETTE.o ?? '#3a2416',
@@ -139,12 +143,37 @@ const LEGS: Readonly<Record<'front' | 'side', Readonly<Record<'stand' | 'walk0' 
 const legsOf = (frame: number): 'stand' | 'walk0' | 'walk1' =>
   frame === FRAMES.walk0 ? 'walk0' : frame === FRAMES.walk1 ? 'walk1' : 'stand';
 
+/**
+ * The knitted hat over the top of the head (the headroom and the first four rows of the head; the
+ * hair shows under the cuff).
+ */
+// prettier-ignore
+const WINTER_HAT: readonly string[] = [
+  '.....oooo.....',
+  '....ouuuUo....',
+  '...oouUUUoo...',
+  '..oEeEEeEEeo..',
+  '..omMmMmMmMo..',
+];
+/** The scarf on the collar row, its end hanging down the front (none from behind). */
+function scarfed(body: readonly string[], view: KidPaintView): string[] {
+  const tailX = view === 'front' ? 8 : view === 'side' ? 5 : null;
+  return body.map((row, y) => {
+    if (y === 0) return '...oFffffFo...';
+    if (y > 2 || tailX === null || row[tailX] !== 'd') return row;
+    return row.slice(0, tailX) + (y === 1 ? 'f' : 'F') + row.slice(tailX + 1);
+  });
+}
+
 /** The kid's letters for a view and frame (rows of `WIDTH`, `HEIGHT` of them, outlined). */
-export function kidRows(view: KidPaintView, frame: number): string[] {
+export function kidRows(view: KidPaintView, frame: number, winter = false): string[] {
   const armsUp = frame === FRAMES.throw || frame === FRAMES.cheer;
-  const body = BODIES[view][armsUp ? 'up' : 'down'];
+  const plainBody = BODIES[view][armsUp ? 'up' : 'down'];
+  const body = winter ? scarfed(plainBody, view) : plainBody;
   const legs = LEGS[view === 'side' ? 'side' : 'front'][legsOf(frame)];
-  const grid = [...HEADS[view], ...body, ...legs, '.'.repeat(WIDTH)].map((row) => [...row]);
+  const head = ['.'.repeat(WIDTH), ...HEADS[view]];
+  const hatted = winter ? [...WINTER_HAT, ...head.slice(WINTER_HAT.length)] : head;
+  const grid = [...hatted, ...body, ...legs, '.'.repeat(WIDTH)].map((row) => [...row]);
   const arms =
     view === 'side'
       ? frame === FRAMES.throw
@@ -158,7 +187,7 @@ export function kidRows(view: KidPaintView, frame: number): string[] {
           ? [...RIGHT_ARM_UP, ...LEFT_ARM_UP]
           : [];
   for (const [x, y] of arms) {
-    const row = grid[y];
+    const row = grid[y + HEAD_TOP];
     if (row) row[x] = 's';
   }
   return outlined(grid).map((row) => row.join(''));
@@ -179,23 +208,25 @@ function outlined(grid: string[][]): string[][] {
   );
 }
 
-/**
- * Winter clothes: the dress becomes a red wool coat (the white collar a little fur trim), and the
- * top of the bob a blue woolly hat.
- */
-const WINTER: Readonly<Record<string, string>> = { d: '#c8403c', D: '#96302c' };
-const HAT: Readonly<Record<string, string>> = { h: '#4a78c4', H: '#34589a' };
-/** The hat covers the hair down to this row. */
-const HAT_ROWS = 3;
+/** Winter clothes: the dress a red wool coat; a blue knitted hat with a white bobble; a yellow scarf. */
+const WINTER: Readonly<Record<string, string>> = {
+  d: '#c8403c',
+  D: '#96302c',
+  E: '#4a78c4',
+  e: '#34589a',
+  M: '#4a78c4',
+  m: '#34589a',
+  u: '#fbfbf4',
+  U: '#d0d4dc',
+  f: '#f6c445',
+  F: '#d49a28',
+};
 
 export function paintKid(view: KidPaintView, frame: number, winter = false): PixelCanvas {
   const canvas = createPixelCanvas(WIDTH, HEIGHT);
-  kidRows(view, frame).forEach((row, y) => {
+  kidRows(view, frame, winter).forEach((row, y) => {
     [...row].forEach((letter, x) => {
-      const hex =
-        (winter && y < HAT_ROWS ? HAT[letter] : undefined) ??
-        (winter ? WINTER[letter] : undefined) ??
-        COLOURS[letter];
+      const hex = (winter ? WINTER[letter] : undefined) ?? COLOURS[letter];
       if (hex) setPixel(canvas, x, y, hexToRgba(hex));
     });
   });

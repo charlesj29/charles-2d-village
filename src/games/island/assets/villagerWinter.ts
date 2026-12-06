@@ -1,0 +1,109 @@
+// The villagers wrapped up for winter, by look: each in a warmer coat colour with a knitted scarf
+// (each their own colour, see `winterWear.ts`), and a knitted bobble hat for those whose everyday
+// hat is not for the cold. The keeper: a cranberry coat, a green scarf, an oatmeal hat (the straw
+// hat stays home). The night owl: a navy pea coat, a red scarf, a mustard hat (for the bucket hat).
+// The baker: a brick-red cardigan and a mustard scarf (the chef's hat stays). Old Tom: a tweed
+// jacket and a rust scarf (his flat cap stays). The postman: his uniform and cap, with a cream
+// scarf. (The lumberjack has his beanie, and his beard covers his collar: he stays as he is.)
+import { ANGLER_PARTS } from './anglerParts';
+import { buildCharacterMaps, type CharacterParts } from './playerFrames';
+import { POSTMAN_PARTS } from './postmanParts';
+import {
+  BAKER_HEADS,
+  character,
+  FARMER_HEADS,
+  TOM_HEADS,
+  VILLAGER_CHARACTERS,
+  type VillagerCharacter,
+} from './villagerParts';
+import { winterColours, wrappedUp, type HatFit } from './winterWear';
+
+interface WinterOutfit {
+  readonly look: number;
+  readonly name: string;
+  readonly parts: CharacterParts;
+  readonly hat: HatFit | null;
+  /** The coat's colours over the everyday palette, then the scarf's and the hat's. */
+  readonly coat: Readonly<Record<string, string>>;
+  readonly scarf: readonly [string, string];
+  readonly knit?: {
+    readonly knit: readonly [string, string];
+    readonly bobble: readonly [string, string];
+  };
+}
+
+const CRANBERRY = ['#b8404a', '#86283a'] as const;
+const OATMEAL = ['#ece0c4', '#c4b08a'] as const;
+const MUSTARD = ['#e4ae40', '#b08024'] as const;
+const CREAM = ['#f4f0e2', '#d0c8b0'] as const;
+
+const OUTFITS: readonly WinterOutfit[] = [
+  {
+    look: 0,
+    name: 'farmer in a winter coat',
+    parts: character(FARMER_HEADS, false),
+    hat: 'narrow',
+    coat: {
+      J: CRANBERRY[0],
+      j: CRANBERRY[1],
+      b: CRANBERRY[1],
+      B: '#5e1c28',
+      p: '#6a5240',
+      P: '#4a382a',
+    },
+    scarf: ['#4c8a3c', '#2f6228'],
+    knit: { knit: OATMEAL, bobble: CRANBERRY },
+  },
+  {
+    look: 1,
+    name: 'angler in a pea coat',
+    parts: ANGLER_PARTS,
+    hat: 'wide',
+    coat: { J: '#3c5a8c', j: '#283e66', B: '#283e66' },
+    scarf: ['#d8503c', '#a03828'],
+    knit: { knit: MUSTARD, bobble: CREAM },
+  },
+  {
+    look: 2,
+    name: 'baker in a cardigan',
+    parts: character(BAKER_HEADS, true),
+    hat: null,
+    coat: { J: '#a8483c', j: '#7a2e26', b: '#a8483c', B: '#7a2e26' },
+    scarf: MUSTARD,
+  },
+  {
+    look: 3,
+    name: 'Old Tom in a tweed jacket',
+    parts: character(TOM_HEADS, true),
+    hat: null,
+    coat: { J: '#8a6a48', j: '#5e4630' },
+    // (Rust, so it shows against his grey-brown beard.)
+    scarf: ['#c8642c', '#94441c'],
+  },
+  {
+    look: 4,
+    name: 'postman in a scarf',
+    parts: POSTMAN_PARTS,
+    hat: null,
+    coat: {},
+    scarf: CREAM,
+  },
+];
+
+function outfit(o: WinterOutfit): VillagerCharacter | null {
+  const everyday = VILLAGER_CHARACTERS[o.look];
+  if (!everyday) return null;
+  return {
+    name: o.name,
+    maps: buildCharacterMaps(wrappedUp(o.parts, o.hat)),
+    palette: { ...everyday.palette, ...o.coat, ...winterColours(o.scarf, o.knit) },
+  };
+}
+
+/** Winter outfits, by look (only looks that have one). */
+export const VILLAGER_WINTER_COATS: ReadonlyMap<number, VillagerCharacter> = new Map(
+  OUTFITS.flatMap((o) => {
+    const character = outfit(o);
+    return character ? [[o.look, character] as const] : [];
+  }),
+);

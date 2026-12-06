@@ -354,10 +354,17 @@ flowchart LR
   hushes the rain sound; `ui/GameClock` shows a snow cloud.
   Life: `seasonLife` (butterflies and fireflies in spring and summer, crickets in summer and autumn,
   half the little birds in winter, thicker hot-spring steam in the cold), read by `render/Butterflies`,
-  `Fireflies`, `BirdSprites`, `HotSpring` and `ui/AmbientSound`. Winter coats:
-  `VILLAGER_WINTER_COATS` (palette swaps, `villagerCoatKey`) and `wearsWinterCoat` (rainyDay.ts),
-  chosen before the raincoat in `render/VillagerSprites`; the kid (`kidWinterKey`: a red coat, a blue
-  woolly hat) and the player (`playerWinterKey`: a red scarf for the white collar) wrap up too. The
+  `Fireflies`, `BirdSprites`, `HotSpring` and `ui/AmbientSound`. Winter clothes:
+  `assets/winterWear.ts` (`wrappedUp`: a knitted scarf on any character's collar row with its end
+  down the front, and optionally a knitted bobble hat over the top of the head, `wide` or `narrow`;
+  its letters f/F e/E m/M u/U are free in every palette, `winterColours` sets them). The villagers'
+  outfits are `assets/villagerWinter.ts` (`VILLAGER_WINTER_COATS`, `villagerCoatKey`: coat colours,
+  each their own scarf; bobble hats for the keeper and the night owl; the baker, Old Tom and the
+  postman keep their own hats; the lumberjack, beanie and beard, stays as he is), worn when
+  `wearsWinterCoat` (rainyDay.ts), chosen before the raincoat in `render/VillagerSprites`; the kid
+  (`kidWinterKey`: a red coat, a blue bobble hat, a yellow scarf; every kid frame has a row of
+  headroom for the bobble) and the player (`playerWinterKey`: an orange bobble hat in the cap's
+  colours, a red scarf) wrap up too. The
   market stall's "Today:" line follows the season (`MARKET_STALL_TODAY`, in the game's live pages). The market's crates follow it too
   (`MARKET_CRATES` in `seasonColours`: exact colour maps for the painted tomatoes, corn and greens). Snow on the roofs: `assets/paintRoofSnow.ts` paints a `<key>_snow`
   overlay per building (`ROOF_RAMPS`: its roof colours; the connected patches reaching the top half

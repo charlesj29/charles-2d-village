@@ -5,8 +5,15 @@ import {
   setPixel,
   type PixelCanvas,
 } from '@/shared/render/pixelCanvas';
-import { PLAYER_PIXEL_MAPS, type CharacterMaps } from './playerFrames';
-import { VILLAGER_CHARACTERS, VILLAGER_RAINCOATS, VILLAGER_WINTER_COATS } from './villagerParts';
+import {
+  buildCharacterMaps,
+  PLAYER_PARTS,
+  PLAYER_PIXEL_MAPS,
+  type CharacterMaps,
+} from './playerFrames';
+import { VILLAGER_CHARACTERS, VILLAGER_RAINCOATS } from './villagerParts';
+import { VILLAGER_WINTER_COATS } from './villagerWinter';
+import { wrappedUp, winterColours } from './winterWear';
 import { PLAYER_HEIGHT, PLAYER_PALETTE, PLAYER_WIDTH } from './playerPixels';
 
 /** Atlas key of the player's animation strip for a direction (frames in `PLAYER_FRAMES` order). */
@@ -14,14 +21,20 @@ export function playerSpriteKey(direction: keyof typeof PLAYER_PIXEL_MAPS): stri
   return `player_${direction}`;
 }
 
-/** The explorer in winter: a red scarf where the white collar is (the orange cap and jacket stay). */
+/**
+ * The explorer in winter: a red knitted scarf, and an orange bobble hat (the cap's colours, so they
+ * are still themselves) with a white bobble; the jacket and backpack stay.
+ */
 export function playerWinterKey(direction: keyof typeof PLAYER_PIXEL_MAPS): string {
   return `player_winter_${direction}`;
 }
+const PLAYER_WINTER_MAPS: CharacterMaps = buildCharacterMaps(wrappedUp(PLAYER_PARTS, 'wide'));
 const PLAYER_WINTER_PALETTE: Readonly<Record<string, string>> = {
   ...PLAYER_PALETTE,
-  w: '#d83a30',
-  W: '#a02820',
+  ...winterColours(['#d83a30', '#a02820'], {
+    knit: ['#f08a24', '#b85414'],
+    bobble: ['#fbfbf4', '#d0d4dc'],
+  }),
 };
 
 /** Turns a character-per-pixel map into a canvas. Throws on unknown characters or wrong sizes. */
@@ -83,7 +96,7 @@ export function paintPlayerSprites(): SpriteSource[] {
     strip(playerSpriteKey(direction), PLAYER_PIXEL_MAPS, direction, PLAYER_PALETTE),
   );
   const playerWinter = FACINGS.map((direction) =>
-    strip(playerWinterKey(direction), PLAYER_PIXEL_MAPS, direction, PLAYER_WINTER_PALETTE),
+    strip(playerWinterKey(direction), PLAYER_WINTER_MAPS, direction, PLAYER_WINTER_PALETTE),
   );
   // The villagers are their own characters (villagerParts.ts), not recoloured explorers.
   const villagers = VILLAGER_CHARACTERS.flatMap((character, look) =>
