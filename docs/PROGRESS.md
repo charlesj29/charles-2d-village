@@ -108,6 +108,25 @@
 
 ## Session log
 
+### 2026-12-06 — Fishing off the dock (user request)
+
+- **Done:** standing on the dock facing open water, Space (or the interact button: "Fish") casts. The
+  float bobs; after 4–10 s a fish bites (the float is pulled under, a red "!" over the head, a plop).
+  Space within 1.1 s lands it (a splash, the catch held up over the head, a message; a new kind adds
+  "N of 9 kinds" for this visit); too late and it gets away and the wait starts again. Space before
+  a bite, a tap, or a step away winds the line in (a key held towards the water doesn't). What bites
+  follows the season and day or night: perch, roach, carp, trout, pike, eel, catfish, a rare golden
+  carp and an old boot (`core/content/fish.ts`). In winter only open water takes a line (the shallows
+  are ice). The angler (the night owl) mentions your best catch, once for each better one. A line in
+  the water keeps the idle tour away. Rules: `core/systems/fishing.ts`; game glue:
+  `core/game/dockFishing.ts`; drawing: `render/PlayerFishing` (rod poses shared with the angler in
+  `render/rodPose.ts`); catch sprites `assets/paintFish.ts`; sounds `shared/audio/waterSounds.ts`.
+  Config `fishing`.
+- **Verified:** tests (where a line can go in, the bite and the miss, what bites by season and time,
+  landing, winding in, taps, winter ice, the angler's news, the button's words); a sprite sheet of
+  the catches; browser on the baked island in winter (waiting, a bite facing left and up, a pike
+  landed); console clean; `npm run check` green.
+
 ### 2026-12-06 — Houses with shapes of their own; the seasons at the doors (user request)
 
 - **Done:** a dormer window in the stone house's slate (its own little gabled cap); a tin stovepipe

@@ -3,6 +3,7 @@ import { buildSpriteAtlas, type SpriteAtlas } from '@/shared/render/spriteAtlas'
 import { OBJECT_KINDS, OBJECT_REGISTRY } from '../core/world/objects';
 import { paintAnimalSprites } from './paintAnimals';
 import { paintBubbleSprites } from './paintBubbles';
+import { paintFishSprites } from './paintFish';
 import { paintCatSprites } from './paintCat';
 import { paintChorePropSprites } from './paintChoreProps';
 import { paintCabinSprites } from './paintCabin';
@@ -109,6 +110,7 @@ export function paintIslandSprites(): SpriteSource[] {
     ...paintWaterLightSprites(),
     ...paintCatSprites(),
     ...paintBubbleSprites(),
+    ...paintFishSprites(),
     ...paintChorePropSprites(),
     ...paintLaundrySprites(),
     ...paintWeatherSprites(),

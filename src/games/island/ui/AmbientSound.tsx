@@ -21,6 +21,8 @@ import { useIslandUiStore } from '../state';
 
 /** How often to check for a new footstep (ms): short, so steps land on the beat of the feet. */
 const FOOTSTEP_CHECK_MS = 30;
+/** A fish taking the float: a softer plop than the cast. */
+const BITE_PLOP = 0.55;
 
 /** The lumberjack swings his axe at his block, and at the fallen log by the forest. */
 const CHOPPING: ReadonlySet<string> = new Set(['chop', 'forest']);
@@ -148,6 +150,22 @@ export function AmbientSound({ game }: { readonly game: GameState }): null {
       const tea = game.cottageTea !== null;
       if (tea && !hadTea) player.boilKettle();
       hadTea = tea;
+    }, ISLAND_CONFIG.ambience.sampleMs);
+    return () => window.clearInterval(timer);
+  }, [game, player]);
+
+  // Fishing: the float's plop as the line goes in, a softer one when a fish takes it, and a
+  // splash as the catch comes up. (Casts and bites are seconds apart: the sampling sees each.)
+  useEffect(() => {
+    let was = game.fishing.line?.phase ?? null;
+    let landed = game.fishing.landed;
+    const timer = window.setInterval(() => {
+      const now = game.fishing.line?.phase ?? null;
+      if (now === 'waiting' && was === null) player.plop(1);
+      if (now === 'bite' && was !== 'bite') player.plop(BITE_PLOP);
+      if (game.fishing.landed !== null && game.fishing.landed !== landed) player.splash();
+      was = now;
+      landed = game.fishing.landed;
     }, ISLAND_CONFIG.ambience.sampleMs);
     return () => window.clearInterval(timer);
   }, [game, player]);

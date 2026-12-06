@@ -15,6 +15,8 @@ function isBusy(state: GameState): boolean {
     state.input.presses.length > 0 ||
     state.autoWalk !== null ||
     state.dialog !== null ||
+    // A line in the water: the visitor is waiting for a bite.
+    state.fishing.line !== null ||
     state.panel !== null ||
     state.overlayOpen ||
     // Looking up at the sky: the camera stays put.

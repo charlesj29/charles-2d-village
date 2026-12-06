@@ -37,4 +37,14 @@ describe('actionLabel', () => {
     state.dialog.page = 1;
     expect(actionLabel(state)).toBe('Close');
   });
+
+  it('fishes off the dock, and reels in (urgently on a bite)', () => {
+    const fishing = createGameState(world, ISLAND_CONFIG);
+    fishing.interactTarget = { kind: 'water', tile: { x: 1, y: 1 }, pages: [] };
+    expect(actionLabel(fishing)).toBe('Fish');
+    fishing.fishing.line = { phase: 'waiting', seconds: 3, age: 0 };
+    expect(actionLabel(fishing)).toBe('Reel in');
+    fishing.fishing.line.phase = 'bite';
+    expect(actionLabel(fishing)).toBe('Reel in!');
+  });
 });

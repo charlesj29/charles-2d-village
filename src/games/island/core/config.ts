@@ -2,6 +2,7 @@
 // rendering read from this object instead of hard-coding values.
 // Set up CONFIG
 import type { FractalNoiseOptions } from '@/shared/engine/noise';
+import type { FishingSettings } from './systems/fishing';
 
 /** An inclusive whole-number range. */
 export interface Range {
@@ -597,6 +598,11 @@ export interface IslandConfig {
     readonly everySeconds: number;
     readonly nearTiles: number;
   };
+  /**
+   * Fishing off the dock: a fish bites after a random wait between the two (seconds), and lets
+   * go again if not struck within `biteWindowSeconds`.
+   */
+  readonly fishing: FishingSettings;
   /** Afternoon tea between two neighbours (times of day: 0.62 = about 3 PM). */
   readonly tea: { readonly from: number; readonly to: number };
   readonly post: {
@@ -1260,6 +1266,7 @@ export const ISLAND_CONFIG: IslandConfig = {
   woodcutter: { paceFactor: 1.5 },
   market: { serveSeconds: 3, joinTiles: 3 },
   tea: { from: 0.62, to: 0.74 },
+  fishing: { biteAfterSeconds: [4, 10], biteWindowSeconds: 1.1 },
   sleep: { sleepyFrom: 0.7, sleepyUntil: 0.22, wakeAt: 0.24, asleepSeconds: 1.6 },
   company: { firstAfterSeconds: 6, everySeconds: 45, nearTiles: 2.5 },
   festival: {

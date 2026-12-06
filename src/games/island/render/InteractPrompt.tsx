@@ -50,6 +50,15 @@ function promptAnchor(
       topY: Math.round(animal.previousY + (animal.y - animal.previousY) * t) - height,
     };
   }
+  if (target.kind === 'water') {
+    // Over the water where the float would go (looking out from the dock's end, above the head).
+    const waterMid = (target.tile.y + 0.5) * tile;
+    const headTop = Math.round(playerFootY(state.player.y, ISLAND_CONFIG.player)) - PLAYER_HEIGHT;
+    return {
+      x: (target.tile.x + 0.5) * tile,
+      topY: state.player.facing === 'up' ? Math.min(waterMid, headTop) : waterMid,
+    };
+  }
   const { object } = target;
   const { footprint, door } = OBJECT_REGISTRY[object.kind];
   if (door) {

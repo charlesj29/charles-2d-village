@@ -2,7 +2,7 @@
 // the direction they face; whatever interactive thing or villager is there can
 // be checked / talked to with Space, which opens a message of one or more pages
 // (no reply choices).
-import { isInBounds, toIndex } from '@/shared/engine/grid';
+import { isInBounds, toIndex, type TilePoint } from '@/shared/engine/grid';
 import { hitboxAt, type HitboxSize, type Player } from '../entities/player';
 import type { Villager } from '../entities/villager';
 import type { Animal } from './animals';
@@ -31,7 +31,9 @@ export type InteractTarget =
       readonly tea?: boolean;
     }
   | { readonly kind: 'villager'; readonly villager: Villager; readonly pages: readonly string[] }
-  | { readonly kind: 'animal'; readonly animal: Animal; readonly pages: readonly string[] };
+  | { readonly kind: 'animal'; readonly animal: Animal; readonly pages: readonly string[] }
+  /** Open water off the dock: cast a line into it. */
+  | { readonly kind: 'water'; readonly tile: TilePoint; readonly pages: readonly string[] };
 
 /** An open message box: its pages and the one showing. */
 export interface Dialog {
@@ -93,6 +95,8 @@ export interface InteractionSettings extends HitboxSize {
   readonly animalPages?: (animal: Animal) => readonly string[];
   /** How far from an animal's feet you can look at it (across a fence, so a tile and a bit). */
   readonly animalReachPx?: number;
+  /** Whether a line can go in from the tile stood on into the tile faced (off the dock). */
+  readonly canFish?: (stand: TilePoint, water: TilePoint) => boolean;
 }
 
 /** The animal nearest the point, if its feet are within `reachPx` of it. */
@@ -134,7 +138,11 @@ export function findInteractTarget(
   if (!isInBounds(world, tileX, tileY)) return null;
   const id = world.occupancy[toIndex(world, tileX, tileY)] ?? NO_OBJECT;
   const object = id === NO_OBJECT ? undefined : world.objects[id];
-  if (!object) return null;
+  if (!object) {
+    const stand = { x: Math.floor(player.x / tileSizePx), y: Math.floor(player.y / tileSizePx) };
+    const water = { x: tileX, y: tileY };
+    return settings.canFish?.(stand, water) ? { kind: 'water', tile: water, pages: [] } : null;
+  }
   const { interaction, door, signpost } = OBJECT_REGISTRY[object.kind];
   if (signpost) return { kind: 'object', object, pages: settings.signPages(object) };
   // A building answers only at its door, not when you face one of its walls.

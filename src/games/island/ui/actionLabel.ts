@@ -11,9 +11,11 @@ export function actionLabel(game: GameState): string | null {
   if (dialog) return dialog.page < dialog.pages.length - 1 ? 'Next' : 'Close';
   if (player.sitting?.climb) return player.sitting.climb.onTop ? 'Climb down' : null;
   if (player.sitting) return player.sitting.soaking ? 'Get out' : 'Stand';
+  if (game.fishing.line) return game.fishing.line.phase === 'bite' ? 'Reel in!' : 'Reel in';
   if (!interactTarget) return null;
   if (interactTarget.kind === 'villager') return 'Talk';
   if (interactTarget.kind === 'animal') return 'Look';
+  if (interactTarget.kind === 'water') return 'Fish';
   if (interactTarget.sit) {
     if (isLookoutSeat(interactTarget.object)) return 'Climb up';
     return isSoakSeat(interactTarget.object) ? 'Soak' : 'Sit';

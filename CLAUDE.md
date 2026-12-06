@@ -81,7 +81,8 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
   contact = Email copy button + WhatsApp; no LinkedIn). Screenshots and the CV PDF are in
   `public/portfolio/` (WebP, other people's details blurred). `guidance.ts`: villager
   conversations and sign labels. `letters.ts`: the mailbox's letters (portfolio voice). `cottage.ts`: the bed's lines and what
-  villagers say when you sit beside them.
+  villagers say when you sit beside them. `fish.ts`: what bites at the dock (season, day or night,
+  how often) and the catch messages.
 
 ## UI conventions
 

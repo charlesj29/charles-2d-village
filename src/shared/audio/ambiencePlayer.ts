@@ -16,6 +16,7 @@ import {
   surf,
 } from './ambienceSounds';
 import { chop, croak, hoot, kettle } from './homeSounds';
+import { plop, splash } from './waterSounds';
 import { startTicker, type Ticker } from './ticker';
 import {
   bell,
@@ -92,6 +93,9 @@ export interface AmbiencePlayer {
   crow: () => void;
   /** The kettle comes to the boil and whistles (as loud as the `kettle` layer allows). */
   boilKettle: () => void;
+  /** Fishing (on the player's own `steps` layer): the float's plop (`loudness` 0..1), a catch's splash. */
+  plop: (loudness: number) => void;
+  splash: () => void;
   dispose: () => void;
 }
 
@@ -346,6 +350,14 @@ export function createAmbiencePlayer(options: AmbiencePlayerOptions): AmbiencePl
     boilKettle: () => {
       if (!graph || graph.context.state !== 'running' || levels.kettle < AUDIBLE) return;
       kettle(graph.context, graph.noise, graph.layers.kettle, graph.context.currentTime + 0.05);
+    },
+    plop: (loudness) => {
+      if (!graph || graph.context.state !== 'running' || levels.steps < AUDIBLE) return;
+      plop(graph.context, graph.noise, graph.layers.steps, graph.context.currentTime, loudness);
+    },
+    splash: () => {
+      if (!graph || graph.context.state !== 'running' || levels.steps < AUDIBLE) return;
+      splash(graph.context, graph.noise, graph.layers.steps, graph.context.currentTime);
     },
     dispose: () => {
       ticker?.stop();

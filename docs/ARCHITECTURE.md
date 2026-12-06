@@ -330,6 +330,16 @@ flowchart LR
   layers (the path's trodden line by its path neighbours; clover, flowers and dry spots in grass, by
   coarse cells so they cluster). `render/LightPools` lays soft warm pools (mist material) round lamp
   posts and before lit buildings, following the lamps' thresholds and the houses' bedtimes.
+- **Fishing off the dock:** `core/systems/fishing.ts` (pure): `fishableWater` (from a Dock tile into
+  lake water; the shallows only when not frozen), `castLine` / `stepFishing` (waiting, then a bite for
+  `fishing.biteWindowSeconds`, a miss back to waiting), `chooseCatch` (weighted among what bites in this
+  season by day or night, from `content/fish.ts`), `bestCatch`. `core/game/dockFishing.ts` holds
+  `GameState.fishing` (the line, its own rng seeded per visit, this visit's catches, `landed` while
+  the message shows, what the angler was told) and plays it: a `{ kind: 'water' }` interact target
+  (`InteractionSettings.canFish`) casts; `stepGame` runs `stepLine` while a line is in (after the
+  panel branch); `tapAt` strikes. `render/PlayerFishing` draws the rod and float (`render/rodPose.ts`,
+  shared with `ChoreProps`), the 'bite' bubble and the catch held up; `ui/AmbientSound` plays the
+  plop and splash (`shared/audio/waterSounds.ts`).
 - **Slow moments:** `core/game/cottageLife.ts`: `goToBed` / `stepSleep` (`GameState.sleep`: fade out, the
   clock jumps to `sleep.wakeAt`, fade in; `render/GameLoop` darkens the screen meanwhile) and `makeTea` /
   `finishTea` (`GameState.cottageTea`, drawn by `render/CottageTea`). Interactions `{ sleep: true }` (the

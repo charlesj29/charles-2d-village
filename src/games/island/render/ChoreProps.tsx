@@ -1,7 +1,6 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, type JSX } from 'react';
 import type { Mesh } from 'three';
-import type { AtlasFrame } from '@/shared/render/atlasLayout';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { BROOM_FRAME_COUNT, BROOM_SPRITE, CHORE_KEYS } from '../assets/paintChoreProps';
 import { playerFootY } from '../core/entities/player';
@@ -9,9 +8,10 @@ import type { Villager } from '../core/entities/villager';
 import { ISLAND_CONFIG } from '../core/config';
 import type { GameState } from '../core/game/gameState';
 import type { LightingUniforms } from './lighting';
+import { BOB_HZ, placeTopLeft, ROD_BY_FACING } from './rodPose';
 import { createSpriteGeometry } from './spriteGeometry';
 import { createSpriteMaterial, showAnimationFrameAt } from './spriteMaterial';
-import { standingSpriteZ, worldYFromMapPx } from './worldSpace';
+import { standingSpriteZ } from './worldSpace';
 
 /** One frame of the sweeping stroke. */
 const SWEEP_SECONDS = 0.22;
@@ -20,8 +20,6 @@ const SWEEP_SECONDS = 0.22;
  * above the feet, level with the body's middle (from the feet, map pixels).
  */
 const HANDS = { forward: 0, up: 7 } as const;
-/** The bobber rides the ripples, dipping now and then. */
-const BOB_HZ = 0.7;
 /** Brushing the llama: strokes a second, and how far up and down. */
 const BRUSH_HZ = 0.8;
 const BRUSH_STROKE_PX = 2;
@@ -45,37 +43,6 @@ const TACKLE_BY_FACING = {
   left: [5, -3],
   right: [-14, -3],
 } as const satisfies Record<string, readonly [number, number]>;
-
-type RodKey = typeof CHORE_KEYS.rodSide | typeof CHORE_KEYS.rodDown | typeof CHORE_KEYS.rodUp;
-
-/** Each facing: which rod, where its top-left goes (from the feet), where the bobber floats, and depth. */
-const ROD_BY_FACING = {
-  // Each bobber hangs right at the end of its line (the line's column over the red top).
-  down: { key: CHORE_KEYS.rodDown, rod: [2, -10], bobber: [7, 5], behind: false, mirror: false },
-  right: { key: CHORE_KEYS.rodSide, rod: [3, -14], bobber: [16, -3], behind: false, mirror: false },
-  left: {
-    key: CHORE_KEYS.rodSide,
-    rod: [-19, -14],
-    bobber: [-20, -3],
-    behind: false,
-    mirror: true,
-  },
-  up: { key: CHORE_KEYS.rodUp, rod: [2, -30], bobber: [7, -34], behind: true, mirror: false },
-} as const satisfies Record<
-  string,
-  {
-    key: RodKey;
-    rod: readonly [number, number];
-    bobber: readonly [number, number];
-    behind: boolean;
-    mirror: boolean;
-  }
->;
-
-/** Puts a mesh with its sprite's top-left at a map pixel. */
-function placeTopLeft(mesh: Mesh, frame: AtlasFrame, left: number, top: number, z: number): void {
-  mesh.position.set(left + frame.width / 2, worldYFromMapPx(top) - frame.height / 2, z);
-}
 
 interface ChorePropsOfProps {
   readonly villager: Villager;

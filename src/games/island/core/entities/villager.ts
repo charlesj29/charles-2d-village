@@ -135,7 +135,17 @@ export interface Villager extends Player {
 
 /** What a villager's speech bubble shows. */
 export type BubbleKind =
-  'dots' | 'smile' | 'note' | 'wave' | 'fish' | 'heart' | 'letter' | 'bread' | 'tea';
+  | 'dots'
+  | 'smile'
+  | 'note'
+  | 'wave'
+  | 'fish'
+  | 'heart'
+  | 'letter'
+  | 'bread'
+  | 'tea'
+  /** Something on the line! (over the player, fishing) */
+  | 'bite';
 
 export type VillagerRole = 'baker' | 'keeper' | 'owl' | 'rancher' | 'postman' | 'lumberjack';
 

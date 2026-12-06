@@ -109,7 +109,7 @@ report.
 - ✅ A tune for each time of day (piano at dawn, guitar at night); the kettle, the axe, the owl, frogs.
 - ✅ Art: the kid in the villagers' style, a cozier cottage (kitchen corner, shelf, sunbeams, a round
   rug), a broader lumberjack, moss on his roof, sun glints on the sea, sparkling firework trails.
-- More on the list (not planned yet): fishing at the dock, feeding the ducks, petting the cat and the
+- More on the list (not planned yet): feeding the ducks, petting the cat and the
   puppy, a rainbow after rain, a golden hour, window silhouettes, falling leaves, an owl at night, frogs
   after rain, a boat at the dock, a community garden, the cat's day, a tune for each time of day,
   little village sounds.
@@ -144,13 +144,16 @@ recoloured; festivals unchanged for now.
 - ✅ Houses with shapes of their own (a dormer, a stovepipe and carved gable, an eyebrow thatch, a
   hayloft, a brick chimney); wreaths on the doors in winter, pumpkins on the steps in autumn.
   Next maybe: little front gardens.
+- ✅ Fishing off the dock: cast, wait for a bite, reel in. What bites follows the season and day or
+  night (a rare golden carp, an old boot); a tally of kinds for each visit; the angler hears about your
+  best catch.
 
 ## Later ideas
 
 Not planned yet; kept for after launch.
 
 - More scenery: a lighthouse on the coast, a stream with a bridge
-- Player fishing at the dock, a tea house in the village, a community garden (from the 2026-11-28
+- A tea house in the village, a community garden (from the 2026-11-28
   list of chill places)
 - Saving (position, visited places)
 - Gamepad support

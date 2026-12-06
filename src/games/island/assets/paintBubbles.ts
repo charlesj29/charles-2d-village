@@ -3,7 +3,7 @@
 // soft shade along the bottom and right, and a tiny tail pointing down at the
 // speaker. The icons are drawn from soft round shapes with their own outline
 // (like the animals): chat dots, a smiley, a musical note, a waving hand, a
-// caught fish, a heart, a letter, a loaf of bread and a cup of tea.
+// caught fish, a heart, a letter, a loaf of bread, a cup of tea, and a red '!' (a bite on the line).
 //
 // Size: a 13×12 balloon (narrower than a character, 16, so it sits lightly over
 // a head) with well-rounded corners, holding a 9×9 icon; the tail adds two rows.
@@ -236,6 +236,16 @@ function cup(): SoftGrid {
   return g;
 }
 
+/** A bold red exclamation mark: something is biting. */
+function bang(): SoftGrid {
+  const g = softGrid(ICON, ICON);
+  capsule(g, 4, 1.2, 4, 4.4, 0.9, 'r');
+  ellipse(g, 4, 7, 0.9, 0.9, 'r');
+  put(g, 3.6, 1, 'w');
+  outline(g);
+  return g;
+}
+
 function dots(): SoftGrid {
   const g = softGrid(ICON, ICON);
   for (const x of [1, 4, 7]) {
@@ -255,6 +265,7 @@ const ICONS: Readonly<Record<BubbleKind, () => SoftGrid>> = {
   letter,
   bread,
   tea: cup,
+  bite: bang,
 };
 
 function bubble(kind: BubbleKind): PixelCanvas {
@@ -280,6 +291,7 @@ export const BUBBLE_KINDS: readonly BubbleKind[] = [
   'letter',
   'bread',
   'tea',
+  'bite',
 ];
 
 export function paintBubbleSprites(): SpriteSource[] {

@@ -80,6 +80,18 @@ import {
   ANIMAL_LINES,
 } from '../content/guidance';
 import { LETTER_WAITING } from '../content/letters';
+import { anglerOnYourCatch } from '../content/fish';
+import { fishableWater, isNightForFish } from '../systems/fishing';
+import {
+  anglerNews,
+  castFrom,
+  createDockFishing,
+  stepLine,
+  strike,
+  toldTheAngler,
+  type CatchTime,
+  type DockFishing,
+} from './dockFishing';
 import { NO_CHAIR } from '../content/cottage';
 import { createFarm, updateFarm, type FarmState } from '../systems/farm';
 import {
@@ -173,6 +185,8 @@ export interface GameState {
   cottageTea: CottageTea | null;
   /** Sitting beside a villager who is sitting too: now and then they say something. */
   readonly company: Company;
+  /** Fishing off the dock: the line, if one is in, and this visit's catches (own rng). */
+  readonly fishing: DockFishing;
   /** A page over the game (the Résumé) is open: the player stands still. */
   overlayOpen: boolean;
   /** Walking to a tapped spot (touch or mouse), if any; keys take over at once. */
@@ -262,6 +276,7 @@ const WEATHER_SEED_SALT = 0x3a1e;
 const BIRD_SEED_SALT = 0xb12d;
 const PLAY_SEED_SALT = 0x9a1d;
 const ANIMAL_SEED_SALT = 0xa41a;
+const FISH_SEED_SALT = 0xf15e;
 
 function createVillagers(world: World, roam: ReadonlySet<number>, tileSizePx: number): Villager[] {
   if (!world.village) return [];
@@ -449,6 +464,8 @@ export function createGameState(
     sleep: null,
     cottageTea: null,
     company: createCompany(),
+    // (Per visit, like the weather: another visit, other fish.)
+    fishing: createDockFishing(createRng(weatherSeed ^ FISH_SEED_SALT)),
     autoWalk: null,
     stick: null,
     timeOfDay: config.dayNight.startTime,
@@ -577,6 +594,10 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
   } else if (state.panel || state.overlayOpen) {
     // The panel or page has its own keys and buttons (UI); the game waits.
     player.moving = false;
+  } else if (state.fishing.line) {
+    const intent = state.stick ?? readMovementIntent(input);
+    const interact = consumePress(input, 'interact');
+    stepLine(state, intent, interact, stepSeconds, config, catchTime(state, config));
   } else {
     // The joystick (phones) or the keys; either takes over from a walk to a tap.
     let intent = state.stick ?? readMovementIntent(input);
@@ -1088,6 +1109,14 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
   );
 }
 
+/** What bites now depends on the season and on whether it is night. */
+function catchTime(state: GameState, config: IslandConfig): CatchTime {
+  return {
+    season: seasonShown(seasonOf(state, config)),
+    night: isNightForFish(dayPhase(villageTime(state))),
+  };
+}
+
 /** The postman out and about, with a letter of yours in the mailbox. */
 function hasLetterForYou(state: GameState, villager: Villager): boolean {
   return villager.role === 'postman' && state.post?.letterWaiting === true;
@@ -1107,11 +1136,12 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
         state.landmarks.studio,
         hasLetterForYou(state, villager)
           ? LETTER_WAITING
-          : villagerGreeting(
-              villager.activity,
-              dayPhase(villageTime(state)),
-              state.weather.intensity >= config.rainyDay.shelterAt,
-            ),
+          : (anglerGreeting(state, villager) ??
+              villagerGreeting(
+                villager.activity,
+                dayPhase(villageTime(state)),
+                state.weather.intensity >= config.rainyDay.shelterAt,
+              )),
       ),
     signPages: (sign) => signpostPages({ x: sign.x, y: sign.y }, state.landmarks),
     livePages: (object) => {
@@ -1133,7 +1163,16 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
     },
     animals: onIsland(state) ? animalsAbout(state).filter((a) => isGrazer(a.kind)) : [],
     animalPages: (animal) => ANIMAL_LINES[animal.kind] ?? [],
+    // Off the dock (in winter the shallows are ice: only open water).
+    canFish: (stand, water) =>
+      onIsland(state) && fishableWater(state.world, stand, water, snowingSeason(state, config)),
   };
+}
+
+/** The angler, once you've caught something better than they last heard about, mentions it. */
+function anglerGreeting(state: GameState, villager: Villager): string | undefined {
+  const news = anglerNews(state, villager);
+  return news ? anglerOnYourCatch(news) : undefined;
 }
 
 function openDialog(state: GameState, config: IslandConfig): void {
@@ -1156,6 +1195,10 @@ function openDialog(state: GameState, config: IslandConfig): void {
     goToBed(state, config.sleep);
     return;
   }
+  if (target.kind === 'water') {
+    castFrom(state, config);
+    return;
+  }
   if (target.kind === 'object' && target.tea) {
     if (!makeTea(state, target.object, tileSizePx)) state.dialog = { pages: [NO_CHAIR], page: 0 };
     return;
@@ -1166,6 +1209,7 @@ function openDialog(state: GameState, config: IslandConfig): void {
     takeLetter(state.post);
   }
   if (target.kind === 'villager') {
+    toldTheAngler(state, target.villager);
     startTalking(target.villager, state.player);
     target.villager.timesTalked += 1;
   }
@@ -1203,6 +1247,7 @@ function turnPage(state: GameState, dialog: Dialog): void {
 
 function closeDialog(state: GameState): void {
   state.dialog = null;
+  state.fishing.landed = null;
   for (const villager of state.villagers) villager.talking = false;
 }
 
@@ -1242,6 +1287,11 @@ export function tapAt(
   }
   if (state.dialog) {
     turnPage(state, state.dialog);
+    return;
+  }
+  if (state.fishing.line) {
+    // A tap anywhere with the line in: strike (or wind it in before a bite).
+    strike(state, catchTime(state, config));
     return;
   }
   const tileSizePx = config.map.tileSizePx;
