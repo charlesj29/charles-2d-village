@@ -108,6 +108,9 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
 - 1 world unit = 1 source pixel (tile = 16). World y = −(map y px). Use `worldSpace.ts`.
 - Sprites come only from the atlas by key (`atlas.frame(key)`); paint new art in
   `games/island/assets/` and keep `islandSprites.test.ts` green.
+- Houses: night glow is wherever the sprite has exact window-glass colour (lanterns too), and roof
+  snow finds roofs by their ramp colours. So shade walls (`paintHouseTouches.shadeWall`) before
+  painting windows, and shade roofs only with their own ramp (`shingleRows(..., shaded)`).
 - Standing things use `standingSpriteZ(footYPx)` for depth; flat decorations use
   `GROUND_DECAL_Z`; what the seasons leave on the ground (ice cracks, fallen petals and leaves) uses
   `SEASON_GROUND_Z`, under the shadows. Hard alpha only (`discard`) — no transparency sorting. One exception:

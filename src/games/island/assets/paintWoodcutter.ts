@@ -13,15 +13,8 @@ import {
   type Rgba,
 } from '@/shared/render/pixelCanvas';
 import { fillShape, insideEllipse } from './paint';
-import {
-  logWall,
-  O,
-  plankDoor,
-  shingleRows,
-  stoneBase,
-  stoneChimney,
-  windowAt,
-} from './paintHouseParts';
+import { logWall, O, shingleRows, stoneBase, stoneChimney, windowAt } from './paintHouseParts';
+import { door, doormat, shadeWall, tones } from './paintHouseTouches';
 import { PALETTE } from './palette';
 
 export const WOODCUTTER_KEYS = {
@@ -225,6 +218,12 @@ function moss(c: PixelCanvas): void {
   }
 }
 
+/** A weathered wooden door and green check curtains. */
+const CABIN_LOOK = {
+  door: tones('#a0703e', '#7a5028', '#523418'),
+  curtains: tones('#9ccc84', '#6aa04e', '#477a34'),
+};
+
 export function woodcutterCabin(): { canvas: PixelCanvas; chimneyTop: { x: number; y: number } } {
   const c = createPixelCanvas(96, 80);
   woodshed(c);
@@ -238,6 +237,7 @@ export function woodcutterCabin(): { canvas: PixelCanvas; chimneyTop: { x: numbe
       return [Math.round(16 - t * 15), Math.round(48 + t * 15)];
     },
     SHAKES,
+    true,
   );
   fillRect(c, 16, 15, 33, 1, SHAKES.light);
   fillRect(c, 16, 14, 33, 1, SHAKES.outline);
@@ -246,15 +246,17 @@ export function woodcutterCabin(): { canvas: PixelCanvas; chimneyTop: { x: numbe
   logWall(c, wall);
   fillRect(c, wall.left - 1, wall.top, 1, wall.bottom - wall.top + 1, O);
   fillRect(c, wall.right + 1, wall.top, 1, wall.bottom - wall.top + 1, O);
-  windowAt(c, 12, 54, 9, { shutters: true });
+  shadeWall(c, wall);
+  windowAt(c, 12, 54, 9, { shutters: true, curtains: CABIN_LOOK.curtains });
   // A bucksaw on the wall.
   fillRect(c, 49, 54, 9, 1, PALETTE.bark.dark);
   fillRect(c, 49, 55, 1, 6, PALETTE.bark.dark);
   fillRect(c, 57, 55, 1, 6, PALETTE.bark.dark);
   fillRect(c, 49, 61, 9, 1, SAW.blade);
   for (let x = 50; x < 57; x += 2) setPixel(c, x, 62, SAW.teeth);
-  plankDoor(c, DOOR_X, 74);
+  door(c, DOOR_X, 74, CABIN_LOOK.door);
   stoneBase(c, 2, 62, 74, 77, DOOR_X);
+  doormat(c, DOOR_X, 74);
   return { canvas: c, chimneyTop };
 }
 

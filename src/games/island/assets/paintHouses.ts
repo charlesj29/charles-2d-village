@@ -15,7 +15,6 @@ import {
   logWall,
   O,
   paintedWall,
-  plankDoor,
   roundWindow,
   shingleRows,
   stoneBase,
@@ -25,6 +24,19 @@ import {
   windowAt,
 } from './paintHouseParts';
 import { farmhouse } from './paintFarmhouse';
+import {
+  boots,
+  climbingRose,
+  chalkboard,
+  door,
+  doormat,
+  eaveShadow,
+  pottedPlant,
+  rainBarrel,
+  shadeWall,
+  tones,
+  wallLantern,
+} from './paintHouseTouches';
 import { postOffice } from './paintPostOffice';
 import { woodcutterCabin } from './paintWoodcutter';
 import { PALETTE } from './palette';
@@ -36,6 +48,24 @@ const WALL_BOTTOM = 73;
 const BASE = { top: 74, bottom: 77 } as const;
 const C = PALETTE.cottage;
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+
+/** Each house's own door and curtains. */
+const STONE_LOOK = {
+  door: tones('#8fb688', '#6f9a6a', '#4c7350'),
+  curtains: tones('#fffaf0', '#f6efe0', '#d8ccb4'),
+};
+const LOG_LOOK = {
+  door: tones('#c4604e', '#a8463a', '#7a2e26'),
+  curtains: tones('#e06a5a', '#c8483a', '#94302a'),
+};
+const THATCH_LOOK = {
+  door: tones('#7aa0cc', '#5a82b4', '#3e5f8c'),
+  curtains: tones('#c4dcf2', '#a8c8e8', '#7a9cc4'),
+};
+const BAKERY_LOOK = {
+  door: { light: PALETTE.teal.base, base: PALETTE.teal.dark, dark: PALETTE.teal.outline },
+  curtains: tones('#ffffff', '#fff8ec', '#e0d4bc'),
+};
 
 interface Painted {
   readonly canvas: PixelCanvas;
@@ -61,21 +91,22 @@ function stoneFarmhouse(): Painted {
       ];
     },
     PALETTE.slate,
+    true,
   );
   fillRect(c, ridge.left, ridge.y - 1, ridge.right - ridge.left + 1, 1, PALETTE.slate.highlight);
   const wall = { left: 4, right: 75, top: 47, bottom: WALL_BOTTOM };
   stoneWall(c, wall);
   wallEdges(c, wall);
-  fillRect(c, wall.left, wall.top, wall.right - wall.left + 1, 2, C.stoneDark); // eave shadow
-  windowAt(c, 11, 57, 9);
-  windowAt(c, 61, 57, 9);
-  plankDoor(c, DOOR_X, BASE.top);
+  shadeWall(c, wall);
+  windowAt(c, 11, 57, 9, { curtains: STONE_LOOK.curtains });
+  windowAt(c, 61, 57, 9, { curtains: STONE_LOOK.curtains });
+  door(c, DOOR_X, BASE.top, STONE_LOOK.door, 'arched');
   // A lean-to porch over the door on two posts.
   for (const x of [28, 50]) {
     fillRect(c, x - 1, 54, 4, WALL_BOTTOM - 53, O);
     fillRect(c, x, 54, 2, WALL_BOTTOM - 54, PALETTE.bark.base);
   }
-  shingleRows(c, 49, 54, (y) => [27 - (y - 49), 53 + (y - 49)], PALETTE.slate);
+  shingleRows(c, 49, 54, (y) => [27 - (y - 49), 53 + (y - 49)], PALETTE.slate, true);
   // Ivy climbing the left corner.
   for (let y = 49; y < WALL_BOTTOM; y++) {
     for (let x = 4; x < 10; x++) {
@@ -84,7 +115,12 @@ function stoneFarmhouse(): Painted {
       else if (leaf === 2 && y > 52 + (x - 4) * 2) setPixel(c, x, y, PALETTE.oak.light);
     }
   }
+  // Pots either side of the porch, a rain barrel at the corner under its downpipe.
+  pottedPlant(c, 22, WALL_BOTTOM, PALETTE.flowers.white.petal);
+  pottedPlant(c, 54, WALL_BOTTOM, PALETTE.flowers.red.petal);
+  rainBarrel(c, 71, WALL_BOTTOM, wall.top);
   stoneBase(c, 3, 76, BASE.top, BASE.bottom, DOOR_X);
+  doormat(c, DOOR_X, BASE.top);
   return { canvas: c, chimneyTop };
 }
 
@@ -101,14 +137,17 @@ function logCabin(): Painted {
       return [Math.round(lerp(8, 1, t)), Math.round(lerp(71, 78, t))];
     },
     PALETTE.moss,
+    true,
   );
   fillRect(c, 8, 23, 64, 1, PALETTE.moss.highlight); // ridge
   const wall = { left: 4, right: 75, top: 47, bottom: WALL_BOTTOM };
   logWall(c, wall);
   wallEdges(c, wall);
-  windowAt(c, 13, 54, 9, { shutters: true });
-  windowAt(c, 58, 54, 9, { shutters: true });
-  plankDoor(c, DOOR_X, BASE.top);
+  // (The porch roof covers the wall's top rows: its shadow falls below it.)
+  shadeWall(c, { ...wall, top: 52 });
+  windowAt(c, 13, 54, 9, { shutters: true, curtains: LOG_LOOK.curtains });
+  windowAt(c, 58, 54, 9, { shutters: true, curtains: LOG_LOOK.curtains });
+  door(c, DOOR_X, BASE.top, LOG_LOOK.door);
   // Behind the railing: a rocking chair on the left, a stack of firewood on the right.
   fillRect(c, 15, 58, 2, 10, O);
   fillRect(c, 15, 65, 8, 2, PALETTE.heartwood.dark);
@@ -140,7 +179,11 @@ function logCabin(): Painted {
     }
     for (let x = from + 3; x < to; x += 4) fillRect(c, x, 65, 1, 3, PALETTE.heartwood.base);
   }
+  // A lantern on the porch post, muddy boots by the door.
+  wallLantern(c, 26, 54);
+  boots(c, 52, WALL_BOTTOM);
   stoneBase(c, 3, 76, BASE.top, BASE.bottom, DOOR_X);
+  doormat(c, DOOR_X, BASE.top);
   return { canvas: c, chimneyTop };
 }
 
@@ -153,9 +196,15 @@ function thatchedCottage(): Painted {
   const wall = { left: 7, right: 72, top: 50, bottom: WALL_BOTTOM };
   paintedWall(c, wall, C.plasterLight, C.plaster);
   wallEdges(c, wall);
+  // (The thatch hangs low over the wall's top: its shadow falls below the eave.)
+  shadeWall(c, { ...wall, top: 57 });
   roundWindow(c, 20, 63, 5);
-  windowAt(c, 56, 60, 8, { flowers: true });
-  plankDoor(c, DOOR_X, BASE.top, { height: 16 });
+  windowAt(c, 56, 60, 8, { flowers: true, curtains: THATCH_LOOK.curtains });
+  door(c, DOOR_X, BASE.top, THATCH_LOOK.door, 'stable', 16);
+  // Roses climbing by the door, a pot and a lantern on the other side.
+  climbingRose(c, 26, WALL_BOTTOM, 15);
+  wallLantern(c, 50, 58);
+  pottedPlant(c, 49, WALL_BOTTOM, PALETTE.flowers.yellow.petal);
   // The thatch: a dome, lit on the left, with straw strokes and a thick, low eave.
   const t = PALETTE.thatch;
   const cx = 39.5;
@@ -179,6 +228,7 @@ function thatchedCottage(): Painted {
   fillRect(c, 0, base + 1, SIZE, 1, t.outline);
   fillRect(c, 26, base - ry + 6, 14, 1, t.highlight); // a lit crown
   stoneBase(c, 6, 73, BASE.top, BASE.bottom, DOOR_X);
+  doormat(c, DOOR_X, BASE.top);
   return { canvas: c, chimneyTop };
 }
 
@@ -202,14 +252,18 @@ function bakery(): Painted {
       return [Math.round(lerp(7, 1, t)), Math.round(lerp(72, 78, t))];
     },
     PALETTE.terracotta,
+    true,
   );
   fillRect(c, 7, 21, 66, 1, PALETTE.terracotta.highlight);
   const wall = { left: 4, right: 75, top: 41, bottom: WALL_BOTTOM };
   paintedWall(c, wall, BAKERY.wall, BAKERY.fleck);
   wallEdges(c, wall);
   for (const y of [41, 55]) fillRect(c, wall.left, y, wall.right - wall.left + 1, 2, C.beam);
-  windowAt(c, 13, 44, 8, { flowers: true });
-  windowAt(c, 45, 44, 8, { flowers: true });
+  // (Under the beam; and the awning shades the shop front.)
+  shadeWall(c, { ...wall, top: 43 }, 2);
+  eaveShadow(c, wall.left, wall.right, 62, 2);
+  windowAt(c, 13, 44, 8, { flowers: true, curtains: BAKERY_LOOK.curtains });
+  windowAt(c, 45, 44, 8, { flowers: true, curtains: BAKERY_LOOK.curtains });
   // The display window, with loaves on a shelf.
   fillRect(c, 7, 59, 24, 13, O);
   fillRect(c, 8, 60, 22, 11, PALETTE.cabin.glass);
@@ -220,7 +274,7 @@ function bakery(): Painted {
     setPixel(c, x + 1, 65, BAKERY.fleck);
   }
   setPixel(c, 9, 61, PALETTE.cabin.shine);
-  plankDoor(c, DOOR_X, BASE.top, { height: 16, color: PALETTE.teal.dark });
+  door(c, DOOR_X, BASE.top, BAKERY_LOOK.door, 'glazed', 16);
   windowAt(c, 56, 61, 8);
   // A striped awning over the shop front.
   fillRect(c, 4, 56, 72, 5, O);
@@ -236,7 +290,10 @@ function bakery(): Painted {
   fillRect(c, 64, 45, 12, 7, PALETTE.heartwood.light);
   fillRect(c, 66, 47, 8, 3, BAKERY.bread);
   fillRect(c, 66, 49, 8, 1, BAKERY.crust);
+  // Today's bread, chalked on a board by the door.
+  chalkboard(c, 48, WALL_BOTTOM);
   stoneBase(c, 3, 76, BASE.top, BASE.bottom, DOOR_X);
+  doormat(c, DOOR_X, BASE.top);
   return { canvas: c, chimneyTop };
 }
 

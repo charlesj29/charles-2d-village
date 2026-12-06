@@ -73,7 +73,8 @@ src/
                             #   Deadwood, playerPixels (parts) + sideLegs + playerFrames (strips),
                             #   paintPlayer, islandSprites, chillTune (the music, as data)
       # render also: CharacterSprite (player + villagers), VillagerSprites, InteractPrompt,
-      #   DayNightLighting, StudioMarker; assets also: paintHouses, paintLights, paintUi,
+      #   DayNightLighting, StudioMarker; assets also: paintHouses (+ paintHouseParts, and
+      #   paintHouseTouches: wall shading, doors, curtains, doorstep things), paintLights, paintUi,
       #   paintInterior (floor, walls, doormat), paintFurniture, paintStudio,
       #   paintStudioFurniture; core/world/interiors.ts (rooms: cottage, studio)
       ui/                   # ControlsHint (fades after first walk), DebugOverlay (F3, top-right),

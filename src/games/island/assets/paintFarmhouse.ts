@@ -7,7 +7,6 @@ import { createPixelCanvas, fillRect, hexToRgba, setPixel } from '@/shared/rende
 import {
   O,
   paintedWall,
-  plankDoor,
   shingleRows,
   stoneBase,
   stoneChimney,
@@ -15,6 +14,7 @@ import {
   windowAt,
   type Box,
 } from './paintHouseParts';
+import { door, doormat, milkChurn, shadeWall, tones, wallLantern } from './paintHouseTouches';
 import { PALETTE } from './palette';
 import type { PixelCanvas } from '@/shared/render/pixelCanvas';
 
@@ -33,6 +33,12 @@ const BARN = {
 } as const;
 
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+
+/** A mustard stable door, and red curtains, against the barn red. */
+const FARM_LOOK = {
+  door: tones('#e8c060', '#d0a040', '#a07a28'),
+  curtains: tones('#f4eee0', '#d8574a', '#a83a30'),
+};
 
 /** A white-framed barn door with a cross-brace. */
 function barnDoor(c: PixelCanvas, box: Box): void {
@@ -79,6 +85,7 @@ export function farmhouse(): { canvas: PixelCanvas; chimneyTop: { x: number; y: 
       ];
     },
     PALETTE.slate,
+    true,
   );
   fillRect(c, ridge.left, ridge.y - 1, ridge.right - ridge.left + 1, 1, PALETTE.slate.highlight);
   fillRect(c, knee.left, knee.y, knee.right - knee.left + 1, 1, PALETTE.slate.light);
@@ -89,19 +96,23 @@ export function farmhouse(): { canvas: PixelCanvas; chimneyTop: { x: number; y: 
     fillRect(c, x, wall.top, 1, wall.bottom - wall.top + 1, BARN.board);
   }
   wallEdges(c, wall);
-  fillRect(c, wall.left, wall.top, wall.right - wall.left + 1, 2, BARN.board); // eave shadow
   for (const x of [wall.left, wall.right - 1]) {
-    fillRect(c, x, wall.top + 2, 2, wall.bottom - wall.top - 1, BARN.trim);
+    fillRect(c, x, wall.top, 2, wall.bottom - wall.top + 1, BARN.trim);
   }
+  shadeWall(c, wall);
   // A wide barn door on the left, the front door in the middle, a window on the right.
   barnDoor(c, { left: 9, top: 53, right: 27, bottom: WALL_BOTTOM });
-  plankDoor(c, DOOR_X, BASE.top, { color: PALETTE.dock.dark });
-  windowAt(c, 56, 55, 10, { shutters: true });
+  door(c, DOOR_X, BASE.top, FARM_LOOK.door, 'stable');
+  windowAt(c, 56, 55, 10, { shutters: true, curtains: FARM_LOOK.curtains });
   // A little hay against the wall by the barn door.
   for (let x = 28; x < 33; x++) {
     setPixel(c, x, WALL_BOTTOM, PALETTE.thatch.light);
     if (x % 2 === 0) setPixel(c, x, WALL_BOTTOM - 1, PALETTE.thatch.base);
   }
+  // A lantern by the door, a milk churn waiting to be fetched.
+  wallLantern(c, 50, 56);
+  milkChurn(c, 70, WALL_BOTTOM);
   stoneBase(c, 3, 76, BASE.top, BASE.bottom, DOOR_X);
+  doormat(c, DOOR_X, BASE.top);
   return { canvas: c, chimneyTop };
 }

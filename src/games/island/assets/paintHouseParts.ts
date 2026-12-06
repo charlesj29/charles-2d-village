@@ -2,6 +2,7 @@
 // windows, doors, a stone base and chimneys. Light comes from the top-left.
 // Window glass glows at night (paintLights).
 import { fillRect, setPixel, type PixelCanvas, type Rgba } from '@/shared/render/pixelCanvas';
+import { curtainsIn, type Tones } from './paintHouseTouches';
 import { PALETTE } from './palette';
 
 export const O = PALETTE.wall.outline;
@@ -68,10 +69,15 @@ export function windowAt(
   left: number,
   top: number,
   size: number,
-  options: { readonly shutters?: boolean; readonly flowers?: boolean } = {},
+  options: {
+    readonly shutters?: boolean;
+    readonly flowers?: boolean;
+    readonly curtains?: Pick<Tones, 'base' | 'dark'>;
+  } = {},
 ): void {
   fillRect(c, left - 1, top - 1, size + 2, size + 2, O);
   fillRect(c, left, top, size, size, PALETTE.cabin.glass);
+  if (options.curtains) curtainsIn(c, left, top, size, size, options.curtains);
   fillRect(c, left, top, size, 1, C.frame);
   fillRect(c, left + Math.floor(size / 2), top, 1, size, C.frame);
   fillRect(c, left, top + Math.floor(size / 2), size, 1, C.frame);
@@ -171,13 +177,22 @@ export function stoneChimney(
   return { x: left + 4, y: top - 1 };
 }
 
-/** Roof rows of tiles/shingles with staggered seams, between two x edges per row. */
+/** On a shaded roof the upper share catches the light, the lower share falls into shade. */
+const ROOF_LIT = 0.3;
+const ROOF_SHADED = 0.7;
+
+/**
+ * Roof rows of tiles/shingles with staggered seams, between two x edges per row. `shaded`: the
+ * courses near the ridge catch more light and those near the eave fall into shade (dithered),
+ * in the ramp's own colours (so the winter snow still finds the roof).
+ */
 export function shingleRows(
   c: PixelCanvas,
   top: number,
   bottom: number,
   edges: (y: number) => readonly [left: number, right: number],
   ramp: { readonly dark: Rgba; readonly base: Rgba; readonly light: Rgba; readonly outline: Rgba },
+  shaded = false,
 ): void {
   for (let y = top; y <= bottom; y++) {
     const [left, right] = edges(y);
@@ -190,6 +205,13 @@ export function shingleRows(
       1,
       row === 0 ? ramp.light : row === 4 ? ramp.dark : ramp.base,
     );
+    const t = (y - top) / Math.max(1, bottom - top);
+    if (shaded && t < ROOF_LIT && row === 1) fillRect(c, left, y, right - left + 1, 1, ramp.light);
+    if (shaded && t > ROOF_SHADED && row === 3)
+      fillRect(c, left, y, right - left + 1, 1, ramp.dark);
+    if (shaded && t > ROOF_SHADED && row === 2) {
+      for (let x = left + (y % 2); x <= right; x += 2) setPixel(c, x, y, ramp.dark);
+    }
     if (row > 0 && row < 4) {
       const offset = Math.floor((y - top) / 5) % 2 === 0 ? 3 : 7;
       for (let x = left + offset; x <= right; x += 8) setPixel(c, x, y, ramp.dark);

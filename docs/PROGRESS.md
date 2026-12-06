@@ -108,6 +108,23 @@
 
 ## Session log
 
+### 2026-12-06 — The village houses get character (user request)
+
+- **Done:** a light-and-character pass over the six village houses and the lumberjack's cabin.
+  Light and depth: roofs lit near the ridge and shaded (dithered) towards the eave, the roof's
+  shadow on the wall under the eave, walls darker low down and on their shaded side. Each house
+  its own door: a sage arched door with a brass knocker (stone house), barn red (log cabin), a
+  cornflower stable door (thatched house), a teal shop door with a pane (bakery), a mustard stable
+  door (Old Tom's), navy (post office). Curtains in every window, each house its own colour. At
+  the doorsteps: a mat at every door, pots and a rain barrel (stone house), a lantern and muddy
+  boots (log cabin), climbing roses, a pot and a lantern (thatched house), a chalkboard (bakery),
+  a lantern and a milk churn (Old Tom's), a lantern (post office). Lantern glass is window glass,
+  so the lanterns glow at night with the windows. Helpers in `assets/paintHouseTouches.ts`;
+  `shingleRows` takes `shaded`, `windowAt` takes `curtains`.
+- **Verified:** tests (each house's door its own colour, the wall shading, lantern glass glows, the
+  door shapes); sprite sheets by day and at night; browser by day, at night and in winter (the
+  roof snow still finds every roof); console clean; `npm run check` green.
+
 ### 2026-12-06 — A seasonal loading screen and tab icon; small art fixes (user request)
 
 - **Done:** the loading screen and the tab icon dress the cottage for the season the island opens
