@@ -126,6 +126,9 @@ recoloured; festivals unchanged for now.
 - ✅ Phase 3: the recolouring (only listed sprites; summer and characters untouched), blended in.
 - ✅ Phase 4: seasonal weather: petals, falling leaves, snow instead of rain (no puddles or frogs).
 - ✅ Phase 5: life touches: winter coats, the hot spring in winter, insects and birds by season, pumpkins.
+- ✅ Bug sweep in every season (audit on 25 islands × 4 seasons, 40-island soak): clean.
+- Later: snow on the roofs in winter; a festival for each season (spring blossom fair, autumn
+  harvest, winter lanterns).
 
 ## Later ideas
 

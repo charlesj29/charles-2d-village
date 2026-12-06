@@ -37,6 +37,9 @@
   **Next:** pick new work from `docs/ROADMAP.md` with the user.
 - **Livelier village (agreed 2026-12-05, art approved from a picture):** market morning ✅, afternoon tea ✅, festival evenings ✅.
   **Next:** pick new work from `docs/ROADMAP.md` with the user.
+- **Seasons (agreed 2026-12-06):** all five phases ✅ (season clock from the visitor's calendar, the
+  look of each season blended in, snow and petals and leaves, life through the year). Roofs without
+  snow and seasonal festivals are left for later. **Next:** pick new work from `docs/ROADMAP.md`.
 - **Slow living (agreed 2026-12-05):** tea at the cottage, sleeping until morning, sitting together ✅;
   the owl and frogs ✅, the boat and the cat's day ✅, tunes for the time of day and village sounds ✅,
   the kid redrawn, a cozier cottage and polish ✅ (not pushed yet: the user said hold).
@@ -115,7 +118,14 @@
   market stall's crate in autumn (`seasonLife`, `VILLAGER_WINTER_COATS`, `wearsWinterCoat`).
 - **Verified:** tests (who is out in which season, the coat rule, the pumpkins change only the
   crate); browser: coats in winter, pumpkins in autumn; console clean.
-- **Next:** the bug sweep in every season.
+- **Next:** pick new work from `docs/ROADMAP.md` with the user.
+
+### 2026-12-06 — Seasons: bug sweep in every season
+
+- **Verified:** the village audit on 25 islands starting in each of the four seasons (100 runs, 3.2
+  showery days each: stuck, overlaps, dancing, baskets, animals on solid ground, a stranded cat; a
+  batch with the player at the dock) and the 40-island rain soak with the seasons taking turns: all
+  clean, nothing to fix.
 
 ### 2026-12-06 — Seasons, phase 4: seasonal weather
 
