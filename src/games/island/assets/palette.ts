@@ -61,6 +61,8 @@ export const PALETTE = {
     centerDark: c('#a06018'),
   },
   /** Village roofs: blue slate, mossy green shingles, straw thatch. */
+  // Old Tom's weathered charcoal shingles (so his roof isn't the stone house's slate blue).
+  charcoal: ramp('#1e1e24', '#34343c', '#4a4a54', '#62626c', '#8a8a94'),
   slate: ramp('#232c44', '#3a4b70', '#506894', '#6c86b2', '#9cb2d4'),
   moss: ramp('#1c3420', '#2e5634', '#3e7444', '#58945a', '#84bc7a'),
   thatch: ramp('#5e4218', '#9c7230', '#c49a4c', '#dcb86a', '#f0d690'),

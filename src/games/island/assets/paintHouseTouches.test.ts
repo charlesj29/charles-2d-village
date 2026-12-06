@@ -57,4 +57,15 @@ describe('the houses’ character', () => {
     expect(same(getPixel(arched, 4, 4), PALETTE.wall.outline)).toBe(true);
     expect(same(getPixel(arched, 9, 12), colour.base)).toBe(true);
   });
+
+  it('a shape of their own: a dormer in the slate (its glass glows), the thatch arching over the door', () => {
+    const stone = sprites.get('house_stone');
+    const thatch = sprites.get('house_thatch');
+    if (!stone || !thatch) throw new Error('missing houses');
+    expect(same(getPixel(stone, 39, 39), PALETTE.cabin.glass)).toBe(true);
+    // Above the thatched house's door the wall shows under the arch, not straw.
+    const straw = Object.values(PALETTE.thatch);
+    expect(straw.some((tone) => same(getPixel(thatch, 40, 53), tone))).toBe(false);
+    expect(straw.some((tone) => same(getPixel(thatch, 20, 53), tone))).toBe(true);
+  });
 });

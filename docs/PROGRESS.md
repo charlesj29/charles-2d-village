@@ -108,6 +108,21 @@
 
 ## Session log
 
+### 2026-12-06 — Houses with shapes of their own; the seasons at the doors (user request)
+
+- **Done:** a dormer window in the stone house's slate (its own little gabled cap); a tin stovepipe
+  and a carved front gable with a heart on the log cabin; the thatched house's straw arches up
+  over its door and swells over an eyebrow window; a brick chimney (the oven's) on the bakery;
+  a hayloft with hay and a hoist in Old Tom's roof, now charcoal shingles (no longer the stone
+  house's slate blue; `PALETTE.charcoal`). In winter a fir wreath with berries and a bow hangs on
+  every front door (the player's cottage too); in autumn a pumpkin and a gourd sit on every step
+  (`assets/paintDoorstepSeasons.ts`, overlays sized like each house, drawn by
+  `render/DoorstepSeasons`; each painter now reports its door). Shapes: `assets/paintHouseShapes.ts`.
+- **Verified:** tests (each door on its building's door tile, wreaths on the doors and pumpkins at
+  the steps for every house, the dormer's glass, the wall showing under the thatch's arch; roof
+  snow and night lights still green); sprite sheets in winter and autumn; browser in winter and
+  autumn; console clean; `npm run check` green.
+
 ### 2026-12-06 — The village houses get character (user request)
 
 - **Done:** a light-and-character pass over the six village houses and the lumberjack's cabin.

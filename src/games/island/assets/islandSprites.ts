@@ -15,6 +15,7 @@ import { paintFestivalSeasonSprites } from './paintFestivalSeasons';
 import { paintKitchenSprites } from './paintKitchen';
 import { paintObjectSnow } from './paintObjectSnow';
 import { paintRoofSnow } from './paintRoofSnow';
+import { paintDoorstepSeasons } from './paintDoorstepSeasons';
 import { paintSnowmanSprites } from './paintSnowman';
 import { paintCritterSprites } from './paintCritters';
 import { paintCliffSprites } from './paintCliff';
@@ -120,6 +121,7 @@ export function paintIslandSprites(): SpriteSource[] {
     ...paintWindowLights(sprites, LIT_SPRITE_KEYS),
     ...paintRoofSnow(sprites),
     ...paintObjectSnow(sprites),
+    ...paintDoorstepSeasons(sprites),
   ];
 }
 

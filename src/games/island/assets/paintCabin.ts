@@ -142,9 +142,13 @@ function frontGable(canvas: PixelCanvas): void {
   fillRect(canvas, apexX - halfWidth, eaveY + 1, halfWidth * 2 + 1, 1, roof.outline);
 }
 
+const DOOR_TOP = 50;
+/** The cottage's front door: its middle, its top and the top step (for what hangs on it by season). */
+export const CABIN_DOOR = { x: DOOR_CENTER, top: DOOR_TOP, bottom: WALL_BOTTOM } as const;
+
 function door(canvas: PixelCanvas): void {
   const left = DOOR_CENTER - 6;
-  const top = 50;
+  const top = DOOR_TOP;
   fillRect(canvas, left - 2, top - 2, 16, WALL_BOTTOM - top + 2, C.beam);
   fillRect(canvas, left - 1, top - 1, 14, WALL_BOTTOM - top + 1, wall.outline);
   fillRect(canvas, left, top, 12, WALL_BOTTOM - top, PALETTE.cabin.door);

@@ -24,6 +24,7 @@ import {
   windowAt,
 } from './paintHouseParts';
 import { farmhouse } from './paintFarmhouse';
+import { brickChimney, carvedGable, dormer, stovepipe } from './paintHouseShapes';
 import {
   boots,
   climbingRose,
@@ -67,11 +68,29 @@ const BAKERY_LOOK = {
   curtains: tones('#ffffff', '#fff8ec', '#e0d4bc'),
 };
 
+/** A house's front door: its middle, its top and the step it stands on (sprite pixels). */
+export interface HouseDoor {
+  readonly x: number;
+  readonly top: number;
+  readonly bottom: number;
+}
+
 interface Painted {
   readonly canvas: PixelCanvas;
   /** Where chimney smoke leaves (sprite pixels). */
   readonly chimneyTop: { x: number; y: number };
+  /** The front door: its middle and its top (sprite pixels), for what hangs on it by season. */
+  readonly door: HouseDoor;
 }
+
+/** Doors stand on the base's top row. */
+const doorAt = (height: number): HouseDoor => ({
+  x: DOOR_X,
+  top: BASE.top - height,
+  bottom: BASE.top,
+});
+const DOOR_HEIGHT = 18;
+const LOW_DOOR_HEIGHT = 16;
 
 /** Low and wide under a hipped slate roof, with a little porch on posts and ivy. */
 function stoneFarmhouse(): Painted {
@@ -94,6 +113,8 @@ function stoneFarmhouse(): Painted {
     true,
   );
   fillRect(c, ridge.left, ridge.y - 1, ridge.right - ridge.left + 1, 1, PALETTE.slate.highlight);
+  // A dormer window in the slate, over the porch.
+  dormer(c, DOOR_X, 44, PALETTE.slate, STONE_LOOK.curtains);
   const wall = { left: 4, right: 75, top: 47, bottom: WALL_BOTTOM };
   stoneWall(c, wall);
   wallEdges(c, wall);
@@ -121,13 +142,14 @@ function stoneFarmhouse(): Painted {
   rainBarrel(c, 71, WALL_BOTTOM, wall.top);
   stoneBase(c, 3, 76, BASE.top, BASE.bottom, DOOR_X);
   doormat(c, DOOR_X, BASE.top);
-  return { canvas: c, chimneyTop };
+  return { canvas: c, chimneyTop, door: doorAt(DOOR_HEIGHT) };
 }
 
 /** Logs under a side-gabled mossy roof, a porch with railing, a rocking chair and firewood. */
 function logCabin(): Painted {
   const c = createPixelCanvas(SIZE, SIZE);
-  const chimneyTop = stoneChimney(c, 14, 10, 18);
+  // A tin stovepipe rather than a stone chimney.
+  const chimneyTop = stovepipe(c, 16, 9, 20);
   shingleRows(
     c,
     24,
@@ -140,6 +162,8 @@ function logCabin(): Painted {
     true,
   );
   fillRect(c, 8, 23, 64, 1, PALETTE.moss.highlight); // ridge
+  // A carved gable over the porch steps.
+  carvedGable(c, DOOR_X, 46, 13);
   const wall = { left: 4, right: 75, top: 47, bottom: WALL_BOTTOM };
   logWall(c, wall);
   wallEdges(c, wall);
@@ -184,7 +208,34 @@ function logCabin(): Painted {
   boots(c, 52, WALL_BOTTOM);
   stoneBase(c, 3, 76, BASE.top, BASE.bottom, DOOR_X);
   doormat(c, DOOR_X, BASE.top);
-  return { canvas: c, chimneyTop };
+  return { canvas: c, chimneyTop, door: doorAt(DOOR_HEIGHT) };
+}
+
+/** Where the thatch arches over the door: its half-width, and its top (the wall's top row). */
+const ARCH = { half: 11, top: 51 } as const;
+
+/** A little window peeping out of the thatch, the straw swelling over it like an eyebrow. */
+function eyebrowWindow(c: PixelCanvas, cx: number, top: number, t: typeof PALETTE.thatch): void {
+  const glass = { left: cx - 4, right: cx + 4, top: top + 1, bottom: top + 5 };
+  fillRect(c, glass.left - 1, top, glass.right - glass.left + 3, glass.bottom - top + 2, t.outline);
+  fillRect(
+    c,
+    glass.left,
+    glass.top,
+    glass.right - glass.left + 1,
+    glass.bottom - glass.top + 1,
+    PALETTE.cabin.glass,
+  );
+  fillRect(c, cx, glass.top, 1, glass.bottom - glass.top + 1, C.frame);
+  setPixel(c, glass.left + 1, glass.top, PALETTE.cabin.shine);
+  // The swell of straw over it: lit on top, its underside in shadow.
+  for (let x = cx - 9; x <= cx + 9; x++) {
+    const rise = Math.round(Math.sqrt(Math.max(0, 1 - ((x - cx) / 9.5) ** 2)) * 4);
+    setPixel(c, x, top - rise - 1, t.outline);
+    setPixel(c, x, top - rise, t.light);
+    for (let y = top - rise + 1; y < top; y++) setPixel(c, x, y, x < cx ? t.base : t.dark);
+    if (Math.abs(x - cx) > 5) setPixel(c, x, top, t.dark);
+  }
 }
 
 /** Whitewashed walls under a big rounded straw roof, a round window and a crooked chimney. */
@@ -198,9 +249,10 @@ function thatchedCottage(): Painted {
   wallEdges(c, wall);
   // (The thatch hangs low over the wall's top: its shadow falls below the eave.)
   shadeWall(c, { ...wall, top: 57 });
+  eaveShadow(c, DOOR_X - ARCH.half, DOOR_X + ARCH.half, ARCH.top, 2);
   roundWindow(c, 20, 63, 5);
   windowAt(c, 56, 60, 8, { flowers: true, curtains: THATCH_LOOK.curtains });
-  door(c, DOOR_X, BASE.top, THATCH_LOOK.door, 'stable', 16);
+  door(c, DOOR_X, BASE.top, THATCH_LOOK.door, 'stable', LOW_DOOR_HEIGHT);
   // Roses climbing by the door, a pot and a lantern on the other side.
   climbingRose(c, 26, WALL_BOTTOM, 15);
   wallLantern(c, 50, 58);
@@ -211,25 +263,37 @@ function thatchedCottage(): Painted {
   const base = 55;
   const rx = 40;
   const ry = 46;
+  // The eave arches up over the door, the straw curving round it.
+  const archBottom = (x: number): number => {
+    const dx = (x - DOOR_X) / ARCH.half;
+    return Math.abs(dx) > 1
+      ? base + 1
+      : Math.round(base + 1 - (base + 1 - ARCH.top + 1) * Math.sqrt(1 - dx * dx));
+  };
   for (let y = base - ry; y <= base; y++) {
     const half = rx * Math.sqrt(Math.max(0, 1 - ((base - y) / ry) ** 2));
     const left = Math.round(cx - half);
     const right = Math.round(cx + half);
     for (let x = left; x <= right; x++) {
+      const under = archBottom(x);
+      if (y > under) continue;
       const stroke = (x * 3 + Math.floor(y / 3)) % 6 === 0;
       const lit = x < cx - (base - y) * 0.2;
       let tone = stroke ? t.dark : lit ? t.light : t.base;
-      if (y >= base - 2) tone = t.dark; // the eave's underside
-      setPixel(c, x, y, tone);
+      if (y >= under - 3) tone = t.dark; // the eave's underside
+      setPixel(c, x, y, y === under ? t.outline : tone);
     }
     setPixel(c, left, y, t.outline);
     setPixel(c, right, y, t.outline);
   }
-  fillRect(c, 0, base + 1, SIZE, 1, t.outline);
+  for (let x = 0; x < SIZE; x++) {
+    if (archBottom(x) > base) setPixel(c, x, base + 1, t.outline);
+  }
+  eyebrowWindow(c, DOOR_X, 34, t);
   fillRect(c, 26, base - ry + 6, 14, 1, t.highlight); // a lit crown
   stoneBase(c, 6, 73, BASE.top, BASE.bottom, DOOR_X);
   doormat(c, DOOR_X, BASE.top);
-  return { canvas: c, chimneyTop };
+  return { canvas: c, chimneyTop, door: doorAt(LOW_DOOR_HEIGHT) };
 }
 
 const BAKERY = {
@@ -242,7 +306,8 @@ const BAKERY = {
 /** The baker's: a butter-yellow shop under a tiled roof, a striped awning and bread in the window. */
 function bakery(): Painted {
   const c = createPixelCanvas(SIZE, SIZE);
-  const chimneyTop = stoneChimney(c, 54, 8, 16);
+  // A brick chimney: the bread oven's.
+  const chimneyTop = brickChimney(c, 53, 8, 16);
   shingleRows(
     c,
     22,
@@ -274,7 +339,7 @@ function bakery(): Painted {
     setPixel(c, x + 1, 65, BAKERY.fleck);
   }
   setPixel(c, 9, 61, PALETTE.cabin.shine);
-  door(c, DOOR_X, BASE.top, BAKERY_LOOK.door, 'glazed', 16);
+  door(c, DOOR_X, BASE.top, BAKERY_LOOK.door, 'glazed', LOW_DOOR_HEIGHT);
   windowAt(c, 56, 61, 8);
   // A striped awning over the shop front.
   fillRect(c, 4, 56, 72, 5, O);
@@ -294,7 +359,7 @@ function bakery(): Painted {
   chalkboard(c, 48, WALL_BOTTOM);
   stoneBase(c, 3, 76, BASE.top, BASE.bottom, DOOR_X);
   doormat(c, DOOR_X, BASE.top);
-  return { canvas: c, chimneyTop };
+  return { canvas: c, chimneyTop, door: doorAt(LOW_DOOR_HEIGHT) };
 }
 
 const PAINTERS: Readonly<Record<string, () => Painted>> = {
@@ -313,6 +378,11 @@ const PAINTERS: Readonly<Record<string, () => Painted>> = {
 /** Where smoke leaves each house's chimney (sprite pixels from the top-left). */
 export const HOUSE_CHIMNEY_TOPS: Readonly<Record<string, { x: number; y: number }>> =
   Object.fromEntries(Object.entries(PAINTERS).map(([key, paint]) => [key, paint().chimneyTop]));
+
+/** Each house's front door (sprite pixels from the top-left): what hangs on it by season. */
+export const HOUSE_DOORS: Readonly<Record<string, HouseDoor>> = Object.fromEntries(
+  Object.entries(PAINTERS).map(([key, paint]) => [key, paint().door]),
+);
 
 export function paintHouseSprites(): SpriteSource[] {
   return Object.entries(PAINTERS).map(([key, paint]) => ({ key, frames: [paint().canvas] }));

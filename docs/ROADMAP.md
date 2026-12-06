@@ -140,8 +140,10 @@ recoloured; festivals unchanged for now.
 - ✅ A seasonal loading screen and tab icon; Old Tom blinks, a broad lumberjack from the side,
   bigger festival decorations and fireworks, a clearer kettle.
 - ✅ The village houses get character: light and depth, a door of each house's own, curtains,
-  lived-in doorsteps (lanterns that glow at night). Next maybe: shapes of their own (a dormer,
-  log ends, an eyebrow window, a hayloft), and little front gardens.
+  lived-in doorsteps (lanterns that glow at night).
+- ✅ Houses with shapes of their own (a dormer, a stovepipe and carved gable, an eyebrow thatch, a
+  hayloft, a brick chimney); wreaths on the doors in winter, pumpkins on the steps in autumn.
+  Next maybe: little front gardens.
 
 ## Later ideas
 

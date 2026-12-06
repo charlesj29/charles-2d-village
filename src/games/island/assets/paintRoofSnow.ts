@@ -35,7 +35,7 @@ export const ROOF_RAMPS: Readonly<Record<string, readonly RoofRamp[]>> = {
   house_log: [PALETTE.moss],
   house_thatch: [PALETTE.thatch],
   house_bakery: [PALETTE.terracotta],
-  farmhouse: [PALETTE.slate],
+  farmhouse: [PALETTE.charcoal],
   post_office: [PALETTE.roof],
   studio: [PALETTE.dock],
   // (with its cushions of moss)

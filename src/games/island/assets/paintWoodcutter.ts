@@ -39,6 +39,7 @@ const SHED_DARK = hexToRgba('#2a1a10');
 const SAW = { blade: hexToRgba('#b8bcc4'), teeth: hexToRgba('#8c8c94') };
 /** The cabin's door (its middle, sprite pixels): on the footprint's third tile, like the registry's. */
 const DOOR_X = 36;
+const DOOR_HEIGHT = 18;
 
 const C: Readonly<Record<string, Rgba>> = {
   o: hexToRgba('#3a2416'),
@@ -224,7 +225,11 @@ const CABIN_LOOK = {
   curtains: tones('#9ccc84', '#6aa04e', '#477a34'),
 };
 
-export function woodcutterCabin(): { canvas: PixelCanvas; chimneyTop: { x: number; y: number } } {
+export function woodcutterCabin(): {
+  canvas: PixelCanvas;
+  chimneyTop: { x: number; y: number };
+  door: { x: number; top: number; bottom: number };
+} {
   const c = createPixelCanvas(96, 80);
   woodshed(c);
   const chimneyTop = stoneChimney(c, 46, 8, 18);
@@ -254,10 +259,10 @@ export function woodcutterCabin(): { canvas: PixelCanvas; chimneyTop: { x: numbe
   fillRect(c, 57, 55, 1, 6, PALETTE.bark.dark);
   fillRect(c, 49, 61, 9, 1, SAW.blade);
   for (let x = 50; x < 57; x += 2) setPixel(c, x, 62, SAW.teeth);
-  door(c, DOOR_X, 74, CABIN_LOOK.door);
+  door(c, DOOR_X, 74, CABIN_LOOK.door, 'plank', DOOR_HEIGHT);
   stoneBase(c, 2, 62, 74, 77, DOOR_X);
   doormat(c, DOOR_X, 74);
-  return { canvas: c, chimneyTop };
+  return { canvas: c, chimneyTop, door: { x: DOOR_X, top: 74 - DOOR_HEIGHT, bottom: 74 } };
 }
 
 /** What he works with and carries (the cabin is painted with the houses: see paintHouses.ts). */

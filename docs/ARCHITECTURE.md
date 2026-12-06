@@ -74,7 +74,9 @@ src/
                             #   paintPlayer, islandSprites, chillTune (the music, as data)
       # render also: CharacterSprite (player + villagers), VillagerSprites, InteractPrompt,
       #   DayNightLighting, StudioMarker; assets also: paintHouses (+ paintHouseParts, and
-      #   paintHouseTouches: wall shading, doors, curtains, doorstep things), paintLights, paintUi,
+      #   paintHouseTouches: wall shading, doors, curtains, doorstep things; paintHouseShapes:
+      #   dormer, stovepipe, gable, hayloft, brick chimney; paintDoorstepSeasons: wreaths and
+      #   pumpkins, drawn by render/DoorstepSeasons), paintLights, paintUi,
       #   paintInterior (floor, walls, doormat), paintFurniture, paintStudio,
       #   paintStudioFurniture; core/world/interiors.ts (rooms: cottage, studio)
       ui/                   # ControlsHint (fades after first walk), DebugOverlay (F3, top-right),

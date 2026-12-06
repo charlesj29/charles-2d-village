@@ -16,6 +16,7 @@ const RIDGE = { y: 18, left: 17, right: 62 } as const;
 const EAVE = { y: 44, left: 1, right: 78 } as const;
 const WALL = { left: 4, right: 75, top: 45, bottom: 73 } as const;
 const GABLE = { top: 24, bottom: 46, half: 15 } as const;
+const DOOR_HEIGHT = 18;
 
 const NAVY = {
   dark: hexToRgba('#22305a'),
@@ -115,7 +116,11 @@ function gableAndAwning(c: PixelCanvas): void {
   }
 }
 
-export function postOffice(): { canvas: PixelCanvas; chimneyTop: { x: number; y: number } } {
+export function postOffice(): {
+  canvas: PixelCanvas;
+  chimneyTop: { x: number; y: number };
+  door: { x: number; top: number; bottom: number };
+} {
   const c = createPixelCanvas(SIZE, SIZE);
   const chimneyTop = stoneChimney(c, 62, 9, 16);
   shingleRows(
@@ -143,7 +148,7 @@ export function postOffice(): { canvas: PixelCanvas; chimneyTop: { x: number; y:
   }
   shadeWall(c, WALL);
   gableAndAwning(c);
-  door(c, DOOR_X, WALL.bottom + 1, NAVY);
+  door(c, DOOR_X, WALL.bottom + 1, NAVY, 'plank', DOOR_HEIGHT);
   fillRect(c, 37, 65, 6, 2, PALETTE.flowers.centerWarm); // the letter slot
   fillRect(c, 38, 65, 4, 1, PALETTE.cabin.doorDark);
   shutteredWindow(c, 14, 53);
@@ -153,5 +158,9 @@ export function postOffice(): { canvas: PixelCanvas; chimneyTop: { x: number; y:
   letterbox(c);
   parcel(c, 47, 68, 8, 8);
   parcel(c, 49, 61, 6, 6);
-  return { canvas: c, chimneyTop };
+  return {
+    canvas: c,
+    chimneyTop,
+    door: { x: DOOR_X, top: WALL.bottom + 1 - DOOR_HEIGHT, bottom: WALL.bottom + 1 },
+  };
 }

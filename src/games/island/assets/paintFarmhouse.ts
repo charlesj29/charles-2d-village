@@ -14,6 +14,7 @@ import {
   windowAt,
   type Box,
 } from './paintHouseParts';
+import { hayloft } from './paintHouseShapes';
 import { door, doormat, milkChurn, shadeWall, tones, wallLantern } from './paintHouseTouches';
 import { PALETTE } from './palette';
 import type { PixelCanvas } from '@/shared/render/pixelCanvas';
@@ -23,6 +24,7 @@ const SIZE = 80;
 const DOOR_X = 40;
 const WALL_BOTTOM = 73;
 const BASE = { top: 74, bottom: 77 } as const;
+const DOOR_HEIGHT = 18;
 
 const BARN = {
   wall: hexToRgba('#a8402e'),
@@ -59,7 +61,11 @@ function barnDoor(c: PixelCanvas, box: Box): void {
   }
 }
 
-export function farmhouse(): { canvas: PixelCanvas; chimneyTop: { x: number; y: number } } {
+export function farmhouse(): {
+  canvas: PixelCanvas;
+  chimneyTop: { x: number; y: number };
+  door: { x: number; top: number; bottom: number };
+} {
   const c = createPixelCanvas(SIZE, SIZE);
   const chimneyTop = stoneChimney(c, 60, 10, 18);
   // The gambrel roof: steep at the eaves, gentler near the ridge.
@@ -84,11 +90,13 @@ export function farmhouse(): { canvas: PixelCanvas; chimneyTop: { x: number; y: 
         Math.round(lerp(knee.right, eave.right, t)),
       ];
     },
-    PALETTE.slate,
+    PALETTE.charcoal,
     true,
   );
-  fillRect(c, ridge.left, ridge.y - 1, ridge.right - ridge.left + 1, 1, PALETTE.slate.highlight);
-  fillRect(c, knee.left, knee.y, knee.right - knee.left + 1, 1, PALETTE.slate.light);
+  fillRect(c, ridge.left, ridge.y - 1, ridge.right - ridge.left + 1, 1, PALETTE.charcoal.highlight);
+  fillRect(c, knee.left, knee.y, knee.right - knee.left + 1, 1, PALETTE.charcoal.light);
+  // The hayloft high in the roof, its hoist above it.
+  hayloft(c, DOOR_X, 23, { light: BARN.trim, shade: BARN.trimShade });
   // Red board walls with white corner trim.
   const wall = { left: 4, right: 75, top: 45, bottom: WALL_BOTTOM };
   paintedWall(c, wall, BARN.wall, BARN.fleck);
@@ -102,7 +110,7 @@ export function farmhouse(): { canvas: PixelCanvas; chimneyTop: { x: number; y: 
   shadeWall(c, wall);
   // A wide barn door on the left, the front door in the middle, a window on the right.
   barnDoor(c, { left: 9, top: 53, right: 27, bottom: WALL_BOTTOM });
-  door(c, DOOR_X, BASE.top, FARM_LOOK.door, 'stable');
+  door(c, DOOR_X, BASE.top, FARM_LOOK.door, 'stable', DOOR_HEIGHT);
   windowAt(c, 56, 55, 10, { shutters: true, curtains: FARM_LOOK.curtains });
   // A little hay against the wall by the barn door.
   for (let x = 28; x < 33; x++) {
@@ -114,5 +122,9 @@ export function farmhouse(): { canvas: PixelCanvas; chimneyTop: { x: number; y: 
   milkChurn(c, 70, WALL_BOTTOM);
   stoneBase(c, 3, 76, BASE.top, BASE.bottom, DOOR_X);
   doormat(c, DOOR_X, BASE.top);
-  return { canvas: c, chimneyTop };
+  return {
+    canvas: c,
+    chimneyTop,
+    door: { x: DOOR_X, top: BASE.top - DOOR_HEIGHT, bottom: BASE.top },
+  };
 }
