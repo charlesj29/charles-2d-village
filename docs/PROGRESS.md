@@ -108,6 +108,20 @@
 
 ## Session log
 
+### 2026-12-06 — A snowman and a frozen lake edge (user request)
+
+- **Done:** in winter the kid builds a snowman in the play field between games, a session at a time
+  (the base, the body, the head, then a top hat, coal eyes, a carrot nose, a red scarf and stick
+  arms), patting it into shape while the puppy wags; it stands all winter and melts once winter is
+  over. Nobody walks through it (villagers, animals, the player); its spot keeps clear of every
+  errand spot (the postman's stops too). The lake freezes along its shallow edge in winter (the
+  ducks keep to the open water), and the boat stays home while it is frozen. Config
+  `playmates.snowman*`.
+- **Verified:** tests (the snowman's place, built in winter only, never walked through, melting,
+  clear of errand spots); the village audit on 25 islands in all four seasons with a "nobody on the
+  snowman" check and the 40-island soak (found and fixed: the postman squeezing past it, and a spot
+  on one of his stops); browser pictures; console clean.
+
 ### 2026-12-06 — A festival for each season (user request)
 
 - **Done:** the festival evening dresses for the season: a spring blossom fair (pastel lanterns and

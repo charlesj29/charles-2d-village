@@ -44,6 +44,8 @@ export interface Crowd {
   readonly villagers: readonly Villager[];
   /** Everyone else about on foot (rabbits, the kid, the puppy): gone round, like villagers. */
   readonly others?: readonly Spot[];
+  /** Things standing still (the kid's snowman): always gone round, never squeezed past. */
+  readonly solid?: readonly Spot[];
 }
 
 const tileIndexOf = (world: World, body: Player, tileSizePx: number): number =>
@@ -62,6 +64,7 @@ function occupiedTiles(
 ): Set<number> {
   const occupied = new Set<number>();
   if (crowd.player) occupied.add(tileIndexOf(world, crowd.player, tileSizePx));
+  for (const thing of crowd.solid ?? []) occupied.add(tileUnder(thing, world, tileSizePx));
   if (villager.squeezing <= 0) {
     for (const other of crowd.others ?? []) occupied.add(tileUnder(other, world, tileSizePx));
   }
@@ -134,7 +137,7 @@ export function planErrandRoute(
   const route = planRoute(villager, world, crowd, rng, tileSizePx, target);
   if (route.length > 0 || !crowd.others?.length) return route;
   // An animal across the only way in: set off all the same (it moves on, or they squeeze past).
-  const people = { player: crowd.player, villagers: crowd.villagers };
+  const people = { player: crowd.player, villagers: crowd.villagers, solid: crowd.solid };
   return planRoute(villager, world, people, rng, tileSizePx, target);
 }
 
@@ -278,7 +281,8 @@ export function updateVillager(
   movePlayer(villager, { ...step, run: false }, world, stepSeconds, speed, tileSizePx);
   if (
     bumpsInto(villager, inTheWay, movement) ||
-    (villager.squeezing <= 0 && bumpsIntoSmall(villager, crowd.others ?? [], movement))
+    (villager.squeezing <= 0 && bumpsIntoSmall(villager, crowd.others ?? [], movement)) ||
+    bumpsIntoSmall(villager, crowd.solid ?? [], movement)
   ) {
     // Another villager (or an animal, the kid): step back and plan a way round them.
     villager.x = villager.previousX;

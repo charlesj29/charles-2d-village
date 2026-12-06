@@ -1,6 +1,6 @@
 // How the island's colours turn with the seasons. Summer is the island as painted; the other
 // seasons recolour only the ground (grass tiles, their edges and details), the trees, bushes, grass
-// tufts and flowers, in winter the soft shadows and the beach sand, and in autumn the market's
+// tufts and flowers, in winter the soft shadows, the beach sand and the lake's frozen edge, and in autumn the market's
 // pumpkins. Everything else (people,
 // animals, buildings, water, paths, props) is never touched. Each rule takes a painted colour and
 // gives the season's, or null to leave it. Pure.
@@ -13,6 +13,8 @@ type Rule = (colour: Hsl) => Hsl | null;
 const GROUND = /^(tile_grass|edge_grass_|corner_grass_|tile_cliff_|grass_tuft)/;
 const LEAFY = /^(tree_oak|tree_giant|tree_small|bush)/;
 const SAND = /^(tile_sand|edge_sand_|corner_sand_)/;
+/** The lake's shallow edge (and where it laps over its neighbours): frozen in winter. */
+const LAKE_EDGE = /^(tile_lake_shallow|edge_lake_shallow_|corner_lake_shallow_)/;
 
 const clamp = (v: number, low = 0, high = 1): number => Math.max(low, Math.min(high, v));
 const isGreen = ([h, s]: Hsl): boolean => h >= 60 && h <= 175 && s > 0.12;
@@ -82,6 +84,13 @@ function winterRule(key: string): Rule | null {
     return (c) => (c[1] > 0.1 ? snow(0.9, 0.8 + c[2] * 0.15, 0) : null);
   // Shadows on snow are blue.
   if (key.startsWith('shadow_')) return () => [222, 0.35, 0.22];
+  // The lake freezes along its shallow edge: pale blue ice (the open water stays open).
+  if (LAKE_EDGE.test(key)) {
+    return ([h, s, l]) =>
+      h >= 170 && h <= 215 && s > 0.2
+        ? [202, clamp(s * 0.35), clamp(0.8 + (l - 0.6) * 0.5, 0.7, 0.96)]
+        : null;
+  }
   // The beach goes a frosty pale.
   if (SAND.test(key)) {
     return ([h, s, l]) =>
@@ -157,6 +166,7 @@ export function isSeasonal(key: string): boolean {
     GROUND.test(key) ||
     LEAFY.test(key) ||
     SAND.test(key) ||
+    LAKE_EDGE.test(key) ||
     key.startsWith('tree_pine') ||
     key.startsWith('flower_') ||
     key.startsWith('shadow_') ||

@@ -24,6 +24,7 @@ import { LightPools } from './LightPools';
 import { Sunbeams } from './Sunbeams';
 import { SeasonColours } from './SeasonColours';
 import { FestivalDecor } from './FestivalDecor';
+import { Snowman } from './Snowman';
 import { NightCritters } from './NightCritters';
 import { BoatAtDock } from './BoatAtDock';
 import { Pasture } from './Pasture';
@@ -223,6 +224,7 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       )}
       {mapId === ISLAND_MAP && <EveningMusic state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <PlaymateSprites state={game} atlas={atlas} lighting={lighting} />}
+      {mapId === ISLAND_MAP && <Snowman state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <VillagerBubbles state={game} atlas={atlas} />}
       {mapId === ISLAND_MAP && (
         <BreadSteam world={world} state={game} atlas={atlas} lighting={lighting} />

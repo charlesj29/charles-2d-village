@@ -50,7 +50,12 @@ import {
   type Rabbit,
   type RabbitRest,
 } from '../systems/rabbits';
-import { createPlaymates, updatePlaymates, type Playmates } from '../systems/playmates';
+import {
+  createPlaymates,
+  placeSnowman,
+  updatePlaymates,
+  type Playmates,
+} from '../systems/playmates';
 import { birdAreas } from '../systems/birdAreas';
 import { villagePuddles, wetness } from '../systems/puddles';
 import { bumpsIntoSmall, tilesUnder, type Spot } from '../systems/bodies';
@@ -391,7 +396,11 @@ export function createGameState(
       duringTimes(config.dayNight.startTime, [config.laundry.hangOutAt, config.laundry.takeInAt]),
   );
   // Where the villagers stand for their errands (the cat naps clear of them).
+  const post = createPost(world, roam, letterbox);
   const errandTiles = [
+    ...(post
+      ? [...post.stops.flatMap((stop) => stop.spots.map((e) => e.goal)), post.back.goal]
+      : []),
     ...[places.well, places.stall, places.dock, places.dockWait].flatMap((s) =>
       s ? [s.tile] : [],
     ),
@@ -404,6 +413,8 @@ export function createGameState(
     ...(letterbox ? [letterbox.goal] : []),
     ...(boat ? [boat.meet.goal, ...(boat.meetElse ? [boat.meetElse.goal] : [])] : []),
   ];
+  // The kid's snowman keeps clear of every errand spot (nobody walks through it).
+  if (playmates) placeSnowman(playmates, errandTiles);
   const maps = new Map<string, World>([[ISLAND_MAP, world]]);
   for (const definition of Object.values(INTERIORS)) {
     maps.set(definition.id, buildInteriorWorld(definition));
@@ -435,7 +446,7 @@ export function createGameState(
     routinePlaces: places,
     farm: createFarm(config.farm),
     pasture: { haySeconds: 0, gateOpen: false, tending: null },
-    post: createPost(world, roam, letterbox),
+    post,
     market: createMarket(),
     teaSpots: teaPlaces,
     boat,
@@ -518,6 +529,7 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
       state.weather.intensity >= config.rainyDay.shelterAt,
       [...villagersAbout(state), ...state.rabbits, ...animalsAbout(state)],
       wetGround(state, config),
+      snowingSeason(state, config),
     );
   }
   if (state.transition) {
@@ -570,7 +582,12 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
     movePlayer(player, intent, state.world, stepSeconds, config.player, tileSizePx);
     const villagersHere = villagersOut(state);
     const smallHere = onIsland(state)
-      ? [...state.rabbits, ...playmateSpots(state), ...animalsAbout(state)]
+      ? [
+          ...state.rabbits,
+          ...playmateSpots(state),
+          ...animalsAbout(state),
+          ...standingThings(state),
+        ]
       : [];
     if (
       bumpsInto(player, villagersHere, config.player) ||
@@ -619,6 +636,21 @@ function playmateSpots(state: GameState): Spot[] {
   return p.kid.hidden ? [p.dog] : [p.kid, p.dog];
 }
 
+/** Things that stand in everyone's way (the kid's snowman, once there is one), as bodies. */
+function standingThings(state: GameState): Spot[] {
+  const p = state.playmates;
+  const snowman = p?.snowman;
+  if (!p || !snowman || snowman.size <= 0) return [];
+  const tile = p.ground.tileSizePx;
+  const width = p.ground.world.width;
+  return [
+    {
+      x: ((snowman.spot % width) + 0.5) * tile,
+      y: (Math.floor(snowman.spot / width) + 0.5) * tile,
+    },
+  ];
+}
+
 /** What the animals do now: out and about, sheltering from the rain, or asleep for the night. */
 export function wildlifeRest(state: GameState, config: IslandConfig): RabbitRest {
   if (duringTimes(villageTime(state), config.wildlife.night)) return 'sleep';
@@ -630,7 +662,12 @@ function stepRabbits(state: GameState, stepSeconds: number, config: IslandConfig
   const island = state.maps.get(ISLAND_MAP) ?? state.world;
   // They only notice the player out on the island.
   const player = onIsland(state) ? state.player : null;
-  const people = [...villagersAbout(state), ...playmateSpots(state), ...animalsAbout(state)];
+  const people = [
+    ...villagersAbout(state),
+    ...playmateSpots(state),
+    ...animalsAbout(state),
+    ...standingThings(state),
+  ];
   for (const rabbit of state.rabbits) {
     const mates = state.rabbits.filter((r) => r !== rabbit);
     // Where the others are, and where any mid-hop are landing (two never hop into one tile).
@@ -696,7 +733,7 @@ function stepAnimals(state: GameState, stepSeconds: number, config: IslandConfig
   const tom = state.villagers.find((v) => v.role === 'rancher') ?? null;
   // The player, the kid and the puppy send the chickens scurrying.
   const scarers = [...(onIsland(state) ? [state.player] : []), ...playmateSpots(state)];
-  const people = [...scarers, ...villagersAbout(state), ...state.rabbits];
+  const people = [...scarers, ...villagersAbout(state), ...state.rabbits, ...standingThings(state)];
   // Where their feet are (a villager's or the player's position is the middle of their feet box).
   const onFoot = (body: Player): Spot => ({ x: body.x, y: playerFootY(body.y, config.player) });
   const feetAbout: Spot[] = [
@@ -704,6 +741,7 @@ function stepAnimals(state: GameState, stepSeconds: number, config: IslandConfig
     ...villagersAbout(state).map(onFoot),
     ...playmateSpots(state),
     ...state.rabbits,
+    ...standingThings(state),
   ];
   for (const animal of state.animals) {
     // The other animals' spots and where they are heading: no two make for the same tile.
@@ -904,6 +942,7 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     player: onIsland(state) ? state.player : null,
     villagers: out,
     others: [...state.rabbits, ...playmateSpots(state), ...animalsAbout(state)],
+    solid: standingThings(state),
   };
   const island = state.maps.get(ISLAND_MAP) ?? state.world;
   const time = villageTime(state);
@@ -928,9 +967,11 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
   const playerTile = crowd.player
     ? { x: Math.floor(crowd.player.x / tileSizePx), y: Math.floor(crowd.player.y / tileSizePx) }
     : null;
-  const boatIn = rain.raining
-    ? null
-    : boatVisit(state.day, time, state.boat, config.boat, playerTile);
+  // (Nor in winter: the lake's edge is frozen, the boat stays at home.)
+  const boatIn =
+    rain.raining || snowingSeason(state, config)
+      ? null
+      : boatVisit(state.day, time, state.boat, config.boat, playerTile);
   const queueing = (v: Villager): boolean => state.market.queue.includes(v.id);
   stepPost(state, crowd, stepSeconds, config);
   if (state.routinePlaces.market) {

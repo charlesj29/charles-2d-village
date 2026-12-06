@@ -3,7 +3,8 @@
 // cheers), chase (the kid runs about, the puppy at their heels) and a rest
 // (the puppy sits wagging). When the player comes near, the puppy trots over,
 // sniffs and wags with a heart, then goes back to play. At dusk they go home:
-// the kid indoors, the puppy curled up asleep by the door. In the rain the kid
+// the kid indoors, the puppy curled up asleep by the door. In winter the kid builds a snowman
+// between games (see snowman.ts). In the rain the kid
 // goes indoors too and the puppy waits by the door, out of the rain. Pure: the fixed
 // step moves them; randomness comes from the rng passed in.
 import type { Rng } from '@/shared/engine/random';
@@ -26,12 +27,13 @@ import {
 import { tileUnder, type Spot } from './bodies';
 import { playField } from './playField';
 import { pickPuddles } from './puddles';
+import { buildSnowman, meltSnowman, snowmanSpot, type Snowman } from './snowman';
 
 type PlaySettings = IslandConfig['playmates'];
 
 export type KidPose = 'stand' | 'throw' | 'cheer';
 export type DogPose = 'sit' | 'wag' | 'sniff' | 'sleep';
-export type PlayMode = 'rest' | 'fetch' | 'chase' | 'greet' | 'home' | 'splash';
+export type PlayMode = 'rest' | 'fetch' | 'chase' | 'greet' | 'home' | 'splash' | 'snowman';
 type FetchPhase = 'aim' | 'run' | 'bring' | 'cheer';
 
 export interface Ball {
@@ -69,6 +71,15 @@ export interface Playmates {
   readonly puddles: readonly number[];
   splashAt: number | null;
   wet: number;
+  /** It is winter (the snowman is built, not melting). */
+  winter: boolean;
+  /** Someone (the player, a villager, an animal) stands on the snowman's spot just now. */
+  snowmanSpotTaken: boolean;
+  /**
+   * The kid's snowman (built in winter, melting after it), if the field has room for one. (Placed
+   * once the village's errand spots are known: see `placeSnowman`.)
+   */
+  snowman: Snowman | null;
   readonly ground: Ground;
 }
 
@@ -87,6 +98,8 @@ const CHASE_PACE = 1.4;
 /** A greeting is given up if the player walks this far off (tiles). */
 const GREET_GIVE_UP_TILES = 7;
 const THROW_TRIES = 16;
+/** Building the snowman, the kid pats it this often (seconds). */
+const SNOWMAN_PAT_SECONDS = 0.4;
 /** Puddles this full tempt the kid out to splash; a jump lasts this long. */
 const SPLASH_WET = 0.3;
 const SPLASH_JUMP_SECONDS = 0.35;
@@ -150,6 +163,7 @@ export function createPlaymates(
   const startCentre = centreOf(start, ground);
   const pup = besideTile(start, startCentre, ground);
   const pupCentre = pup === null ? bedCentre : centreOf(pup, ground);
+  const puddles = pickPuddles(world, playground, fieldPuddles, PUDDLE_SALT);
   return {
     kid: {
       ...mateAt(startCentre.x, startCentre.y, settings.kidSpeedTilesPerSecond * tileSizePx),
@@ -170,11 +184,30 @@ export function createPlaymates(
     door,
     bed,
     playground,
-    puddles: pickPuddles(world, playground, fieldPuddles, PUDDLE_SALT),
+    puddles,
     splashAt: null,
     wet: 0,
+    winter: false,
+    snowmanSpotTaken: false,
+    snowman: null,
     ground,
   };
+}
+
+/** A tile of their field to run to or throw to (never where the snowman stands, or will). */
+function pickField(p: Playmates, rng: Rng): number {
+  const snowman = p.snowman && (p.winter || p.snowman.size > 0) ? p.snowman.spot : null;
+  const tile = rng.pick(p.playground);
+  if (tile !== snowman) return tile;
+  return p.playground.find((t) => t !== snowman) ?? tile;
+}
+
+/** Where the kid will build the snowman: in the field, clear of the villagers' errand spots. */
+export function placeSnowman(
+  p: Playmates,
+  keepClear: readonly { readonly x: number; readonly y: number }[],
+): void {
+  p.snowman = snowmanSpot(p.playground, p.puddles, p.door, p.ground, keepClear);
 }
 
 function say(p: Playmates, who: 'kid' | 'dog', kind: BubbleKind): void {
@@ -212,6 +245,10 @@ function startMode(p: Playmates, mode: PlayMode, rng: Rng, settings: PlaySetting
     p.throwsLeft = rng.int(settings.throwsPerGame.min, settings.throwsPerGame.max);
   }
   if (mode === 'greet') p.timer = 0;
+  if (mode === 'snowman' && p.snowman) {
+    p.timer = settings.snowmanSessionSeconds;
+    routeTo(p.kid, p.snowman.stand, p.ground);
+  }
   if (mode === 'splash') {
     p.timer = settings.splashSeconds;
     const here = tileOf(p.kid, p.ground);
@@ -230,7 +267,7 @@ function startMode(p: Playmates, mode: PlayMode, rng: Rng, settings: PlaySetting
 function throwTarget(p: Playmates, rng: Rng, settings: PlaySettings): number | null {
   const from = tileOf(p.kid, p.ground);
   for (let i = 0; i < THROW_TRIES; i++) {
-    const tile = rng.pick(p.playground);
+    const tile = pickField(p, rng);
     const d = tileDistance(from, tile, p.ground);
     if (d >= settings.throwTiles.min && d <= settings.throwTiles.max) return tile;
   }
@@ -309,7 +346,7 @@ function updateRest(p: Playmates, rng: Rng, stepSeconds: number, settings: PlayS
   const kidTile = tileOf(p.kid, p.ground);
   // Out of the house in the morning: off to play first.
   if (!p.playground.includes(kidTile) && p.kid.route.length === 0) {
-    const field = rng.pick(p.playground);
+    const field = pickField(p, rng);
     // If the puppy is the only thing in the way, squeeze past rather than wait for ever.
     if (!routeTo(p.kid, field, p.ground)) {
       const avoid = p.kid.avoid;
@@ -328,13 +365,63 @@ function updateRest(p: Playmates, rng: Rng, stepSeconds: number, settings: PlayS
   if (dogToKid(p, stepSeconds)) p.dog.pose = Math.floor(p.timer * 2) % 3 === 0 ? 'wag' : 'sit';
   p.timer -= stepSeconds;
   if (p.timer > 0) return;
-  // After a shower, off to splash in a puddle; otherwise fetch or chase.
+  // After a shower, off to splash in a puddle; in winter, on with the snowman; otherwise fetch or
+  // chase.
   const splashy = p.wet > SPLASH_WET && p.puddles.length > 0 && rng.chance(0.7);
-  startMode(p, splashy ? 'splash' : rng.chance(0.65) ? 'fetch' : 'chase', rng, settings);
+  const snowy =
+    p.winter && p.snowman !== null && p.snowman.size < 1 && rng.chance(settings.snowmanChance);
+  startMode(
+    p,
+    splashy ? 'splash' : snowy ? 'snowman' : rng.chance(0.65) ? 'fetch' : 'chase',
+    rng,
+    settings,
+  );
+}
+
+/** In winter: to the snowman's side, then building (patting it into shape), the puppy wagging by. */
+function updateSnowman(p: Playmates, rng: Rng, stepSeconds: number, settings: PlaySettings): void {
+  const snowman = p.snowman;
+  const done = (): void => {
+    p.kid.pose = 'stand';
+    startMode(p, 'rest', rng, settings);
+  };
+  if (!snowman || !p.winter) {
+    done();
+    return;
+  }
+  if (!stepAlong(p.kid, stepSeconds, p.ground)) return;
+  if (tileOf(p.kid, p.ground) !== snowman.stand) {
+    // Couldn't get there (someone in the way): build another time.
+    done();
+    return;
+  }
+  p.kid.facing = 'right';
+  // The puppy off the snowman's spot first (it may have been sitting there).
+  if (tileOf(p.dog, p.ground) === snowman.spot) {
+    if (p.dog.route.length === 0) {
+      const aside = besideTile(snowman.stand, p.dog, p.ground);
+      if (aside !== null) routeTo(p.dog, aside, p.ground);
+    }
+    stepAlong(p.dog, stepSeconds, p.ground);
+    return;
+  }
+  if (dogToKid(p, stepSeconds)) p.dog.pose = 'wag';
+  p.timer -= stepSeconds;
+  // Not started while someone stands where it goes (they would be stuck inside it).
+  if (snowman.size <= 0 && p.snowmanSpotTaken) {
+    p.kid.pose = 'stand';
+    if (p.timer <= 0) done();
+    return;
+  }
+  p.kid.pose = Math.floor(p.timer / SNOWMAN_PAT_SECONDS) % 2 === 0 ? 'throw' : 'stand';
+  if (buildSnowman(snowman, stepSeconds, settings)) {
+    say(p, 'kid', 'smile');
+    done();
+  } else if (p.timer <= 0) done();
 }
 
 function updateChase(p: Playmates, rng: Rng, stepSeconds: number, settings: PlaySettings): void {
-  if (stepAlong(p.kid, stepSeconds, p.ground)) routeTo(p.kid, rng.pick(p.playground), p.ground);
+  if (stepAlong(p.kid, stepSeconds, p.ground)) routeTo(p.kid, pickField(p, rng), p.ground);
   // The puppy keeps re-aiming for the kid's heels.
   const before = p.timer;
   p.timer -= stepSeconds;
@@ -440,8 +527,12 @@ export function updatePlaymates(
   raining = false,
   others: readonly Spot[] = [],
   wet = 0,
+  /** Winter: the snowman gets built (and once winter is over, it melts). */
+  winter = false,
 ): void {
   p.wet = wet;
+  p.winter = winter;
+  if (p.snowman) meltSnowman(p.snowman, winter, stepSeconds, settings);
   for (const mate of [p.kid, p.dog]) {
     mate.previousX = mate.x;
     mate.previousY = mate.y;
@@ -451,6 +542,10 @@ export function updatePlaymates(
   for (const spot of player ? [player, ...others] : others) {
     p.ground.occupied.add(tileUnder(spot, p.ground.world, p.ground.tileSizePx));
   }
+  // (Someone else on the snowman's spot? Then the kid waits to start it.)
+  p.snowmanSpotTaken = p.snowman !== null && p.ground.occupied.has(p.snowman.spot);
+  // (The snowman stands in their way too, once there is one; in winter its spot is kept clear.)
+  if (p.snowman && (winter || p.snowman.size > 0)) p.ground.occupied.add(p.snowman.spot);
   p.kid.avoid = p.kid.hidden ? null : tileOf(p.dog, p.ground);
   p.dog.avoid = p.kid.hidden ? null : tileOf(p.kid, p.ground);
   if (p.bubble) {
@@ -511,6 +606,9 @@ export function updatePlaymates(
       break;
     case 'splash':
       updateSplash(p, rng, stepSeconds, settings);
+      break;
+    case 'snowman':
+      updateSnowman(p, rng, stepSeconds, settings);
       break;
   }
 }

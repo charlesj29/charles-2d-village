@@ -364,6 +364,12 @@ flowchart LR
   and flags' colours (`FESTIVAL_PAIRS`) map to each season's in `seasonColours`; `render/FestivalDecor`
   sets out flower baskets (spring) or carved pumpkins with glowing faces (autumn) beside the poles, or a
   fir tree with twinkling lights (winter) at `festivalTreeSpot` (`assets/paintFestivalSeasons.ts`).
+  Winter touches: the kid's snowman (`core/systems/snowman.ts`: `snowmanSpot`, placed by `placeSnowman`
+  clear of every errand spot; the kid's `'snowman'` play mode builds it a session at a time; it melts
+  after winter; `render/Snowman` draws its four stages). It is solid: playmates keep its spot clear,
+  villagers get it as `Crowd.solid` (always gone round, never squeezed past), the player and the
+  animals bump into it (`standingThings`). The lake's shallow edge freezes in winter (`seasonColours`,
+  `LAKE_EDGE`); the boat stays home then (`snowingSeason` in gameState and `BoatAtDock`).
 - **A tune for each time of day:** `assets/dawnTune.ts` (the island tune as slow piano arpeggios)
   and `assets/nightTune.ts` (strummed nylon guitar), derived from `CHILL_TUNE` with the `piano` and
   `guitar` voices (`shared/audio/voices.ts`). `core/systems/tuneOfDay.ts` says which (config

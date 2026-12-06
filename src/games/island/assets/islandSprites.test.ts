@@ -16,6 +16,7 @@ import { SLEEPING_CAT_FRAME_COUNT, SLEEPING_CAT_KEY } from './paintCat';
 import { BROOM_FRAME_COUNT, CHORE_KEYS } from './paintChoreProps';
 import { FESTIVAL_KEYS } from './paintFestival';
 import { FESTIVAL_SEASON_KEYS } from './paintFestivalSeasons';
+import { SNOWMAN_KEY, SNOWMAN_STAGES } from './paintSnowman';
 import { BOAT_KEYS } from './paintBoat';
 import { CRITTER_KEYS } from './paintCritters';
 import { LAUNDRY_FRAME_COUNT, LAUNDRY_WASH_KEYS } from './paintLaundry';
@@ -142,9 +143,11 @@ describe('island sprites', () => {
                                         source.key === FESTIVAL_SEASON_KEYS.treeLights ||
                                         source.key === FESTIVAL_KEYS.rocket
                                       ? 2
-                                      : THREE_FRAME_KEYS.includes(source.key)
-                                        ? 3
-                                        : 1;
+                                      : source.key === SNOWMAN_KEY
+                                        ? SNOWMAN_STAGES
+                                        : THREE_FRAME_KEYS.includes(source.key)
+                                          ? 3
+                                          : 1;
       expect(source.frames.length, source.key).toBe(expected);
     }
   });

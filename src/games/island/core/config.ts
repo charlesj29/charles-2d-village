@@ -256,6 +256,14 @@ export interface IslandConfig {
     readonly greetCooldownSeconds: number;
     /** After a shower, how long the kid splashes about in a puddle. */
     readonly splashSeconds: number;
+    /**
+     * In winter the kid builds a snowman: this long in all (seconds of building), this long at a
+     * time between games, how likely a break goes to it; after winter it melts over this long.
+     */
+    readonly snowmanSeconds: number;
+    readonly snowmanSessionSeconds: number;
+    readonly snowmanChance: number;
+    readonly snowmanMeltSeconds: number;
     /** Their field: how far outside the village edge (tiles), and how big (radius, tiles). */
     readonly fieldTiles: Range;
     readonly playRadiusTiles: number;
@@ -1029,6 +1037,10 @@ export const ISLAND_CONFIG: IslandConfig = {
     greetRangeTiles: 3,
     greetCooldownSeconds: 30,
     splashSeconds: 8,
+    snowmanSeconds: 40,
+    snowmanSessionSeconds: 12,
+    snowmanChance: 0.6,
+    snowmanMeltSeconds: 150,
     fieldTiles: { min: 2, max: 6 },
     playRadiusTiles: 4,
   },
