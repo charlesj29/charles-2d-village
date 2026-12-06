@@ -108,6 +108,15 @@
 
 ## Session log
 
+### 2026-12-06 — Snow on the roofs (user request)
+
+- **Done:** in winter every roof wears snow (houses, the cottage, the barn, the post office, the
+  studio, the lumberjack's cabin, the hen house, the pasture shelter), with icicles here and there
+  under the eaves; chimneys and the roofs' outlines still show, and it fades in and out with winter
+  (`assets/paintRoofSnow.ts`, `winterAmount`, `render/WorldObjects`, `render/Pasture`).
+- **Verified:** tests (every building's snow is over its roof only, never its walls or door; how
+  wintry it is through the year); browser pictures round the island; console clean.
+
 ### 2026-12-06 — Seasons, phase 5: life through the year
 
 - **Done:** in winter the villagers wrap up warm: the keeper in a cranberry wool coat, the night owl

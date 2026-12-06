@@ -11,6 +11,7 @@ import {
   seasonShown,
   SEASONS,
   snowsInstead,
+  winterAmount,
 } from './seasons';
 import { wetness } from './puddles';
 import { wearsWinterCoat } from './rainyDay';
@@ -108,5 +109,12 @@ describe('the seasons', () => {
     expect(wearsWinterCoat(villager, true)).toBe(false);
     Object.assign(villager, { activity: 'wander', hidden: true });
     expect(wearsWinterCoat(villager, true)).toBe(false);
+  });
+
+  it('says how wintry it is: in full in winter, fading in and out at either end', () => {
+    expect(winterAmount({ season: 'winter', next: 'spring', blend: 0 })).toBe(1);
+    expect(winterAmount({ season: 'winter', next: 'spring', blend: 0.25 })).toBe(0.75);
+    expect(winterAmount({ season: 'autumn', next: 'winter', blend: 0.4 })).toBe(0.4);
+    expect(winterAmount({ season: 'summer', next: 'autumn', blend: 0.9 })).toBe(0);
   });
 });

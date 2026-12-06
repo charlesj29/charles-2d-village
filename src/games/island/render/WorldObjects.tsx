@@ -4,6 +4,7 @@ import { Object3D, type InstancedMesh } from 'three';
 import type { AtlasFrame } from '@/shared/render/atlasLayout';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { lightsKey } from '../assets/paintLights';
+import { roofSnowKey } from '../assets/paintRoofSnow';
 import { FIRE_FRAME_COUNT } from '../assets/paintFurniture';
 import { SLEEPING_CAT_FRAME_COUNT, SLEEPING_CAT_KEY } from '../assets/paintCat';
 import { PASTURE_GATE_KEY } from '../assets/paintRunProps';
@@ -21,8 +22,10 @@ import { objectSpriteKey } from './objectSpriteKeys';
 import { createSpriteGeometry } from './spriteGeometry';
 import {
   createLightsMaterial,
+  createMistMaterial,
   createShadowMaterial,
   createSpriteMaterial,
+  setMistOpacity,
   showAnimationFrameAt,
   type SpriteMaterial,
 } from './spriteMaterial';
@@ -38,6 +41,8 @@ const LANTERN_LIGHTS_KEY = lightsKey('lamp_post');
 
 /** Window lights sit a hair in front of their building so they win the depth test. */
 const LIGHTS_Z_OFFSET = 0.001;
+/** Roof snow sits a hair in front of its building too (behind the window lights). */
+const SNOW_Z_OFFSET = 0.0005;
 
 interface SpriteBatchProps {
   readonly frame: AtlasFrame;
@@ -83,6 +88,8 @@ interface WorldObjectsProps {
   readonly windStrength?: () => number;
   /** The time of day the scene shows (houses go to bed, the stall closes at night). */
   readonly sceneTime?: () => number;
+  /** How wintry it is (0..1): the snow on the roofs fades in with it. */
+  readonly winter?: () => number;
 }
 
 /**
@@ -97,6 +104,7 @@ export function WorldObjects({
   lighting,
   windStrength,
   sceneTime,
+  winter,
 }: WorldObjectsProps): JSX.Element {
   const material = useMemo(() => createSpriteMaterial(atlas.texture, lighting), [atlas, lighting]);
   const shadowMaterial = useMemo(
@@ -121,6 +129,12 @@ export function WorldObjects({
     [atlas, lighting],
   );
   useEffect(() => () => material.dispose(), [material]);
+  // Snow on the roofs: blended over each building, faded in with winter.
+  const snowMaterial = useMemo(
+    () => createMistMaterial(atlas.texture, lighting),
+    [atlas, lighting],
+  );
+  useEffect(() => () => snowMaterial.dispose(), [snowMaterial]);
   useEffect(() => () => catMaterial.dispose(), [catMaterial]);
   const swayMaterial = useMemo(
     () => createSwayMaterial(atlas.texture, lighting, ISLAND_CONFIG.breeze.swayPx),
@@ -138,6 +152,7 @@ export function WorldObjects({
     showAnimationFrameAt(fireMaterial, clock.elapsedTime, fireSeconds, FIRE_FRAME_COUNT);
     showAnimationFrameAt(fireLightsMaterial, clock.elapsedTime, fireSeconds, FIRE_FRAME_COUNT);
     setBreeze(swayMaterial, clock.elapsedTime, windStrength?.() ?? 0);
+    setMistOpacity(snowMaterial, winter?.() ?? 0);
     showAnimationFrameAt(
       catMaterial,
       clock.elapsedTime,
@@ -165,6 +180,16 @@ export function WorldObjects({
         .map(([key, instances]) => {
           const lit = instances.map((i) => ({ ...i, z: i.z + LIGHTS_Z_OFFSET }));
           return [lightsKey(key), lit] as const;
+        }),
+    [batches, atlas],
+  );
+  const snowBatches = useMemo(
+    () =>
+      batches
+        .filter(([key]) => atlas.has(roofSnowKey(key)))
+        .map(([key, instances]) => {
+          const over = instances.map((i) => ({ ...i, z: i.z + SNOW_Z_OFFSET }));
+          return [roofSnowKey(key), over] as const;
         }),
     [batches, atlas],
   );
@@ -215,6 +240,14 @@ export function WorldObjects({
             instances={instances}
           />
         ))}
+      {snowBatches.map(([key, instances]) => (
+        <SpriteBatch
+          key={`snow:${key}:${String(instances.length)}`}
+          frame={atlas.frame(key)}
+          material={snowMaterial}
+          instances={instances}
+        />
+      ))}
       {lightsBatches
         .filter(([key]) => key === LANTERN_LIGHTS_KEY)
         .map(([key, instances]) => (

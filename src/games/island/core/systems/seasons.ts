@@ -98,3 +98,9 @@ const LIFE: Readonly<Record<Season, SeasonLife>> = {
 export function seasonLife(now: SeasonNow): SeasonLife {
   return LIFE[seasonShown(now)];
 }
+
+/** How wintry it is (0..1): fully in winter, blending in as winter comes and out as it goes. */
+export function winterAmount(now: SeasonNow): number {
+  if (now.season === 'winter') return now.next === 'winter' ? 1 : 1 - now.blend;
+  return now.next === 'winter' ? now.blend : 0;
+}

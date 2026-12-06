@@ -5,11 +5,13 @@ import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { FRESH_HAY_KEY, SHELTER_FLOOR_KEY, SHELTER_FRONT_KEY } from '../assets/paintPasture';
 import { PASTURE_GATE_KEY, PASTURE_GATE_OPEN_KEY } from '../assets/paintRunProps';
 import { ISLAND_CONFIG } from '../core/config';
-import type { GameState } from '../core/game/gameState';
+import { seasonOf, type GameState } from '../core/game/gameState';
+import { winterAmount } from '../core/systems/seasons';
+import { roofSnowKey } from '../assets/paintRoofSnow';
 import type { World } from '../core/world/world';
 import type { LightingUniforms } from './lighting';
 import { createSpriteGeometry } from './spriteGeometry';
-import { createSpriteMaterial } from './spriteMaterial';
+import { createMistMaterial, createSpriteMaterial, setMistOpacity } from './spriteMaterial';
 import { GROUND_DECAL_Z, standingSpriteZ, worldYFromMapPx } from './worldSpace';
 
 /** The fresh hay's middle, from the shelter's top-left tile corner (map pixels, over its rack). */
@@ -39,6 +41,17 @@ export function Pasture({ world, state, atlas, lighting }: PastureProps): JSX.El
   const frontFrame = atlas.frame(SHELTER_FRONT_KEY);
   const front = useMemo(() => createSpriteGeometry(frontFrame), [frontFrame]);
   const hay = useMemo(() => createSpriteGeometry(atlas.frame(FRESH_HAY_KEY)), [atlas]);
+  // Snow on its roof in winter (as on the buildings': see `paintRoofSnow`).
+  const snow = useMemo(
+    () => createSpriteGeometry(atlas.frame(roofSnowKey(SHELTER_FRONT_KEY))),
+    [atlas],
+  );
+  const snowMaterial = useMemo(
+    () => createMistMaterial(atlas.texture, lighting),
+    [atlas, lighting],
+  );
+  useEffect(() => () => snow.dispose(), [snow]);
+  useEffect(() => () => snowMaterial.dispose(), [snowMaterial]);
   const material = useMemo(() => createSpriteMaterial(atlas.texture, lighting), [atlas, lighting]);
   useEffect(() => () => shut.dispose(), [shut]);
   useEffect(() => () => open.dispose(), [open]);
@@ -55,6 +68,7 @@ export function Pasture({ world, state, atlas, lighting }: PastureProps): JSX.El
       gateMesh.current.geometry = geometry;
     }
     if (hayMesh.current) hayMesh.current.visible = state.pasture.haySeconds > 0;
+    setMistOpacity(snowMaterial, winterAmount(seasonOf(state, ISLAND_CONFIG)));
   });
 
   if (!gate || !shelter) return null;
@@ -87,6 +101,15 @@ export function Pasture({ world, state, atlas, lighting }: PastureProps): JSX.El
           shelter.x * tile + SHELTER_MIDDLE_PX,
           worldYFromMapPx((shelter.y + 2) * tile) + frontFrame.height / 2,
           standingSpriteZ((shelter.y + 2) * tile),
+        ]}
+      />
+      <mesh
+        geometry={snow}
+        material={snowMaterial}
+        position={[
+          shelter.x * tile + SHELTER_MIDDLE_PX,
+          worldYFromMapPx((shelter.y + 2) * tile) + frontFrame.height / 2,
+          standingSpriteZ((shelter.y + 2) * tile) + IN_FRONT / 2,
         ]}
       />
       <mesh

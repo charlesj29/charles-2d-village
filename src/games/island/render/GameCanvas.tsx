@@ -5,7 +5,7 @@ import { createIslandAtlas } from '../assets/islandSprites';
 import { WATER_FRAME_COUNT } from '../assets/paintTiles';
 import { ISLAND_CONFIG } from '../core/config';
 import { interpolatedPlayerPosition, seasonOf, type GameState } from '../core/game/gameState';
-import { driftOf, seasonLife } from '../core/systems/seasons';
+import { driftOf, seasonLife, winterAmount } from '../core/systems/seasons';
 import { ISLAND_MAP } from '../core/game/mapTravel';
 import { cameraFocus, noteActivity } from '../core/game/idleTour';
 import { useIslandUiStore } from '../state';
@@ -121,6 +121,7 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
   );
   // The washing hangs still in the rain.
   const drift = useCallback(() => driftOf(seasonOf(game, ISLAND_CONFIG)), [game]);
+  const wintry = useCallback(() => winterAmount(seasonOf(game, ISLAND_CONFIG)), [game]);
   const butterfliesOut = useCallback(
     () => seasonLife(seasonOf(game, ISLAND_CONFIG)).butterflies,
     [game],
@@ -190,6 +191,7 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
         lighting={lighting}
         windStrength={wind}
         sceneTime={sceneTime}
+        winter={wintry}
       />
       <PlayerSprite state={game} atlas={atlas} lighting={lighting} />
       {mapId === ISLAND_MAP && <VillagerSprites state={game} atlas={atlas} lighting={lighting} />}

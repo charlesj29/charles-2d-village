@@ -357,7 +357,10 @@ flowchart LR
   `Fireflies`, `BirdSprites`, `HotSpring` and `ui/AmbientSound`. Winter coats:
   `VILLAGER_WINTER_COATS` (palette swaps, `villagerCoatKey`) and `wearsWinterCoat` (rainyDay.ts),
   chosen before the raincoat in `render/VillagerSprites`. Autumn pumpkins on the market stall: two
-  exact colours in `seasonColours`.
+  exact colours in `seasonColours`. Snow on the roofs: `assets/paintRoofSnow.ts` paints a `<key>_snow`
+  overlay per building (`ROOF_RAMPS`: its roof colours; the connected patches reaching the top half
+  of the sprite; outlines left bare; icicles under the eaves), drawn blended by `render/WorldObjects`
+  (and `Pasture` for the shelter) and faded in with `winterAmount`.
 - **A tune for each time of day:** `assets/dawnTune.ts` (the island tune as slow piano arpeggios)
   and `assets/nightTune.ts` (strummed nylon guitar), derived from `CHILL_TUNE` with the `piano` and
   `guitar` voices (`shared/audio/voices.ts`). `core/systems/tuneOfDay.ts` says which (config
