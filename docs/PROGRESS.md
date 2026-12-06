@@ -108,6 +108,18 @@
 
 ## Session log
 
+### 2026-12-06 — Cracks in the ice; petals and leaves under the trees (user request)
+
+- **Done:** in winter, once the lake has frozen well, short cracks (a dark line, a light edge, a
+  branch) show in its frozen shallows, never cutting into the beach's edge. In spring fallen
+  blossom lies round the foot of the pink trees, and in autumn fallen leaves under every leafy
+  tree in its own colour (orange, red or gold); a few at first, more as the season deepens, fewer
+  as it goes. Only under trees on dry land.
+- **Verified:** tests (cracks only in frozen shallows and clear of the shore by the edge's reach,
+  petals only under blossom trees, leaves in each tree's colour, all on dry land, every amount in
+  the same places, the same every time, how far a season is in); browser pictures in winter,
+  spring and autumn; console clean.
+
 ### 2026-12-06 — Proper winter clothes (user request)
 
 - **Done:** in winter everyone wraps up properly: the player wears an orange knitted bobble hat (the

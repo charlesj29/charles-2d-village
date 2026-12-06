@@ -373,7 +373,13 @@ flowchart LR
   the same `<key>_snow` overlay for fences, benches, lamp posts, crates, rocks, stumps and the like
   (`SNOW_DEPTHS`): a cap wherever a pixel has open sky above it, never under a roof (`UNDER_ROOF`:
   the well, the market stall, which draws its own open/closed snow in `MarketStall`); the dock's
-  planks get a dusting in `seasonColours`. Festivals by season: the lanterns'
+  planks get a dusting in `seasonColours`. What the seasons leave on the ground:
+  `render/SeasonGround` (`assets/paintSeasonGround.ts`, placed by `render/seasonGroundSpots.ts`):
+  short cracks in the lake's frozen shallows (lake either side, moved clear of a shore above or
+  below) once `winterAmount` passes `CRACKS_FROM`; fallen petals round the foot of each blossom tree
+  (`isBlossomTree`) and leaves in each tree's own colour (`autumnLeafTone`), on dry land only, in
+  three amounts that follow `seasonAmount` (`fallenLevel`). Opaque, at `SEASON_GROUND_Z` under the
+  soft shadows. (`render/SpriteBatch`: the instanced batch, shared with `WorldObjects`.) Festivals by season: the lanterns'
   and flags' colours (`FESTIVAL_PAIRS`) map to each season's in `seasonColours`; `render/FestivalDecor`
   sets out flower baskets (spring) or carved pumpkins with glowing faces (autumn) beside the poles, or a
   fir tree with twinkling lights (winter) at `GameState.festivalTree` (`core/systems/festivalTreeSpot.ts`,

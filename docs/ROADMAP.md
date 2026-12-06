@@ -136,6 +136,7 @@ recoloured; festivals unchanged for now.
 - ✅ Winter's world: slushy paths, still ice on the lake's edge, a colder sea and a cooler light.
 - ✅ Proper winter clothes: knitted scarves for everyone, bobble hats for the player, the kid, the
   keeper and the night owl.
+- ✅ Cracks in the frozen lake; fallen petals in spring and leaves in autumn under the trees.
 
 ## Later ideas
 

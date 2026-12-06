@@ -81,13 +81,16 @@ const snow = (l: number, from: number, scale: number): Hsl => [
 /** Fresh spring green: a touch more yellow and brighter. */
 const fresh: Rule = (c) => (isGreen(c) ? [c[0] - 6, clamp(c[1] * 1.04), clamp(c[2] + 0.02)] : null);
 
+/** Which trees blossom in spring (most oaks and one small tree; the rest go fresh green). */
+export function isBlossomTree(key: string): boolean {
+  return (key.startsWith('tree_oak') && variantOf(key) !== 1) || key.startsWith('tree_small.0');
+}
+
 function springRule(key: string): Rule | null {
   if (GROUND.test(key)) return fresh;
   if (!LEAFY.test(key)) return null;
   // Some trees in blossom (pink, or paler pink), the others fresh green.
-  const blossom =
-    (key.startsWith('tree_oak') && variantOf(key) !== 1) || key.startsWith('tree_small.0');
-  if (!blossom) return fresh;
+  if (!isBlossomTree(key)) return fresh;
   const pink = key.startsWith('tree_oak.2') ? 0.55 : 0.75;
   return (c) =>
     !isGreen(c) ? null : c[2] > 0.42 ? [338, pink, clamp(0.72 + (c[2] - 0.42) * 0.6)] : fresh(c);
@@ -95,6 +98,15 @@ function springRule(key: string): Rule | null {
 
 /** Each tree turns its own colour: orange, red or gold (bushes rust, the giant tree amber). */
 const AUTUMN_HUES = [26, 8, 44] as const;
+export type AutumnTone = 'orange' | 'red' | 'gold';
+const AUTUMN_TONES: readonly AutumnTone[] = ['orange', 'red', 'gold'];
+
+/** The colour a tree's leaves turn in autumn, as the leaves it drops (null: not a leafy tree). */
+export function autumnLeafTone(key: string): AutumnTone | null {
+  if (key.startsWith('tree_giant')) return 'orange';
+  if (!key.startsWith('tree_oak') && !key.startsWith('tree_small')) return null;
+  return AUTUMN_TONES[variantOf(key) % AUTUMN_TONES.length] ?? 'orange';
+}
 
 function autumnRule(key: string): Rule | null {
   if (GROUND.test(key)) {

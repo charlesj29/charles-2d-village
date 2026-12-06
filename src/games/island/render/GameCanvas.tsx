@@ -42,6 +42,7 @@ import { BreadSteam } from './BreadSteam';
 import { Butterflies } from './Butterflies';
 import { Fireflies } from './Fireflies';
 import { Puddles } from './Puddles';
+import { SeasonGround } from './SeasonGround';
 import { EveningMusic } from './EveningMusic';
 import { LakeLife } from './LakeLife';
 import { PlaymateSprites } from './PlaymateSprites';
@@ -241,6 +242,9 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       {mapId === ISLAND_MAP && <DuckSprites state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <LakeLife state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <Puddles state={game} atlas={atlas} lighting={lighting} />}
+      {mapId === ISLAND_MAP && (
+        <SeasonGround state={game} world={world} atlas={atlas} lighting={lighting} />
+      )}
       {mapId === ISLAND_MAP && (
         <HotSpring
           world={world}

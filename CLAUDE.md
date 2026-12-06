@@ -106,7 +106,8 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
 - Sprites come only from the atlas by key (`atlas.frame(key)`); paint new art in
   `games/island/assets/` and keep `islandSprites.test.ts` green.
 - Standing things use `standingSpriteZ(footYPx)` for depth; flat decorations use
-  `GROUND_DECAL_Z`. Hard alpha only (`discard`) — no transparency sorting. One exception:
+  `GROUND_DECAL_Z`; what the seasons leave on the ground (ice cracks, fallen petals and leaves) uses
+  `SEASON_GROUND_Z`, under the shadows. Hard alpha only (`discard`) — no transparency sorting. One exception:
   soft cast shadows (`shadow_*` sprites, `createShadowMaterial`, `SHADOW_Z`) blend, with a
   strict depth test so overlapping shadows never darken twice. Cloud shadows reuse that; morning
   mist (`mist_*`, `createMistMaterial`) blends too, faded as a whole by `uOpacity`; so do soft

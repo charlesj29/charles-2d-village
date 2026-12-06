@@ -99,10 +99,15 @@ export function seasonLife(now: SeasonNow): SeasonLife {
   return LIFE[seasonShown(now)];
 }
 
+/** How far a season is in (0..1): fully while it lasts, blending in as it comes and out as it goes. */
+export function seasonAmount(now: SeasonNow, season: Season): number {
+  if (now.season === season) return now.next === season ? 1 : 1 - now.blend;
+  return now.next === season ? now.blend : 0;
+}
+
 /** How wintry it is (0..1): fully in winter, blending in as winter comes and out as it goes. */
 export function winterAmount(now: SeasonNow): number {
-  if (now.season === 'winter') return now.next === 'winter' ? 1 : 1 - now.blend;
-  return now.next === 'winter' ? now.blend : 0;
+  return seasonAmount(now, 'winter');
 }
 
 /** The light outdoors made colder by winter (`winterLight`, in as far as winter is). */

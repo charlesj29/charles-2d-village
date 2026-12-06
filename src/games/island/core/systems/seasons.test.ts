@@ -11,6 +11,7 @@ import {
   seasonShown,
   SEASONS,
   snowsInstead,
+  seasonAmount,
   winterAmount,
   winterTint,
 } from './seasons';
@@ -117,6 +118,13 @@ describe('the seasons', () => {
     expect(winterAmount({ season: 'winter', next: 'spring', blend: 0.25 })).toBe(0.75);
     expect(winterAmount({ season: 'autumn', next: 'winter', blend: 0.4 })).toBe(0.4);
     expect(winterAmount({ season: 'summer', next: 'autumn', blend: 0.9 })).toBe(0);
+  });
+
+  it('says how far any season is in', () => {
+    expect(seasonAmount({ season: 'spring', next: 'summer', blend: 0.25 }, 'spring')).toBe(0.75);
+    expect(seasonAmount({ season: 'summer', next: 'autumn', blend: 0.25 }, 'autumn')).toBe(0.25);
+    expect(seasonAmount({ season: 'autumn', next: 'autumn', blend: 0 }, 'autumn')).toBe(1);
+    expect(seasonAmount({ season: 'summer', next: 'autumn', blend: 0.5 }, 'spring')).toBe(0);
   });
 
   it('cools the light outdoors as far as winter is in', () => {

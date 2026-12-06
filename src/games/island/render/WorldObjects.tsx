@@ -1,7 +1,5 @@
 import { useFrame } from '@react-three/fiber';
-import { useEffect, useLayoutEffect, useMemo, useRef, type JSX } from 'react';
-import { Object3D, type InstancedMesh } from 'three';
-import type { AtlasFrame } from '@/shared/render/atlasLayout';
+import { useEffect, useMemo, type JSX } from 'react';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { lightsKey } from '../assets/paintLights';
 import { roofSnowKey } from '../assets/paintRoofSnow';
@@ -17,9 +15,9 @@ import { HouseLights, MarketStall } from './VillageNightObjects';
 import { HOUSE_LIGHT_KEYS, MARKET_STALL_KEY } from './villageNight';
 import { createSwayMaterial, isSwayingSprite, setBreeze } from './swayMaterial';
 import { placeObjectShadows } from './objectShadows';
-import { placeObjectSprites, type SpriteInstance } from './objectSprites';
+import { placeObjectSprites } from './objectSprites';
 import { objectSpriteKey } from './objectSpriteKeys';
-import { createSpriteGeometry } from './spriteGeometry';
+import { SpriteBatch } from './SpriteBatch';
 import {
   createLightsMaterial,
   createMistMaterial,
@@ -27,7 +25,6 @@ import {
   createSpriteMaterial,
   setMistOpacity,
   showAnimationFrameAt,
-  type SpriteMaterial,
 } from './spriteMaterial';
 
 /** Sprites animated on the fire's clock (faster than the flowers' sway). */
@@ -43,40 +40,6 @@ const LANTERN_LIGHTS_KEY = lightsKey('lamp_post');
 const LIGHTS_Z_OFFSET = 0.001;
 /** Roof snow sits a hair in front of its building too (behind the window lights). */
 const SNOW_Z_OFFSET = 0.0005;
-
-interface SpriteBatchProps {
-  readonly frame: AtlasFrame;
-  readonly material: SpriteMaterial;
-  readonly instances: readonly SpriteInstance[];
-}
-
-/** All copies of one sprite in a single draw call. */
-function SpriteBatch({ frame, material, instances }: SpriteBatchProps): JSX.Element {
-  const meshRef = useRef<InstancedMesh>(null);
-  const geometry = useMemo(() => createSpriteGeometry(frame), [frame]);
-  useEffect(() => () => geometry.dispose(), [geometry]);
-
-  useLayoutEffect(() => {
-    const mesh = meshRef.current;
-    if (!mesh) return;
-    const placer = new Object3D();
-    instances.forEach((instance, index) => {
-      placer.position.set(instance.x, instance.y, instance.z);
-      placer.updateMatrix();
-      mesh.setMatrixAt(index, placer.matrix);
-    });
-    mesh.instanceMatrix.needsUpdate = true;
-  }, [instances]);
-
-  return (
-    <instancedMesh
-      ref={meshRef}
-      args={[geometry, material, instances.length]}
-      // Instances span the whole map; per-batch culling isn't worth it for ~40 batches.
-      frustumCulled={false}
-    />
-  );
-}
 
 interface WorldObjectsProps {
   readonly world: World;

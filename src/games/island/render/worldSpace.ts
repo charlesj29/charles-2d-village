@@ -4,6 +4,11 @@
 
 /** Terrain is drawn at z = 0; all tile layers share it and draw in index order. */
 export const TERRAIN_Z = 0;
+/**
+ * What the seasons leave on the ground (cracks in the ice, fallen petals and leaves): on the
+ * ground, under the soft shadows (a tree's shadow darkens its fallen leaves).
+ */
+export const SEASON_GROUND_Z = 0.2;
 /** Soft cast shadows: above the ground, below decorations and everything standing. */
 export const SHADOW_Z = 0.25;
 /** Flat decorations (flowers, grass tufts) always lie under anything standing. */
