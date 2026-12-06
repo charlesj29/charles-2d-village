@@ -11,15 +11,15 @@ import {
   type PixelCanvas,
 } from '@/shared/render/pixelCanvas';
 
-/** The lanterns' and the flags' colours, in the order they hang. */
-const COLOURS = [
+/** The lanterns' and the flags' colours, in the order they hang (light, dark): summer's. */
+export const FESTIVAL_PAIRS = [
   ['#e8504a', '#b8343e'],
   ['#ffd84a', '#e8a830'],
   ['#ff9a3a', '#d06a1a'],
   ['#6cc070', '#3e8a4e'],
   ['#5aa0e0', '#3a70b0'],
 ] as const;
-export const FESTIVAL_COLOURS = COLOURS.length;
+export const FESTIVAL_COLOURS = FESTIVAL_PAIRS.length;
 const INK = '#3a2a22';
 const SPARK = { bright: '#fff4c0', warm: '#ffd060', stick: '#9a9aa4' };
 const BURST_COLOURS = ['#ff6a5a', '#ffd84a', '#7ad0ff'] as const;
@@ -56,14 +56,14 @@ function fromRows(rows: readonly string[], colours: Readonly<Record<string, stri
 
 /** A round paper lantern on its loop of string, lit from inside. */
 function lantern(i: number): PixelCanvas {
-  const [light, dark] = COLOURS[i] ?? COLOURS[0];
+  const [light, dark] = FESTIVAL_PAIRS[i] ?? FESTIVAL_PAIRS[0];
   // prettier-ignore
   return fromRows(['..k..', '.kkk.', 'kllDk', 'klwlD', 'kllDk', '.kkk.'], { k: INK, l: light, D: dark, w: SPARK.bright });
 }
 
 /** A little triangle of bunting. */
 function flag(i: number): PixelCanvas {
-  const [light, dark] = COLOURS[i] ?? COLOURS[0];
+  const [light, dark] = FESTIVAL_PAIRS[i] ?? FESTIVAL_PAIRS[0];
   return fromRows(['lllll', '.llD.', '..D..'], { l: light, D: dark });
 }
 
@@ -163,8 +163,8 @@ export function paintFestivalSprites(): SpriteSource[] {
   setPixel(dot, 0, 0, hexToRgba(INK));
   return [
     { key: FESTIVAL_KEYS.dot, frames: [dot] },
-    ...COLOURS.map((_, i) => ({ key: FESTIVAL_KEYS.lantern(i), frames: [lantern(i)] })),
-    ...COLOURS.map((_, i) => ({ key: FESTIVAL_KEYS.flag(i), frames: [flag(i)] })),
+    ...FESTIVAL_PAIRS.map((_, i) => ({ key: FESTIVAL_KEYS.lantern(i), frames: [lantern(i)] })),
+    ...FESTIVAL_PAIRS.map((_, i) => ({ key: FESTIVAL_KEYS.flag(i), frames: [flag(i)] })),
     { key: FESTIVAL_KEYS.sparkler, frames: [sparkler(0), sparkler(1)] },
     { key: FESTIVAL_KEYS.pole, frames: [pole()] },
     ...BURST_COLOURS.flatMap((colour, c) => [

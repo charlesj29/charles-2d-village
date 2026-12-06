@@ -128,8 +128,8 @@ recoloured; festivals unchanged for now.
 - ✅ Phase 5: life touches: winter coats, the hot spring in winter, insects and birds by season, pumpkins.
 - ✅ Bug sweep in every season (audit on 25 islands × 4 seasons, 40-island soak): clean.
 - ✅ Snow on the roofs in winter (with icicles).
-- Later: a festival for each season (spring blossom fair, autumn
-  harvest, winter lanterns).
+- ✅ A festival for each season: spring blossom fair, summer as it was, autumn harvest, winter lantern
+  night.
 
 ## Later ideas
 

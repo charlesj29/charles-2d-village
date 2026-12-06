@@ -5,6 +5,7 @@
 // animals, buildings, water, paths, props) is never touched. Each rule takes a painted colour and
 // gives the season's, or null to leave it. Pure.
 import type { Season } from '../core/systems/seasons';
+import { FESTIVAL_PAIRS } from './paintFestival';
 
 type Hsl = readonly [h: number, s: number, l: number];
 type Rule = (colour: Hsl) => Hsl | null;
@@ -96,6 +97,54 @@ function winterRule(key: string): Rule | null {
 const PUMPKINS: Readonly<Record<number, number>> = { 0xf05050: 0xe8762c, 0x8a2a2a: 0xa8481c };
 const MARKET_STALL = 'market_stall';
 
+/**
+ * The festival's lanterns and flags in each season's colours (light, dark, in the order they hang):
+ * blossom pastels in spring, harvest oranges and golds in autumn, red, gold, white and green for
+ * the winter lantern night. (Summer: as painted.)
+ */
+const FESTIVAL_SEASON_PAIRS: Readonly<
+  Record<Exclude<Season, 'summer'>, readonly (readonly [string, string])[]>
+> = {
+  spring: [
+    ['#f8a8c8', '#d878a0'],
+    ['#fff4f8', '#e0c8d4'],
+    ['#c8a8f0', '#9878c8'],
+    ['#a8e8c0', '#70b890'],
+    ['#a8d4f8', '#78a8d8'],
+  ],
+  autumn: [
+    ['#f08a2c', '#c0601a'],
+    ['#f4c440', '#c8962a'],
+    ['#c85a30', '#94401e'],
+    ['#d83a30', '#a02820'],
+    ['#b0a840', '#7c782a'],
+  ],
+  winter: [
+    ['#e83a3a', '#b02424'],
+    ['#ffd040', '#d0a020'],
+    ['#fbfbff', '#c8d4e8'],
+    ['#3a9a5a', '#26703e'],
+    ['#ffb050', '#d08030'],
+  ],
+};
+const FESTIVAL_HANGING = /^festival_(lantern|flag)_\d+$/;
+const hexToInt = (hex: string): number => Number.parseInt(hex.slice(1), 16);
+const FESTIVAL_MAPS: Readonly<Record<Exclude<Season, 'summer'>, ReadonlyMap<number, number>>> = {
+  spring: festivalMap('spring'),
+  autumn: festivalMap('autumn'),
+  winter: festivalMap('winter'),
+};
+
+function festivalMap(season: Exclude<Season, 'summer'>): ReadonlyMap<number, number> {
+  const map = new Map<number, number>();
+  FESTIVAL_PAIRS.forEach(([light, dark], i) => {
+    const [toLight, toDark] = FESTIVAL_SEASON_PAIRS[season][i] ?? [light, dark];
+    map.set(hexToInt(light), hexToInt(toLight));
+    map.set(hexToInt(dark), hexToInt(toDark));
+  });
+  return map;
+}
+
 const RULES: Readonly<Record<Exclude<Season, 'summer'>, (key: string) => Rule | null>> = {
   spring: springRule,
   autumn: autumnRule,
@@ -111,7 +160,8 @@ export function isSeasonal(key: string): boolean {
     key.startsWith('tree_pine') ||
     key.startsWith('flower_') ||
     key.startsWith('shadow_') ||
-    key === MARKET_STALL
+    key === MARKET_STALL ||
+    FESTIVAL_HANGING.test(key)
   );
 }
 
@@ -119,6 +169,7 @@ export function isSeasonal(key: string): boolean {
 export function seasonColour(season: Season, key: string, rgb: number): number | null {
   if (season === 'summer') return null;
   if (key === MARKET_STALL) return season === 'autumn' ? (PUMPKINS[rgb] ?? null) : null;
+  if (FESTIVAL_HANGING.test(key)) return FESTIVAL_MAPS[season].get(rgb) ?? null;
   const rule = RULES[season](key);
   if (!rule) return null;
   const next = rule(toHsl(rgb));

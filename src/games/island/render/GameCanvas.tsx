@@ -23,6 +23,7 @@ import { CottageTea } from './CottageTea';
 import { LightPools } from './LightPools';
 import { Sunbeams } from './Sunbeams';
 import { SeasonColours } from './SeasonColours';
+import { FestivalDecor } from './FestivalDecor';
 import { NightCritters } from './NightCritters';
 import { BoatAtDock } from './BoatAtDock';
 import { Pasture } from './Pasture';
@@ -212,6 +213,9 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       )}
       {mapId === ISLAND_MAP && (
         <Festival world={world} state={game} atlas={atlas} lighting={lighting} />
+      )}
+      {mapId === ISLAND_MAP && (
+        <FestivalDecor world={world} state={game} atlas={atlas} lighting={lighting} />
       )}
       {mapId === ISLAND_MAP && <WoodcutterProps state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && (

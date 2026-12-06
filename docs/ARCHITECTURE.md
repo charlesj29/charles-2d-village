@@ -360,7 +360,10 @@ flowchart LR
   exact colours in `seasonColours`. Snow on the roofs: `assets/paintRoofSnow.ts` paints a `<key>_snow`
   overlay per building (`ROOF_RAMPS`: its roof colours; the connected patches reaching the top half
   of the sprite; outlines left bare; icicles under the eaves), drawn blended by `render/WorldObjects`
-  (and `Pasture` for the shelter) and faded in with `winterAmount`.
+  (and `Pasture` for the shelter) and faded in with `winterAmount`. Festivals by season: the lanterns'
+  and flags' colours (`FESTIVAL_PAIRS`) map to each season's in `seasonColours`; `render/FestivalDecor`
+  sets out flower baskets (spring) or carved pumpkins with glowing faces (autumn) beside the poles, or a
+  fir tree with twinkling lights (winter) at `festivalTreeSpot` (`assets/paintFestivalSeasons.ts`).
 - **A tune for each time of day:** `assets/dawnTune.ts` (the island tune as slow piano arpeggios)
   and `assets/nightTune.ts` (strummed nylon guitar), derived from `CHILL_TUNE` with the `piano` and
   `guitar` voices (`shared/audio/voices.ts`). `core/systems/tuneOfDay.ts` says which (config

@@ -11,6 +11,7 @@ import { paintWoodcutterSprites } from './paintWoodcutter';
 import { paintFestivalSprites } from './paintFestival';
 import { paintGroundSprites, paintLightPoolSprites } from './paintGround';
 import { paintBoatSprites } from './paintBoat';
+import { paintFestivalSeasonSprites } from './paintFestivalSeasons';
 import { paintKitchenSprites } from './paintKitchen';
 import { paintRoofSnow } from './paintRoofSnow';
 import { paintCritterSprites } from './paintCritters';
@@ -97,6 +98,7 @@ export function paintIslandSprites(): SpriteSource[] {
     ...paintCritterSprites(),
     ...paintBoatSprites(),
     ...paintKitchenSprites(),
+    ...paintFestivalSeasonSprites(),
     ...paintMusicSprites(),
     ...paintWaterLightSprites(),
     ...paintCatSprites(),

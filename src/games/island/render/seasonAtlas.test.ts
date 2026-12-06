@@ -125,4 +125,19 @@ describe('the atlas through the seasons', () => {
     }
     painter.show(at('summer'));
   });
+
+  it('hangs the festival in the colours of each season (summer as painted)', () => {
+    painter.show(at('summer'));
+    const summer = pixelsOf('festival_lantern_0');
+    const seen = new Set([summer.join()]);
+    for (const season of ['spring', 'autumn', 'winter'] as const) {
+      painter.show(at(season));
+      const lantern = pixelsOf('festival_lantern_0');
+      expect(seen.has(lantern.join()), season).toBe(false);
+      seen.add(lantern.join());
+      expect(pixelsOf('festival_flag_3')).not.toEqual(pixelsOf('festival_flag_3', paintedBytes));
+    }
+    painter.show(at('summer'));
+    expect(pixelsOf('festival_lantern_0')).toEqual(summer);
+  });
 });
