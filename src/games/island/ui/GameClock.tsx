@@ -1,6 +1,6 @@
 import { useEffect, useState, type JSX } from 'react';
 import { ISLAND_CONFIG } from '../core/config';
-import { seasonOf, skipSeason, type GameState } from '../core/game/gameState';
+import { seasonOf, skipSeason, snowingSeason, type GameState } from '../core/game/gameState';
 import type { Season } from '../core/systems/seasons';
 import { clockLabel12, dayPhase, shownTime, type DayPhase } from '../core/systems/dayNight';
 import { useIslandUiStore } from '../state';
@@ -9,7 +9,7 @@ import './islandUi.css';
 /** Above this the clock shows the rain cloud instead of the sun or moon. */
 const RAINY = 0.3;
 
-type ClockIcon = DayPhase | 'rain';
+type ClockIcon = DayPhase | 'rain' | 'snow';
 
 interface ClockFace {
   /** "8:15" and "AM" / "PM". */
@@ -36,7 +36,12 @@ function readClock(game: GameState): ClockFace {
   return {
     ...clockLabel12(time),
     phase,
-    icon: game.weather.intensity > RAINY ? 'rain' : phase,
+    icon:
+      game.weather.intensity > RAINY
+        ? snowingSeason(game, ISLAND_CONFIG)
+          ? 'snow'
+          : 'rain'
+        : phase,
     season: seasonShown(game),
   };
 }
@@ -138,6 +143,13 @@ const ICONS: Readonly<Record<ClockIcon, Pixels>> = {
     [5, 2, 4, 1, CLOUD], [3, 3, 8, 1, CLOUD], [2, 4, 12, 2, CLOUD], [1, 6, 14, 2, CLOUD],
     [2, 8, 12, 1, CLOUD_SHADE], [10, 3, 3, 1, CLOUD],
     [4, 10, 1, 2, DROP], [8, 11, 1, 2, DROP], [12, 10, 1, 2, DROP], [6, 13, 1, 2, DROP], [10, 14, 1, 2, DROP],
+  ],
+  snow: [
+    [5, 2, 4, 1, CLOUD], [3, 3, 8, 1, CLOUD], [2, 4, 12, 2, CLOUD], [1, 6, 14, 2, CLOUD],
+    [2, 8, 12, 1, CLOUD_SHADE], [10, 3, 3, 1, CLOUD],
+    [4, 10, 1, 1, SNOW], [3, 11, 3, 1, SNOW], [4, 12, 1, 1, SNOW],
+    [10, 11, 1, 1, SNOW], [9, 12, 3, 1, SNOW], [10, 13, 1, 1, SNOW],
+    [7, 14, 1, 1, SNOW_SHADE],
   ],
 };
 

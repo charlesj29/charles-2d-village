@@ -50,3 +50,27 @@ export function seasonNow(
     blendDays > 0 ? Math.min(1, Math.max(0, (into - (length - blendDays)) / blendDays)) : 0;
   return { season, next, blend };
 }
+
+/** The season as it looks now: the next one once it has blended in more than half way. */
+export function seasonShown(now: SeasonNow): Season {
+  return now.blend > 0.5 ? now.next : now.season;
+}
+
+/** In winter what falls is snow, not rain (no puddles, no frogs, a hush instead of patter). */
+export function snowsInstead(now: SeasonNow): boolean {
+  return seasonShown(now) === 'winter';
+}
+
+/** What drifts on the breeze: spring petals, summer leaves, more autumn leaves; in winter none. */
+export type Drift = 'petals' | 'leaves' | 'autumnLeaves' | 'none';
+
+const DRIFTS: Readonly<Record<Season, Drift>> = {
+  spring: 'petals',
+  summer: 'leaves',
+  autumn: 'autumnLeaves',
+  winter: 'none',
+};
+
+export function driftOf(now: SeasonNow): Drift {
+  return DRIFTS[seasonShown(now)];
+}

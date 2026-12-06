@@ -105,6 +105,18 @@
 
 ## Session log
 
+### 2026-12-06 — Seasons, phase 4: seasonal weather
+
+- **Done:** in winter snow falls instead of rain: soft flakes in two sizes, swaying and drifting
+  slowly, a little brighter than the snow on the ground (by night too), no rings on the lake, a hush
+  instead of the patter, a snow cloud on the clock; the ground stays dry, so no puddles, no frogs and
+  no puddle jumping. On the breeze: pink petals in spring, more gold and orange leaves in autumn,
+  nothing in winter (summer as before). Config `seasons.snow*`, `petalsFactor`, `autumnLeavesFactor`.
+- **Verified:** tests (snow once winter is more than half in, the drift by season, dry ground in
+  winter); browser: snow by day and night, spring and autumn; console clean.
+- **Next:** phase 5: life touches (winter coats, the hot spring in winter, insects and birds by
+  season, pumpkins).
+
 ### 2026-12-06 — Seasons, phases 2 and 3: the look of each season
 
 - **Done:** pictures of each season approved (user: "approved, go with your recommendations": frosty

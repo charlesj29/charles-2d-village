@@ -775,6 +775,14 @@ export interface IslandConfig {
     /** Start in the season of the visitor's calendar month (else in `start`). */
     readonly followCalendar: boolean;
     readonly start: 'spring' | 'summer' | 'autumn' | 'winter';
+    /** Snow falls this much slower than rain, and drifts this much with the wind. */
+    readonly snowFallFactor: number;
+    readonly snowDriftFactor: number;
+    /** Snow is quiet: the rain's sound at this share (0..1). */
+    readonly snowHush: number;
+    /** Drifting on the breeze: this many times the usual leaves (spring petals, autumn leaves). */
+    readonly petalsFactor: number;
+    readonly autumnLeavesFactor: number;
   };
   /** Which tune plays when: a soft piano at dawn, the island tune by day, a slow guitar at night. */
   readonly tunes: {
@@ -1341,7 +1349,17 @@ export const ISLAND_CONFIG: IslandConfig = {
     fireNearTiles: 3,
     sampleMs: 250,
   },
-  seasons: { lengthDays: 3, blendDays: 1, followCalendar: true, start: 'summer' },
+  seasons: {
+    lengthDays: 3,
+    blendDays: 1,
+    followCalendar: true,
+    start: 'summer',
+    snowFallFactor: 0.22,
+    snowDriftFactor: 0.5,
+    snowHush: 0.15,
+    petalsFactor: 1.5,
+    autumnLeavesFactor: 2,
+  },
   tunes: { dawn: [0.2, 0.3], night: [0.86, 0.2], crossfadeSeconds: 4 },
   music: {
     volume: 0.55,

@@ -5,8 +5,7 @@ import { hashCoords } from '@/shared/engine/random';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { PUDDLE_KEYS } from '../assets/paintWeather';
 import { ISLAND_CONFIG } from '../core/config';
-import type { GameState } from '../core/game/gameState';
-import { wetness } from '../core/systems/puddles';
+import { wetGround, type GameState } from '../core/game/gameState';
 import type { LightingUniforms } from './lighting';
 import { createSpriteGeometry } from './spriteGeometry';
 import { createSpriteMaterial } from './spriteMaterial';
@@ -51,7 +50,8 @@ export function Puddles({ state, atlas, lighting }: PuddlesProps): JSX.Element {
   const meshes = useRef<(Mesh | null)[]>([]);
 
   useFrame(() => {
-    const wet = wetness(state.weather, ISLAND_CONFIG.afterRain);
+    // (In winter it snows: no puddles.)
+    const wet = wetGround(state, ISLAND_CONFIG);
     const level = PUDDLE_LEVELS.reduce((n, at) => (wet >= at ? n + 1 : n), 0);
     puddles.forEach((puddle, i) => {
       const mesh = meshes.current[i];

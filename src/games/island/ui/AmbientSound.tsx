@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { createAmbiencePlayer } from '@/shared/audio/ambiencePlayer';
 import { ISLAND_CONFIG } from '../core/config';
-import type { GameState } from '../core/game/gameState';
+import { snowingSeason, wetGround, type GameState } from '../core/game/gameState';
 import { cameraFocus } from '../core/game/idleTour';
 import { ISLAND_MAP } from '../core/game/mapTravel';
 import { campfireLit } from '../core/systems/campfire';
 import { FROGS_FROM_WET, frogSpots, OWL_FROM_DARK, owlTree } from '../core/systems/critterSpots';
-import { wetness } from '../core/systems/puddles';
 import { shownTime, targetLighting } from '../core/systems/dayNight';
 import {
   groundAt,
@@ -40,7 +39,7 @@ function soundSources(
   return {
     axe: chopper && !chopper.talking ? { x: chopper.x, y: chopper.y } : null,
     owl: night >= OWL_FROM_DARK ? owl : null,
-    frogs: wetness(game.weather, ISLAND_CONFIG.afterRain) >= FROGS_FROM_WET ? frogs : [],
+    frogs: wetGround(game, ISLAND_CONFIG) >= FROGS_FROM_WET ? frogs : [],
   };
 }
 
@@ -115,18 +114,21 @@ export function AmbientSound({ game }: { readonly game: GameState }): null {
       const mode = useIslandUiStore.getState().dayNightMode;
       const night = targetLighting(mode, game.timeOfDay).lights;
       const where = cameraFocus(game, { x: game.player.x, y: game.player.y }, ISLAND_CONFIG);
+      const levels = soundscapeLevels(
+        { world: game.world, x: where.x, y: where.y },
+        night,
+        game.weather.intensity,
+        distances,
+        settings,
+        ISLAND_CONFIG.map.tileSizePx,
+        eveningMusician(game.villagers),
+        campfireLit(shownTime(mode, game.timeOfDay), ISLAND_CONFIG.campfire),
+        soundSources(game, night, critters.owl, critters.frogs),
+      );
+      // Snow falls quietly: only a hush of the rain's sound.
+      const snowing = snowingSeason(game, ISLAND_CONFIG);
       player.setLevels(
-        soundscapeLevels(
-          { world: game.world, x: where.x, y: where.y },
-          night,
-          game.weather.intensity,
-          distances,
-          settings,
-          ISLAND_CONFIG.map.tileSizePx,
-          eveningMusician(game.villagers),
-          campfireLit(shownTime(mode, game.timeOfDay), ISLAND_CONFIG.campfire),
-          soundSources(game, night, critters.owl, critters.frogs),
-        ),
+        snowing ? { ...levels, rain: levels.rain * ISLAND_CONFIG.seasons.snowHush } : levels,
       );
     };
     sample();

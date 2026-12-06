@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { ISLAND_CONFIG } from '../config';
-import { createGameState, seasonOf, skipSeason } from '../game/gameState';
+import { createGameState, seasonOf, skipSeason, snowingSeason, wetGround } from '../game/gameState';
 import { generateValidWorld } from '../generation/testUtils';
-import { calendarSeason, seasonAfter, seasonNow, SEASONS } from './seasons';
+import {
+  calendarSeason,
+  driftOf,
+  seasonAfter,
+  seasonNow,
+  seasonShown,
+  SEASONS,
+  snowsInstead,
+} from './seasons';
+import { wetness } from './puddles';
 
 const SETTINGS = { ...ISLAND_CONFIG.seasons, lengthDays: 3, blendDays: 1 };
 
@@ -46,5 +55,32 @@ describe('the seasons', () => {
     expect(seasonOf(state, ISLAND_CONFIG).season).toBe(ISLAND_CONFIG.seasons.start);
     skipSeason(state);
     expect(seasonOf(state, ISLAND_CONFIG).season).toBe(seasonAfter(ISLAND_CONFIG.seasons.start));
+  });
+
+  it('snow falls instead of rain once winter has come in more than half way', () => {
+    expect(snowsInstead({ season: 'winter', next: 'spring', blend: 0 })).toBe(true);
+    expect(snowsInstead({ season: 'winter', next: 'spring', blend: 0.6 })).toBe(false);
+    expect(snowsInstead({ season: 'autumn', next: 'winter', blend: 0.4 })).toBe(false);
+    expect(snowsInstead({ season: 'autumn', next: 'winter', blend: 0.6 })).toBe(true);
+    expect(seasonShown({ season: 'autumn', next: 'winter', blend: 0.6 })).toBe('winter');
+  });
+
+  it('sends petals in spring, leaves in summer, more leaves in autumn, nothing in winter', () => {
+    const drift = (season: (typeof SEASONS)[number]): string =>
+      driftOf({ season, next: seasonAfter(season), blend: 0 });
+    expect(SEASONS.map(drift)).toEqual(['petals', 'leaves', 'autumnLeaves', 'none']);
+  });
+
+  it('keeps the ground dry in winter (no puddles, no frogs, no splashing): it snowed', () => {
+    const state = createGameState(generateValidWorld(46), ISLAND_CONFIG);
+    // Just after a shower.
+    Object.assign(state.weather, { raining: false, intensity: 0, sinceRain: 1 });
+    state.seasonStart = 'summer';
+    expect(snowingSeason(state, ISLAND_CONFIG)).toBe(false);
+    expect(wetGround(state, ISLAND_CONFIG)).toBe(wetness(state.weather, ISLAND_CONFIG.afterRain));
+    expect(wetGround(state, ISLAND_CONFIG)).toBeGreaterThan(0);
+    state.seasonStart = 'winter';
+    expect(snowingSeason(state, ISLAND_CONFIG)).toBe(true);
+    expect(wetGround(state, ISLAND_CONFIG)).toBe(0);
   });
 });

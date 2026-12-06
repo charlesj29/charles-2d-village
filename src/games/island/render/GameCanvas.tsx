@@ -4,7 +4,8 @@ import type { WebGLRenderer } from 'three';
 import { createIslandAtlas } from '../assets/islandSprites';
 import { WATER_FRAME_COUNT } from '../assets/paintTiles';
 import { ISLAND_CONFIG } from '../core/config';
-import { interpolatedPlayerPosition, type GameState } from '../core/game/gameState';
+import { interpolatedPlayerPosition, seasonOf, type GameState } from '../core/game/gameState';
+import { driftOf } from '../core/systems/seasons';
 import { ISLAND_MAP } from '../core/game/mapTravel';
 import { cameraFocus, noteActivity } from '../core/game/idleTour';
 import { useIslandUiStore } from '../state';
@@ -119,6 +120,7 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
     [mapWidthPx, mapHeightPx],
   );
   // The washing hangs still in the rain.
+  const drift = useCallback(() => driftOf(seasonOf(game, ISLAND_CONFIG)), [game]);
   const isBreezy = useCallback(() => game.weather.intensity < WET_WASHING, [game]);
   // The breeze: a little stronger as a shower comes on, calmer at night.
   const wind = useCallback(
@@ -257,7 +259,7 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
         <CloudShadows world={world} state={game} atlas={atlas} lighting={lighting} />
       )}
       {mapId === ISLAND_MAP && (
-        <DriftingLeaves atlas={atlas} lighting={lighting} windStrength={wind} />
+        <DriftingLeaves atlas={atlas} lighting={lighting} windStrength={wind} drift={drift} />
       )}
       {mapId === ISLAND_MAP && (
         <MorningMist world={world} state={game} atlas={atlas} lighting={lighting} />

@@ -347,6 +347,11 @@ flowchart LR
   of those pixels and rewrites them in the atlas in place (`SpriteAtlas.keys`), blended to the next
   season in 8 steps; summer restores the painted atlas exactly. `render/SeasonColours` checks twice a
   second; indoors the shadows keep their painted colour.
+  Weather: `seasonShown`, `snowsInstead` and `driftOf` (seasons.ts); `snowingSeason` and `wetGround`
+  (gameState: dry in winter, so no puddles, frogs or puddle jumping). `render/Rain` draws soft swaying
+  flakes in two sizes when it snows (a tint of their own, nearer white; no lake rings);
+  `render/DriftingLeaves` sends petals, leaves, more autumn leaves or nothing; `ui/AmbientSound`
+  hushes the rain sound; `ui/GameClock` shows a snow cloud.
 - **A tune for each time of day:** `assets/dawnTune.ts` (the island tune as slow piano arpeggios)
   and `assets/nightTune.ts` (strummed nylon guitar), derived from `CHILL_TUNE` with the `piano` and
   `guitar` voices (`shared/audio/voices.ts`). `core/systems/tuneOfDay.ts` says which (config

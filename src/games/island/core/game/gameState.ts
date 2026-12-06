@@ -97,7 +97,13 @@ import { teaErrand, teaSpots, teaToday, type TeaSpot } from '../systems/tea';
 import { boatPlaces, boatVisit, type BoatPlaces } from '../systems/boat';
 import { catCall, catPlaces, type CatPlaces } from '../systems/catDay';
 import type { Call } from '../systems/pastureChores';
-import { seasonAfter, seasonNow, type Season, type SeasonNow } from '../systems/seasons';
+import {
+  seasonAfter,
+  seasonNow,
+  snowsInstead,
+  type Season,
+  type SeasonNow,
+} from '../systems/seasons';
 import { createCompany, companyLine, updateCompany, type Company } from '../systems/company';
 import { senseRain, type RainSense } from '../systems/rainyDay';
 import { updateSky, type SkyState } from '../systems/sky';
@@ -304,6 +310,16 @@ export function seasonOf(state: GameState, config: IslandConfig): SeasonNow {
   return seasonNow(state.day, state.timeOfDay, state.seasonStart, config.seasons);
 }
 
+/** Is what falls now snow (winter), not rain? */
+export function snowingSeason(state: GameState, config: IslandConfig): boolean {
+  return snowsInstead(seasonOf(state, config));
+}
+
+/** How wet the ground is after rain (0..1); in winter it snows, so never (no puddles, no frogs). */
+export function wetGround(state: GameState, config: IslandConfig): number {
+  return snowingSeason(state, config) ? 0 : wetness(state.weather, config.afterRain);
+}
+
 /** On to the next season at once (a dev-server key, to look at each season). */
 export function skipSeason(state: GameState): void {
   state.seasonStart = seasonAfter(state.seasonStart);
@@ -501,7 +517,7 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
       config.playmates,
       state.weather.intensity >= config.rainyDay.shelterAt,
       [...villagersAbout(state), ...state.rabbits, ...animalsAbout(state)],
-      wetness(state.weather, config.afterRain),
+      wetGround(state, config),
     );
   }
   if (state.transition) {

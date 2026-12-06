@@ -5,8 +5,7 @@ import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { CRITTER_KEYS, FROG_FRAMES, OWL_FRAMES } from '../assets/paintCritters';
 import { RAIN_RING_KEYS } from '../assets/paintWeather';
 import { ISLAND_CONFIG } from '../core/config';
-import type { GameState } from '../core/game/gameState';
-import { wetness } from '../core/systems/puddles';
+import { wetGround, type GameState } from '../core/game/gameState';
 import { OBJECT_REGISTRY } from '../core/world/objects';
 import type { World } from '../core/world/world';
 import { FROGS_FROM_WET, frogSpots, OWL_FROM_DARK, owlTree } from '../core/systems/critterSpots';
@@ -121,7 +120,8 @@ export function NightCritters({ world, state, atlas, lighting }: NightCrittersPr
       eyes.current.position.set(position[0], position[1], perch.z + IN_FRONT / 10);
     }
     // The frogs: out after rain, shy of anyone close.
-    const wet = wetness(state.weather, ISLAND_CONFIG.afterRain) >= FROGS_FROM_WET;
+    // (No frogs in winter: it snows.)
+    const wet = wetGround(state, ISLAND_CONFIG) >= FROGS_FROM_WET;
     const player = state.mapId === 'island' ? state.player : null;
     frogs.forEach((spot, i) => {
       const mesh = frogMeshes.current[i];

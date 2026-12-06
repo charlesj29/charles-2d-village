@@ -1,11 +1,16 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, type JSX } from 'react';
-import { Object3D, type InstancedMesh, type Mesh } from 'three';
+import { Color, Object3D, type InstancedMesh, type Mesh } from 'three';
 import { createRng, hashCoords } from '@/shared/engine/random';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
-import { RAIN_DROP_KEYS, RAIN_DROP_LENGTH, RAIN_RING_KEYS } from '../assets/paintWeather';
+import {
+  RAIN_DROP_KEYS,
+  RAIN_DROP_LENGTH,
+  RAIN_RING_KEYS,
+  SNOWFLAKE_KEYS,
+} from '../assets/paintWeather';
 import { ISLAND_CONFIG } from '../core/config';
-import type { GameState } from '../core/game/gameState';
+import { snowingSeason, type GameState } from '../core/game/gameState';
 import { isLakeTile } from '../core/world/tiles';
 import type { World } from '../core/world/world';
 import type { LightingUniforms } from './lighting';
@@ -23,6 +28,15 @@ const RING_SECONDS = 0.75;
 const RAIN_SEED = 0x7a1;
 /** `dropDensity` is per this many square map pixels. */
 const DENSITY_AREA_PX = 1000;
+/** Snowflakes sway from side to side as they fall: this far (map pixels), this fast. */
+const SNOW_SWAY = { px: 4, speed: 1.4 } as const;
+/**
+ * Falling snow is lit a good way towards white (by day and night alike), so it shows brighter than
+ * the snow on the ground; and there are a few more flakes than raindrops.
+ */
+const SNOW_BRIGHTER = 0.6;
+const SNOW_MORE = 1.3;
+const WHITE = new Color(1, 1, 1);
 
 interface RainProps {
   readonly world: World;
@@ -34,7 +48,7 @@ interface RainProps {
 }
 
 /**
- * A gentle shower: streaks falling through the world, slanting with the wind (walking on leaves
+ * A gentle shower (in winter, snow: soft flakes drifting down, swaying): streaks falling through the world, slanting with the wind (walking on leaves
  * them behind), and rings spreading on the lake, more of both the harder it rains (the weather's
  * intensity), none when it's dry. Purely drawn: it doesn't touch the game.
  */
@@ -61,18 +75,45 @@ export function Rain({ world, state, atlas, lighting, windStrength }: RainProps)
     () => RAIN_DROP_KEYS.map((key) => createSpriteGeometry(atlas.frame(key))),
     [atlas],
   );
+  const flakeGeometries = useMemo(
+    () => ({
+      small: createSpriteGeometry(atlas.frame(SNOWFLAKE_KEYS.small)),
+      big: createSpriteGeometry(atlas.frame(SNOWFLAKE_KEYS.big)),
+    }),
+    [atlas],
+  );
   const ringGeometries = useMemo(
     () => RAIN_RING_KEYS.map((key) => createSpriteGeometry(atlas.frame(key))),
     [atlas],
   );
   const material = useMemo(() => createSpriteMaterial(atlas.texture, lighting), [atlas, lighting]);
+  const snowLight = useMemo(
+    () => ({ uTint: { value: new Color(1, 1, 1) }, uLightsOn: lighting.uLightsOn }),
+    [lighting],
+  );
+  const snowMaterial = useMemo(
+    () => createSpriteMaterial(atlas.texture, snowLight),
+    [atlas, snowLight],
+  );
   useEffect(() => () => dropGeometries.forEach((g) => g.dispose()), [dropGeometries]);
   useEffect(() => () => ringGeometries.forEach((g) => g.dispose()), [ringGeometries]);
+  useEffect(
+    () => () => {
+      flakeGeometries.small.dispose();
+      flakeGeometries.big.dispose();
+    },
+    [flakeGeometries],
+  );
   useEffect(() => () => material.dispose(), [material]);
+  useEffect(() => () => snowMaterial.dispose(), [snowMaterial]);
   const dropsRef = useRef<InstancedMesh>(null);
+  /** In winter: the bigger flakes (the small ones take the streaks' place). */
+  const bigFlakesRef = useRef<InstancedMesh>(null);
   const placer = useMemo(() => new Object3D(), []);
   // How far the rain has come down and been blown (the wind changes, so it adds up).
   const travelled = useRef({ fallen: 0, blown: 0 });
+  // Snow comes down slower, and drifts less far.
+  const snowTravelled = useRef({ fallen: 0, blown: 0 });
   const ringMeshes = useRef<(Mesh | null)[]>([]);
 
   useFrame(({ clock }, delta) => {
@@ -80,7 +121,11 @@ export function Rain({ world, state, atlas, lighting, windStrength }: RainProps)
     const windPx = settings.windPx * windStrength();
     travelled.current.fallen += settings.fallSpeedPx * delta;
     travelled.current.blown += windPx * delta;
-    const { fallen, blown } = travelled.current;
+    const seasons = ISLAND_CONFIG.seasons;
+    snowTravelled.current.fallen += settings.fallSpeedPx * seasons.snowFallFactor * delta;
+    snowTravelled.current.blown += windPx * seasons.snowDriftFactor * delta;
+    const snowing = snowingSeason(state, ISLAND_CONFIG);
+    const { fallen, blown } = snowing ? snowTravelled.current : travelled.current;
     const intensity = state.weather.intensity;
     // The visible part of the map (map pixels), plus a margin.
     const width = size.width / camera.zoom + 2 * VIEW_MARGIN_PX;
@@ -93,25 +138,38 @@ export function Rain({ world, state, atlas, lighting, windStrength }: RainProps)
     };
     // As dense on a big screen as on a phone: the count follows the area in view.
     const full = Math.min(drops.length, (width * height * settings.dropDensity) / DENSITY_AREA_PX);
-    const shown = Math.round(full * intensity);
+    const shown = Math.min(drops.length, Math.round(full * intensity * (snowing ? SNOW_MORE : 1)));
+    snowLight.uTint.value.copy(lighting.uTint.value).lerp(WHITE, SNOW_BRIGHTER);
     const batch = dropsRef.current;
-    if (batch) {
-      const geometry = dropGeometries[dropLean(windPx, settings.fallSpeedPx, RAIN_DROP_LENGTH)];
+    const bigBatch = bigFlakesRef.current;
+    if (batch && bigBatch) {
+      // Rain: streaks, slanting with the wind. Snow: half small flakes, half big, swaying.
+      const geometry = snowing
+        ? flakeGeometries.small
+        : dropGeometries[dropLean(windPx, settings.fallSpeedPx, RAIN_DROP_LENGTH)];
       if (geometry && batch.geometry !== geometry) batch.geometry = geometry;
-      batch.count = shown;
+      const look = snowing ? snowMaterial : material;
+      if (batch.material !== look) batch.material = look;
+      const big = snowing ? Math.floor(shown / 2) : 0;
+      batch.count = shown - big;
+      bigBatch.count = big;
       for (let i = 0; i < shown; i++) {
         const drop = drops[i];
         if (!drop) break;
-        const { x, y } = dropAt(drop, fallen, blown, view);
-        placer.position.set(Math.round(x), worldYFromMapPx(Math.round(y)), RAIN_Z);
+        const at = dropAt(drop, fallen, blown, view);
+        const sway = snowing ? Math.sin(t * SNOW_SWAY.speed + drop.fx * 40) * SNOW_SWAY.px : 0;
+        placer.position.set(Math.round(at.x + sway), worldYFromMapPx(Math.round(at.y)), RAIN_Z);
         placer.updateMatrix();
-        batch.setMatrixAt(i, placer.matrix);
+        const isBig = i >= shown - big;
+        (isBig ? bigBatch : batch).setMatrixAt(isBig ? i - (shown - big) : i, placer.matrix);
       }
       batch.instanceMatrix.needsUpdate = true;
+      bigBatch.instanceMatrix.needsUpdate = true;
     }
 
     const tile = ISLAND_CONFIG.map.tileSizePx;
-    const rings = lakeTiles.length > 0 ? Math.round(settings.lakeRings * intensity) : 0;
+    // (Snow lands on the lake without a ring.)
+    const rings = lakeTiles.length > 0 && !snowing ? Math.round(settings.lakeRings * intensity) : 0;
     ringMeshes.current.forEach((mesh, i) => {
       if (!mesh) return;
       mesh.visible = i < rings;
@@ -137,6 +195,12 @@ export function Rain({ world, state, atlas, lighting, windStrength }: RainProps)
         args={[dropGeometries[0], material, drops.length]}
         count={0}
         // The streaks always fill the view, wherever the camera is.
+        frustumCulled={false}
+      />
+      <instancedMesh
+        ref={bigFlakesRef}
+        args={[flakeGeometries.big, snowMaterial, drops.length]}
+        count={0}
         frustumCulled={false}
       />
       {Array.from({ length: settings.lakeRings }, (_, i) => (

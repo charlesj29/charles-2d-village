@@ -1,5 +1,5 @@
 // Weather sprites: a slanting rain streak, three frames of a raindrop ring
-// spreading on the lake, and big soft cloud shadows (translucent, like the
+// spreading on the lake, snowflakes, spring petals, and big soft cloud shadows (translucent, like the
 // cast shadows: their keys start with `shadow_`).
 import type { SpriteSource } from '@/shared/render/atlasLayout';
 import {
@@ -159,6 +159,23 @@ const leafColors = (i: number): Readonly<Record<string, Rgba>> => ({
   ...(LEAF_TINTS[Math.floor(i / 2)] ?? LEAF_TINTS[0]),
 });
 
+/** Spring petals on the breeze, pink and pale pink, each flat and turned (colour × 2 + turn). */
+export const PETAL_KEYS = ['petal_0', 'petal_1', 'petal_2', 'petal_3'] as const;
+const PETAL_TINTS: readonly Readonly<Record<string, Rgba>>[] = [
+  { p: hexToRgba('#f6a8c4'), P: hexToRgba('#d8789c') },
+  { p: hexToRgba('#fbd8e4'), P: hexToRgba('#e8a8c0') },
+];
+// prettier-ignore
+const PETAL_SHAPES: readonly (readonly string[])[] = [
+  ['.p.', 'ppP', '.P.'],
+  ['..p', '.pP', 'P..'],
+];
+
+/** Snowflakes: a small one and a bigger soft one, white with a cool grey-blue shaded edge (so they show against the snow). */
+export const SNOWFLAKE_KEYS = { small: 'snowflake_small', big: 'snowflake_big' } as const;
+const FLAKE = { w: hexToRgba('#ffffff'), s: hexToRgba('#9cb2cc') } as const;
+const FLAKE_ROWS = { small: ['ww', 'ws'], big: ['.ww.', 'wwws', 'wwws', '.ss.'] } as const;
+
 /** Puddles after the rain, small to brimming: still water with a darker rim and a sky glint. */
 export const PUDDLE_KEYS = ['puddle_0', 'puddle_1', 'puddle_2'] as const;
 const PUDDLE_SIZES = [
@@ -205,6 +222,12 @@ export function paintWeatherSprites(): SpriteSource[] {
       frames: [cloudShadow(shape.width, shape.height, shape.puffs)],
     })),
     ...LEAF_KEYS.map((key, i) => ({ key, frames: [fromRows(LEAF_ROWS[i] ?? [], leafColors(i))] })),
+    ...PETAL_KEYS.map((key, i) => ({
+      key,
+      frames: [fromRows(PETAL_SHAPES[i % 2] ?? [], PETAL_TINTS[Math.floor(i / 2)] ?? {})],
+    })),
+    { key: SNOWFLAKE_KEYS.small, frames: [fromRows(FLAKE_ROWS.small, FLAKE)] },
+    { key: SNOWFLAKE_KEYS.big, frames: [fromRows(FLAKE_ROWS.big, FLAKE)] },
     ...PUDDLE_KEYS.map((key, i) => {
       const size = PUDDLE_SIZES[i] ?? PUDDLE_SIZES[0];
       return { key, frames: [puddle(size.width, size.height)] };
