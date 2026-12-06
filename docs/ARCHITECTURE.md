@@ -356,7 +356,9 @@ flowchart LR
   half the little birds in winter, thicker hot-spring steam in the cold), read by `render/Butterflies`,
   `Fireflies`, `BirdSprites`, `HotSpring` and `ui/AmbientSound`. Winter coats:
   `VILLAGER_WINTER_COATS` (palette swaps, `villagerCoatKey`) and `wearsWinterCoat` (rainyDay.ts),
-  chosen before the raincoat in `render/VillagerSprites`. Autumn pumpkins on the market stall: two
+  chosen before the raincoat in `render/VillagerSprites`; the kid (`kidWinterKey`: a red coat, a blue
+  woolly hat) and the player (`playerWinterKey`: a red scarf for the white collar) wrap up too. The
+  market stall's "Today:" line follows the season (`MARKET_STALL_TODAY`, in the game's live pages). Autumn pumpkins on the market stall: two
   exact colours in `seasonColours`. Snow on the roofs: `assets/paintRoofSnow.ts` paints a `<key>_snow`
   overlay per building (`ROOF_RAMPS`: its roof colours; the connected patches reaching the top half
   of the sprite; outlines left bare; icicles under the eaves), drawn blended by `render/WorldObjects`

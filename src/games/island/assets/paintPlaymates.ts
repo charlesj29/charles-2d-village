@@ -12,6 +12,8 @@ export const KID_FRAME_COUNT = 5;
 export const KID_VIEWS = ['front', 'back', 'side'] as const;
 export type KidView = (typeof KID_VIEWS)[number];
 export const kidKey = (view: KidView): string => `kid_${view}`;
+/** The kid in winter clothes (a red coat, a blue woolly hat). */
+export const kidWinterKey = (view: KidView): string => `kid_winter_${view}`;
 
 export const BALL_KEY = 'ball';
 
@@ -37,6 +39,10 @@ export function paintPlaymateSprites(): SpriteSource[] {
     ...KID_VIEWS.map((view) => ({
       key: kidKey(view),
       frames: Array.from({ length: KID_FRAME_COUNT }, (_, frame) => paintKid(view, frame)),
+    })),
+    ...KID_VIEWS.map((view) => ({
+      key: kidWinterKey(view),
+      frames: Array.from({ length: KID_FRAME_COUNT }, (_, frame) => paintKid(view, frame, true)),
     })),
     { key: BALL_KEY, frames: [softCanvas(ball(), BALL_COLORS)] },
   ];

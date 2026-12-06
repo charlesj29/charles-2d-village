@@ -14,6 +14,16 @@ export function playerSpriteKey(direction: keyof typeof PLAYER_PIXEL_MAPS): stri
   return `player_${direction}`;
 }
 
+/** The explorer in winter: a red scarf where the white collar is (the orange cap and jacket stay). */
+export function playerWinterKey(direction: keyof typeof PLAYER_PIXEL_MAPS): string {
+  return `player_winter_${direction}`;
+}
+const PLAYER_WINTER_PALETTE: Readonly<Record<string, string>> = {
+  ...PLAYER_PALETTE,
+  w: '#d83a30',
+  W: '#a02820',
+};
+
 /** Turns a character-per-pixel map into a canvas. Throws on unknown characters or wrong sizes. */
 export function paintPixelMap(
   rows: readonly string[],
@@ -72,6 +82,9 @@ export function paintPlayerSprites(): SpriteSource[] {
   const player = FACINGS.map((direction) =>
     strip(playerSpriteKey(direction), PLAYER_PIXEL_MAPS, direction, PLAYER_PALETTE),
   );
+  const playerWinter = FACINGS.map((direction) =>
+    strip(playerWinterKey(direction), PLAYER_PIXEL_MAPS, direction, PLAYER_WINTER_PALETTE),
+  );
   // The villagers are their own characters (villagerParts.ts), not recoloured explorers.
   const villagers = VILLAGER_CHARACTERS.flatMap((character, look) =>
     FACINGS.map((direction) =>
@@ -88,5 +101,5 @@ export function paintPlayerSprites(): SpriteSource[] {
       strip(villagerCoatKey(look, direction), character.maps, direction, character.palette),
     ),
   );
-  return [...player, ...villagers, ...raincoats, ...coats];
+  return [...player, ...playerWinter, ...villagers, ...raincoats, ...coats];
 }

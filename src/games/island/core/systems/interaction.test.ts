@@ -5,7 +5,13 @@ import { createPlayer, type Direction } from '../entities/player';
 import { createGameState, stepGame } from '../game/gameState';
 import { ISLAND_KEY_BINDINGS } from './controls';
 import { createVillager } from '../entities/villager';
-import { HEN_HOUSE_LINES } from '../content/guidance';
+import {
+  HEN_HOUSE_LINES,
+  MARKET_STALL_LINES,
+  MARKET_STALL_TODAY,
+  STALL_EGGS,
+} from '../content/guidance';
+import type { Season } from './seasons';
 import { findInteractTarget } from './interaction';
 import { areaTiles, makeTestWorld, TEST_TILE } from './testWorld';
 
@@ -121,5 +127,31 @@ describe('the hen house', () => {
       HEN_HOUSE_LINES.collected,
     ]);
     expect(look((s) => (s.timeOfDay = 0.75))).toEqual([HEN_HOUSE_LINES.evening]);
+  });
+});
+
+describe('the market stall', () => {
+  it('says what it has today, by the season (pumpkins in autumn), and the eggs once they come', () => {
+    const stallWorld = makeTestWorld(
+      Array.from({ length: 6 }, () => ',,,,,,'),
+      [{ kind: 'market_stall', x: 1, y: 1 }],
+    );
+    const look = (season: Season, eggs = false): readonly string[] => {
+      const state = createGameState(stallWorld, ISLAND_CONFIG);
+      Object.assign(state, { seasonStart: season, timeOfDay: 0.4 });
+      state.farm.eggsAtStall = eggs;
+      Object.assign(state.player, playerAt(2, 2, 'up'));
+      stepGame(state, STEP, ISLAND_CONFIG);
+      tapSpace(state);
+      return state.dialog?.pages ?? [];
+    };
+    expect(look('autumn')).toEqual([MARKET_STALL_LINES[0], MARKET_STALL_TODAY.autumn]);
+    expect(look('spring')).toEqual([MARKET_STALL_LINES[0], MARKET_STALL_TODAY.spring]);
+    expect(look('winter', true)).toEqual([
+      MARKET_STALL_LINES[0],
+      MARKET_STALL_TODAY.winter,
+      STALL_EGGS,
+    ]);
+    expect(MARKET_STALL_TODAY.spring).not.toContain('pumpkin');
   });
 });

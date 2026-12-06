@@ -2,6 +2,8 @@
 // `{studio}` becomes the compass direction from the speaker to the studio
 // ("east", "north-west", …), worked out for each island.
 
+import type { Season } from '../systems/seasons';
+
 /**
  * A villager's first words, for what they're doing right now (the greeting
  * comes before their conversation). Wandering, it's just the time of day.
@@ -177,6 +179,13 @@ export const MARKET_STALL_LINES: readonly string[] = [
   'Fresh fruit and veg from the village gardens.',
   'Today: pumpkins!',
 ];
+/** What the stall has today, by season (the pumpkins are autumn's: see the crate). */
+export const MARKET_STALL_TODAY: Readonly<Record<Season, string>> = {
+  spring: 'Today: the first strawberries, and fresh greens!',
+  summer: 'Today: ripe tomatoes and sweet corn!',
+  autumn: 'Today: pumpkins!',
+  winter: 'Today: winter squash, and warm bread from the oven!',
+};
 export const STALL_EGGS = "And fresh eggs from Old Tom's hens!";
 
 /** Looking at the pasture's animals over the fence. */

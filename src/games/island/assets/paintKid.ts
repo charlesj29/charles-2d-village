@@ -179,11 +179,23 @@ function outlined(grid: string[][]): string[][] {
   );
 }
 
-export function paintKid(view: KidPaintView, frame: number): PixelCanvas {
+/**
+ * Winter clothes: the dress becomes a red wool coat (the white collar a little fur trim), and the
+ * top of the bob a blue woolly hat.
+ */
+const WINTER: Readonly<Record<string, string>> = { d: '#c8403c', D: '#96302c' };
+const HAT: Readonly<Record<string, string>> = { h: '#4a78c4', H: '#34589a' };
+/** The hat covers the hair down to this row. */
+const HAT_ROWS = 3;
+
+export function paintKid(view: KidPaintView, frame: number, winter = false): PixelCanvas {
   const canvas = createPixelCanvas(WIDTH, HEIGHT);
   kidRows(view, frame).forEach((row, y) => {
     [...row].forEach((letter, x) => {
-      const hex = COLOURS[letter];
+      const hex =
+        (winter && y < HAT_ROWS ? HAT[letter] : undefined) ??
+        (winter ? WINTER[letter] : undefined) ??
+        COLOURS[letter];
       if (hex) setPixel(canvas, x, y, hexToRgba(hex));
     });
   });

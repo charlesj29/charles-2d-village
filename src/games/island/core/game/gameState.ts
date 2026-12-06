@@ -74,6 +74,7 @@ import {
   HEN_HOUSE_LINES,
   LAUNDRY_LINES,
   MARKET_STALL_LINES,
+  MARKET_STALL_TODAY,
   SEATS_TAKEN,
   STALL_EGGS,
   ANIMAL_LINES,
@@ -106,6 +107,7 @@ import type { Call } from '../systems/pastureChores';
 import {
   seasonAfter,
   seasonNow,
+  seasonShown,
   snowsInstead,
   type Season,
   type SeasonNow,
@@ -1115,7 +1117,13 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
     livePages: (object) => {
       if (object.kind === 'chicken_coop') return [henHouseLine(state)];
       if (object.kind === 'market_stall') {
-        return state.farm.eggsAtStall ? [...MARKET_STALL_LINES, STALL_EGGS] : null;
+        // What is on the stall today follows the season (and the eggs, once Old Tom brings them).
+        const today = MARKET_STALL_TODAY[seasonShown(seasonOf(state, config))];
+        return [
+          MARKET_STALL_LINES[0] ?? '',
+          today,
+          ...(state.farm.eggsAtStall ? [STALL_EGGS] : []),
+        ];
       }
       if (object.kind === 'mailbox' && state.post) {
         return waitingLetter(state.post, object, state.landmarks.studio);

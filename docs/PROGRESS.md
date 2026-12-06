@@ -108,6 +108,14 @@
 
 ## Session log
 
+### 2026-12-06 — Two small edge cases from the cross-check (user request)
+
+- **Done:** the market stall says what it has by the season (strawberries in spring, tomatoes and
+  corn in summer, pumpkins in autumn, winter squash and warm bread in winter; `MARKET_STALL_TODAY`),
+  no longer "pumpkins" all year. In winter the kid wears a red coat and a blue woolly hat, and the
+  player a red scarf (the orange cap and jacket stay).
+- **Verified:** tests (the stall's line by season, with the eggs); browser picture; console clean.
+
 ### 2026-12-06 — Cross-check of the new features for edge cases (user request)
 
 - **Checked:** placements across 60 islands (the snowman against every villager place, the cat's

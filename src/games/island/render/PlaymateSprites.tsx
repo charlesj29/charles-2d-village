@@ -3,12 +3,13 @@ import { useEffect, useMemo, useRef, type JSX } from 'react';
 import type { BufferGeometry, Mesh } from 'three';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { BUBBLE_KINDS, bubbleKey } from '../assets/paintBubbles';
-import { BALL_KEY, KID_FRAMES, kidKey, type KidView } from '../assets/paintPlaymates';
+import { BALL_KEY, KID_FRAMES, kidKey, kidWinterKey, type KidView } from '../assets/paintPlaymates';
 import { DOG_FRAMES, dogKey, type DogView } from '../assets/paintPuppy';
 import { SPLASH_KEYS } from '../assets/paintLakeLife';
 import { SHADOW_KEYS } from '../assets/paintShadows';
+import { ISLAND_CONFIG } from '../core/config';
 import type { BubbleKind } from '../core/entities/villager';
-import type { GameState } from '../core/game/gameState';
+import { snowingSeason, type GameState } from '../core/game/gameState';
 import { BALL_ARC_PX, type Playmates } from '../core/systems/playmates';
 import type { LightingUniforms } from './lighting';
 import { createSpriteGeometry, setSpriteGeometryFrame } from './spriteGeometry';
@@ -120,7 +121,7 @@ export function PlaymateSprites({
   const bubble = useRef<Mesh>(null);
   const splash = useRef<Mesh>(null);
   const splashFrameSize = atlas.frame(SPLASH_KEYS[0]);
-  const shownView = useRef<KidView>('front');
+  const shownKidKey = useRef(kidKey('front'));
   const dogSide = useRef<'left' | 'right'>('left');
   const shownDogView = useRef<DogView>('side');
 
@@ -139,9 +140,11 @@ export function PlaymateSprites({
     kid.current.visible = !p.kid.hidden;
     kidShadow.current.visible = !p.kid.hidden;
     const view = kidView(p);
-    if (view !== shownView.current) {
-      setSpriteGeometryFrame(geometries.kid, atlas.frame(kidKey(view)));
-      shownView.current = view;
+    // (In winter, wrapped up warm.)
+    const key = snowingSeason(state, ISLAND_CONFIG) ? kidWinterKey(view) : kidKey(view);
+    if (key !== shownKidKey.current) {
+      setSpriteGeometryFrame(geometries.kid, atlas.frame(key));
+      shownKidKey.current = key;
     }
     setAnimationFrame(materials.kid, kidFrame(p, seconds));
     kid.current.scale.x = p.kid.facing === 'right' ? -1 : 1;

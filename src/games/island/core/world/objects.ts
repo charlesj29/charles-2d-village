@@ -279,7 +279,8 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
   },
   market_stall: {
     ...solid('market_stall', 'Market stall', 'structure', '#c84848', { width: 3, height: 1 }),
-    // (Once Old Tom has brought the eggs, the game adds them: see MARKET_STALL_LINES.)
+    // (The game says what is on it today, by season, and adds Old Tom's eggs once he brings them:
+    // see MARKET_STALL_LINES and MARKET_STALL_TODAY.)
     interaction: says('Fresh fruit and veg from the village gardens.', 'Today: pumpkins!'),
   },
   // Strung over the plaza between two thin posts: you walk under it; the bulbs glow at night.
