@@ -1,6 +1,6 @@
 // Festival evening things: paper lanterns and little flags for the strings across the
 // plaza (the string itself is drawn a pixel at a time), the kid's sparkler, and
-// fireworks (a rocket with a sparkling tail, then three sizes of burst in three colours, and the
+// fireworks (a rocket with a sparkling tail, then three sizes of burst in five two-tone colours, and the
 // sparks falling with glittering trails). Lanterns, sparks and fireworks
 // give off their own light (drawn untinted by the night).
 import type { SpriteSource } from '@/shared/render/atlasLayout';
@@ -22,11 +22,20 @@ export const FESTIVAL_PAIRS = [
 export const FESTIVAL_COLOURS = FESTIVAL_PAIRS.length;
 const INK = '#3a2a22';
 const SPARK = { bright: '#fff4c0', warm: '#ffd060', stick: '#9a9aa4' };
-const BURST_COLOURS = ['#ff6a5a', '#ffd84a', '#7ad0ff'] as const;
+/** Each burst's colours: its outer streaks, then its inner ring. */
+const BURST_COLOURS = [
+  ['#ff6a5a', '#ffd060'],
+  ['#ffd84a', '#fff4c0'],
+  ['#7ad0ff', '#fff4c0'],
+  ['#7ae08a', '#ffd060'],
+  ['#c88aff', '#ffa8d8'],
+] as const;
 /** A burst as it opens: its radius in each frame (map pixels); then a last frame as it falls. */
-const BURST_RADII = [6, 12, 17] as const;
+const BURST_RADII = [8, 16, 23] as const;
 /** Falling: the sparks a little further in, dropped this far, trailing glitter above them. */
-const FALL = { radius: 15, drop: 3, tail: 2 } as const;
+const FALL = { radius: 21, drop: 4, tail: 3 } as const;
+/** Each spark trails a streak back towards the middle this long (a share of the radius). */
+const STREAK = 0.2;
 
 export const FESTIVAL_KEYS = {
   dot: 'festival_dot',
@@ -107,36 +116,38 @@ function sparkler(frame: number): PixelCanvas {
   return fromRows(rows, { x: SPARK.bright, z: SPARK.warm, m: SPARK.stick });
 }
 
-/** A burst: a ring of sparks in its colour with a pale inner ring. */
-function burst(colour: string, radius: number): PixelCanvas {
+/** A burst: sparks flying out in its colour, each with a short streak behind it, round an inner ring. */
+function burst([outer, inner]: readonly [string, string], radius: number): PixelCanvas {
   const size = radius * 2 + 3;
   const canvas = createPixelCanvas(size, size);
   const mid = radius + 1;
-  const dots = Math.max(12, Math.round(radius * 2.2));
+  const dot = (a: number, r: number, hex: string): void => {
+    setPixel(
+      canvas,
+      Math.round(mid + Math.cos(a) * r),
+      Math.round(mid + Math.sin(a) * r),
+      hexToRgba(hex),
+    );
+  };
+  const dots = Math.max(12, Math.round(radius * 1.6));
+  const streak = Math.max(1, Math.round(radius * STREAK));
   for (let i = 0; i < dots; i++) {
     const a = (i / dots) * Math.PI * 2;
-    for (const [r, hex] of [
-      [radius, colour],
-      [radius * 0.6, SPARK.bright],
-    ] as const) {
-      setPixel(
-        canvas,
-        Math.round(mid + Math.cos(a) * r),
-        Math.round(mid + Math.sin(a) * r),
-        hexToRgba(hex),
-      );
-    }
+    for (let t = 1; t <= streak; t++) dot(a, radius - t, outer);
+    dot(a, radius, SPARK.bright);
+    // The inner ring: half as many sparks, between the streaks.
+    if (i % 2 === 0) dot(a + Math.PI / dots, radius * 0.55, inner);
   }
   return canvas;
 }
 
 /** The burst fading: each spark dropping, a trail of glitter above it (every other one white). */
-function falling(colour: string): PixelCanvas {
+function falling([colour]: readonly [string, string]): PixelCanvas {
   const radius = BURST_RADII[BURST_RADII.length - 1] ?? FALL.radius;
   const size = radius * 2 + 3;
   const canvas = createPixelCanvas(size, size);
   const mid = radius + 1;
-  const dots = Math.max(12, Math.round(FALL.radius * 2.2));
+  const dots = Math.max(12, Math.round(FALL.radius * 1.6));
   for (let i = 0; i < dots; i++) {
     const a = (i / dots) * Math.PI * 2;
     const x = Math.round(mid + Math.cos(a) * FALL.radius);

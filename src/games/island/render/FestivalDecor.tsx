@@ -16,9 +16,11 @@ import { standingSpriteZ, worldYFromMapPx } from './worldSpace';
 /** Beside each festival pole's foot (as `Festival` stands them): just right of it. */
 const POLE_TIE_X = 8;
 const POLE_FOOT_UP = 4;
-const BESIDE_POLE_PX = 7;
+const BESIDE_POLE_PX = 9;
 /** The tree's foot sits a little above its tile's bottom. */
 const TREE_FOOT_UP = 2;
+/** An odd-width sprite's centre sits half a pixel over, so its edges land on whole pixels. */
+const oddHalf = (width: number): number => (width % 2) / 2;
 /** A hair in front of whatever stands at the same depth (the pole). */
 const IN_FRONT = 0.0005;
 /** The pumpkins' faces and the tree's lights shine once it is this dark (0..1); the lights twinkle. */
@@ -88,12 +90,12 @@ export function FestivalDecor({ state, atlas, lighting }: FestivalDecorProps): J
   /** A decoration standing beside a pole's foot. */
   const besidePole = (
     p: { x: number; y: number },
-    height: number,
+    { width, height }: { width: number; height: number },
     z = 0,
   ): [number, number, number] => {
     const footY = (p.y + 1) * tile - POLE_FOOT_UP;
     return [
-      p.x * tile + POLE_TIE_X + BESIDE_POLE_PX,
+      p.x * tile + POLE_TIE_X + BESIDE_POLE_PX + oddHalf(width),
       worldYFromMapPx(footY) + height / 2,
       standingSpriteZ(footY) + IN_FRONT + z,
     ];
@@ -101,7 +103,7 @@ export function FestivalDecor({ state, atlas, lighting }: FestivalDecorProps): J
   const treeFootY = tree ? (tree.y + 1) * tile - TREE_FOOT_UP : 0;
   const treeAt: [number, number, number] = tree
     ? [
-        (tree.x + 0.5) * tile,
+        (tree.x + 0.5) * tile + oddHalf(frames.tree.width),
         worldYFromMapPx(treeFootY) + frames.tree.height / 2,
         standingSpriteZ(treeFootY),
       ]
@@ -115,7 +117,7 @@ export function FestivalDecor({ state, atlas, lighting }: FestivalDecorProps): J
             key={i}
             geometry={geometries.basket}
             material={material}
-            position={besidePole(p, frames.basket.height)}
+            position={besidePole(p, frames.basket)}
           />
         ))}
       </group>
@@ -125,7 +127,7 @@ export function FestivalDecor({ state, atlas, lighting }: FestivalDecorProps): J
             key={i}
             geometry={geometries.pumpkin}
             material={material}
-            position={besidePole(p, frames.pumpkin.height)}
+            position={besidePole(p, frames.pumpkin)}
           />
         ))}
       </group>
@@ -135,7 +137,7 @@ export function FestivalDecor({ state, atlas, lighting }: FestivalDecorProps): J
             key={i}
             geometry={geometries.pumpkinGlow}
             material={glowMaterial}
-            position={besidePole(p, frames.pumpkin.height, IN_FRONT)}
+            position={besidePole(p, frames.pumpkin, IN_FRONT)}
           />
         ))}
       </group>

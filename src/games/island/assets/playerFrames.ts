@@ -39,6 +39,8 @@ export interface CharacterParts {
   /** Painted over every frame, front and back (the mirrored steps too: it never changes sides). */
   readonly frontOverlay?: readonly OverlayPixel[];
   readonly backOverlay?: readonly OverlayPixel[];
+  /** The head row the eyes are on, when not the explorer's (a cap pulled lower, say). */
+  readonly eyeRow?: number;
 }
 
 interface Pose {
@@ -100,8 +102,8 @@ function overlay(rows: Rows, pixels: readonly OverlayPixel[], down: number): str
 }
 
 /** Closes the eyes: the upper eye pixels become skin, leaving a one-pixel line. */
-function blink(head: Rows): string[] {
-  return head.map((row, y) => (y === EYE_ROW ? row.replace(/(?<=s)o(?=s)/g, 's') : row));
+function blink(head: Rows, eyeRow = EYE_ROW): string[] {
+  return head.map((row, y) => (y === eyeRow ? row.replace(/(?<=s)o(?=s)/g, 's') : row));
 }
 
 /** Front and back are symmetric: the second step is the first, mirrored. */
@@ -110,6 +112,7 @@ function symmetricStrip(
   torso: CharacterParts['frontTorso'],
   eyes: boolean,
   pixels: readonly OverlayPixel[] = [],
+  eyeRow = EYE_ROW,
 ): string[][] {
   const legs = FRONT_LEGS;
   const stand: Pose = { torso: torso.stand, legs: legs.stand, bob: 0 };
@@ -135,7 +138,7 @@ function symmetricStrip(
   return [
     overlay(compose(head, stand), pixels, 0),
     overlay(compose(head, { ...stand, bob: 1 }), pixels, 1),
-    overlay(compose(eyes ? blink(head) : head, stand), pixels, 0),
+    overlay(compose(eyes ? blink(head, eyeRow) : head, stand), pixels, 0),
     ...cycle(walkStep),
     ...cycle(runStep),
     overlay(sitting(head, torso.stand, legs.stand), pixels, 2),
@@ -201,7 +204,7 @@ function sideStrip(parts: CharacterParts): string[][] {
   return [
     compose(head, stand),
     compose(head, { ...stand, bob: 1 }),
-    compose(blink(head), stand),
+    compose(blink(head, parts.eyeRow), stand),
     ...walk.map((pose) => compose(head, pose)),
     ...run.map((pose) => compose(head, pose)),
     sideSitting(head, t.stand),
@@ -214,7 +217,7 @@ export type CharacterMaps = Readonly<Record<'down' | 'up' | 'left' | 'right', re
 export function buildCharacterMaps(parts: CharacterParts): CharacterMaps {
   const side = sideStrip(parts);
   return {
-    down: symmetricStrip(parts.frontHead, parts.frontTorso, true, parts.frontOverlay),
+    down: symmetricStrip(parts.frontHead, parts.frontTorso, true, parts.frontOverlay, parts.eyeRow),
     up: symmetricStrip(parts.backHead, parts.backTorso, false, parts.backOverlay),
     right: side,
     left: side.map(mirror),

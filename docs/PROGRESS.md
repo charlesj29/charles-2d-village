@@ -108,6 +108,24 @@
 
 ## Session log
 
+### 2026-12-06 — A seasonal loading screen and tab icon; small art fixes (user request)
+
+- **Done:** the loading screen and the tab icon dress the cottage for the season the island opens
+  in (the visitor's calendar): snow on the roof and the ground in winter, a window box in bloom in
+  spring, fallen leaves and a pumpkin in autumn; summer is the icon as before. The loading sky
+  takes the season's colour (the first paint too), snowflakes, petals or leaves drift past, and
+  one line changes with the season ("Clearing the snow off the step…"). The art lives in
+  `pages/cottageArt.ts`; `app/seasonalIcon.ts` swaps the icon links (SVG plus a 32 px PNG);
+  `calendarSeason` moved to `shared/engine/calendar.ts` so the site can use it without loading
+  the game. Small fixes: Old Tom blinks (his low cap puts his eyes a row higher: an optional
+  `eyeRow` on `CharacterParts`); the lumberjack is broad from the side too; the festival's
+  flower baskets and pumpkins (13 px, the pumpkin's face dark by day) and the winter fir tree (in
+  a tub, 17×26) are bigger and sit on whole pixels; the kettle on the stove is a clear copper
+  kettle (handle, lid, spout); fireworks are bigger, with streaks, in five two-tone colours.
+- **Verified:** tests (every season's cottage, the summer icon is `public/favicon.svg`, every
+  villager blinks front and side); sprite sheets of the new art; browser: winter icon and sky
+  swapped in, island renders; console clean; `npm run check` green.
+
 ### 2026-12-06 — Cracks in the ice; petals and leaves under the trees (user request)
 
 - **Done:** in winter, once the lake has frozen well, short cracks (a dark line, a light edge, a

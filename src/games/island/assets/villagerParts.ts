@@ -119,6 +119,8 @@ export const BAKER_HEADS = {
 
 /** Old Tom, who keeps the animals: a brown flat cap, bushy brows, a grey-brown beard. */
 export const TOM_HEADS = {
+  // (The flat cap sits low: his eyes are a row higher than the explorer's.)
+  eyeRow: 9,
   front: [
     EMPTY_ROW,
     EMPTY_ROW,
@@ -202,10 +204,16 @@ const SIDE_NO_PACK = {
 const keep = (rows: Rows): string[] => [...rows];
 
 export function character(
-  heads: { readonly front: Rows; readonly back: Rows; readonly side: Rows },
+  heads: {
+    readonly front: Rows;
+    readonly back: Rows;
+    readonly side: Rows;
+    readonly eyeRow?: number;
+  },
   apron: boolean,
 ): CharacterParts {
   return {
+    eyeRow: heads.eyeRow,
     frontHead: heads.front,
     backHead: heads.back,
     sideHead: heads.side,

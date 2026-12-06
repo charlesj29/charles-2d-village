@@ -150,6 +150,96 @@ a {
   animation-delay: 2.4s;
 }
 
+/* The sky and the drifting bits follow the season the island opens in (pages/cottageArt.ts). */
+.loading-screen.is-winter {
+  background: linear-gradient(180deg, #e9eff5 0%, #d6e0ea 60%, #c4d1de 100%);
+  color: #3c4a5a;
+}
+
+.loading-screen.is-spring {
+  background: linear-gradient(180deg, #fdf1f2 0%, #f9dfe3 60%, #f3d0d6 100%);
+}
+
+.loading-screen.is-autumn {
+  background: linear-gradient(180deg, #fcecd8 0%, #f6d6b0 60%, #f0c494 100%);
+}
+
+/* Snowflakes, petals or leaves: one cottage pixel each, drifting down past the house. */
+.loading-cottage__drift {
+  position: absolute;
+  top: 0;
+  width: calc(100% / 16);
+  height: calc(100% / 16);
+  opacity: 0;
+  animation: loading-drift 5s linear infinite;
+}
+
+.is-winter .loading-cottage__drift {
+  background: #ffffff;
+  box-shadow: 0 1px 0 #c8d4e0;
+}
+
+.is-spring .loading-cottage__drift {
+  background: #f6b4c8;
+}
+
+.is-autumn .loading-cottage__drift {
+  background: #ec8a30;
+}
+
+.is-autumn .loading-cottage__drift:nth-child(even) {
+  background: #c2522a;
+}
+
+/* (Children 1–4 are the house and the smoke.) */
+.loading-cottage__drift:nth-child(5) {
+  left: -20%;
+  animation-delay: 0s;
+}
+
+.loading-cottage__drift:nth-child(6) {
+  left: 18%;
+  animation-delay: 2.1s;
+  animation-duration: 5.8s;
+}
+
+.loading-cottage__drift:nth-child(7) {
+  left: 52%;
+  animation-delay: 3.6s;
+  animation-duration: 4.6s;
+}
+
+.loading-cottage__drift:nth-child(8) {
+  left: 88%;
+  animation-delay: 1.2s;
+  animation-duration: 5.4s;
+}
+
+.loading-cottage__drift:nth-child(9) {
+  left: 112%;
+  animation-delay: 4.3s;
+}
+
+@keyframes loading-drift {
+  0% {
+    transform: translate(0, -2rem);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate(0.8rem, 3rem);
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(0, 8rem);
+    opacity: 0;
+  }
+}
+
 @keyframes loading-smoke {
   0% {
     transform: translate(0, 0) scale(0.6);
@@ -190,5 +280,9 @@ a {
   .loading-cottage__window,
   .loading-cottage__puff {
     animation: none;
+  }
+
+  .loading-cottage__drift {
+    display: none;
   }
 }

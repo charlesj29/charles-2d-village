@@ -36,6 +36,30 @@ const CUP = {
   green: hexToRgba('#7cb070'),
 };
 
+/**
+ * A round copper kettle: a lid with a knob under an arched handle, a shine on its shoulder and a
+ * spout rising on the right, sitting on the hob (its bottom row is the hob's top edge).
+ */
+// prettier-ignore
+const KETTLE = [
+  '...oooooo...',
+  '..o......o..',
+  '..o..oo..o.o',
+  '..ooodkooo.o',
+  '.oLLccccdoco',
+  'oLLcccccccdo',
+  'oLcccccccdo.',
+  '.ooooooooo..',
+];
+const KETTLE_X = 17;
+const KETTLE_COLOURS: Readonly<Record<string, typeof O>> = {
+  o: O,
+  L: COPPER.light,
+  c: COPPER.base,
+  d: COPPER.dark,
+  k: IRON.light,
+};
+
 /** 32×24 over 2×1: the counter (cupboard doors, a board with a loaf) and the stove with its kettle. */
 function stove(): PixelCanvas {
   const c = createPixelCanvas(32, 24);
@@ -63,15 +87,13 @@ function stove(): PixelCanvas {
   fillRect(c, 28, 0, 3, 8, O); // the pipe
   setPixel(c, 29, 1, IRON.light);
   fillRect(c, 29, 2, 1, 6, IRON.base);
-  // The kettle on the hob.
-  fillEllipse(c, 22, 6, 4, 3, O);
-  fillEllipse(c, 22, 6, 3, 2, COPPER.base);
-  setPixel(c, 21, 5, COPPER.light);
-  setPixel(c, 20, 5, COPPER.light);
-  fillRect(c, 26, 5, 2, 1, COPPER.dark); // the spout
-  fillRect(c, 21, 2, 3, 1, O); // the handle
-  setPixel(c, 22, 3, COPPER.dark);
-  fillRect(c, 19, 8, 7, 1, COPPER.dark);
+  // The kettle on the hob (clear of the pipe).
+  KETTLE.forEach((row, y) => {
+    [...row].forEach((letter, x) => {
+      const colour = KETTLE_COLOURS[letter];
+      if (colour) setPixel(c, KETTLE_X + x, y, colour);
+    });
+  });
   return c;
 }
 

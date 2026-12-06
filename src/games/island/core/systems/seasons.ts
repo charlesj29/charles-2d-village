@@ -4,6 +4,9 @@
 // so the island never changes all at once. Pure.
 import type { IslandConfig } from '../config';
 
+// (The calendar's own season is shared with the site's loading screen and tab icon.)
+export { calendarSeason } from '@/shared/engine/calendar';
+
 export const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
 export type Season = (typeof SEASONS)[number];
 
@@ -14,15 +17,6 @@ export interface SeasonNow {
   /** The season after it, and how far it has blended in (0: not at all, 1: fully). */
   readonly next: Season;
   readonly blend: number;
-}
-
-/** The season a calendar month falls in (0 = January), as in the north: winter round New Year. */
-export function calendarSeason(month: number): Season {
-  const m = ((Math.floor(month) % 12) + 12) % 12;
-  if (m >= 2 && m <= 4) return 'spring';
-  if (m >= 5 && m <= 7) return 'summer';
-  if (m >= 8 && m <= 10) return 'autumn';
-  return 'winter';
 }
 
 /** The season after this one. */

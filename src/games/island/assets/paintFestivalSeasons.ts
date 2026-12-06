@@ -1,7 +1,8 @@
 // The festival's seasonal touches, set out at the foot of the festival poles: baskets of flowers
 // for the spring blossom fair, carved pumpkins for the autumn harvest (their faces glow at night),
 // and for the winter lantern night a little fir tree on the plaza hung with baubles and lights
-// that twinkle (the glow and the lights are drawn again on their own, lit by themselves).
+// that twinkle, in a wooden tub (the glow and the lights are drawn again on their own, lit by
+// themselves). All big enough to read at a glance beside the poles.
 import type { SpriteSource } from '@/shared/render/atlasLayout';
 import {
   createPixelCanvas,
@@ -48,11 +49,18 @@ const C: Readonly<Record<string, string>> = {
   W: '#fffbe0',
 };
 
-function fromRows(rows: readonly string[], keep?: (letter: string) => boolean): PixelCanvas {
+/** By day the pumpkins' carved face is dark holes (at night the glow is drawn over them). */
+const CARVED: Readonly<Record<string, string>> = { f: '#5a2810', F: '#3e1a0a' };
+
+function fromRows(
+  rows: readonly string[],
+  keep?: (letter: string) => boolean,
+  colours: Readonly<Record<string, string>> = {},
+): PixelCanvas {
   const canvas = createPixelCanvas(rows[0]?.length ?? 0, rows.length);
   rows.forEach((row, y) => {
     [...row].forEach((letter, x) => {
-      const hex = C[letter];
+      const hex = colours[letter] ?? C[letter];
       if (hex && (!keep || keep(letter))) setPixel(canvas, x, y, hexToRgba(hex));
     });
   });
@@ -61,46 +69,61 @@ function fromRows(rows: readonly string[], keep?: (letter: string) => boolean): 
 
 // prettier-ignore
 const BASKET = [
-  '..p.w.y..',
-  '.pPgwgyp.',
-  '.gwpGpPw.',
-  'ooooooooo',
-  'obBbBbBbo',
-  'obbbbbbbo',
-  '.oBbBbBo.',
-  '..ooooo..',
+  '.....BBB.....',
+  '....B...B....',
+  '...B.p.w.B...',
+  '..pBpPpwyBy..',
+  '.pPpgpGwygyy.',
+  '.gwpGpPwyyGg.',
+  'ooooooooooooo',
+  'obBbBbBbBbBbo',
+  'obbbbbbbbbbbo',
+  'oBbBbBbBbBbBo',
+  '.obbbbbbbbbo.',
+  '..ooooooooo..',
 ];
 // prettier-ignore
 const PUMPKIN = [
-  '....s....',
-  '...os....',
-  '.oonnnoo.',
-  'onhfnnfNo',
-  'onnnnnnNo',
-  'onFfFfFNo',
-  'onnFfFnNo',
-  '.oNNNNNo.',
+  '.....oso.....',
+  '......sgg....',
+  '..ooonsnooo..',
+  '.onnhnnnnnNo.',
+  'onhhnFnnFnnNo',
+  'onhnfFnnfFnNo',
+  'onnnnnfnnnnNo',
+  'onnFfFfFfFnNo',
+  'onnnFfFfFnnNo',
+  '.onnnnnnnnNo.',
+  '..oNNNNNNNo..',
 ];
 // prettier-ignore
 const TREE = [
-  '......W......',
-  '.....ala.....',
-  '.....tlt.....',
-  '....tlrlt....',
-  '...ttltttT...',
-  '....tatuT....',
-  '...tltttltT..',
-  '..tlltrttTT..',
-  '...ttatlttT..',
-  '..tltttutltT.',
-  '.tlltrttltTT.',
-  '..ttttatttTT.',
-  '.tltutttrltTT',
-  'tllttltttltTT',
-  '.TTTTTTTTTTT.',
-  '.....kkk.....',
-  '.....kkk.....',
-  '....ooooo....',
+  '........W........',
+  '.......WaW.......',
+  '........W........',
+  '.......tlt.......',
+  '......tlltT......',
+  '.....tlrlttT.....',
+  '......ttatT......',
+  '.....tlltttT.....',
+  '....tllttuttT....',
+  '...tlrttltttaT...',
+  '.....ttttttT.....',
+  '....tllttlttT....',
+  '...tlltattrttT...',
+  '..tlltttltttuTT..',
+  '.tltuttrtttlttTT.',
+  '...ttttttttttT...',
+  '..tlltttlttttTT..',
+  '.tllttatttulttTT.',
+  'tlltrtttlttatttTT',
+  'tlttultttrtttltTT',
+  '.TTTTTTTTTTTTTTT.',
+  '.......kkk.......',
+  '.....obbbbbo.....',
+  '.....oBbBbBo.....',
+  '......obbbo......',
+  '......ooooo......',
 ];
 /** The lights, two ways round (each bulb lit in one frame or the other, so they twinkle). */
 const LIGHT_LETTERS = new Set(['r', 'u', 'a', 'W']);
@@ -119,7 +142,7 @@ function treeLights(frame: number): PixelCanvas {
 export function paintFestivalSeasonSprites(): SpriteSource[] {
   return [
     { key: FESTIVAL_SEASON_KEYS.basket, frames: [fromRows(BASKET)] },
-    { key: FESTIVAL_SEASON_KEYS.pumpkin, frames: [fromRows(PUMPKIN)] },
+    { key: FESTIVAL_SEASON_KEYS.pumpkin, frames: [fromRows(PUMPKIN, undefined, CARVED)] },
     // Just the carved face and its candlelight, lit by itself at night.
     {
       key: FESTIVAL_SEASON_KEYS.pumpkinGlow,

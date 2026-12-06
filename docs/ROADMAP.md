@@ -137,6 +137,8 @@ recoloured; festivals unchanged for now.
 - ✅ Proper winter clothes: knitted scarves for everyone, bobble hats for the player, the kid, the
   keeper and the night owl.
 - ✅ Cracks in the frozen lake; fallen petals in spring and leaves in autumn under the trees.
+- ✅ A seasonal loading screen and tab icon; Old Tom blinks, a broad lumberjack from the side,
+  bigger festival decorations and fireworks, a clearer kettle.
 
 ## Later ideas
 

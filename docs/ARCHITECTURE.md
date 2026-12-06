@@ -19,13 +19,15 @@ imports a game. All of this is enforced by `no-restricted-imports` blocks in
 
 ## Routes
 
-| Route         | What                                                                                                                                                                                                                           |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `/`           | **The island**, full screen, no site chrome (lazy; a cosy loading screen on first load: the pixel cottage with chimney smoke and gentle village lines). `?seed=N`: a generated island (R / dice button; Home goes back to `/`) |
-| anything else | Redirects to `/`, keeping the query string                                                                                                                                                                                     |
+| Route         | What                                                                                                                                                                                                                                                               |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/`           | **The island**, full screen, no site chrome (lazy; a cosy loading screen on first load: the pixel cottage, dressed for the calendar's season, with chimney smoke and gentle village lines). `?seed=N`: a generated island (R / dice button; Home goes back to `/`) |
+| anything else | Redirects to `/`, keeping the query string                                                                                                                                                                                                                         |
 
 The browser tab title is "Slow Living · Charles", with a pixel-art cottage icon (`index.html`;
-`public/favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`).
+`public/favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`). Outside summer `app/seasonalIcon.ts`
+swaps in the season's cottage (`pages/cottageArt.ts`, shared with the loading screen; the season from
+`shared/engine/calendar.ts`).
 
 ## Folder map
 

@@ -93,14 +93,40 @@ const back = (rows: Rows): string[] =>
         .join(''),
     ),
   );
+/**
+ * As broad from the side: a pixel more chest in front and more back behind (the shirt's rows and
+ * the belt), the arm and hand moving out with the edge they hang at; the beard over the collar.
+ */
+const broadSide = (rows: readonly string[]): string[] =>
+  rows.map((row, y) => {
+    if (y === 0) return row.replace(/.o(h{3})o./, 'oj$1ho');
+    const body = y === 5 ? 'j' : 'J';
+    const cells = [...row];
+    const first = cells.findIndex((c) => c !== '.');
+    const last = cells.findLastIndex((c) => c !== '.');
+    const backmost = cells.indexOf(body);
+    const frontmost = cells.lastIndexOf(body);
+    if (first < 1 || backmost < 0 || last + 1 >= cells.length) return row;
+    // Out at the front: everything past the last bit of shirt moves one on.
+    const front = [...cells.slice(0, frontmost + 1), body, ...cells.slice(frontmost + 1, last + 1)];
+    // And at the back: everything before the first bit of shirt moves one back.
+    const widened = [
+      ...cells.slice(0, first - 1),
+      ...front.slice(first, backmost),
+      body,
+      ...front.slice(backmost),
+    ];
+    return widened.join('').padEnd(row.length, '.');
+  });
+
 /** From the side: the beard in front, a brace down his side. */
 const side = (rows: Rows): string[] =>
   plaid(
-    withoutBackpack(rows).map((row, y) => {
-      if (y === 0) return row.replace('jjw', 'hhh');
-      const brace = y < 5 && row[6] !== undefined && COLOURED.test(row[6]);
-      return brace ? row.slice(0, 6) + 'b' + row.slice(7) : row;
-    }),
+    broadSide(
+      withoutBackpack(rows).map((row, y) => (y === 0 ? row.replace('jjw', 'hhh') : row)),
+    ).map((row, y) =>
+      y > 0 && y < 5 && row[6] === 'J' ? row.slice(0, 6) + 'b' + row.slice(7) : row,
+    ),
   );
 
 function parts(): CharacterParts {

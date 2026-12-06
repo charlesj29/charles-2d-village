@@ -22,6 +22,18 @@
         background: #fbeedd;
       }
     </style>
+    <!-- …in the season's colour (the months as in src/shared/engine/calendar.ts). -->
+    <script>
+      (function () {
+        var m = new Date().getMonth();
+        var sky = m >= 2 && m <= 4 ? '#fdf1f2' : m >= 8 && m <= 10 ? '#fcecd8' : '#e9eff5';
+        if (m >= 5 && m <= 7) return;
+        // (A style rule like the one above, so the site's own stylesheet takes over once loaded.)
+        var style = document.createElement('style');
+        style.textContent = 'html { background: ' + sky + '; }';
+        document.head.appendChild(style);
+      })();
+    </script>
     <meta
       name="description"
       content="Charles Jonathan, software engineer (Flutter). An island portfolio you can walk around in: apps, experience and contact."
