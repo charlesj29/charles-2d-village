@@ -100,6 +100,7 @@ import { createMarket, marketErrand, updateMarket, type MarketState } from '../s
 import { festivalEvening, danceMoves, festivalPartners } from '../systems/festival';
 import { teaErrand, teaSpots, teaToday, type TeaSpot } from '../systems/tea';
 import { boatPlaces, boatVisit, type BoatPlaces } from '../systems/boat';
+import { festivalTreeSpot } from '../systems/festivalTreeSpot';
 import { catCall, catPlaces, type CatPlaces } from '../systems/catDay';
 import type { Call } from '../systems/pastureChores';
 import {
@@ -184,6 +185,8 @@ export interface GameState {
   readonly pasture: PastureState;
   /** Where each villager could host afternoon tea (by villager id). */
   readonly teaSpots: ReadonlyMap<number, TeaSpot>;
+  /** Where the winter festival's fir tree stands (null without a place for it). */
+  readonly festivalTree: TilePoint | null;
   /** Where the boat comes to on its mornings (null without a dock it can moor by). */
   readonly boat: BoatPlaces | null;
   /** The cat's places in its day: sunny naps, watching the fishing, by the campfire. */
@@ -415,6 +418,13 @@ export function createGameState(
   ];
   // The kid's snowman keeps clear of every errand spot (nobody walks through it).
   if (playmates) placeSnowman(playmates, errandTiles);
+  // The winter festival's fir tree on the plaza: clear of everyone's places, and of the snowman.
+  const snowman = playmates?.snowman;
+  const festivalTree = festivalTreeSpot(
+    world,
+    places,
+    snowman ? [{ x: snowman.spot % world.width, y: Math.floor(snowman.spot / world.width) }] : [],
+  );
   const maps = new Map<string, World>([[ISLAND_MAP, world]]);
   for (const definition of Object.values(INTERIORS)) {
     maps.set(definition.id, buildInteriorWorld(definition));
@@ -450,6 +460,7 @@ export function createGameState(
     market: createMarket(),
     teaSpots: teaPlaces,
     boat,
+    festivalTree,
     catPlaces: catPlaces(
       world,
       cat?.home ?? new Set(home),
@@ -586,7 +597,7 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
           ...state.rabbits,
           ...playmateSpots(state),
           ...animalsAbout(state),
-          ...standingThings(state),
+          ...standingThings(state, config),
         ]
       : [];
     if (
@@ -636,19 +647,33 @@ function playmateSpots(state: GameState): Spot[] {
   return p.kid.hidden ? [p.dog] : [p.kid, p.dog];
 }
 
-/** Things that stand in everyone's way (the kid's snowman, once there is one), as bodies. */
-function standingThings(state: GameState): Spot[] {
-  const p = state.playmates;
-  const snowman = p?.snowman;
-  if (!p || !snowman || snowman.size <= 0) return [];
-  const tile = p.ground.tileSizePx;
-  const width = p.ground.world.width;
-  return [
-    {
-      x: ((snowman.spot % width) + 0.5) * tile,
-      y: (Math.floor(snowman.spot / width) + 0.5) * tile,
-    },
-  ];
+/** Is the winter festival's fir tree up on the plaza now (a winter festival evening)? */
+export function festivalTreeUp(state: GameState, config: IslandConfig): boolean {
+  return (
+    state.festivalTree !== null &&
+    festivalEvening(state.day, config.festival) &&
+    duringTimes(villageTime(state), config.festival.decorated) &&
+    snowingSeason(state, config)
+  );
+}
+
+/**
+ * Things that stand in everyone's way, as bodies: the kid's snowman (once there is one), and the
+ * winter festival's tree while it is up.
+ */
+function standingThings(state: GameState, config: IslandConfig): Spot[] {
+  const tile = config.map.tileSizePx;
+  const width = (state.maps.get(ISLAND_MAP) ?? state.world).width;
+  const at = (x: number, y: number): Spot => ({ x: (x + 0.5) * tile, y: (y + 0.5) * tile });
+  const things: Spot[] = [];
+  const snowman = state.playmates?.snowman;
+  if (snowman && snowman.size > 0) {
+    things.push(at(snowman.spot % width, Math.floor(snowman.spot / width)));
+  }
+  if (state.festivalTree && festivalTreeUp(state, config)) {
+    things.push(at(state.festivalTree.x, state.festivalTree.y));
+  }
+  return things;
 }
 
 /** What the animals do now: out and about, sheltering from the rain, or asleep for the night. */
@@ -666,7 +691,7 @@ function stepRabbits(state: GameState, stepSeconds: number, config: IslandConfig
     ...villagersAbout(state),
     ...playmateSpots(state),
     ...animalsAbout(state),
-    ...standingThings(state),
+    ...standingThings(state, config),
   ];
   for (const rabbit of state.rabbits) {
     const mates = state.rabbits.filter((r) => r !== rabbit);
@@ -733,7 +758,12 @@ function stepAnimals(state: GameState, stepSeconds: number, config: IslandConfig
   const tom = state.villagers.find((v) => v.role === 'rancher') ?? null;
   // The player, the kid and the puppy send the chickens scurrying.
   const scarers = [...(onIsland(state) ? [state.player] : []), ...playmateSpots(state)];
-  const people = [...scarers, ...villagersAbout(state), ...state.rabbits, ...standingThings(state)];
+  const people = [
+    ...scarers,
+    ...villagersAbout(state),
+    ...state.rabbits,
+    ...standingThings(state, config),
+  ];
   // Where their feet are (a villager's or the player's position is the middle of their feet box).
   const onFoot = (body: Player): Spot => ({ x: body.x, y: playerFootY(body.y, config.player) });
   const feetAbout: Spot[] = [
@@ -741,7 +771,7 @@ function stepAnimals(state: GameState, stepSeconds: number, config: IslandConfig
     ...villagersAbout(state).map(onFoot),
     ...playmateSpots(state),
     ...state.rabbits,
-    ...standingThings(state),
+    ...standingThings(state, config),
   ];
   for (const animal of state.animals) {
     // The other animals' spots and where they are heading: no two make for the same tile.
@@ -942,7 +972,7 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     player: onIsland(state) ? state.player : null,
     villagers: out,
     others: [...state.rabbits, ...playmateSpots(state), ...animalsAbout(state)],
-    solid: standingThings(state),
+    solid: standingThings(state, config),
   };
   const island = state.maps.get(ISLAND_MAP) ?? state.world;
   const time = villageTime(state);

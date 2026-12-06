@@ -8,8 +8,6 @@ import { seasonOf, villageTime, type GameState } from '../core/game/gameState';
 import { duringTimes } from '../core/systems/dayNight';
 import { festivalEvening } from '../core/systems/festival';
 import { seasonShown } from '../core/systems/seasons';
-import type { World } from '../core/world/world';
-import { festivalTreeSpot } from './festivalTreeSpot';
 import { DAYLIGHT, type LightingUniforms } from './lighting';
 import { createSpriteGeometry } from './spriteGeometry';
 import { createSpriteMaterial, setAnimationFrame } from './spriteMaterial';
@@ -28,7 +26,6 @@ const GLOW_FROM_DARK = 0.25;
 const TWINKLE_SECONDS = 0.6;
 
 interface FestivalDecorProps {
-  readonly world: World;
   readonly state: GameState;
   readonly atlas: SpriteAtlas;
   readonly lighting: LightingUniforms;
@@ -39,14 +36,11 @@ interface FestivalDecorProps {
  * spring blossom fair, glowing carved pumpkins for the autumn harvest, and a fir tree with
  * twinkling lights on the plaza for the winter lantern night. (Summer's festival is as it was.)
  */
-export function FestivalDecor({ world, state, atlas, lighting }: FestivalDecorProps): JSX.Element {
+export function FestivalDecor({ state, atlas, lighting }: FestivalDecorProps): JSX.Element {
   const settings = ISLAND_CONFIG.festival;
   const tile = ISLAND_CONFIG.map.tileSizePx;
   const poles = state.routinePlaces.festival.poles.flat();
-  const tree = useMemo(
-    () => festivalTreeSpot(world, state.routinePlaces),
-    [world, state.routinePlaces],
-  );
+  const tree = state.festivalTree;
   const frames = useMemo(
     () => ({
       basket: atlas.frame(FESTIVAL_SEASON_KEYS.basket),

@@ -215,9 +215,7 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       {mapId === ISLAND_MAP && (
         <Festival world={world} state={game} atlas={atlas} lighting={lighting} />
       )}
-      {mapId === ISLAND_MAP && (
-        <FestivalDecor world={world} state={game} atlas={atlas} lighting={lighting} />
-      )}
+      {mapId === ISLAND_MAP && <FestivalDecor state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <WoodcutterProps state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && (
         <Laundry state={game} atlas={atlas} lighting={lighting} isBreezy={isBreezy} />

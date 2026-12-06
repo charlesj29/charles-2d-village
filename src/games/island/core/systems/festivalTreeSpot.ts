@@ -3,14 +3,19 @@
 // one's place for the evening (the gathering, the dance floor, the watching seat, the poles),
 // preferably tucked beside something solid, out of everyone's way. Pure.
 import { toIndex, type TilePoint } from '@/shared/engine/grid';
-import type { RoutinePlaces } from '../core/systems/routine';
-import { TileId } from '../core/world/tiles';
-import type { World } from '../core/world/world';
+import type { RoutinePlaces } from './routine';
+import { TileId } from '../world/tiles';
+import type { World } from '../world/world';
 
 /** The tree stands this many tiles from the well (nearest first). */
 const TREE_REACH = { min: 2, max: 5 } as const;
 
-export function festivalTreeSpot(world: World, places: RoutinePlaces): TilePoint | null {
+export function festivalTreeSpot(
+  world: World,
+  places: RoutinePlaces,
+  /** Other things standing about (the kid's snowman): the tree keeps a tile off them. */
+  keepClear: readonly TilePoint[] = [],
+): TilePoint | null {
   const well = places.well?.tile;
   if (!well) return null;
   const taken = new Set<number>();
@@ -24,6 +29,7 @@ export function festivalTreeSpot(world: World, places: RoutinePlaces): TilePoint
   places.festival.floor.forEach((e) => take(e.goal));
   if (places.festival.watch) take(places.festival.watch.goal);
   places.festival.poles.flat().forEach((t) => taken.add(toIndex(world, t.x, t.y)));
+  keepClear.forEach(take);
   const inside = (x: number, y: number): boolean =>
     x >= 0 && y >= 0 && x < world.width && y < world.height;
   const blockedAt = (x: number, y: number): boolean =>

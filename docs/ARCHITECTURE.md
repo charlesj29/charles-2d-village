@@ -363,7 +363,9 @@ flowchart LR
   (and `Pasture` for the shelter) and faded in with `winterAmount`. Festivals by season: the lanterns'
   and flags' colours (`FESTIVAL_PAIRS`) map to each season's in `seasonColours`; `render/FestivalDecor`
   sets out flower baskets (spring) or carved pumpkins with glowing faces (autumn) beside the poles, or a
-  fir tree with twinkling lights (winter) at `festivalTreeSpot` (`assets/paintFestivalSeasons.ts`).
+  fir tree with twinkling lights (winter) at `GameState.festivalTree` (`core/systems/festivalTreeSpot.ts`,
+  chosen once, clear of everyone's places and the snowman; solid while it is up: `festivalTreeUp`,
+  `standingThings`) (`assets/paintFestivalSeasons.ts`).
   Winter touches: the kid's snowman (`core/systems/snowman.ts`: `snowmanSpot`, placed by `placeSnowman`
   clear of every errand spot; the kid's `'snowman'` play mode builds it a session at a time; it melts
   after winter; `render/Snowman` draws its four stages). It is solid: playmates keep its spot clear,

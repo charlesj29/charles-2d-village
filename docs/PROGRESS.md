@@ -108,6 +108,18 @@
 
 ## Session log
 
+### 2026-12-06 — Cross-check of the new features for edge cases (user request)
+
+- **Checked:** placements across 60 islands (the snowman against every villager place, the cat's
+  naps, the festival poles and tree; lakes small enough for the ducks to use the frozen shallows:
+  none), tap-to-walk into the snowman (gives up after a few seconds), season changes in the middle
+  of things (the boat, the snowman, the kid's games), villagers stepping off a thing that appears.
+- **Fixed:** the winter festival tree could stand right beside the snowman (island 37), and
+  villagers walked through the tree on 8 of 25 islands: it is now chosen once, clear of the snowman
+  (`GameState.festivalTree`), and solid while it is up (`festivalTreeUp`, `standingThings`).
+- **Verified:** tests; the village audit on 26 islands in all four seasons (nobody on the snowman
+  or the tree) and the 40-island soak: clean.
+
 ### 2026-12-06 — A snowman and a frozen lake edge (user request)
 
 - **Done:** in winter the kid builds a snowman in the play field between games, a session at a time
