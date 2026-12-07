@@ -44,6 +44,8 @@
   the owl and frogs ✅, the boat and the cat's day ✅, tunes for the time of day and village sounds ✅,
   the kid redrawn, a cozier cottage and polish ✅ (not pushed yet: the user said hold).
   **Next:** pick new work from `docs/ROADMAP.md` with the user.
+- **Village scenery (agreed 2026-12-07, pictures approved):** a brook with a footbridge ✅. **Next:**
+  the lighthouse on the coast (a picture first).
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 
@@ -104,9 +106,32 @@
 - Interaction with Space (first E, changed by the user); a small down-arrow marks what you can
   interact with; messages have no reply choices and show a blinking ▼. Mailbox: "It's empty.".
 - Features chosen by Claude (user delegated): trails, lake dock, rocks; smooth shorelines in
-  M2. A stream was rejected because the brief requires the lake not to touch the sea.
+  M2. A stream was first rejected because the brief requires the lake not to touch the sea; the
+  brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-07 — A brook with a footbridge (user request, picture approved)
+
+- **Done:** on the baked island a brook rises from a spring at the edge of the pines east of the
+  lookout (a round pool welling up in rings, big mossy boulders, ferns), runs west under a plank
+  footbridge where the north trail crosses, turns south past the lumberjack's cabin and runs into the
+  lake. Ripples flicker downstream; pebbles and grass along the banks. In winter its sides freeze
+  while the middle runs on, snow on the banks and stones. Footsteps on the bridge sound wooden; a soft
+  rush with trickles near the water (`ambience.brook`). Facing the water or the spring, Space says a
+  line about it. Generated islands get one when a route fits (25 of the first 30 seeds); the
+  generator keeps it a tile from anything built, never beside the sea or across a trail but at the
+  bridge, and fells a tree where one would hide the spring or the bridge or close off a nook. Code:
+  `core/generation/steps/carveStream.ts`, `streamRoute.ts`, `validateStream.ts`;
+  `assets/paintStream.ts`, `paintStreamParts.ts`; `render/brookSpriteKeys.ts`;
+  `shared/audio/brookSounds.ts`. Config `stream`, `ambience.brook`, `render.brookFrameSeconds`.
+  The island was re-baked (a fresh bake was checked to equal the old map first; now only the brook,
+  and what it cleared, differ).
+- **Verified:** tests (the baked brook, brooks on generated islands, each invariant failing when
+  broken, sprite pieces meeting seamlessly, winter ice, sprite keys, placement and depth, wooden
+  steps and the trickle's distance); browser on the baked island in summer and winter and on a
+  generated island; console clean; `npm run check` green (the layer-rules test timed out once under
+  full load; it passes alone).
 
 ### 2026-12-07 — Fishing: a cross-check (user request)
 

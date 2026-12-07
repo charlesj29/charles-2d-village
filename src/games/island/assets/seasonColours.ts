@@ -12,7 +12,10 @@ import { PALETTE, type Ramp } from './palette';
 type Hsl = readonly [h: number, s: number, l: number];
 type Rule = (colour: Hsl) => Hsl | null;
 
-const GROUND = /^(tile_grass|edge_grass_|corner_grass_|tile_cliff_|grass_tuft)/;
+/** The ground's greens (the brook's grassy banks and the moss and ferns round its spring too). */
+const GROUND = /^(tile_grass|edge_grass_|corner_grass_|tile_cliff_|grass_tuft|brook_)/;
+/** The brook (and its spring and inlet): in winter, ice along its sides, the middle running on. */
+const BROOK = /^brook_/;
 const LEAFY = /^(tree_oak|tree_giant|tree_small|bush)/;
 const SAND = /^(tile_sand|edge_sand_|corner_sand_)/;
 /** The lake's shallow edge (and where it laps over its neighbours): frozen in winter. */
@@ -65,6 +68,20 @@ const ICE = rampMap(PALETTE.lakeShallow, {
   light: '#dcecf6',
   highlight: '#ffffff',
 });
+
+/**
+ * The brook in winter: its shallow sides still ice (as the lake's edge), the running middle a
+ * little darker and colder (as the lake's open water), a glint of snow on each
+ * stone (the boulders' moss goes under snow with the grass).
+ */
+const BROOK_WINTER: ReadonlyMap<number, number> = new Map([
+  ...ICE,
+  ...(['outline', 'dark', 'base', 'light', 'highlight'] as const).map((k): [number, number] => {
+    const [h, s, l] = toHsl(rgbOf(PALETTE.lakeWater[k]));
+    return [rgbOf(PALETTE.lakeWater[k]), fromHsl([h + 4, s * 0.82, l - 0.05])];
+  }),
+  [rgbOf(PALETTE.rock.highlight), 0xffffff],
+]);
 
 const clamp = (v: number, low = 0, high = 1): number => Math.max(low, Math.min(high, v));
 const isGreen = ([h, s]: Hsl): boolean => h >= 60 && h <= 175 && s > 0.12;
@@ -132,6 +149,7 @@ function winterRule(key: string): Rule | null {
   // (The wildflowers in the grass are under the snow too.)
   if (key.startsWith('tile_grass_bloom'))
     return (c) => ground(c) ?? (c[1] > 0.1 ? snow(0.9, 0.92, 0) : null);
+  if (BROOK.test(key)) return (c) => ground(c) ?? frostySand(c);
   if (GROUND.test(key)) return ground;
   if (LEAFY.test(key)) {
     // Frost on the leaves: the lit side white, the shade a grey green.
@@ -159,13 +177,13 @@ function winterRule(key: string): Rule | null {
   if (OPEN_WATER.test(key)) {
     return ([h, s, l]) => (h >= 185 && h <= 230 && s > 0.2 ? [h + 4, s * 0.82, l - 0.05] : null);
   }
-  // The beach goes a frosty pale.
-  if (SAND.test(key)) {
-    return ([h, s, l]) =>
-      h >= 28 && h <= 58 && s > 0.25 && l > 0.5 ? [h, s * 0.45, clamp(l + (1 - l) * 0.35)] : null;
-  }
+  if (SAND.test(key)) return frostySand;
   return null;
 }
+
+/** The beach goes a frosty pale. */
+const frostySand: Rule = ([h, s, l]) =>
+  h >= 28 && h <= 58 && s > 0.25 && l > 0.5 ? [h, s * 0.45, clamp(l + (1 - l) * 0.35)] : null;
 
 /**
  * The market's crates through the year, matching what the stall says it has (`MARKET_STALL_TODAY`).
@@ -200,7 +218,7 @@ const MARKET_CRATES: Readonly<Record<Exclude<Season, 'summer'>, Readonly<Record<
     },
   };
 /** The dock's planks: the lit tops of the boards gather snow in winter. */
-const DOCK = /^tile_dock_/;
+const DOCK = /^(tile_dock_|footbridge_)/;
 const MARKET_STALL = 'market_stall';
 
 /**
@@ -260,6 +278,7 @@ function winterExact(key: string): ReadonlyMap<number, number> | null {
   if (PATH_WEAR.test(key)) return SLUSH_WEAR;
   if (GRASS_EDGE.test(key)) return SNOW_EDGE_SHADOW;
   if (LAKE_EDGE.test(key)) return ICE;
+  if (BROOK.test(key)) return BROOK_WINTER;
   return null;
 }
 

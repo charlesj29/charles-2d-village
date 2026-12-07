@@ -80,13 +80,23 @@
         ["bush",30,23],
         ["flower_white",30,16],
         ["grass_tuft",31,17],
-        ["flower_blue",29,24],
         ["flower_yellow",28,25],
         ["grass_tuft",30,25],
         ["flower_yellow",28,26],
-        ["flower_blue",29,26],
         ["flower_yellow",27,27],
-        ["grass_tuft",23,31]
+        ["grass_tuft",23,31],
+        ["brook",29,31],
+        ["brook",29,30],
+        ["brook",29,29],
+        ["brook",29,28],
+        ["brook",29,27],
+        ["brook",29,26],
+        ["brook",29,25],
+        ["brook",29,24],
+        ["brook",29,23],
+        ["brook",29,22],
+        ["brook",30,22],
+        ["brook",31,22]
       ]
     },
     {
@@ -128,7 +138,6 @@
       ],
       "objects": [
         ["rock",6,21],
-        ["rock",6,22],
         ["rock",27,23],
         ["rock",26,24],
         ["rock",27,24],
@@ -142,7 +151,6 @@
         ["tree_pine",12,20],
         ["tree_pine",14,20],
         ["tree_pine",9,21],
-        ["tree_pine",8,22],
         ["tree_pine",22,22],
         ["tree_pine",23,23],
         ["tree_giant",22,24],
@@ -160,11 +168,8 @@
         ["tree_small",28,21],
         ["tree_small",24,22],
         ["tree_small",29,22],
-        ["tree_small",8,23],
-        ["tree_pine",10,23],
         ["tree_giant",28,23],
         ["tree_oak",8,24],
-        ["tree_small",12,24],
         ["bush",20,24],
         ["tree_giant",30,24],
         ["tree_small",8,25],
@@ -174,7 +179,6 @@
         ["sign",11,31],
         ["stump",26,20],
         ["branch",23,21],
-        ["branch",10,22],
         ["branch",9,25],
         ["branch",3,31],
         ["flower_yellow",1,15],
@@ -189,7 +193,19 @@
         ["post_office",14,23],
         ["woodcutter_cabin",1,25],
         ["chopping_block",1,29],
-        ["stump_seat",6,29]
+        ["stump_seat",6,29],
+        ["brook",0,22],
+        ["brook",1,22],
+        ["brook",2,22],
+        ["brook",3,22],
+        ["brook",4,22],
+        ["brook",5,22],
+        ["brook",6,22],
+        ["footbridge",7,22],
+        ["brook",8,22],
+        ["brook",9,22],
+        ["brook",10,22],
+        ["brook_spring",11,22]
       ]
     },
     {
@@ -378,7 +394,15 @@
         ["flower_blue",29,30],
         ["grass_tuft",15,31],
         ["flower_blue",16,31],
-        ["flower_blue",30,31]
+        ["flower_blue",30,31],
+        ["brook",29,6],
+        ["brook",29,5],
+        ["brook",29,4],
+        ["brook",29,3],
+        ["brook",29,2],
+        ["brook",29,1],
+        ["brook",29,0],
+        ["brook_inlet",29,7]
       ]
     },
     {

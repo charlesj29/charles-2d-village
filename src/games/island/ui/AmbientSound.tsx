@@ -10,6 +10,7 @@ import { FROGS_FROM_WET, frogSpots, OWL_FROM_DARK, owlTree } from '../core/syste
 import { shownTime, targetLighting } from '../core/systems/dayNight';
 import {
   groundAt,
+  brookDistances,
   seaDistances,
   soundscapeLevels,
   villageDistances,
@@ -61,7 +62,11 @@ export function AmbientSound({ game }: { readonly game: GameState }): null {
   const hasGestureRef = useRef(false);
   const island = game.maps.get(ISLAND_MAP) ?? game.world;
   const distances = useMemo(
-    () => ({ sea: seaDistances(island), village: villageDistances(island) }),
+    () => ({
+      sea: seaDistances(island),
+      village: villageDistances(island),
+      brook: brookDistances(island),
+    }),
     [island],
   );
   // Where the owl and the frogs live (fixed for the island).

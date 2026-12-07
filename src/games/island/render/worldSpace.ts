@@ -9,6 +9,8 @@ export const TERRAIN_Z = 0;
  * ground, under the soft shadows (a tree's shadow darkens its fallen leaves).
  */
 export const SEASON_GROUND_Z = 0.2;
+/** The brook: over what the seasons leave on the ground, under the soft shadows (trees shade it). */
+export const BROOK_Z = 0.22;
 /** Soft cast shadows: above the ground, below decorations and everything standing. */
 export const SHADOW_Z = 0.25;
 /** Flat decorations (flowers, grass tufts) always lie under anything standing. */

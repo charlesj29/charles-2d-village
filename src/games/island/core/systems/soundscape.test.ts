@@ -2,13 +2,24 @@ import { describe, expect, it } from 'vitest';
 import { ISLAND_CONFIG } from '../config';
 import { generateValidWorld } from '../generation/testUtils';
 import { buildInteriorWorld, INTERIORS } from '../world/interiors';
+import { loadBakedIsland } from '../world/bakedIsland';
 import { getTileDefinition } from '../world/tiles';
-import { groundAt, seaDistances, soundscapeLevels, villageDistances } from './soundscape';
+import {
+  brookDistances,
+  groundAt,
+  seaDistances,
+  soundscapeLevels,
+  villageDistances,
+} from './soundscape';
 
 const TILE = ISLAND_CONFIG.map.tileSizePx;
 const settings = ISLAND_CONFIG.ambience;
 const island = generateValidWorld(46);
-const sea = { sea: seaDistances(island), village: villageDistances(island) };
+const sea = {
+  sea: seaDistances(island),
+  village: villageDistances(island),
+  brook: brookDistances(island),
+};
 
 /** The centre of a tile that is (or isn't) right by the sea. */
 function spot(bySea: boolean): { x: number; y: number } {
@@ -54,6 +65,29 @@ describe('soundscape', () => {
     expect(at(tileOf(3))).toBe('grass');
     expect(at(tileOf(2))).toBe('sand');
     expect(at(tileOf(7))).toBe('wood');
+  });
+
+  it('sounds the footbridge as wood, and the brook louder the nearer you are', () => {
+    const baked = loadBakedIsland();
+    const bridge = baked.objects.find((o) => o.kind === 'footbridge');
+    const spring = baked.objects.find((o) => o.kind === 'brook_spring');
+    if (!bridge || !spring) throw new Error('the baked island has its brook');
+    const middle = (t: { x: number; y: number }): { x: number; y: number } => ({
+      x: (t.x + 0.5) * TILE,
+      y: (t.y + 0.5) * TILE,
+    });
+    expect(groundAt(baked, middle(bridge).x, middle(bridge).y, TILE)).toBe('wood');
+    const distances = {
+      sea: seaDistances(baked),
+      village: villageDistances(baked),
+      brook: brookDistances(baked),
+    };
+    const brookAt = (p: { x: number; y: number }): number =>
+      soundscapeLevels({ world: baked, ...p }, 0, 0, distances, settings, TILE).brook;
+    const beside = middle({ x: spring.x, y: spring.y - 1 });
+    expect(brookAt(beside)).toBe(1);
+    expect(brookAt({ x: beside.x, y: beside.y - 4 * TILE })).toBeLessThan(1);
+    expect(brookAt({ x: beside.x, y: beside.y - 12 * TILE })).toBe(0);
   });
 
   it('has loud surf by the sea and only a distant murmur inland', () => {

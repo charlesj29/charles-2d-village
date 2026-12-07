@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { WorldObject } from '../core/world/world';
 import { placeObjectSprites, type SpriteSize } from './objectSprites';
-import { standingSpriteZ } from './worldSpace';
+import { BROOK_Z, GROUND_DECAL_Z, SHADOW_Z, standingSpriteZ } from './worldSpace';
 
 const TILE = 16;
 const SIZES: Readonly<Record<string, SpriteSize>> = {
@@ -61,5 +61,20 @@ describe('placeObjectSprites', () => {
     const feet = 5 * TILE + 4;
     expect(standingSpriteZ(feet)).toBeGreaterThan(standingSpriteZ(5 * TILE));
     expect(standingSpriteZ(feet)).toBeLessThan(standingSpriteZ(6 * TILE));
+  });
+
+  it('lays the brook flat under the shadows, the footbridge centred on its tile over it', () => {
+    const groups = place([
+      { id: 0, kind: 'brook', x: 3, y: 4 },
+      { id: 1, kind: 'footbridge', x: 4, y: 4 },
+    ]);
+    const [brook] = groups.get('brook') ?? [];
+    const [bridge] = groups.get('footbridge') ?? [];
+    expect(brook?.z).toBe(BROOK_Z);
+    expect(BROOK_Z).toBeLessThan(SHADOW_Z);
+    // Centred on tile (4, 4) whatever its size (it reaches over the banks either side).
+    expect(bridge?.x).toBe(4 * TILE + 8);
+    expect(bridge?.y).toBe(-(4 * TILE + 8));
+    expect(bridge?.z).toBe(GROUND_DECAL_Z);
   });
 });

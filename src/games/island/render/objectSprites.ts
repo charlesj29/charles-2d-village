@@ -2,7 +2,7 @@
 // one instanced mesh. Pure, so depth ordering is unit-tested.
 import { OBJECT_REGISTRY } from '../core/world/objects';
 import type { WorldObject } from '../core/world/world';
-import { GROUND_DECAL_Z, standingSpriteZ, worldYFromMapPx } from './worldSpace';
+import { BROOK_Z, GROUND_DECAL_Z, standingSpriteZ, worldYFromMapPx } from './worldSpace';
 
 export interface SpriteInstance {
   /** Centre of the sprite in world units. */
@@ -16,11 +16,12 @@ export interface SpriteSize {
   readonly height: number;
 }
 
-const FLAT_CATEGORIES = new Set(['flower', 'grass', 'ground']);
+const FLAT_CATEGORIES = new Set(['flower', 'grass', 'ground', 'water']);
 
 /**
  * Sprites stand on the bottom edge of their footprint, centred horizontally,
- * so tall sprites (tree crowns, the cabin roof) extend upwards.
+ * so tall sprites (tree crowns, the cabin roof) extend upwards. A few flat ones are centred on
+ * their tile instead (`centredOnTile`: the footbridge reaches over the banks either side).
  */
 export function placeObjectSprites(
   objects: readonly WorldObject[],
@@ -35,10 +36,13 @@ export function placeObjectSprites(
     const size = sizeOf(key);
     const footMapYPx = (object.y + definition.footprint.height) * tileSizePx;
     const centerX = (object.x + definition.footprint.width / 2) * tileSizePx;
+    const flatZ = definition.category === 'water' ? BROOK_Z : GROUND_DECAL_Z;
     const instance: SpriteInstance = {
       x: centerX,
-      y: worldYFromMapPx(footMapYPx) + size.height / 2,
-      z: FLAT_CATEGORIES.has(definition.category) ? GROUND_DECAL_Z : standingSpriteZ(footMapYPx),
+      y: definition.centredOnTile
+        ? worldYFromMapPx((object.y + definition.footprint.height / 2) * tileSizePx)
+        : worldYFromMapPx(footMapYPx) + size.height / 2,
+      z: FLAT_CATEGORIES.has(definition.category) ? flatZ : standingSpriteZ(footMapYPx),
     };
     const group = groups.get(key) ?? [];
     group.push(instance);

@@ -26,6 +26,7 @@ import { paintFurnitureSprites } from './paintFurniture';
 import { paintGrazerSprites } from './paintGrazers';
 import { paintInteriorSprites } from './paintInterior';
 import { paintHotSpringSprites } from './paintHotSpring';
+import { paintStreamSprites } from './paintStream';
 import { paintHouseSprites } from './paintHouses';
 import { paintInsectSprites } from './paintInsects';
 import { paintBirdSprites } from './paintBirds';
@@ -95,6 +96,7 @@ export function paintIslandSprites(): SpriteSource[] {
     ...paintPastureSprites(),
     ...paintStargazingSprites(),
     ...paintHotSpringSprites(),
+    ...paintStreamSprites(),
     ...paintCampfireSprites(),
     ...paintWoodcutterSprites(),
     ...paintFestivalSprites(),

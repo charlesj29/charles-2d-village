@@ -147,12 +147,14 @@ recoloured; festivals unchanged for now.
 - ✅ Fishing off the dock: cast, wait for a bite, reel in. What bites follows the season and day or
   night (a rare golden carp, an old boot); a tally of kinds for each visit; the angler hears about your
   best catch.
+- ✅ A brook with a footbridge: from a spring by the pines to the lake, under a plank bridge on the
+  trail; ice along its sides in winter; it trickles as you come near.
 
 ## Later ideas
 
 Not planned yet; kept for after launch.
 
-- More scenery: a lighthouse on the coast, a stream with a bridge
+- More scenery: a lighthouse on the coast (next, a picture first)
 - A tea house in the village, a community garden (from the 2026-11-28
   list of chill places)
 - Saving (position, visited places)

@@ -16,6 +16,7 @@ import { isLakeTile, isLandTile, isSeaTile, isWalkableTile, TileId } from '../wo
 import type { Village } from '../world/village';
 import { getDoorFrontTile, type WorldObject } from '../world/world';
 import type { GenerationContext } from './context';
+import { streamIssues, type StreamIssueCode } from './validateStream';
 
 export type ValidationIssueCode =
   | 'border-not-deep-sea'
@@ -39,7 +40,8 @@ export type ValidationIssueCode =
   | 'woodcutter-missing'
   | 'campfire-stump-missing'
   | 'chicken-coop-missing'
-  | 'pasture-missing';
+  | 'pasture-missing'
+  | StreamIssueCode;
 
 export interface ValidationIssue {
   readonly code: ValidationIssueCode;
@@ -248,7 +250,10 @@ const CHECKS: readonly Check[] = [
 
 /** Returns every invariant the map breaks; empty means valid. */
 export function validateMap(map: MapSnapshot, rules: ValidationRules): ValidationIssue[] {
-  return CHECKS.map((check) => check(map, rules)).filter((found) => found !== null);
+  return [
+    ...CHECKS.map((check) => check(map, rules)).filter((found) => found !== null),
+    ...streamIssues(map),
+  ];
 }
 
 export function validateGeneration(context: GenerationContext): ValidationIssue[] {

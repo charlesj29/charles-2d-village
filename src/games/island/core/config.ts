@@ -109,6 +109,21 @@ export interface IslandConfig {
   };
   /** Rocky ledges where the grass drops straight down to a beach (south-facing coasts). */
   /** The small village near the cottage (layout in core/world/village.ts). */
+  /**
+   * A brook from a spring to the lake, crossed by a trail at a footbridge (see carveStream.ts).
+   * Laid last; an island without room for one has none.
+   */
+  readonly stream: {
+    readonly enabled: boolean;
+    /** Tiles of brook on each straight stretch (it runs straight, turning at most once). */
+    readonly legTiles: Range;
+    /** Tiles of brook in all, from the lake to the spring. */
+    readonly lengthTiles: Range;
+    /** Where it meets the lake keeps at least this far (tiles) from the dock. */
+    readonly dockClearanceTiles: number;
+    /** Trees counted round the spring within this many tiles (it rises at the edge of a wood). */
+    readonly woodsReachTiles: number;
+  };
   /** The small fenced village near the cottage; its shape and layout vary per seed. */
   readonly village: {
     /** How far from the cottage (in tiles) to look for a clear spot. */
@@ -752,6 +767,7 @@ export interface IslandConfig {
       readonly axe: number;
       readonly owl: number;
       readonly frogs: number;
+      readonly brook: number;
     };
     /** The evening guitar is loudest within `nearTiles` of the player, gone by `farTiles`. */
     readonly guitar: { readonly nearTiles: number; readonly farTiles: number };
@@ -765,6 +781,8 @@ export interface IslandConfig {
     readonly campfire: { readonly nearTiles: number; readonly farTiles: number };
     /** The hot spring is loudest within `nearTiles` of it, gone by `farTiles`. */
     readonly spring: { readonly nearTiles: number; readonly farTiles: number };
+    /** The brook is loudest within `nearTiles` of its water, gone by `farTiles`. */
+    readonly brook: { readonly nearTiles: number; readonly farTiles: number };
     /** Wind chimes and voices are loudest within `nearTiles` of the village, gone by `farTiles`. */
     readonly village: { readonly nearTiles: number; readonly farTiles: number };
     /** When the distant village bell rings (fractions of a day: 0.5 = noon, 0.75 = 6 PM). */
@@ -877,6 +895,8 @@ export interface IslandConfig {
     readonly flowerFrameSeconds: number;
     /** How long each frame of the fireplace flames shows. */
     readonly fireFrameSeconds: number;
+    /** How long each frame of the brook's ripples shows (they flicker downstream). */
+    readonly brookFrameSeconds: number;
     /** How long a chimney smoke puff takes to rise and fade. */
     readonly smokePuffSeconds: number;
     /** Soft, dithered patches of slightly deeper grass (shaded in the tilemap shader). */
@@ -952,6 +972,13 @@ export const ISLAND_CONFIG: IslandConfig = {
     meadowTreeChance: 0.005,
     meadowBushChance: 0.008,
     speciesNoise: noise(0.04),
+  },
+  stream: {
+    enabled: true,
+    legTiles: { min: 3, max: 18 },
+    lengthTiles: { min: 12, max: 34 },
+    dockClearanceTiles: 4,
+    woodsReachTiles: 3,
   },
   village: {
     searchRadiusTiles: 30,
@@ -1355,9 +1382,11 @@ export const ISLAND_CONFIG: IslandConfig = {
       axe: 0.25,
       owl: 0.3,
       frogs: 0.2,
+      brook: 0.25,
     },
     guitar: { nearTiles: 3, farTiles: 14 },
     spring: { nearTiles: 2, farTiles: 9 },
+    brook: { nearTiles: 1, farTiles: 6 },
     campfire: { nearTiles: 2, farTiles: 10 },
     rooster: { nearTiles: 4, farTiles: 30 },
     axe: { nearTiles: 3, farTiles: 20 },
@@ -1412,6 +1441,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     waterFrameSeconds: 0.5,
     flowerFrameSeconds: 0.6,
     fireFrameSeconds: 0.14,
+    brookFrameSeconds: 0.22,
     smokePuffSeconds: 3.6,
     grassPatches: { noise: noise(0.07, 2), threshold: 0.55, shade: 0.92, ditherSpread: 0.14 },
     cameraFollowSharpness: 8,

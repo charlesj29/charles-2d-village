@@ -2,9 +2,10 @@ import { isInBounds, toIndex } from '@/shared/engine/grid';
 import { hashCoords } from '@/shared/engine/random';
 import { fenceSpriteKey } from '../assets/paintStructures';
 import { OBJECT_REGISTRY } from '../core/world/objects';
-import { NO_OBJECT, type World, type WorldObject } from '../core/world/world';
+import { NO_OBJECT, type WorldObject } from '../core/world/world';
+import { brookSpriteBase, type BrookLayout } from './brookSpriteKeys';
 
-export type ObjectLayout = Pick<World, 'width' | 'height' | 'objects' | 'occupancy'>;
+export type ObjectLayout = BrookLayout;
 
 export interface VariantLookup {
   variants: (base: string) => readonly string[];
@@ -18,7 +19,8 @@ function kindAt(world: ObjectLayout, x: number, y: number): string | undefined {
 
 /**
  * Which sprite an object uses: fences pick the piece that connects to
- * neighbouring fences; everything else picks a stable variant by position.
+ * neighbouring fences, the brook's pieces theirs by the way it runs (see brookSpriteKeys.ts);
+ * everything else picks a stable variant by position.
  */
 export function objectSpriteKey(
   world: ObjectLayout,
@@ -33,7 +35,7 @@ export function objectSpriteKey(
     };
     return fenceSpriteKey(isFence(0, -1), isFence(1, 0), isFence(0, 1), isFence(-1, 0));
   }
-  const base = OBJECT_REGISTRY[object.kind].spriteKey;
+  const base = brookSpriteBase(world, object) ?? OBJECT_REGISTRY[object.kind].spriteKey;
   const keys = atlas.variants(base);
   return keys[hashCoords(object.x, object.y) % keys.length] ?? base;
 }

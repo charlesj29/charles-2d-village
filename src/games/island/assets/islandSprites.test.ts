@@ -22,6 +22,7 @@ import { CRITTER_KEYS } from './paintCritters';
 import { LAUNDRY_FRAME_COUNT, LAUNDRY_WASH_KEYS } from './paintLaundry';
 import { FIRE_FRAME_COUNT } from './paintFurniture';
 import { FLOWER_FRAME_COUNT } from './paintObjects';
+import { BROOK_FRAME_COUNT, isBrookSprite } from './paintStream';
 import { fenceSpriteKey } from './paintStructures';
 import { WATER_FRAME_COUNT } from './paintTiles';
 import { EDGE_MATERIALS } from './paintTransitions';
@@ -98,7 +99,7 @@ describe('island sprites', () => {
     }
   });
 
-  it('animates only water, flowers, characters, the fire, animals, rabbits, ducks, butterflies, the cat, the broom, the washing, the sparkler, the owl and the frogs, each with its frame count', () => {
+  it('animates only water, flowers, characters, the fire, animals, rabbits, ducks, butterflies, the cat, the broom, the washing, the sparkler, the owl, the frogs and the brook, each with its frame count', () => {
     for (const source of paintIslandSprites()) {
       const isWater = /^tile_(deep_sea|shallow_sea|lake_water|lake_shallow)\./.test(source.key);
       const isFlower = /^flower_(red|yellow|blue|white)$/.test(source.key);
@@ -147,7 +148,9 @@ describe('island sprites', () => {
                                         ? SNOWMAN_STAGES
                                         : THREE_FRAME_KEYS.includes(source.key)
                                           ? 3
-                                          : 1;
+                                          : isBrookSprite(source.key)
+                                            ? BROOK_FRAME_COUNT
+                                            : 1;
       expect(source.frames.length, source.key).toBe(expected);
     }
   });

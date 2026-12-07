@@ -5,6 +5,7 @@ import { carveLake } from './steps/carveLake';
 import { chooseSpawn } from './steps/chooseSpawn';
 import { hangLaundry } from './steps/hangLaundry';
 import { buildChickenCoop } from './steps/buildChickenCoop';
+import { carveStream } from './steps/carveStream';
 import { decorateCabin } from './steps/decorateCabin';
 import { layPaths } from './steps/layPaths';
 import { placeCabin } from './steps/placeCabin';
@@ -56,6 +57,7 @@ export const GENERATION_STEPS: readonly GenerationStep[] = [
   placePostOffice,
   placeWoodcutter,
   placeCampfireStump,
+  carveStream,
   chooseSpawn,
 ];
 

@@ -1,13 +1,13 @@
 // What the island sounds like where you are: surf louder near the sea, birds
 // by day, crickets at night, rain in a shower, the crackle of a fire when
 // you're in a room with one (or by the beach campfire while it burns), and the
-// hot spring bubbling as you come near. Indoors, the outside is muffled. Pure: the UI
+// hot spring bubbling and the brook trickling as you come near. Indoors, the outside is muffled. Pure: the UI
 // samples this now and then and hands the levels to the audio.
 import { distanceField, EIGHT_DIRECTIONS } from '@/shared/engine/grid';
 import type { IslandConfig } from '../config';
 import { getTileDefinition, TileId } from '../world/tiles';
 import { villageTiles } from '../world/village';
-import type { World } from '../world/world';
+import { NO_OBJECT, type World } from '../world/world';
 
 /** 0..1 per sound layer (the same layers as the audio's). */
 export interface SoundscapeLevels {
@@ -34,6 +34,8 @@ export interface SoundscapeLevels {
   readonly axe: number;
   readonly owl: number;
   readonly frogs: number;
+  /** The brook, louder as you get near it. */
+  readonly brook: number;
 }
 
 interface Spot {
@@ -53,10 +55,11 @@ export interface SoundSources {
 
 export const NO_SOUND_SOURCES: SoundSources = { axe: null, owl: null, frogs: [] };
 
-/** Steps (8-way) from every tile to the sea, and to the village. */
+/** Steps (8-way) from every tile to the sea, to the village and to the brook. */
 export interface Distances {
   readonly sea: Int32Array;
   readonly village: Int32Array;
+  readonly brook: Int32Array;
 }
 
 /** What a footstep sounds like on the ground underfoot. */
@@ -75,7 +78,26 @@ export function groundAt(world: World, x: number, y: number, tileSizePx: number)
   const tx = Math.floor(x / tileSizePx);
   const ty = Math.floor(y / tileSizePx);
   if (tx < 0 || ty < 0 || tx >= world.width || ty >= world.height) return 'grass';
-  return GROUND_BY_TILE[world.terrain[ty * world.width + tx] ?? 0] ?? 'grass';
+  const index = ty * world.width + tx;
+  // (The footbridge's planks, over the trail.)
+  const id = world.occupancy[index] ?? NO_OBJECT;
+  if (id !== NO_OBJECT && world.objects[id]?.kind === 'footbridge') return 'wood';
+  return GROUND_BY_TILE[world.terrain[index] ?? 0] ?? 'grass';
+}
+
+/** The brook's water: its tiles, where it runs into the lake, its spring. */
+const BROOK_WATER: ReadonlySet<string> = new Set(['brook', 'brook_inlet', 'brook_spring']);
+
+/** Steps from every tile to the brook (none without one: everything far away). */
+export function brookDistances(world: World): Int32Array {
+  return distanceField(
+    world,
+    (index) => {
+      const id = world.occupancy[index] ?? NO_OBJECT;
+      return id !== NO_OBJECT && BROOK_WATER.has(world.objects[id]?.kind ?? '');
+    },
+    EIGHT_DIRECTIONS,
+  );
 }
 
 /** Steps from every tile to the village (none without one: everything far away). */
@@ -209,6 +231,7 @@ export function soundscapeLevels(
       axe: 0,
       owl: 0,
       frogs: 0,
+      brook: 0,
     };
   }
   const near = (spot: Spot | null, range: { nearTiles: number; farTiles: number }): number =>
@@ -246,5 +269,6 @@ export function soundscapeLevels(
     axe: near(sources.axe, settings.axe),
     owl: near(sources.owl, settings.owl),
     frogs: Math.max(0, ...sources.frogs.map((frog) => near(frog, settings.frogs))),
+    brook: fade(at(distances.brook), settings.brook),
   };
 }

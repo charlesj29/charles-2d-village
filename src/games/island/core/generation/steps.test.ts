@@ -12,7 +12,7 @@ import { isLakeTile, TileId } from '../world/tiles';
 import { villageTiles } from '../world/village';
 import { getDoorFrontTile, NO_OBJECT } from '../world/world';
 import { createInitialContext } from './context';
-import { GENERATION_STEPS } from './pipeline';
+import { GENERATION_STEPS, runGenerationPipeline } from './pipeline';
 import { validContext } from './testUtils';
 
 describe('pipeline steps', () => {
@@ -178,7 +178,8 @@ describe('layPaths', () => {
     context.terrain.forEach((id, i) => {
       if (id !== TileId.Path) return;
       const kind = context.objects[context.occupancy[i] ?? NO_OBJECT]?.kind;
-      if (kind) expect(['well', 'string_lights']).toContain(kind);
+      // (The brook's footbridge carries the trail over it.)
+      if (kind) expect(['well', 'string_lights', 'footbridge']).toContain(kind);
     });
   });
 });
@@ -235,7 +236,9 @@ describe('placeLedges', () => {
 
 describe('scatterDeadwood', () => {
   it('drops stumps and branches on free grass among trees, outside the cabin area', () => {
-    const context = validContext(13);
+    // (Without the brook, which comes later and may fell a tree or two beside them.)
+    const noBrook = { ...ISLAND_CONFIG, stream: { ...ISLAND_CONFIG.stream, enabled: false } };
+    const context = runGenerationPipeline(validContext(13).seed, noBrook);
     const { size } = context;
     const radius = ISLAND_CONFIG.deadwood.searchRadiusTiles;
     // The village's own decorative stumps are placed by placeVillage, not here.

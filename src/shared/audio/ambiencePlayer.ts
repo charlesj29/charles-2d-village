@@ -17,6 +17,7 @@ import {
 } from './ambienceSounds';
 import { chop, croak, hoot, kettle } from './homeSounds';
 import { plop, splash } from './waterSounds';
+import { brookBed, trickle } from './brookSounds';
 import { startTicker, type Ticker } from './ticker';
 import {
   bell,
@@ -49,7 +50,9 @@ export type AmbienceLayer =
   | 'kettle'
   | 'axe'
   | 'owl'
-  | 'frogs';
+  | 'frogs'
+  /** The brook: a soft rush over stones and little trickles, louder as you get near it. */
+  | 'brook';
 /** 0..1 per layer. */
 export type AmbienceLevels = Readonly<Record<AmbienceLayer, number>>;
 
@@ -70,6 +73,7 @@ export const AMBIENCE_LAYERS: readonly AmbienceLayer[] = [
   'axe',
   'owl',
   'frogs',
+  'brook',
 ];
 
 export interface AmbiencePlayerOptions {
@@ -110,6 +114,7 @@ const BIRD_GAP = { min: 1.8, max: 6.5 } as const;
 const CRACKLE_GAP = { min: 0.05, max: 0.45 } as const;
 const CHIME_GAP = { min: 2.5, max: 7 } as const;
 const BUBBLE_GAP = { min: 0.12, max: 0.9 } as const;
+const TRICKLE_GAP = { min: 0.08, max: 0.6 } as const;
 /** Between the axe's chops, the owl's calls and the frogs' croaks (seconds). */
 const CHOP_GAP = { min: 1.3, max: 2.3 } as const;
 const HOOT_GAP = { min: 6, max: 13 } as const;
@@ -163,12 +168,14 @@ function buildGraph(context: AudioContext): Graph {
     axe: layer(),
     owl: layer(),
     frogs: layer(),
+    brook: layer(),
   };
   const noise = noiseBuffer(context, 11);
   surf(context, noise, layers.waves);
   rainfall(context, noise, layers.rain);
   fireBed(context, noise, layers.fire);
   springBed(context, noise, layers.spring);
+  brookBed(context, noise, layers.brook);
   const syllables = voiceBed(context, noise, layers.chatter);
   return { context, master, layers, noise, syllables };
 }
@@ -194,6 +201,7 @@ export function createAmbiencePlayer(options: AmbiencePlayerOptions): AmbiencePl
     axe: 0,
     owl: 0,
     frogs: 0,
+    brook: 0,
   };
   const rng = createRng(RNG_SEED);
   const next = {
@@ -204,6 +212,7 @@ export function createAmbiencePlayer(options: AmbiencePlayerOptions): AmbiencePl
     strum: 0,
     chord: 0,
     bubble: 0,
+    trickle: 0,
     chop: 0,
     hoot: 0,
     croak: 0,
@@ -246,6 +255,11 @@ export function createAmbiencePlayer(options: AmbiencePlayerOptions): AmbiencePl
     while (levels.spring >= AUDIBLE && next.bubble < horizon) {
       bubble(context, layers.spring, Math.max(next.bubble, now), rng);
       next.bubble = Math.max(next.bubble, now) + rng.range(BUBBLE_GAP.min, BUBBLE_GAP.max);
+    }
+    if (levels.brook < AUDIBLE) next.trickle = Math.max(next.trickle, now);
+    while (levels.brook >= AUDIBLE && next.trickle < horizon) {
+      trickle(context, layers.brook, Math.max(next.trickle, now), rng);
+      next.trickle = Math.max(next.trickle, now) + rng.range(TRICKLE_GAP.min, TRICKLE_GAP.max);
     }
     if (levels.axe < AUDIBLE) next.chop = Math.max(next.chop, now);
     while (levels.axe >= AUDIBLE && next.chop < horizon) {

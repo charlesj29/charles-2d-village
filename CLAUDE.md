@@ -48,7 +48,9 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
   `npm run bake:island` re-bakes the default seed (`generation.authoringSeed`, 4178021422; overwrites
   hand edits); `npm run overview:island -- <out.png>` draws a contact sheet to compare seeds.
   Visitors can also play generated islands: R or the dice button opens `/?seed=N` (shareable),
-  Home goes back to `/`. Every seed must pass validation (village included).
+  Home goes back to `/`. Every seed must pass validation (village included). The brook
+  (`carveStream`) is the one optional place: a seed without room for it has none, and one with it
+  meets `validateStream.ts`.
   `bakedIsland.test.ts` must stay green.
 - World grids are flat typed arrays, row-major (`y * width + x`), **y grows downwards**;
   render code flips y for Three.js.
@@ -114,7 +116,7 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
   painting windows, and shade roofs only with their own ramp (`shingleRows(..., shaded)`).
 - Standing things use `standingSpriteZ(footYPx)` for depth; flat decorations use
   `GROUND_DECAL_Z`; what the seasons leave on the ground (ice cracks, fallen petals and leaves) uses
-  `SEASON_GROUND_Z`, under the shadows. Hard alpha only (`discard`) — no transparency sorting. One exception:
+  `SEASON_GROUND_Z`, under the shadows; the brook `BROOK_Z`, just over those (still under the shadows). Hard alpha only (`discard`) — no transparency sorting. One exception:
   soft cast shadows (`shadow_*` sprites, `createShadowMaterial`, `SHADOW_Z`) blend, with a
   strict depth test so overlapping shadows never darken twice. Cloud shadows reuse that; morning
   mist (`mist_*`, `createMistMaterial`) blends too, faded as a whole by `uOpacity`; so do soft

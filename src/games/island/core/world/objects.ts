@@ -89,13 +89,29 @@ export const OBJECT_KINDS = [
   'stump_seat_up',
   'stump_seat_left',
   'stump_seat_right',
+  'brook',
+  'brook_inlet',
+  'brook_spring',
+  'footbridge',
 ] as const;
 
 export type ObjectKind = (typeof OBJECT_KINDS)[number];
 
-/** `ground` = flat things lying on the ground (drawn under everything standing). */
+/**
+ * `ground` = flat things lying on the ground (drawn under everything standing); `water` = the brook,
+ * flat in the ground too.
+ */
 export type ObjectCategory =
-  'tree' | 'bush' | 'flower' | 'grass' | 'ground' | 'rock' | 'deadwood' | 'structure' | 'building';
+  | 'tree'
+  | 'bush'
+  | 'flower'
+  | 'grass'
+  | 'ground'
+  | 'water'
+  | 'rock'
+  | 'deadwood'
+  | 'structure'
+  | 'building';
 
 export interface ObjectDefinition {
   readonly kind: ObjectKind;
@@ -126,6 +142,11 @@ export interface ObjectDefinition {
   readonly interior?: string;
   /** Glows at night: lit window panes / lantern glass get a warm overlay. */
   readonly litAtNight?: boolean;
+  /**
+   * A flat sprite bigger than its tile, centred on it and drawn over the decals round it (the
+   * footbridge reaches over the brook's banks).
+   */
+  readonly centredOnTile?: boolean;
 }
 
 /**
@@ -500,6 +521,31 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
     '#e8c060',
     'Closed for today. Fresh bread tomorrow!',
   ),
+  // The brook (see carveStream.ts): one tile of running water, its sprite picked by the way it
+  // runs; where it runs into the lake (over the lake's first tile, which blocks already); the
+  // spring it rises from (a pool ringed with boulders); the plank bridge where a trail crosses it.
+  // (Each picks its sprite by its neighbours, see objectSpriteKeys.ts; `spriteKey` is one of them.)
+  brook: {
+    ...solid('brook', 'Brook', 'water', '#54b0d0'),
+    spriteKey: 'brook_ns',
+    interaction: says('A clear little brook, chattering over the stones on its way to the lake.'),
+  },
+  brook_inlet: {
+    ...decoration('brook_inlet', 'Brook', 'water', '#54b0d0'),
+    spriteKey: 'brook_inlet_n',
+  },
+  brook_spring: {
+    ...solid('brook_spring', 'Spring', 'rock', '#3894b8', { width: 2, height: 1 }),
+    spriteKey: 'brook_spring_w',
+    interaction: says(
+      'Cold, clear water wells up between the mossy stones. This is where the brook begins.',
+    ),
+  },
+  footbridge: {
+    ...decoration('footbridge', 'Footbridge', 'ground', '#a87038'),
+    spriteKey: 'footbridge_ns',
+    centredOnTile: true,
+  },
 };
 
 export function kindsInCategory(category: ObjectCategory): readonly ObjectKind[] {

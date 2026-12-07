@@ -3,7 +3,7 @@ import { ISLAND_CONFIG } from '../config';
 import { createVillager } from '../entities/villager';
 import { generateValidWorld } from '../generation/testUtils';
 import { eveningMusician } from './eveningMusic';
-import { seaDistances, soundscapeLevels, villageDistances } from './soundscape';
+import { brookDistances, seaDistances, soundscapeLevels, villageDistances } from './soundscape';
 
 const TILE = ISLAND_CONFIG.map.tileSizePx;
 
@@ -24,7 +24,11 @@ describe('music at the evening gathering', () => {
 
   it('the guitar is louder the nearer you are, gone far away', () => {
     const world = generateValidWorld(46);
-    const distances = { sea: seaDistances(world), village: villageDistances(world) };
+    const distances = {
+      sea: seaDistances(world),
+      village: villageDistances(world),
+      brook: brookDistances(world),
+    };
     const musician = { x: 40 * TILE, y: 40 * TILE };
     const at = (tiles: number): number =>
       soundscapeLevels(
