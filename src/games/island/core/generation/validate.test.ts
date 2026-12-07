@@ -53,6 +53,11 @@ describe('validateGeneration', () => {
     expect(codes({ ...base, village: null })).toContain('village-missing');
   });
 
+  it('rejects an island without the lighthouse', () => {
+    const objects = base.objects.filter((object) => object.kind !== 'lighthouse');
+    expect(codes({ ...base, objects })).toContain('lighthouse-missing');
+  });
+
   it('rejects an island without the studio', () => {
     const objects = base.objects.filter((object) => object.kind !== 'studio');
     expect(codes({ ...base, objects })).toContain('studio-missing');

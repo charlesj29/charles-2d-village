@@ -31,9 +31,9 @@ function fitCanvas(canvas: HTMLCanvasElement): void {
 }
 
 /**
- * The sky, from the lookout: fades over the island (under the
- * buttons), painted on its own small canvas. Taps go through to the game, which
- * sits the player up. Nothing here re-renders while it shows.
+ * The sky, from the lookout (or the sea under the night sky, from the lighthouse): fades over the
+ * island (under the buttons), painted on its own small canvas. Taps go through to the game, which
+ * brings the player down. Nothing here re-renders while it shows.
  */
 export function SkyView({ game }: { readonly game: GameState }): JSX.Element {
   const view = useRef<HTMLDivElement>(null);
@@ -49,10 +49,13 @@ export function SkyView({ game }: { readonly game: GameState }): JSX.Element {
     const root = view.current;
     const sheet = canvas.current;
     if (!root || !sheet) return;
-    const painter = new SkyPainter(sheet, stars);
+    const painters = {
+      sky: new SkyPainter(sheet, stars),
+      sea: new SkyPainter(sheet, stars, 'sea'),
+    };
     let timer = 0;
     const tick = (): void => {
-      const { amount, topSeconds } = game.sky;
+      const { amount, topSeconds, view: shownView } = game.sky;
       root.style.opacity = amount.toFixed(3);
       root.style.visibility = amount > 0 ? 'visible' : 'hidden';
       if (amount > 0) {
@@ -60,10 +63,11 @@ export function SkyView({ game }: { readonly game: GameState }): JSX.Element {
         const time = shownTime(useIslandUiStore.getState().dayNightMode, game.timeOfDay);
         const rain = game.weather.intensity;
         const seconds = performance.now() / 1000;
-        painter.paint({ time, rain, seconds, topSeconds, day: game.day });
+        painters[shownView].paint({ time, rain, seconds, topSeconds, day: game.day });
         const { constellationSeconds } = ISLAND_CONFIG.stargazing;
+        // (The constellations are named from the lookout; from the lighthouse you watch the sea.)
         const shown =
-          skyLook(time, rain).stars > STARRY
+          shownView === 'sky' && skyLook(time, rain).stars > STARRY
             ? constellationAt(topSeconds, constellationSeconds)
             : null;
         if (name.current) {

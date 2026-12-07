@@ -149,12 +149,13 @@ recoloured; festivals unchanged for now.
   best catch.
 - ✅ A brook with a footbridge: from a spring by the pines to the lake, under a plank bridge on the
   trail; ice along its sides in winter; it trickles as you come near.
+- ✅ A lighthouse on every island: on the shore, the lamp glowing at night; by night you go in and
+  up and look out over the sea (the moon's path on the water, a ship far out).
 
 ## Later ideas
 
 Not planned yet; kept for after launch.
 
-- More scenery: a lighthouse on the coast (next, a picture first)
 - A tea house in the village, a community garden (from the 2026-11-28
   list of chill places)
 - Saving (position, visited places)

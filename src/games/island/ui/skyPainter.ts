@@ -1,7 +1,9 @@
 // Paints the sky seen from the lookout on a small canvas (one canvas
 // pixel per art pixel; CSS scales it up with hard edges): dithered bands of
 // colour, stars, the moon, constellations, shooting stars, clouds, rain coming
-// down towards you, the sea along the horizon, and the lookout's railing.
+// down towards you, the sea along the horizon, and the lookout's railing. From the lighthouse
+// (`view` 'sea') the same sky takes the top half: below it the sea, the moon's path on the water,
+// a ship far out, and the gallery's iron railing (seaViewParts.ts).
 import { ISLAND_CONFIG } from '../core/config';
 import {
   cloudsAt,
@@ -13,12 +15,9 @@ import {
   type Star,
 } from '../core/systems/sky';
 import { mulberry32 } from '@/shared/engine/random';
-
-type Context = CanvasRenderingContext2D;
-type Rgb = readonly [r: number, g: number, b: number];
-
-const css = ([r, g, b]: Rgb, alpha = 1): string =>
-  `rgba(${String(Math.round(r))},${String(Math.round(g))},${String(Math.round(b))},${alpha.toFixed(3)})`;
+import type { TopView } from '../core/entities/player';
+import { css, disc, sheet, type Context, type Rgb } from './pixelPaint';
+import { gallerySprite, paintMoonPath, paintShip } from './seaViewParts';
 
 const STAR_HUES: readonly Rgb[] = [
   [255, 255, 255],
@@ -84,14 +83,6 @@ const POST_EVERY = 52;
 /** The light on the railing and clouds is kept in this many steps (repainted when it moves one). */
 const LIGHT_STEPS = 24;
 
-/** A canvas to keep something painted on. */
-function sheet(width: number, height: number): { canvas: HTMLCanvasElement; g: Context | null } {
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  return { canvas, g: canvas.getContext('2d') };
-}
-
 export class SkyPainter {
   private readonly backdrop: HTMLCanvasElement;
   private backdropKey = '';
@@ -104,6 +95,7 @@ export class SkyPainter {
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly stars: readonly Star[],
+    private readonly view: TopView = 'sky',
   ) {
     this.backdrop = document.createElement('canvas');
     this.drops = createDrops(ISLAND_CONFIG.stargazing.rainDrops);
@@ -114,18 +106,29 @@ export class SkyPainter {
     if (!g) return;
     const { width, height } = this.canvas;
     const look = skyLook(scene.time, scene.rain);
-    this.paintBackdrop(look, scene, width, height);
+    const sea = this.view === 'sea';
+    const share = sea ? SEA_VIEW_SHARE : SEA_SHARE;
+    // Over the sea, the sky has only the top part of the view.
+    const skyHeight = sea ? Math.round(height * (1 - share)) : height;
+    const moon = moonAt(scene, width, skyHeight, sea ? SEA_VIEW_MOON_Y : MOON_Y);
+    this.paintBackdrop(look, scene, width, height, share);
     g.globalAlpha = 1;
     g.drawImage(this.backdrop, 0, 0);
     if (look.stars > 0.02) {
-      paintStars(g, this.stars, look.stars, scene.seconds, width, height);
-      paintMoon(g, look.stars, scene, width, height);
-      if (look.stars > STARRY) paintConstellation(g, look.stars, scene, width, height);
-      paintShootingStar(g, look.stars, scene.seconds, width, height);
+      paintStars(g, this.stars, look.stars, scene.seconds, width, skyHeight);
+      paintMoon(g, look.stars, scene, moon);
+      if (!sea && look.stars > STARRY) paintConstellation(g, look.stars, scene, width, height);
+      paintShootingStar(g, look.stars, scene.seconds, width, skyHeight);
     }
-    if (look.clouds > 0.02) this.paintClouds(g, look, scene, width, height);
+    if (look.clouds > 0.02) this.paintClouds(g, look, scene, width, skyHeight);
     if (scene.rain > 0.05) paintRain(g, this.drops, scene, width, height);
-    paintSea(g, look, scene.seconds, width, height);
+    const glints = sea ? ISLAND_CONFIG.lighthouse.seaGlints : SEA_GLINTS;
+    paintSea(g, look, scene.seconds, width, height, share, glints);
+    if (sea) {
+      const horizon = Math.round(height * (1 - share));
+      paintShip(g, look, scene.seconds, horizon, width, ISLAND_CONFIG.lighthouse.shipCrossSeconds);
+      paintMoonPath(g, look, moon.x, horizon, width, height, scene.seconds);
+    }
     this.paintRailing(g, look, width, height);
   }
 
@@ -171,13 +174,20 @@ export class SkyPainter {
     const key = `${String(width)}:${String(step)}`;
     if (key !== this.railingKey || !this.railing) {
       this.railingKey = key;
-      this.railing = railingSprite(width, step / LIGHT_STEPS);
+      const paint = this.view === 'sea' ? gallerySprite : railingSprite;
+      this.railing = paint(width, step / LIGHT_STEPS);
     }
     g.drawImage(this.railing, 0, height - this.railing.height);
   }
 
   /** The dithered gradient, kept until the light or the size changes. */
-  private paintBackdrop(look: SkyLook, scene: SkyScene, width: number, height: number): void {
+  private paintBackdrop(
+    look: SkyLook,
+    scene: SkyScene,
+    width: number,
+    height: number,
+    seaShare: number,
+  ): void {
     const q = (v: number): string => String(Math.round(v / REPAINT_STEP));
     const key = `${String(width)}x${String(height)}:${q(scene.time)}:${String(Math.round(scene.rain * 40))}`;
     if (key === this.backdropKey) return;
@@ -194,7 +204,7 @@ export class SkyPainter {
       );
     });
     for (let y = 0; y < height; y++) {
-      const at = Math.min(1, y / (height * (1 - SEA_SHARE))) * (BANDS - 1);
+      const at = Math.min(1, y / (height * (1 - seaShare))) * (BANDS - 1);
       const low = Math.floor(at);
       for (let x = 0; x < width; x++) {
         const threshold = ((BAYER[(y % 4) * 4 + (x % 4)] ?? 0) + 0.5) / 16;
@@ -234,26 +244,32 @@ function paintStars(
   }
 }
 
-/** A filled circle in hard pixels. */
-function disc(g: Context, cx: number, cy: number, r: number): void {
-  for (let y = Math.ceil(-r); y <= r; y++) {
-    const half = Math.floor(Math.sqrt(r * r - y * y));
-    g.fillRect(Math.round(cx) - half, Math.round(cy) + y, half * 2 + 1, 1);
-  }
+/** How high the moon rides (a share of the sky's height): over the lookout, over the sea. */
+const MOON_Y = 0.2;
+const SEA_VIEW_MOON_Y = 0.42;
+
+/** Where the moon is: it crosses slowly through the night, rising a little towards midnight. */
+function moonAt(
+  scene: SkyScene,
+  width: number,
+  skyHeight: number,
+  base: number,
+): { x: number; y: number } {
+  const t = scene.time < 0.5 ? scene.time + 1 : scene.time;
+  const along = (t - 0.8) / 0.45;
+  return {
+    x: Math.round((0.9 - along * 0.8) * width),
+    y: Math.round((base - Math.sin(Math.max(0, Math.min(1, along)) * Math.PI) * 0.08) * skyHeight),
+  };
 }
 
-/** The moon crosses slowly through the night; its shadow waxes and wanes day by day. */
+/** The moon; its shadow waxes and wanes day by day. */
 function paintMoon(
   g: Context,
   bright: number,
   scene: SkyScene,
-  width: number,
-  height: number,
+  { x, y }: { x: number; y: number },
 ): void {
-  const t = scene.time < 0.5 ? scene.time + 1 : scene.time;
-  const along = (t - 0.8) / 0.45;
-  const x = Math.round((0.9 - along * 0.8) * width);
-  const y = Math.round((0.2 - Math.sin(Math.max(0, Math.min(1, along)) * Math.PI) * 0.08) * height);
   const r = 11;
   // A soft halo, in rings of dither.
   for (const [ring, alpha] of [
@@ -363,13 +379,22 @@ function paintShootingStar(
   }
 }
 
-/** How much of the view the sea takes, and its glints. */
+/** How much of the view the sea takes (from the lookout, from the lighthouse), and its glints. */
 const SEA_SHARE = 0.2;
+const SEA_VIEW_SHARE = 0.5;
 const SEA_GLINTS = 70;
 
 /** The sea out to the horizon: the sky's own colours, deeper, in bands that darken towards you. */
-function paintSea(g: Context, look: SkyLook, seconds: number, width: number, height: number): void {
-  const top = Math.round(height * (1 - SEA_SHARE));
+function paintSea(
+  g: Context,
+  look: SkyLook,
+  seconds: number,
+  width: number,
+  height: number,
+  share: number,
+  glints: number,
+): void {
+  const top = Math.round(height * (1 - share));
   const deep: Rgb = [look.top[0] * 0.35 + 6, look.top[1] * 0.55 + 18, look.top[2] * 0.62 + 34];
   const far: Rgb = [
     (look.bottom[0] + deep[0]) / 2,
@@ -390,7 +415,7 @@ function paintSea(g: Context, look: SkyLook, seconds: number, width: number, hei
   // The line of the horizon, and glints: short dashes, longer towards you, coming and going.
   g.fillStyle = css(look.bottom, 0.6);
   g.fillRect(0, top, width, 1);
-  for (let i = 0; i < SEA_GLINTS; i++) {
+  for (let i = 0; i < glints; i++) {
     const random = mulberry32(i * 71 + 29);
     const depth = random();
     const y = top + 2 + Math.round(depth * depth * (height - top - 4));

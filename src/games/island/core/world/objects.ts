@@ -1,5 +1,6 @@
 // Object registry. Adding an object type = add a kind + a definition here (and
 // a sprite in the atlas); placement steps refer to kinds and categories.
+import { LIGHTHOUSE_DOOR, LIGHTHOUSE_FOOTPRINT } from './lighthouse';
 import { LOOKOUT_DOOR, LOOKOUT_FOOTPRINT } from './lookout';
 import type { TilePoint } from '@/shared/engine/grid';
 import type { Direction } from '../entities/player';
@@ -93,6 +94,7 @@ export const OBJECT_KINDS = [
   'brook_inlet',
   'brook_spring',
   'footbridge',
+  'lighthouse',
 ] as const;
 
 export type ObjectKind = (typeof OBJECT_KINDS)[number];
@@ -166,6 +168,8 @@ export type Interaction =
       readonly sit: true;
       readonly soak?: true;
       readonly climb?: true;
+      /** What the view becomes up there: the night sky (the lookout) or the sea (the lighthouse). */
+      readonly view?: 'sky' | 'sea';
       readonly faces?: Direction;
     };
 
@@ -545,6 +549,14 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
     ...decoration('footbridge', 'Footbridge', 'ground', '#a87038'),
     spriteKey: 'footbridge_ns',
     centredOnTile: true,
+  },
+  // The lighthouse on the shore: only its door answers. By day it's locked (gameState gives the
+  // line); at night you go in and up, and the view becomes the sea.
+  lighthouse: {
+    ...solid('lighthouse', 'Lighthouse', 'structure', '#e4e2ec', LIGHTHOUSE_FOOTPRINT),
+    door: LIGHTHOUSE_DOOR,
+    litAtNight: true,
+    interaction: { sit: true, climb: true, view: 'sea' },
   },
 };
 

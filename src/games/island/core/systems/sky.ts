@@ -3,7 +3,7 @@
 // the painter can draw them at any size. Pure: the same time gives the same sky.
 import { mulberry32, type Rng } from '@/shared/engine/random';
 import type { IslandConfig } from '../config';
-import type { Player } from '../entities/player';
+import type { Player, TopView } from '../entities/player';
 
 type Settings = IslandConfig['stargazing'];
 type Rgb = readonly [r: number, g: number, b: number];
@@ -13,6 +13,8 @@ export interface SkyState {
   amount: number;
   /** Seconds up there. */
   topSeconds: number;
+  /** Which view it is (kept while it fades away again after coming down). */
+  view: TopView;
 }
 
 /** One step: after a moment on top the view fades up to the sky; coming down, back to the island. */
@@ -27,6 +29,7 @@ export function updateSky(
     sky.amount = Math.max(0, sky.amount - stepSeconds / settings.fadeOutSeconds);
     return;
   }
+  sky.view = player.sitting.climb.view;
   sky.topSeconds += stepSeconds;
   if (sky.topSeconds < settings.lookSeconds) return;
   sky.amount = Math.min(1, sky.amount + stepSeconds / settings.fadeInSeconds);

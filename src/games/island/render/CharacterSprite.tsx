@@ -88,6 +88,8 @@ export function CharacterSprite({
     // Sitting on a bench: drawn up on the seat (depth stays at the feet, in front of the bench).
     const lift = seatLiftPx(body);
     const climb = body.sitting?.climb;
+    // Gone in at the lighthouse door (up in the lamp room): not seen outside.
+    mesh.visible = !(climb?.view === 'sea' && climb.onTop);
     // On the lookout: drawn in front of it.
     mesh.position.set(
       x,

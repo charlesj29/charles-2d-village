@@ -13,6 +13,7 @@ import { FollowCamera } from './FollowCamera';
 import { DayNightLighting } from './DayNightLighting';
 import { GameLoop } from './GameLoop';
 import { Campfire } from './Campfire';
+import { LighthouseGlow } from './LighthouseGlow';
 import { FarmGrain } from './FarmGrain';
 import { MailboxFlag } from './MailboxFlag';
 import { OwlLantern } from './OwlLantern';
@@ -263,6 +264,7 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       {mapId === ISLAND_MAP && (
         <Campfire world={world} atlas={atlas} lighting={lighting} sceneTime={sceneTime} />
       )}
+      {mapId === ISLAND_MAP && <LighthouseGlow world={world} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && (
         <Butterflies
           world={world}

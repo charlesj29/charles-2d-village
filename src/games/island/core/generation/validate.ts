@@ -36,6 +36,7 @@ export type ValidationIssueCode =
   | 'hot-spring-missing'
   | 'campfire-missing'
   | 'stargazing-missing'
+  | 'lighthouse-missing'
   | 'post-office-missing'
   | 'woodcutter-missing'
   | 'campfire-stump-missing'
@@ -173,6 +174,11 @@ const checkReachability: Check = ({ size, terrain, objects, cabin, spawn }, rule
   if (foot && reached[toIndex(size, foot.x, foot.y)] !== 1) {
     return issue('door-unreachable', 'Nobody can walk up to the lookout');
   }
+  const lighthouse = objects.find((o) => o.kind === 'lighthouse');
+  const step = lighthouse && getDoorFrontTile(lighthouse);
+  if (step && reached[toIndex(size, step.x, step.y)] !== 1) {
+    return issue('door-unreachable', 'Nobody can walk up to the lighthouse door');
+  }
   // The campfire's seats: someone must be able to walk up to each one.
   const seat = objects.find(
     (o) =>
@@ -227,6 +233,12 @@ const checkStargazing: Check = ({ objects }) =>
     ? null
     : issue('stargazing-missing', 'No room for the lookout');
 
+/** Every island has its lighthouse on the shore. */
+const checkLighthouse: Check = ({ objects }) =>
+  objects.some((object) => object.kind === 'lighthouse')
+    ? null
+    : issue('lighthouse-missing', 'No room for the lighthouse');
+
 /** Every island has the beach campfire (the village gathers there some evenings). */
 const checkCampfire: Check = ({ objects }) =>
   objects.some((object) => object.kind === 'campfire')
@@ -246,6 +258,7 @@ const CHECKS: readonly Check[] = [
   checkHotSpring,
   checkCampfire,
   checkStargazing,
+  checkLighthouse,
 ];
 
 /** Returns every invariant the map breaks; empty means valid. */

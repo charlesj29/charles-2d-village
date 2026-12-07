@@ -198,6 +198,11 @@ export const ANIMAL_LINES: Readonly<Record<string, readonly string[]>> = {
 /** Sitting down where every seat is taken. */
 export const SEATS_TAKEN = 'Every seat is taken just now.';
 
+/** The lighthouse door by day (it opens at dusk, when the lamp is lit). */
+export const LIGHTHOUSE_LOCKED: readonly string[] = [
+  'The lighthouse door is locked. The keeper opens it at dusk, when the lamp is lit.',
+];
+
 /** The places signposts point to. */
 export const SIGN_LABELS = {
   studio: "Charles's Workspace",

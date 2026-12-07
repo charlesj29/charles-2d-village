@@ -454,6 +454,21 @@ export interface IslandConfig {
     /** Rain falling towards you: drops at once in full rain. */
     readonly rainDrops: number;
   };
+  readonly lighthouse: {
+    /** Generation: at least this many tiles from the village, the houses and the other quiet places. */
+    readonly minGapTiles: number;
+    /** Generation: picks at random among this many of the best spots. */
+    readonly choices: number;
+    /** Generation: a trail is laid to its door from the nearest one, if it is no longer than this. */
+    readonly trailTiles: number;
+    /** The door opens at these times of day (evening till dawn; locked by day). */
+    readonly openTimes: readonly [from: number, to: number];
+    /** Its lamp's soft glow at night (0..1, in full dark). */
+    readonly glowOpacity: number;
+    /** The sea from up there: glints on the water, and a ship crossing the horizon this slowly. */
+    readonly seaGlints: number;
+    readonly shipCrossSeconds: number;
+  };
   readonly hotSpring: {
     /** Generation: at least this many tiles from the village, the cottage and the workspace. */
     readonly minGapTiles: number;
@@ -1170,6 +1185,15 @@ export const ISLAND_CONFIG: IslandConfig = {
     clouds: 7,
     cloudCrossSeconds: 90,
     rainDrops: 70,
+  },
+  lighthouse: {
+    minGapTiles: 6,
+    choices: 1,
+    trailTiles: 26,
+    openTimes: [0.71, 0.2],
+    glowOpacity: 0.8,
+    seaGlints: 120,
+    shipCrossSeconds: 150,
   },
   hotSpring: {
     minGapTiles: 6,

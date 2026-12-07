@@ -44,8 +44,8 @@
   the owl and frogs ✅, the boat and the cat's day ✅, tunes for the time of day and village sounds ✅,
   the kid redrawn, a cozier cottage and polish ✅ (not pushed yet: the user said hold).
   **Next:** pick new work from `docs/ROADMAP.md` with the user.
-- **Village scenery (agreed 2026-12-07, pictures approved):** a brook with a footbridge ✅. **Next:**
-  the lighthouse on the coast (a picture first).
+- **Village scenery (agreed 2026-12-07, pictures approved):** a brook with a footbridge ✅, a
+  lighthouse on every island ✅. **Next:** pick new work from `docs/ROADMAP.md` with the user.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 
@@ -110,6 +110,27 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-07 — A lighthouse on every island (user request, picture approved)
+
+- **Done:** a white and red lighthouse stands on the north point of the baked island, a short trail
+  to its door. By day the door is locked ("The keeper opens it at dusk"); from dusk to dawn its lamp
+  room glows with a soft halo (no beam: the user's choice), and Space at the door takes you in and up:
+  the view fades to the sea from the gallery: the night sky over half of it, the moon's path
+  glittering on the water, a little ship crossing the horizon with a light at its masthead, the iron
+  railing warm from the lamp behind. Any step (or a tap) brings you back out at the door. In winter
+  its dome gathers snow. The user asked for it on every island: the search loosens (sand, then grass,
+  then closer in) until a spot fits, and validation rejects an island without one (every seed
+  checked had one on its first try; about half get a trail to the door). Code:
+  `core/world/lighthouse.ts`, `core/generation/lighthouseSpots.ts`, `steps/placeLighthouse.ts`;
+  `assets/paintLighthouse.ts`; `render/LighthouseGlow.tsx`; `ui/seaViewParts.ts`, `ui/pixelPaint.ts`
+  (and a sea mode in `ui/skyPainter.ts`). Config `lighthouse`. The island was re-baked (only the
+  lighthouse and its trail differ).
+- **Verified:** tests (placement on many seeds, nothing hidden behind the tower, the baked spot and
+  trail, the missing-lighthouse check, locked by day, in and up at night, the sea view, coming back
+  down); browser by day, by night and in winter on the baked island, the sea view on a clear and a
+  rainy night, a generated island; console clean; `npm run check` green (the brook test, thirty
+  whole islands, now has a 60 s limit: it neared 30 s under full load).
 
 ### 2026-12-07 — A brook with a footbridge (user request, picture approved)
 

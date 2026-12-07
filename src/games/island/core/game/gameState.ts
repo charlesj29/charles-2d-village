@@ -75,6 +75,7 @@ import {
   LAUNDRY_LINES,
   MARKET_STALL_LINES,
   MARKET_STALL_TODAY,
+  LIGHTHOUSE_LOCKED,
   SEATS_TAKEN,
   STALL_EGGS,
   ANIMAL_LINES,
@@ -488,7 +489,7 @@ export function createGameState(
       boat?.watch ?? null,
       errandTiles,
     ),
-    sky: { amount: 0, topSeconds: 0 },
+    sky: { amount: 0, topSeconds: 0, view: 'sky' },
     ranchersIsland: worldThroughGate(world, places.pasture),
     // A visit on a dry day starts with the washing out.
     laundry: lines,
@@ -1163,6 +1164,11 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
     signPages: (sign) => signpostPages({ x: sign.x, y: sign.y }, state.landmarks),
     livePages: (object) => {
       if (object.kind === 'chicken_coop') return [henHouseLine(state)];
+      if (object.kind === 'lighthouse') {
+        return duringTimes(villageTime(state), config.lighthouse.openTimes)
+          ? null
+          : LIGHTHOUSE_LOCKED;
+      }
       if (object.kind === 'market_stall') {
         // What is on the stall today follows the season (and the eggs, once Old Tom brings them).
         const today = MARKET_STALL_TODAY[seasonShown(seasonOf(state, config))];

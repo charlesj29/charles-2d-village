@@ -28,7 +28,8 @@ describe('carveStream', () => {
       expect(bridge && world.terrain[toIndex(world, bridge.x, bridge.y)]).toBe(TileId.Path);
       expect(inlet && isLakeTile(world.terrain[toIndex(world, inlet.x, inlet.y)] ?? 0)).toBe(true);
     }
-  });
+    // (Thirty whole islands: about 10 s alone, but three times that with the full suite running.)
+  }, 60_000);
 
   it('lays none when it is switched off', () => {
     const config = { ...ISLAND_CONFIG, stream: { ...ISLAND_CONFIG.stream, enabled: false } };

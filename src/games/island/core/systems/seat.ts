@@ -7,6 +7,7 @@
 // walk up its steps, then stand on top looking out (one at a time).
 import type { Direction, Player } from '../entities/player';
 import { OBJECT_REGISTRY } from '../world/objects';
+import { lighthouseClimb } from '../world/lighthouse';
 import { lookoutClimb, seaSide } from '../world/lookout';
 import type { WorldObject } from '../world/world';
 
@@ -22,7 +23,7 @@ export const SOAK_SEATS_PX: readonly { readonly x: number; readonly y: number }[
   { x: 42, y: 37 },
 ];
 
-/** True for things you climb (the lookout). */
+/** True for things you climb (the lookout, the lighthouse). */
 export function isLookoutSeat(seat: WorldObject): boolean {
   const interaction = OBJECT_REGISTRY[seat.kind].interaction;
   return interaction !== undefined && 'sit' in interaction && interaction.climb === true;
@@ -86,7 +87,7 @@ function soakSpots(spring: WorldObject, tileSizePx: number): { x: number; y: num
   return SOAK_SEATS_PX.map((seat) => ({ x: left + seat.x, y: top + seat.y }));
 }
 
-/** Sets off up the lookout's steps (if nobody else is up there). */
+/** Sets off up the lookout's steps, or in at the lighthouse door (if nobody else is up there). */
 function startClimb(
   body: Player,
   lookout: WorldObject,
@@ -94,7 +95,10 @@ function startClimb(
   others: readonly Player[],
 ): boolean {
   if (others.some((o) => o !== body && o.sitting?.climb)) return false;
-  const { path, top } = lookoutClimb(lookout, body, tileSizePx);
+  const interaction = OBJECT_REGISTRY[lookout.kind].interaction;
+  const view = interaction && 'sit' in interaction ? (interaction.view ?? 'sky') : 'sky';
+  const sea = view === 'sea';
+  const { path, top } = (sea ? lighthouseClimb : lookoutClimb)(lookout, body, tileSizePx);
   body.sitting = {
     standX: body.x,
     standY: body.y,
@@ -102,8 +106,9 @@ function startClimb(
     climb: {
       path,
       top,
-      seaward: seaSide(lookout.kind),
+      seaward: sea ? 'up' : seaSide(lookout.kind),
       footY: (lookout.y + OBJECT_REGISTRY[lookout.kind].footprint.height) * tileSizePx,
+      view,
       walked: 0,
       onTop: false,
     },

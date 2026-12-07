@@ -50,7 +50,8 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
   Visitors can also play generated islands: R or the dice button opens `/?seed=N` (shareable),
   Home goes back to `/`. Every seed must pass validation (village included). The brook
   (`carveStream`) is the one optional place: a seed without room for it has none, and one with it
-  meets `validateStream.ts`.
+  meets `validateStream.ts`. The lighthouse (`placeLighthouse`) is on every island: its search
+  loosens until a shore spot fits, and validation rejects an island without one.
   `bakedIsland.test.ts` must stay green.
 - World grids are flat typed arrays, row-major (`y * width + x`), **y grows downwards**;
   render code flips y for Three.js.

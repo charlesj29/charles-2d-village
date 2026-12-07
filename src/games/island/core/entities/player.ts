@@ -28,7 +28,10 @@ export interface Player {
   sitting: Sitting | null;
 }
 
-/** Climbing the lookout, then standing on its deck. */
+/** What the view becomes from the top: the night sky (the lookout) or the sea (the lighthouse). */
+export type TopView = 'sky' | 'sea';
+
+/** Climbing the lookout (then standing on its deck), or going up inside the lighthouse. */
 export interface Climb {
   readonly path: readonly { readonly x: number; readonly y: number }[];
   /** Where they stand, looking out. */
@@ -37,6 +40,7 @@ export interface Climb {
   readonly seaward: Direction;
   /** The lookout's foot (map px): on it, they are drawn in front of it. */
   readonly footY: number;
+  readonly view: TopView;
   walked: number;
   onTop: boolean;
 }
