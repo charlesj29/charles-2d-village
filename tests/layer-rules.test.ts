@@ -2,7 +2,7 @@
 // and checks that forbidden imports are reported. The files never touch disk.
 import { fileURLToPath } from 'node:url';
 import { ESLint } from 'eslint';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 const eslint = new ESLint({ cwd: fileURLToPath(new URL('..', import.meta.url)) });
 
@@ -20,6 +20,12 @@ const UI_FILE = 'src/games/island/ui/Example.tsx';
 const PAGE_FILE = 'src/pages/Example.tsx';
 
 describe('layer import rules', () => {
+  // The first lint loads the whole typed setup (seconds alone, half a minute with the full suite
+  // running): done once up front, so no single test carries it.
+  beforeAll(async () => {
+    await eslint.lintText('export const warm = 1;\n', { filePath: CORE_FILE });
+  }, 120_000);
+
   it.each([
     ["import x from 'react';"],
     ["import x from 'three';"],

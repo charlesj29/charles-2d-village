@@ -3,7 +3,7 @@ import { pressKey, releaseKey } from '@/shared/engine/input';
 import { ISLAND_CONFIG } from '../config';
 import { LIGHTHOUSE_LOCKED } from '../content/guidance';
 import type { Direction } from '../entities/player';
-import { createGameState, setHeldTime, stepGame, type GameState } from '../game/gameState';
+import { createGameState, setHeldTime, stepGame, tapAt, type GameState } from '../game/gameState';
 import { ISLAND_KEY_BINDINGS } from './controls';
 import { MIDNIGHT, NOON } from './dayNight';
 import { makeTestWorld, TEST_TILE } from './testWorld';
@@ -87,5 +87,19 @@ describe('the lighthouse', () => {
     expect(state.player.facing).toBe('down');
     wait(state, SETTINGS.fadeOutSeconds + 0.1);
     expect(state.sky.amount).toBe(0);
+  });
+
+  it('a tap on its tower walks to the door: in at night, a locked door by day', () => {
+    const tapTower = (time: number): GameState => {
+      const state = at(7, 6, 'down', time);
+      // (The tower rises over the sea tiles behind it.)
+      tapAt(state, { x: 3.5 * TEST_TILE, y: 1.5 * TEST_TILE }, ISLAND_CONFIG);
+      wait(state, 10);
+      return state;
+    };
+    expect(tapTower(MIDNIGHT).player.sitting?.climb?.onTop).toBe(true);
+    const day = tapTower(NOON);
+    expect(day.player.sitting).toBeNull();
+    expect(day.dialog?.pages).toEqual(LIGHTHOUSE_LOCKED);
   });
 });

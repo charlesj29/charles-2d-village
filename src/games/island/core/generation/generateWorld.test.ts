@@ -97,6 +97,14 @@ describe('generateWorld invariants', () => {
     const world = generateValidWorld(77);
     expect(world.seed).toBe(77);
   });
+
+  it('still finds an island for seeds that need more than ten tries (a shared link never fails)', () => {
+    for (const seed of [1073, 1155]) {
+      const result = generateWorld(seed, ISLAND_CONFIG);
+      expect(result.ok).toBe(true);
+      if (result.ok) expect(result.attempts).toBeGreaterThan(10);
+    }
+  });
 });
 
 describe('generateWorld failure handling', () => {

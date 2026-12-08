@@ -156,8 +156,8 @@ recoloured; festivals unchanged for now.
 
 Not planned yet; kept for after launch.
 
-- A tea house in the village, a community garden (from the 2026-11-28
-  list of chill places)
+- A tea house in the village (from the 2026-11-28 list of chill places)
+- On hold (the user doesn't like it, 2026-12-08): a community garden
 - Saving (position, visited places)
 - Gamepad support
 - Minimap from the registries' `mapColor`

@@ -174,7 +174,8 @@ validate`
 
 - Each step is a pure `(context) => context` function; it copies the arrays it changes.
 - Each step draws from its own RNG stream, `createRng(deriveSeed(seed, stepName))`.
-- `generateWorld` retries with `deriveSeed(seed, 'retry-N')` up to `generation.maxAttempts`.
+- `generateWorld` retries with `deriveSeed(seed, 'retry-N')` up to `generation.maxAttempts` (30: about
+  half of all attempts pass, and a sweep of 300 seeds needed at most 12, so a shared link never fails).
 
 ## Game loop
 
@@ -530,7 +531,8 @@ flowchart LR
   faced from the floor below.
 - **Tap to walk (D63):** `render/TapToWalk` unprojects a tap through the camera and calls
   `tapAt`; `core/systems/tapToWalk.ts` plans the route (`planTap`) and `followWalk` turns it
-  into movement intents each step (keys cancel it). A press that hardly moves is a tap, however long. On phones
+  into movement intents each step (keys cancel it). A tap on the tiles a tall sprite rises over (registry
+  `risesTiles`: the lighthouse's tower, the lookout's deck) counts as a tap on it. A press that hardly moves is a tap, however long. On phones
   a drag brings up the floating joystick (D79): its ring where the finger came down, the knob
   towards the finger (sprites drawn untinted at `STICK_Z`); `core/systems/stick.ts` turns the drag
   into an eight-way intent (dead zone, run further out, the side view on diagonals) handed to the

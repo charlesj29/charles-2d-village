@@ -111,6 +111,23 @@
 
 ## Session log
 
+### 2026-12-08 — Whole-project check (user request)
+
+- **Done:** generated 300 more islands and soaked six islands for about three game days each with
+  random play (walking, taps, the joystick, day/night, season skips, trips through every door: the
+  cottage, the studio, the lookout, the lighthouse, the dock). Fixed what turned up:
+  - About 1 in 150 random seeds (the dice, R, a shared link) showed "no valid island after 10
+    attempts": `generation.maxAttempts` is now 30 (300 seeds needed at most 12).
+  - A tap on the lighthouse's tower or the lookout's deck (drawn over the tiles behind them) walked
+    to the shore: tall things now say how far they rise (`risesTiles`), and a tap there counts.
+  - The lamp posts' light geometry was never freed (`LanternLights`).
+  - The layer-rules test timed out under the full suite: ESLint now warms up once beforehand.
+- **Checked and fine:** no crash, stray position or stuck player in the soak; graphics memory steady
+  across new islands; the creeping geometry count is things drawn for the first time as the day goes
+  on (it stays under the scene's own count, which holds steady), not a leak; odd `?seed=` values; a
+  stalled tab catching up; phone mode; console clean.
+- **Roadmap:** the community garden is on hold (the user doesn't like it).
+
 ### 2026-12-07 — A lighthouse on every island (user request, picture approved)
 
 - **Done:** a white and red lighthouse stands on the north point of the baked island, a short trail

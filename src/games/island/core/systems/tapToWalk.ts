@@ -10,6 +10,12 @@ import { OBJECT_REGISTRY } from '../world/objects';
 import { NO_OBJECT, type World, type WorldObject } from '../world/world';
 import type { MovementIntent } from './controls';
 
+/** The most any sprite rises above its footprint (see `risesTiles`). */
+const MOST_RISEN_TILES = Math.max(
+  0,
+  ...Object.values(OBJECT_REGISTRY).map((definition) => definition.risesTiles ?? 0),
+);
+
 /** What happens once the route is walked. */
 export type Arrival = 'stop' | 'interact' | 'enter';
 
@@ -165,7 +171,25 @@ function tappedThing(
   const here = thingAt(world, villagers, tile, tileSizePx);
   if (isSmallInteractive(here)) return here;
   const below = thingAt(world, villagers, { x: tile.x, y: tile.y + 1 }, tileSizePx);
-  return isSmallInteractive(below) ? below : here;
+  if (isSmallInteractive(below)) return below;
+  return here ?? risingOver(world, villagers, tile, tileSizePx);
+}
+
+/** The tall thing whose sprite rises over an empty tile (the lighthouse's tower), if any. */
+function risingOver(
+  world: World,
+  villagers: readonly Villager[],
+  tile: TilePoint,
+  tileSizePx: number,
+): Thing {
+  for (let dy = 1; dy <= MOST_RISEN_TILES; dy++) {
+    const thing = thingAt(world, villagers, { x: tile.x, y: tile.y + dy }, tileSizePx);
+    if (thing?.kind !== 'object') continue;
+    const rises = OBJECT_REGISTRY[thing.object.kind].risesTiles ?? 0;
+    // (Only from its top row: a tap above the lower rows of a building is a tap on its roof.)
+    if (thing.object.y === tile.y + dy && rises >= dy) return thing;
+  }
+  return null;
 }
 
 /** Turns a tap on `tile` into a walk, or null if there's nowhere to go. */

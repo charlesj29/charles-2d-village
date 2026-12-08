@@ -1,7 +1,7 @@
 // Object registry. Adding an object type = add a kind + a definition here (and
 // a sprite in the atlas); placement steps refer to kinds and categories.
-import { LIGHTHOUSE_DOOR, LIGHTHOUSE_FOOTPRINT } from './lighthouse';
-import { LOOKOUT_DOOR, LOOKOUT_FOOTPRINT } from './lookout';
+import { LIGHTHOUSE_DOOR, LIGHTHOUSE_FOOTPRINT, LIGHTHOUSE_RISES_TILES } from './lighthouse';
+import { LOOKOUT_DOOR, LOOKOUT_FOOTPRINT, LOOKOUT_RISES_TILES } from './lookout';
 import type { TilePoint } from '@/shared/engine/grid';
 import type { Direction } from '../entities/player';
 import type { PanelId } from '../content/portfolio';
@@ -149,6 +149,11 @@ export interface ObjectDefinition {
    * footbridge reaches over the brook's banks).
    */
   readonly centredOnTile?: boolean;
+  /**
+   * How many tiles its sprite rises above its footprint (the lighthouse's tower, the lookout's
+   * deck): a tap there counts as a tap on it.
+   */
+  readonly risesTiles?: number;
 }
 
 /**
@@ -197,6 +202,7 @@ function lookout(kind: ObjectKind): ObjectDefinition {
   return {
     ...solid(kind, 'Lookout', 'structure', '#a87038', LOOKOUT_FOOTPRINT),
     door: LOOKOUT_DOOR,
+    risesTiles: LOOKOUT_RISES_TILES,
     litAtNight: true,
     interaction: { sit: true, climb: true },
   };
@@ -555,6 +561,7 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
   lighthouse: {
     ...solid('lighthouse', 'Lighthouse', 'structure', '#e4e2ec', LIGHTHOUSE_FOOTPRINT),
     door: LIGHTHOUSE_DOOR,
+    risesTiles: LIGHTHOUSE_RISES_TILES,
     litAtNight: true,
     interaction: { sit: true, climb: true, view: 'sea' },
   },

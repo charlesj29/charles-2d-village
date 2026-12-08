@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber';
-import { useMemo, useRef, type JSX } from 'react';
+import { useEffect, useMemo, useRef, type JSX } from 'react';
 import type { Mesh } from 'three';
 import type { AtlasFrame } from '@/shared/render/atlasLayout';
 import { ISLAND_CONFIG } from '../core/config';
@@ -34,6 +34,7 @@ export function LanternLights({
   lighting,
 }: LanternLightsProps): JSX.Element {
   const geometry = useMemo(() => createSpriteGeometry(frame), [frame]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
   const thresholds = useMemo(() => {
     const tile = ISLAND_CONFIG.map.tileSizePx;
     const well = world.objects.find((object) => object.kind === 'well');

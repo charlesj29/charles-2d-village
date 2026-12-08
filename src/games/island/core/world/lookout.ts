@@ -7,6 +7,8 @@ export const LOOKOUT_SPRITE = { width: 88, height: 100 } as const;
 export const LOOKOUT_FOOTPRINT = { width: 5, height: 3 } as const;
 /** The footprint starts this far in and down the sprite (what is above rises over the tiles behind). */
 const FOOTPRINT_AT = { x: 4, y: 52 } as const;
+/** Its deck and roof rise this many tiles over the tiles behind it (taps there count for it). */
+export const LOOKOUT_RISES_TILES = Math.floor(FOOTPRINT_AT.y / 16);
 /** The tile its steps come down to: the only one you can climb from. */
 export const LOOKOUT_DOOR: TilePoint = { x: 2, y: 2 };
 /** Where someone stands on the deck (the middle of their feet). */
