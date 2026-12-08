@@ -1,5 +1,6 @@
 // Where the small visitors sit: the owl's tree (the one nearest the village well) and the
-// frogs' spots along the lake shore (land beside lake water, spread out, away from the dock). Pure.
+// frogs' spots along the lake shore (land beside lake water, spread out, away from the dock), and
+// the crabs' on the beach (sand beside the sea, spread out). Pure.
 import { toIndex, type TilePoint } from '@/shared/engine/grid';
 import { hashCoords } from '@/shared/engine/random';
 import { TileId } from '../world/tiles';
@@ -78,6 +79,48 @@ export function frogSpots(world: World): { tile: TilePoint; water: TilePoint }[]
         Math.max(Math.abs(c.tile.x - spot.tile.x), Math.abs(c.tile.y - spot.tile.y)) >= FROG_GAP,
     );
     if (roomy) chosen.push({ tile: spot.tile, water: spot.water });
+  }
+  return chosen;
+}
+
+/** At most this many crabs, at least this far apart (tiles). */
+const CRABS = 3;
+const CRAB_GAP = 8;
+const CRAB_SEED = 0xc2ab;
+
+const isSea = (id: number | undefined): boolean =>
+  id === TileId.ShallowSea || id === TileId.DeepSea;
+
+/** Beach spots for the crabs: open sand beside the sea, and which way the shore runs there. */
+export function crabSpots(world: World): { tile: TilePoint; along: 'x' | 'y' }[] {
+  const at = (x: number, y: number): number | undefined =>
+    x >= 0 && y >= 0 && x < world.width && y < world.height
+      ? world.terrain[toIndex(world, x, y)]
+      : undefined;
+  const beach: { tile: TilePoint; along: 'x' | 'y'; rank: number }[] = [];
+  for (let y = 0; y < world.height; y++) {
+    for (let x = 0; x < world.width; x++) {
+      if (at(x, y) !== TileId.Sand || world.blocked[toIndex(world, x, y)] !== 0) continue;
+      const seaAboveOrBelow = isSea(at(x, y - 1)) || isSea(at(x, y + 1));
+      const seaBeside = isSea(at(x - 1, y)) || isSea(at(x + 1, y));
+      if (!seaAboveOrBelow && !seaBeside) continue;
+      // A crab scuttles sideways along the water's edge.
+      beach.push({
+        tile: { x, y },
+        along: seaAboveOrBelow ? 'x' : 'y',
+        rank: hashCoords(x, y, CRAB_SEED),
+      });
+    }
+  }
+  beach.sort((a, b) => a.rank - b.rank);
+  const chosen: { tile: TilePoint; along: 'x' | 'y' }[] = [];
+  for (const spot of beach) {
+    if (chosen.length >= CRABS) break;
+    const roomy = chosen.every(
+      (c) =>
+        Math.max(Math.abs(c.tile.x - spot.tile.x), Math.abs(c.tile.y - spot.tile.y)) >= CRAB_GAP,
+    );
+    if (roomy) chosen.push({ tile: spot.tile, along: spot.along });
   }
   return chosen;
 }

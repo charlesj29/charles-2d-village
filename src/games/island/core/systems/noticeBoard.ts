@@ -65,6 +65,19 @@ export interface Notices {
   readonly lighthouse: { readonly open: boolean; readonly opensAt: number } | null;
 }
 
+/**
+ * The poster in the board's top corner: the day's big news. The festival tonight, else the
+ * campfire, else the boat while it is due or in, else a snowflake in winter; otherwise a plain sheet.
+ */
+export type NoticeHeadline = 'festival' | 'campfire' | 'boat' | 'winter' | 'plain';
+
+export function noticeHeadline(notices: Notices): NoticeHeadline {
+  if (notices.tonight === 'festival') return 'festival';
+  if (notices.tonight === 'campfire') return 'campfire';
+  if (notices.boat?.kind === 'coming' || notices.boat?.kind === 'in') return 'boat';
+  return notices.winter ? 'winter' : 'plain';
+}
+
 /** Looked this many days ahead for the next festival and the next boat. */
 const LOOK_AHEAD_DAYS = 7;
 /** What turns up on a line but isn't worth a notice. */

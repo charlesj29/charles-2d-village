@@ -4,7 +4,7 @@ import { NOTICE_PAGE_MAX, noticePages, noticeTime } from '../content/notices';
 import { campfireEvening } from './campfire';
 import { festivalEvening } from './festival';
 import { SEASONS } from './seasons';
-import { eveningOf, noticesNow, type NoticeFacts } from './noticeBoard';
+import { eveningOf, noticeHeadline, noticesNow, type NoticeFacts } from './noticeBoard';
 
 const SETTINGS = ISLAND_CONFIG;
 const MORNING = 0.2;
@@ -162,5 +162,30 @@ describe('the notice board pages', () => {
     expect(noticeTime(0.26)).toBe('6:15 AM');
     expect(noticeTime(0.5)).toBe('12:00 PM');
     expect(noticeTime(0.71)).toBe('5:00 PM');
+  });
+
+  it('pins up a poster of the day: festival, then campfire, then the boat, then winter', () => {
+    const seen = new Set<string>();
+    for (let day = 0; day < 40; day++) {
+      for (const time of [MORNING, MIDDAY, NIGHT]) {
+        for (const seasonStart of ['summer', 'winter'] as const) {
+          const n = noticesNow(facts({ day, time, seasonStart }), SETTINGS);
+          const poster = noticeHeadline(n);
+          seen.add(poster);
+          const boatDue = n.boat?.kind === 'coming' || n.boat?.kind === 'in';
+          const expected =
+            n.tonight !== 'well' ? n.tonight : boatDue ? 'boat' : n.winter ? 'winter' : 'plain';
+          expect(poster).toBe(expected);
+        }
+      }
+    }
+    expect([...seen].sort()).toEqual(['boat', 'campfire', 'festival', 'plain', 'winter']);
+  });
+
+  it('no boat poster on an island without the boat', () => {
+    for (let day = 0; day < 12; day++) {
+      const n = noticesNow(facts({ day, time: MORNING, hasBoat: false }), SETTINGS);
+      expect(noticeHeadline(n)).not.toBe('boat');
+    }
   });
 });

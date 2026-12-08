@@ -156,6 +156,10 @@ recoloured; festivals unchanged for now.
   lighthouse and the season, worked out as you read it.
 - ✅ Old Tom's windmill by the farm: its sails turn with the wind the trees sway to (racing in a
   shower, slow on a calm night); his grain, the bakery's flour.
+- ✅ Small touches (2026-12-08): a poster of the day's news on the notice board (festival, campfire,
+  boat, winter); the lighthouse's shadow; a sparrow on the windmill's cap and flour at its door;
+  shells, starfish, driftwood and the odd crab on the beach; reeds by the lake and the brook, lily
+  pads that flower in summer.
 
 ## Later ideas
 

@@ -2,7 +2,8 @@
 // frame on two posts, under a little shingled roof, with notices pinned up: a cream sheet, a
 // yellow one with a fish drawn on (what's biting), a pale blue one with a boat, a small one with
 // a star (the festival). Lit from the top left; in winter snow settles on its roof
-// (paintObjectSnow.ts).
+// (paintObjectSnow.ts). The boat sheet's corner also has a poster of the day's news, drawn over it
+// (`render/NoticePoster`): a festival lantern, a campfire, a snowflake in winter, or a plain sheet.
 import type { SpriteSource } from '@/shared/render/atlasLayout';
 import {
   createPixelCanvas,
@@ -10,6 +11,7 @@ import {
   setPixel,
   type PixelCanvas,
 } from '@/shared/render/pixelCanvas';
+import type { NoticeHeadline } from '../core/systems/noticeBoard';
 import { NOTICE_BOARD_SPRITE } from '../core/world/noticeBoard';
 import { stamp } from './paint';
 import { PALETTE } from './palette';
@@ -21,6 +23,19 @@ const CORK = PALETTE.cork;
 const PAPER = PALETTE.paper;
 const YELLOW = PALETTE.gold;
 const BLUE = PALETTE.shallowSea;
+const FIRE = PALETTE.fire;
+const RED = PALETTE.roof;
+
+/** The corner where the boat sheet hangs (its top-left on the board, and its size with its shadow). */
+export const NOTICE_POSTER_AT = { x: 21, y: 11, size: 8 } as const;
+export const NOTICE_POSTER_KEY = 'notice_board_poster';
+/** The poster's frames, in order (on a boat day the board's own boat sheet shows instead). */
+export const NOTICE_POSTER_FRAMES: readonly Exclude<NoticeHeadline, 'boat'>[] = [
+  'festival',
+  'campfire',
+  'winter',
+  'plain',
+];
 
 /** A sheet of paper with lines of writing, pinned at the top. */
 function notice(
@@ -100,6 +115,40 @@ function paintBoard(): PixelCanvas {
   return k;
 }
 
+/** A poster over the boat sheet's corner: a sheet and its shadow, then the picture on it. */
+function poster(headline: Exclude<NoticeHeadline, 'boat'>): PixelCanvas {
+  const k = createPixelCanvas(NOTICE_POSTER_AT.size, NOTICE_POSTER_AT.size);
+  const side = NOTICE_POSTER_AT.size - 1;
+  const plain = (base: typeof PAPER.base) => ({ base, line: base });
+  if (headline === 'festival') {
+    // A paper lantern on its string.
+    notice(k, 0, 0, side, side, plain(RED.highlight), YELLOW.base);
+    stamp(k, 1, 1, ['..k..', '.rrr.', 'rlrlr', '.rrr.', '..y..'], {
+      k: FRAME.outline,
+      r: RED.base,
+      l: FIRE.bright,
+      y: YELLOW.base,
+    });
+  } else if (headline === 'campfire') {
+    notice(k, 0, 0, side, side, plain(PAPER.base), PAPER.seal);
+    stamp(k, 1, 1, ['..d..', '.dmd.', '.dbmd', 'dmbmd', '.kkk.'], {
+      d: FIRE.deep,
+      m: FIRE.mid,
+      b: FIRE.bright,
+      k: FRAME.dark,
+    });
+  } else if (headline === 'winter') {
+    notice(k, 0, 0, side, side, plain(BLUE.highlight), PAPER.seal);
+    stamp(k, 1, 1, ['o.o.o', '.ooo.', 'ooooo', '.ooo.', 'o.o.o'], { o: BLUE.dark });
+  } else {
+    notice(k, 0, 0, side, side, PAPER, YELLOW.base);
+  }
+  return k;
+}
+
 export function paintNoticeBoardSprites(): SpriteSource[] {
-  return [{ key: 'notice_board', frames: [paintBoard()] }];
+  return [
+    { key: 'notice_board', frames: [paintBoard()] },
+    { key: NOTICE_POSTER_KEY, frames: NOTICE_POSTER_FRAMES.map(poster) },
+  ];
 }

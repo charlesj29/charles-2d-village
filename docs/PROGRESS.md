@@ -47,7 +47,9 @@
 - **Village scenery (agreed 2026-12-07, pictures approved):** a brook with a footbridge ✅, a
   lighthouse on every island ✅. **Next:** pick new work from `docs/ROADMAP.md` with the user.
 - **Notice board + windmill (agreed 2026-12-08, built directly: the user checks them afterwards):**
-  both ✅, not pushed. **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
+  both ✅, not pushed. Small art touches after them ✅ (the day's poster on the board, the
+  lighthouse's shadow, life at the windmill, beach details and crabs, reeds and lily pads), not pushed.
+  **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 
@@ -112,6 +114,33 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-08 — Small art touches (user request)
+
+- **Done:** the user asked for the small, low-risk ideas from the art list, built directly.
+  - **The day's poster on the notice board:** over the boat sheet's corner, a lantern on a festival
+    day, a campfire on a campfire evening, the boat sheet while the boat is due or in, a snowflake in
+    winter, otherwise a plain sheet (`noticeHeadline`, `render/NoticePoster`).
+  - **The lighthouse casts a soft shadow** like the windmill's.
+  - **Life at the windmill:** now and then a sparrow flies in to sit on the cap (behind the sails),
+    looks about and flies off; puffs of flour drift out at the door. By day and when dry only. (Old Tom
+    doesn't carry grain to the mill, so the flour isn't tied to him: it puffs while the mill works.)
+  - **The beach:** shells and bleached driftwood on the sand, a starfish on the wet sand by the sea,
+    and up to three crabs that scuttle sideways along the water by day (they duck away when you come
+    near; none at night or in winter).
+  - **Reeds and lily pads:** reed clumps on the banks of the lake and the brook (fresh in spring, gold
+    in autumn, dry straw in winter); lily pads on the lake's open water, with pink-tipped flowers in
+    summer only, yellowing in autumn, faded in winter. Both keep clear of the dock.
+  - Code: `assets/paintShore.ts` (new), `render/groundDetails.ts` (sand, reeds, pads; the Tilemap hands
+    in the brook's tiles), `seasonColours` (reeds, pads); `render/NoticePoster.tsx`,
+    `render/WindmillLife.tsx` + `windmillVisits.ts`, `render/BeachCrabs.tsx` + `crabWalk.ts`,
+    `crabSpots` in `core/systems/critterSpots.ts`; crab art in `paintCritters`, flour in `paintSmoke`,
+    posters in `paintNoticeBoard`; `SHADOW_SPECS.lighthouse`. No new settings; the map is unchanged.
+- **Verified:** tests (details by the water: starfish only by the sea, reeds facing the water, pads on
+  open water only, none by the dock, reeds along the brook; crab spots on several seeds; the poster
+  chosen over 40 days in summer and winter; the bird's and the flour's timing; the crab's scuttle);
+  browser by day in summer, autumn, spring and winter, on a phone; the poster for a festival, a campfire
+  and a winter day; console clean (~240 FPS on the GPU).
 
 ### 2026-12-08 — A notice board by the plaza; Old Tom's windmill (user request)
 

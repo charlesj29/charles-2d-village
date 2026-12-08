@@ -22,12 +22,13 @@ import { CRITTER_KEYS } from './paintCritters';
 import { LAUNDRY_FRAME_COUNT, LAUNDRY_WASH_KEYS } from './paintLaundry';
 import { FIRE_FRAME_COUNT } from './paintFurniture';
 import { FLOWER_FRAME_COUNT } from './paintObjects';
+import { NOTICE_POSTER_FRAMES, NOTICE_POSTER_KEY } from './paintNoticeBoard';
 import { BROOK_FRAME_COUNT, isBrookSprite } from './paintStream';
 import { fenceSpriteKey } from './paintStructures';
 import { WATER_FRAME_COUNT } from './paintTiles';
 import { EDGE_MATERIALS } from './paintTransitions';
 
-/** The owl, the frog and the boat: three frames each. */
+/** The owl, the frog, the crab and the boat: three frames each. */
 const THREE_FRAME_KEYS: readonly string[] = [
   ...Object.values(CRITTER_KEYS),
   BOAT_KEYS.side,
@@ -99,7 +100,7 @@ describe('island sprites', () => {
     }
   });
 
-  it('animates only water, flowers, characters, the fire, animals, rabbits, ducks, butterflies, the cat, the broom, the washing, the sparkler, the owl, the frogs and the brook, each with its frame count', () => {
+  it('animates only water, flowers, characters, the fire, animals, rabbits, ducks, butterflies, the cat, the broom, the washing, the sparkler, the owl, the frogs, the crab, the brook and the notice poster, each with its frame count', () => {
     for (const source of paintIslandSprites()) {
       const isWater = /^tile_(deep_sea|shallow_sea|lake_water|lake_shallow)\./.test(source.key);
       const isFlower = /^flower_(red|yellow|blue|white)$/.test(source.key);
@@ -150,7 +151,9 @@ describe('island sprites', () => {
                                           ? 3
                                           : isBrookSprite(source.key)
                                             ? BROOK_FRAME_COUNT
-                                            : 1;
+                                            : source.key === NOTICE_POSTER_KEY
+                                              ? NOTICE_POSTER_FRAMES.length
+                                              : 1;
       expect(source.frames.length, source.key).toBe(expected);
     }
   });

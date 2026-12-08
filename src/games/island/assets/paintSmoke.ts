@@ -20,12 +20,21 @@ const PUFF_SIZES = [5, 7, 9] as const;
 
 export const SMOKE_KEYS = PUFF_SIZES.map((_, i) => `smoke_${String(i)}`);
 
-function puff(size: number): PixelCanvas {
+/** Flour shaken out at the windmill's door: small, creamy white puffs, growing as they drift. */
+const FLOUR = {
+  shade: hexToRgba('#e0d6c4'),
+  base: hexToRgba('#f4eee2'),
+  light: hexToRgba('#fffdf8'),
+} as const;
+const FLOUR_SIZES = [3, 4, 5] as const;
+export const FLOUR_KEYS = FLOUR_SIZES.map((_, i) => `flour_${String(i)}`);
+
+function puff(size: number, colours: typeof SMOKE = SMOKE): PixelCanvas {
   const c = createPixelCanvas(size, size);
   const r = (size - 1) / 2;
-  fillEllipse(c, r, r, r, r, SMOKE.shade);
-  fillEllipse(c, r - 0.5, r - 0.5, r - 0.8, r - 0.8, SMOKE.base);
-  fillEllipse(c, r - 1.2, r - 1.2, Math.max(0.6, r - 2.2), Math.max(0.6, r - 2.2), SMOKE.light);
+  fillEllipse(c, r, r, r, r, colours.shade);
+  fillEllipse(c, r - 0.5, r - 0.5, r - 0.8, r - 0.8, colours.base);
+  fillEllipse(c, r - 1.2, r - 1.2, Math.max(0.6, r - 2.2), Math.max(0.6, r - 2.2), colours.light);
   return c;
 }
 
@@ -52,6 +61,10 @@ function wisp(rows: readonly string[]): PixelCanvas {
 export function paintSmokeSprites(): SpriteSource[] {
   return [
     ...PUFF_SIZES.map((size, i) => ({ key: SMOKE_KEYS[i] ?? 'smoke_0', frames: [puff(size)] })),
+    ...FLOUR_SIZES.map((size, i) => ({
+      key: FLOUR_KEYS[i] ?? 'flour_0',
+      frames: [puff(size, FLOUR)],
+    })),
     ...STEAM_KEYS.map((key, i) => ({ key, frames: [wisp(STEAM_ROWS[i] ?? [])] })),
   ];
 }

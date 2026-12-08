@@ -3,7 +3,7 @@ import { toIndex } from '@/shared/engine/grid';
 import { ISLAND_CONFIG } from '../config';
 import { generateValidWorld } from '../generation/testUtils';
 import { TileId } from '../world/tiles';
-import { frogSpots, owlTree } from './critterSpots';
+import { crabSpots, frogSpots, owlTree } from './critterSpots';
 
 const SEEDS = [46, 1, 7, ISLAND_CONFIG.generation.authoringSeed];
 
@@ -43,6 +43,40 @@ describe('where the small visitors sit', () => {
         expect(
           Math.max(Math.abs(a.tile.x - b.tile.x), Math.abs(a.tile.y - b.tile.y)),
         ).toBeGreaterThanOrEqual(4);
+      }
+    }
+  });
+
+  it.each(SEEDS)('crabs on open sand beside the sea, spread out (seed %i)', (seed) => {
+    const world = generateValidWorld(seed);
+    const spots = crabSpots(world);
+    expect(spots.length).toBeGreaterThan(0);
+    expect(spots.length).toBeLessThanOrEqual(3);
+    const sea = (x: number, y: number): boolean =>
+      [TileId.ShallowSea, TileId.DeepSea].some((id) => world.terrain[toIndex(world, x, y)] === id);
+    for (const { tile, along } of spots) {
+      const i = toIndex(world, tile.x, tile.y);
+      expect(world.terrain[i]).toBe(TileId.Sand);
+      expect(world.blocked[i]).toBe(0);
+      // The sea lies across the way it scuttles.
+      const across =
+        along === 'x'
+          ? [
+              [0, -1],
+              [0, 1],
+            ]
+          : [
+              [-1, 0],
+              [1, 0],
+            ];
+      expect(across.some(([dx = 0, dy = 0]) => sea(tile.x + dx, tile.y + dy))).toBe(true);
+    }
+    for (const a of spots) {
+      for (const b of spots) {
+        if (a === b) continue;
+        expect(
+          Math.max(Math.abs(a.tile.x - b.tile.x), Math.abs(a.tile.y - b.tile.y)),
+        ).toBeGreaterThanOrEqual(8);
       }
     }
   });

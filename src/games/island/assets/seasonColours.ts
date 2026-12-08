@@ -26,6 +26,12 @@ const OPEN_WATER =
 const PATH = /^tile_path/;
 /** The trodden line along the paths (`groundDetails`): the earth shows through the slush there. */
 const PATH_WEAR = /^path_wear_/;
+/** Reeds on the banks (`paintShore`): fresh in spring, gold in autumn, pale dry straw in winter. */
+const REEDS = /^reeds_/;
+/** Lily pads: their flowers are summer's only; the pads yellow in autumn and wither in winter. */
+const LILY = /^lily_pad/;
+/** The pad's own green, which the flower's pixels take outside summer. */
+const LILY_PAD_GREEN: Hsl = [124, 0.35, 0.45];
 /** The grass's edges, whose soft shadow line falls on the path. */
 const GRASS_EDGE = /^(edge_grass_|corner_grass_)/;
 
@@ -103,8 +109,15 @@ export function isBlossomTree(key: string): boolean {
   return (key.startsWith('tree_oak') && variantOf(key) !== 1) || key.startsWith('tree_small.0');
 }
 
+/** A lily pad's rule from what its green turns to: the flower (anything not green) closes into pad. */
+const lilyRule =
+  (pad: (c: Hsl) => Hsl): Rule =>
+  (c) =>
+    pad(isGreen(c) ? c : LILY_PAD_GREEN);
+
 function springRule(key: string): Rule | null {
-  if (GROUND.test(key)) return fresh;
+  if (GROUND.test(key) || REEDS.test(key)) return fresh;
+  if (LILY.test(key)) return lilyRule((c) => fresh(c) ?? c);
   if (!LEAFY.test(key)) return null;
   // Some trees in blossom (pink, or paler pink), the others fresh green.
   if (!isBlossomTree(key)) return fresh;
@@ -126,6 +139,11 @@ export function autumnLeafTone(key: string): AutumnTone | null {
 }
 
 function autumnRule(key: string): Rule | null {
+  if (REEDS.test(key)) {
+    return (c) =>
+      isGreen(c) ? [40 + (c[2] - 0.4) * 20, clamp(c[1] * 0.75), clamp(c[2] + 0.04)] : null;
+  }
+  if (LILY.test(key)) return lilyRule((c) => [62 + (c[2] - 0.4) * 30, clamp(c[1] * 0.8), c[2]]);
   if (GROUND.test(key)) {
     return (c) =>
       isGreen(c) ? [47 + (c[2] - 0.45) * 16, clamp(c[1] * 0.92), clamp(c[2] + 0.04)] : null;
@@ -146,6 +164,8 @@ function autumnRule(key: string): Rule | null {
 
 function winterRule(key: string): Rule | null {
   const ground: Rule = (c) => (isGreen(c) ? snow(c[2], 0.868, 0.84) : null);
+  if (REEDS.test(key)) return (c) => (isGreen(c) ? [42, 0.3, clamp(c[2] + 0.18)] : null);
+  if (LILY.test(key)) return lilyRule((c) => [68, clamp(c[1] * 0.45), clamp(c[2] * 0.95)]);
   // (The wildflowers in the grass are under the snow too.)
   if (key.startsWith('tile_grass_bloom'))
     return (c) => ground(c) ?? (c[1] > 0.1 ? snow(0.9, 0.92, 0) : null);
@@ -293,6 +313,8 @@ export function isSeasonal(key: string): boolean {
   return (
     GROUND.test(key) ||
     LEAFY.test(key) ||
+    REEDS.test(key) ||
+    LILY.test(key) ||
     SAND.test(key) ||
     LAKE_EDGE.test(key) ||
     OPEN_WATER.test(key) ||

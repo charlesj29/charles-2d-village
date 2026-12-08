@@ -1,6 +1,7 @@
 // Small night and after-rain visitors: an owl on a branch (front view; blinking, head turned;
 // its eyes drawn again on their own so they can catch the lamplight) and frogs by the lake
-// (sitting, croaking with the throat puffed out, mid-hop).
+// (sitting, croaking with the throat puffed out, mid-hop). And a little shore crab on the beach,
+// seen from above (it only ever walks sideways, so one view does): legs one way, then the other.
 import type { SpriteSource } from '@/shared/render/atlasLayout';
 import {
   createPixelCanvas,
@@ -13,11 +14,14 @@ export const CRITTER_KEYS = {
   owl: 'owl',
   owlEyes: 'owl_eyes',
   frog: 'frog',
+  crab: 'crab',
 } as const;
 /** The owl's frames: looking ahead, blinking, head turned. */
 export const OWL_FRAMES = { look: 0, blink: 1, turn: 2 } as const;
 /** The frog's frames: sitting, croaking, hopping. */
 export const FROG_FRAMES = { sit: 0, croak: 1, hop: 2 } as const;
+/** The crab's frames: legs out, legs tucked (swapped as it scuttles), claws up (stopped). */
+export const CRAB_FRAMES = { step: 0, stride: 1, claws: 2 } as const;
 
 const COLOURS: Readonly<Record<string, string>> = {
   o: '#3a2416',
@@ -33,6 +37,10 @@ const COLOURS: Readonly<Record<string, string>> = {
   L: '#b8d870',
   p: '#e8f0c8',
   w: '#f8f8f0',
+  r: '#e0603a',
+  R: '#a8382a',
+  s: '#f49a6a',
+  x: '#5a1e16',
 };
 
 function fromRows(rows: readonly string[], keep?: (letter: string) => boolean): PixelCanvas {
@@ -59,6 +67,13 @@ const FROG = {
   hop: ['..oo..oo..', '.owkoowko.', '.oggggggo.', 'oggLLLLggo', 'ogLLLLLLgo', '.oggggggo.', 'oGo....oGo', 'oo......oo'],
 };
 
+// prettier-ignore
+const CRAB = {
+  step: ['.x.....x.', 'xRx...xRx', '.xxrrrxx.', 'xsrkrkrsx', 'xRrrsrrRx', 'x.xRRRx.x', '.x.....x.'],
+  stride: ['.x.....x.', 'xRx...xRx', '.xxrrrxx.', '.srkrkrs.', 'xRrrsrrRx', '.xxRRRxx.', 'x.......x'],
+  claws: ['xRx...xRx', 'xRx...xRx', '.xxrrrxx.', 'xsrkrkrsx', 'xRrrsrrRx', 'x.xRRRx.x', '.x.....x.'],
+};
+
 export function paintCritterSprites(): SpriteSource[] {
   return [
     {
@@ -73,6 +88,10 @@ export function paintCritterSprites(): SpriteSource[] {
         fromRows(OWL.blink, (l) => l === 'y'),
         fromRows(OWL.turn, (l) => l === 'y'),
       ],
+    },
+    {
+      key: CRITTER_KEYS.crab,
+      frames: [fromRows(CRAB.step), fromRows(CRAB.stride), fromRows(CRAB.claws)],
     },
     {
       key: CRITTER_KEYS.frog,

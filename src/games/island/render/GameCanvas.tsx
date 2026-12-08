@@ -15,6 +15,9 @@ import { GameLoop } from './GameLoop';
 import { Campfire } from './Campfire';
 import { LighthouseGlow } from './LighthouseGlow';
 import { WindmillSails } from './WindmillSails';
+import { WindmillLife } from './WindmillLife';
+import { NoticePoster } from './NoticePoster';
+import { BeachCrabs } from './BeachCrabs';
 import { FarmGrain } from './FarmGrain';
 import { MailboxFlag } from './MailboxFlag';
 import { OwlLantern } from './OwlLantern';
@@ -268,6 +271,15 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       {mapId === ISLAND_MAP && <LighthouseGlow world={world} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && (
         <WindmillSails world={world} atlas={atlas} lighting={lighting} windStrength={wind} />
+      )}
+      {mapId === ISLAND_MAP && (
+        <WindmillLife world={world} state={game} atlas={atlas} lighting={lighting} />
+      )}
+      {mapId === ISLAND_MAP && (
+        <NoticePoster world={world} state={game} atlas={atlas} lighting={lighting} />
+      )}
+      {mapId === ISLAND_MAP && (
+        <BeachCrabs world={world} state={game} atlas={atlas} lighting={lighting} />
       )}
       {mapId === ISLAND_MAP && (
         <Butterflies

@@ -330,10 +330,19 @@ flowchart LR
   (`FESTIVAL_KEYS.rocket`) before bursting, and the last burst frame drops glittering trails.
 - **Night and after-rain visitors:** `render/NightCritters` (render-only, from the clock): the owl
   (`owlTree`, visible once the lamps' evening light passes 0.6) and frogs (`frogSpots`, out while
-  `wetness` is up).
+  `wetness` is up). By day `render/BeachCrabs` puts up to three crabs on the beach (`crabSpots`: open sand
+  beside the sea, spread out), scuttling sideways along the water (`render/crabWalk.ts`, pure timing),
+  ducking out of sight when you come near; none at night or in winter. One top-down view (a crab only
+  walks sideways), turned a quarter round where the shore runs north–south.
 - **Ground details and light pools:** `render/groundDetails.ts` adds overlays after `tileLayersAt`'s
   layers (the path's trodden line by its path neighbours; clover, flowers and dry spots in grass, by
-  coarse cells so they cluster). `render/LightPools` lays soft warm pools (mist material) round lamp
+  coarse cells so they cluster). By the water (`assets/paintShore.ts`): shells and driftwood on sand, a
+  starfish only beside the sea (`tile_sand_*`, so the beach's winter frost reaches them); reeds on grass or
+  sand beside the lake or the brook, a clump against the side the water lies on (`reeds_<side>`; the
+  Tilemap hands in the brook's tiles, which are objects); lily pads on open lake water (`lily_pad`, not on
+  the shallows, which freeze). Reed beds and pads keep two tiles off the dock. `seasonColours` turns reeds
+  fresh, gold and pale straw; the pads' flowers show in summer only (outside it every non-green pixel
+  takes the pad's green), the pads yellowing in autumn and fading to drab olive in winter. `render/LightPools` lays soft warm pools (mist material) round lamp
   posts and before lit buildings, following the lamps' thresholds and the houses' bedtimes.
 - **Fishing off the dock:** `core/systems/fishing.ts` (pure): `fishableWater` (from a Dock tile into
   lake water; the shallows only when not frozen), `castLine` / `stepFishing` (waiting, then a bite for
@@ -486,21 +495,28 @@ flowchart LR
   `ui/SkyView` paints the sea instead (`SkyPainter` in `'sea'` mode: half sky, half sea, the moon's path,
   a ship and the gallery rail from `ui/seaViewParts.ts`; no constellations). `render/LighthouseGlow`
   draws the soft halo round the lamp (mist material, faded in with the lights). Its dome gathers roof
-  snow (`ROOF_RAMPS`); the tower's red bands are a shade apart, so they stay bare.
+  snow (`ROOF_RAMPS`); the tower's red bands are a shade apart, so they stay bare. It casts the
+  windmill's soft shadow (`SHADOW_SPECS.lighthouse`, `xlarge`).
 - **The notice board:** placed by `placeNoticeBoard`; `core/world/noticeBoard.ts` holds its measures.
   Solid, no door; `livePages` reads it out: `core/systems/noticeBoard.ts` (`noticesNow`, pure) works out
   tonight's and tomorrow's evening (festival, campfire or the well, from the same schedules the routine
   uses), the next festival, the season's days, the stall's hours, the boat (coming, in, or due later; none
   in winter), what bites now and later (`bitingNow`, never the boot) and whether the lighthouse is open;
   `core/content/notices.ts` words it, one page each (under `NOTICE_PAGE_MAX`, times to the quarter hour).
-  Art `assets/paintNoticeBoard.ts`; object snow on its roof.
+  Art `assets/paintNoticeBoard.ts`; object snow on its roof. Over the boat sheet's corner
+  `render/NoticePoster` pins the day's news (`noticeHeadline`, checked once a second): a lantern on a
+  festival day, a campfire on a campfire day, the board's own boat sheet while the boat is due or in, a
+  snowflake in winter, else a plain sheet (`notice_board_poster`, one frame each).
 - **The windmill:** placed by `placeWindmill`; `core/world/windmill.ts` holds its measures (hub, sail
   reach and frames, `risesTiles`). A `building` with a `door` (only the door answers: `WINDMILL_LINES`, plus
   `WINDMILL_BLUSTERY` in a shower via `livePages`), `litAtNight` (two windows; a light pool at the door).
   `assets/paintWindmill.ts` paints the tower (thatched cap in `ROOF_RAMPS`, so it gathers snow) and the
   sails, one frame per step of a quarter turn (four sails repeat every quarter). `render/WindmillSails`
   turns them: `windmill.sailTurnsPerSecond × windStrength()` (`render/breeze.ts`, the wind the trees sway
-  to), a frame per step, just in front of the tower.
+  to), a frame per step, just in front of the tower. `render/WindmillLife` adds, by day and when
+  dry: a sparrow that flies in to sit on the cap now and then (behind the sails; whether it comes is
+  decided as each visit starts, so it never vanishes mid-visit) and puffs of flour at the door
+  (`render/windmillVisits.ts`, pure timing; `FLOUR_KEYS` in `paintSmoke`).
 - **Beach campfire:** `generation/steps/placeCampfire.ts` (after the hot spring: a 4×4 patch
   with two `log_bench`, two `log_stool_*` seats facing the fire and the 2×2 `campfire`, by the sea and
   touching the beach, nearest the village; the patch turns to sand, with a sandy strip to the beach

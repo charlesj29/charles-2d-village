@@ -6,7 +6,7 @@ import type { World } from '../core/world/world';
 import { ISLAND_CONFIG } from '../core/config';
 import { spriteCatalogFor } from './spriteCatalog';
 import { tileLayersAt } from './tileLayers';
-import { groundDetailsAt } from './groundDetails';
+import { groundDetailsAt, type BrookTiles } from './groundDetails';
 import { buildChunkGeometryData } from './tilemapGeometry';
 import { createPatchTexture, isGrassSprite } from './grassPatches';
 import { showAnimationFrameAt } from './spriteMaterial';
@@ -24,9 +24,17 @@ interface TilemapProps {
   readonly lighting: LightingUniforms;
 }
 
+/** The brook's tiles, so its banks grow reeds like the lake's. */
+function brookTilesOf(world: World): BrookTiles {
+  return new Set(
+    world.objects.filter((o) => o.kind.startsWith('brook')).map((o) => o.y * world.width + o.x),
+  );
+}
+
 function buildChunkGeometries(props: TilemapProps): BufferGeometry[] {
   const { world, atlas, tileSizePx, chunkSizeTiles } = props;
   const catalog = spriteCatalogFor(atlas);
+  const brook = brookTilesOf(world);
   const geometries: BufferGeometry[] = [];
   for (let top = 0; top < world.height; top += chunkSizeTiles) {
     for (let left = 0; left < world.width; left += chunkSizeTiles) {
@@ -39,7 +47,10 @@ function buildChunkGeometries(props: TilemapProps): BufferGeometry[] {
       const data = buildChunkGeometryData(
         region,
         tileSizePx,
-        (x, y) => [...tileLayersAt(world, x, y, catalog), ...groundDetailsAt(world, x, y, catalog)],
+        (x, y) => [
+          ...tileLayersAt(world, x, y, catalog),
+          ...groundDetailsAt(world, x, y, catalog, brook),
+        ],
         atlas.frame,
         isGrassSprite,
       );

@@ -1140,7 +1140,8 @@ function catchTime(state: GameState, config: IslandConfig): CatchTime {
 }
 
 /** What the notice board goes by right now (it's only read out on the island). */
-function noticeFacts(state: GameState, config: IslandConfig): NoticeFacts {
+/** What the notice board knows now (its pages, and the poster in its corner). */
+export function noticeFacts(state: GameState, config: IslandConfig): NoticeFacts {
   const island = state.maps.get(ISLAND_MAP) ?? state.world;
   const has = (kind: string): boolean => island.objects.some((o) => o.kind === kind);
   return {
