@@ -58,6 +58,16 @@ describe('validateGeneration', () => {
     expect(codes({ ...base, objects })).toContain('lighthouse-missing');
   });
 
+  it('rejects a village without its notice board', () => {
+    const objects = base.objects.filter((object) => object.kind !== 'notice_board');
+    expect(codes({ ...base, objects })).toContain('notice-board-missing');
+  });
+
+  it('rejects a farm without its windmill', () => {
+    const objects = base.objects.filter((object) => object.kind !== 'windmill');
+    expect(codes({ ...base, objects })).toContain('windmill-missing');
+  });
+
   it('rejects an island without the studio', () => {
     const objects = base.objects.filter((object) => object.kind !== 'studio');
     expect(codes({ ...base, objects })).toContain('studio-missing');

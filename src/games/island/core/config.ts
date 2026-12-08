@@ -469,6 +469,24 @@ export interface IslandConfig {
     readonly seaGlints: number;
     readonly shipCrossSeconds: number;
   };
+  /** The village notice board: what's on today, tonight and tomorrow (pinned up by the plaza). */
+  readonly noticeBoard: {
+    /** Generation: it stands at most this many tiles from the well (further only if nothing fits). */
+    readonly nearWellTiles: number;
+  };
+  /** Old Tom's windmill by the farm: where it goes (generation), and how fast its sails turn. */
+  readonly windmill: {
+    /** Generation: at least this many tiles from the cottage and the workspace. */
+    readonly homesGapTiles: number;
+    /** Generation: at most this many tiles from the village (further only if nothing fits). */
+    readonly reachTiles: number;
+    /** Generation: each tile from the farmyard costs this (more than crowding saves: it stays close). */
+    readonly farmCost: number;
+    /** Generation: high ground is worth this much (the height map runs 0..1): more wind up there. */
+    readonly heightWorth: number;
+    /** Turns of the sails a second at full wind (the breeze the trees sway to; see render/breeze.ts). */
+    readonly sailTurnsPerSecond: number;
+  };
   readonly hotSpring: {
     /** Generation: at least this many tiles from the village, the cottage and the workspace. */
     readonly minGapTiles: number;
@@ -1194,6 +1212,14 @@ export const ISLAND_CONFIG: IslandConfig = {
     glowOpacity: 0.8,
     seaGlints: 120,
     shipCrossSeconds: 150,
+  },
+  noticeBoard: { nearWellTiles: 6 },
+  windmill: {
+    homesGapTiles: 5,
+    reachTiles: 24,
+    farmCost: 6,
+    heightWorth: 6,
+    sailTurnsPerSecond: 0.12,
   },
   hotSpring: {
     minGapTiles: 6,

@@ -151,6 +151,11 @@ recoloured; festivals unchanged for now.
   trail; ice along its sides in winter; it trickles as you come near.
 - ✅ A lighthouse on every island: on the shore, the lamp glowing at night; by night you go in and
   up and look out over the sea (the moon's path on the water, a ship far out).
+- ✅ A notice board by the plaza: what's on tonight and tomorrow (the festival, the campfire or the
+  well), the next festival, the market stall's hours, the boat, what's biting at the dock, the
+  lighthouse and the season, worked out as you read it.
+- ✅ Old Tom's windmill by the farm: its sails turn with the wind the trees sway to (racing in a
+  shower, slow on a calm night); his grain, the bakery's flour.
 
 ## Later ideas
 

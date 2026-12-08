@@ -46,6 +46,8 @@
   **Next:** pick new work from `docs/ROADMAP.md` with the user.
 - **Village scenery (agreed 2026-12-07, pictures approved):** a brook with a footbridge ✅, a
   lighthouse on every island ✅. **Next:** pick new work from `docs/ROADMAP.md` with the user.
+- **Notice board + windmill (agreed 2026-12-08, built directly: the user checks them afterwards):**
+  both ✅, not pushed. **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 
@@ -110,6 +112,36 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-08 — A notice board by the plaza; Old Tom's windmill (user request)
+
+- **Done:** the user asked for both built directly (no picture first), to look at afterwards.
+  - **Notice board:** a cork board under a little shingled roof, notices pinned on (a fish, a boat, a
+    star). Space reads out what's on, worked out right then: tonight (the festival, a campfire, or an
+    evening round the well, "if the rain clears" when it's raining), tomorrow night and the next
+    festival, the season's days, the market stall's hours, the boat (this morning, in at the dock, or
+    when it's next due; none while it snows), what's biting at the dock now and after dark (a golden carp
+    rumoured), and when the lighthouse opens. On every island with a village: near the well (beside it, not
+    before or behind it), off the market queue, with room round it so it never makes a squeeze for the
+    villagers.
+  - **Windmill:** a whitewashed tower with a thatched cap and turning lattice sails, an arched door and
+    flour sacks, two windows that glow at night. The sails turn with the breeze the trees sway to:
+    gently on a calm night, racing in a shower. At the door: Old Tom's grain, the bakery's flour (and
+    "Blustery today!" in a shower); the baker and Old Tom mention it too. Snow on its cap in winter. On
+    every island with a farm, beside the farmyard (high ground preferred).
+  - **A bug it showed up:** Old Tom could walk straight through the cow (or the llama) on his way to
+    milk (or brush) it: the animal was called to its spot, which is on his way in, before he got there.
+    It now comes once he's in place, and an animal standing on his way steps aside.
+  - Code: `core/world/noticeBoard.ts`, `windmill.ts`; `steps/placeNoticeBoard.ts`, `placeWindmill.ts`
+    (`buildingSite` can now spare the brook); `core/systems/noticeBoard.ts`, `core/content/notices.ts`;
+    `assets/paintNoticeBoard.ts`, `paintWindmill.ts`; `render/WindmillSails.tsx`. Config `noticeBoard`,
+    `windmill`. Validation: `notice-board-missing`, `windmill-missing`. Re-baked: the board stands on the
+    green above the plaza, the windmill just below the chicken run.
+- **Verified:** tests (both placements on many seeds, room round the board, nothing solid in the
+  windmill's walkway, the brook left alone, every notice page short on every day, time and season, the
+  schedules, the boat in winter, the windmill's lines and the tap on its tower); 100 seeds all generate
+  (at most 9 attempts; the new steps never fail one); browser by day, by night, in winter and summer, on
+  a phone; the board read page by page in the game; console clean (~240 FPS on the GPU).
 
 ### 2026-12-08 — Whole-project check (user request)
 

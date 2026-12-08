@@ -33,6 +33,15 @@ export function clearsForGlade(object: WorldObject): boolean {
   return NATURAL.has(OBJECT_REGISTRY[object.kind].category) && object.kind !== 'hot_spring';
 }
 
+/** Part of the brook (its water, spring and footbridge): late steps leave it be. */
+export function isBrookPart(object: WorldObject): boolean {
+  return (
+    OBJECT_REGISTRY[object.kind].category === 'water' ||
+    object.kind.startsWith('brook') ||
+    object.kind === 'footbridge'
+  );
+}
+
 /** Nothing on the tile, or only something that makes way. */
 export function isClear(context: GenerationContext, index: number): boolean {
   const id = context.occupancy[index] ?? NO_OBJECT;

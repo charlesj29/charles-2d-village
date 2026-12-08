@@ -16,6 +16,7 @@ import { paintFestivalSeasonSprites } from './paintFestivalSeasons';
 import { paintKitchenSprites } from './paintKitchen';
 import { paintObjectSnow } from './paintObjectSnow';
 import { paintLighthouseSprites } from './paintLighthouse';
+import { paintNoticeBoardSprites } from './paintNoticeBoard';
 import { paintRoofSnow } from './paintRoofSnow';
 import { paintDoorstepSeasons } from './paintDoorstepSeasons';
 import { paintSnowmanSprites } from './paintSnowman';
@@ -58,6 +59,7 @@ import { paintTransitionSprites } from './paintTransitions';
 import { paintWeatherSprites } from './paintWeather';
 import { paintUiSprites } from './paintUi';
 import { paintVillagePropSprites } from './paintVillageProps';
+import { paintWindmillSprites } from './paintWindmill';
 
 /** Buildings and lamps get a night-time light overlay (registry: `litAtNight`). */
 const LIT_SPRITE_KEYS = OBJECT_KINDS.filter((kind) => OBJECT_REGISTRY[kind].litAtNight).map(
@@ -99,6 +101,8 @@ export function paintIslandSprites(): SpriteSource[] {
     ...paintHotSpringSprites(),
     ...paintStreamSprites(),
     ...paintLighthouseSprites(),
+    ...paintNoticeBoardSprites(),
+    ...paintWindmillSprites(),
     ...paintCampfireSprites(),
     ...paintWoodcutterSprites(),
     ...paintFestivalSprites(),

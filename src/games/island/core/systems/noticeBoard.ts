@@ -1,0 +1,142 @@
+// What the village notice board says: worked out from the day, the time and the island's
+// schedules (the campfire and festival evenings, the market stall, the boat, what bites at the
+// dock, the lighthouse, the season). Pure: the game hands in the facts, content/notices.ts words it.
+import type { IslandConfig } from '../config';
+import type { FishId } from '../content/fish';
+import { boatDay } from './boat';
+import { campfireEvening } from './campfire';
+import { dayPhase, duringTimes } from './dayNight';
+import { festivalEvening } from './festival';
+import { bitingNow, isNightForFish } from './fishing';
+import { seasonNow, seasonShown, type Season } from './seasons';
+
+export type NoticeSettings = Pick<
+  IslandConfig,
+  'campfire' | 'festival' | 'boat' | 'lighthouse' | 'villageNight' | 'seasons'
+>;
+
+/** What the game knows right now. */
+export interface NoticeFacts {
+  /** The island day (from the arrival) and the time the village keeps (0..1). */
+  readonly day: number;
+  readonly time: number;
+  /** The season the visit started in. */
+  readonly seasonStart: Season;
+  readonly raining: boolean;
+  /** Which of the island's places there are (the boat needs open lake by the dock). */
+  readonly hasBoat: boolean;
+  readonly hasStall: boolean;
+  readonly hasLighthouse: boolean;
+}
+
+/** Where the village spends an evening: the festival, the campfire, or round the well. */
+export type Evening = 'festival' | 'campfire' | 'well';
+
+export type BoatNews =
+  /** Due at the dock today, mooring at `at` (island time). */
+  | { readonly kind: 'coming'; readonly at: number }
+  | { readonly kind: 'in' }
+  | { readonly kind: 'later'; readonly inDays: number }
+  /** Nothing due within the week. */
+  | { readonly kind: 'none' };
+
+export interface Notices {
+  readonly season: Season;
+  /** It looks like winter now (no boat while it snows). */
+  readonly winter: boolean;
+  /** Day of the season (1 = its first) and how many it has; then the next season. */
+  readonly seasonDay: number;
+  readonly seasonDays: number;
+  readonly nextSeason: Season;
+  readonly tonight: Evening;
+  readonly tomorrow: Evening;
+  /** Days until the next festival evening after tomorrow (null if one is tonight or tomorrow). */
+  readonly festivalInDays: number | null;
+  /** Tonight's gathering may be called off (it's raining now). */
+  readonly rainCouldStopIt: boolean;
+  /** The market stall's hours, if there is one. */
+  readonly stall: { readonly opens: number; readonly closes: number } | null;
+  readonly boat: BoatNews | null;
+  /** What bites at the dock now, and (not yet biting) after dark or by day. */
+  readonly bitingNow: readonly FishId[];
+  readonly bitingLater: readonly FishId[];
+  readonly night: boolean;
+  /** The lighthouse: open now, or the time it opens; null without one. */
+  readonly lighthouse: { readonly open: boolean; readonly opensAt: number } | null;
+}
+
+/** Looked this many days ahead for the next festival and the next boat. */
+const LOOK_AHEAD_DAYS = 7;
+/** What turns up on a line but isn't worth a notice. */
+const NOT_NEWS: ReadonlySet<FishId> = new Set(['boot']);
+
+/** Where the village gathers on the evening of a day. */
+export function eveningOf(day: number, settings: NoticeSettings): Evening {
+  if (festivalEvening(day, settings.festival)) return 'festival';
+  if (campfireEvening(day, settings.campfire)) return 'campfire';
+  return 'well';
+}
+
+/** The season shown on a day (by midday), as the boat and the weather see it. */
+function seasonOnDay(day: number, facts: NoticeFacts, settings: NoticeSettings): Season {
+  return seasonShown(seasonNow(day, 0.5, facts.seasonStart, settings.seasons));
+}
+
+/** Whether the boat sails on a day: on its days, but not in winter. */
+function boatSails(day: number, facts: NoticeFacts, settings: NoticeSettings): boolean {
+  return boatDay(day, settings.boat) && seasonOnDay(day, facts, settings) !== 'winter';
+}
+
+function boatNews(facts: NoticeFacts, settings: NoticeSettings): BoatNews | null {
+  if (!facts.hasBoat) return null;
+  const { mooredAt, leaveAt } = settings.boat;
+  if (boatSails(facts.day, facts, settings)) {
+    if (facts.time < mooredAt) return { kind: 'coming', at: mooredAt };
+    if (facts.time < leaveAt) return { kind: 'in' };
+  }
+  for (let ahead = 1; ahead <= LOOK_AHEAD_DAYS; ahead++) {
+    if (boatSails(facts.day + ahead, facts, settings)) return { kind: 'later', inDays: ahead };
+  }
+  return { kind: 'none' };
+}
+
+/** Everything the board has to say right now. */
+export function noticesNow(facts: NoticeFacts, settings: NoticeSettings): Notices {
+  const { day, time } = facts;
+  const now = seasonNow(day, time, facts.seasonStart, settings.seasons);
+  const length = Math.max(1, settings.seasons.lengthDays);
+  const tonight = eveningOf(day, settings);
+  const tomorrow = eveningOf(day + 1, settings);
+  let festivalInDays: number | null = null;
+  if (tonight !== 'festival' && tomorrow !== 'festival') {
+    for (let ahead = 2; ahead <= LOOK_AHEAD_DAYS && festivalInDays === null; ahead++) {
+      if (eveningOf(day + ahead, settings) === 'festival') festivalInDays = ahead;
+    }
+  }
+  const night = isNightForFish(dayPhase(time));
+  const season = seasonShown(now);
+  const biting = bitingNow(season, night).filter((id) => !NOT_NEWS.has(id));
+  const later = bitingNow(season, !night).filter((id) => !NOT_NEWS.has(id) && !biting.includes(id));
+  const { openTimes } = settings.lighthouse;
+  return {
+    season: now.season,
+    winter: season === 'winter',
+    seasonDay: (Math.max(0, day) % length) + 1,
+    seasonDays: length,
+    nextSeason: now.next,
+    tonight,
+    tomorrow,
+    festivalInDays,
+    rainCouldStopIt: facts.raining && tonight !== 'well',
+    stall: facts.hasStall
+      ? { opens: settings.villageNight.stallOpens, closes: settings.villageNight.stallCloses }
+      : null,
+    boat: boatNews(facts, settings),
+    bitingNow: biting,
+    bitingLater: later,
+    night,
+    lighthouse: facts.hasLighthouse
+      ? { open: duringTimes(time, openTimes), opensAt: openTimes[0] }
+      : null,
+  };
+}

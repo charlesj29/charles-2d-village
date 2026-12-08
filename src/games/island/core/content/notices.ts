@@ -1,0 +1,109 @@
+// The village notice board's wording: what's on tonight and tomorrow, the season, the market
+// stall's hours, the boat, what's biting at the dock and the lighthouse (the facts come from
+// systems/noticeBoard.ts). One short page each, so the message box shows it whole.
+import { FISH, type FishId } from './fish';
+import type { Evening, Notices } from '../systems/noticeBoard';
+import { clockLabel12 } from '../systems/dayNight';
+
+/** Every page stays shorter than this. */
+export const NOTICE_PAGE_MAX = 120;
+/** Times on the board are rounded to the quarter hour (a day has this many quarters). */
+const QUARTERS_A_DAY = 96;
+
+const TONIGHT: Readonly<Record<Evening, string>> = {
+  festival: 'the festival! Music and dancing in the plaza after sunset',
+  campfire: 'a campfire on the beach, everyone welcome from dusk',
+  well: 'the village gathers round the well after supper',
+};
+const TOMORROW: Readonly<Record<Evening, string>> = {
+  festival: 'the festival in the plaza',
+  campfire: 'a campfire on the beach',
+  well: 'an evening round the well',
+};
+const GOLDEN_CARP = ' And a golden carp, they say!';
+
+const capital = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1);
+
+/** "6:15 AM", to the nearest quarter hour. */
+export function noticeTime(time: number): string {
+  const { time: clock, half } = clockLabel12(Math.round(time * QUARTERS_A_DAY) / QUARTERS_A_DAY);
+  return `${clock} ${half}`;
+}
+
+/** "perch, roach and carp" (fish names without their "a"). */
+function fishList(ids: readonly FishId[]): string {
+  const names = ids.map((id) => FISH[id].name.replace(/^(a|an) /, ''));
+  if (names.length <= 1) return names.join('');
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1] ?? ''}`;
+}
+
+function tonightPage(n: Notices): string {
+  const rain = n.rainCouldStopIt ? ' (if the rain clears)' : '';
+  return `Village notices. Tonight: ${TONIGHT[n.tonight]}${rain}.`;
+}
+
+function aheadPage(n: Notices): string {
+  const festival =
+    n.festivalInDays === null ? '' : ` Next festival: in ${String(n.festivalInDays)} days.`;
+  const left = n.seasonDays - n.seasonDay;
+  const season =
+    left === 0
+      ? ` Last day of ${n.season}: ${n.nextSeason} comes tomorrow.`
+      : ` ${capital(n.nextSeason)} comes in ${String(left + 1)} days.`;
+  return `Tomorrow night: ${TOMORROW[n.tomorrow]}.${festival}${season}`;
+}
+
+function stallPage(n: Notices): string | null {
+  if (!n.stall) return null;
+  return `The market stall is open from ${noticeTime(n.stall.opens)} till ${noticeTime(n.stall.closes)}.`;
+}
+
+function boatPage(n: Notices): string | null {
+  const boat = n.boat;
+  if (!boat) return null;
+  switch (boat.kind) {
+    case 'coming':
+      return `The boat calls at the dock this morning, about ${noticeTime(boat.at)}.`;
+    case 'in':
+      return 'The boat is in at the dock now!';
+    case 'later': {
+      const when = boat.inDays === 1 ? 'tomorrow morning' : `in ${String(boat.inDays)} days`;
+      return n.winter
+        ? `No boat while it snows: the next one is due ${when}.`
+        : `The boat comes again ${when}.`;
+    }
+    case 'none':
+      return 'No boat due this week.';
+  }
+}
+
+function fishPage(n: Notices): string | null {
+  const now = n.bitingNow.filter((id) => id !== 'goldenCarp');
+  const later = n.bitingLater.filter((id) => id !== 'goldenCarp');
+  if (now.length === 0) return null;
+  const when = n.night ? 'tonight' : 'today';
+  const next = later.length > 0 ? ` ${n.night ? 'By day' : 'After dark'}: ${fishList(later)}.` : '';
+  const page = `Biting at the dock ${when}: ${fishList(now)}.${next}`;
+  // (The golden carp is a rumour: mentioned only when there's room for it.)
+  const golden = n.bitingNow.includes('goldenCarp') ? GOLDEN_CARP : '';
+  return (page + golden).length < NOTICE_PAGE_MAX ? page + golden : page;
+}
+
+function lighthousePage(n: Notices): string | null {
+  if (!n.lighthouse) return null;
+  return n.lighthouse.open
+    ? 'The lighthouse is open tonight: climb up for the view over the sea.'
+    : `The lighthouse opens at ${noticeTime(n.lighthouse.opensAt)}, when the lamp is lit.`;
+}
+
+/** The board's pages, in the order they are read. */
+export function noticePages(n: Notices): string[] {
+  return [
+    tonightPage(n),
+    aheadPage(n),
+    stallPage(n),
+    boatPage(n),
+    fishPage(n),
+    lighthousePage(n),
+  ].filter((page) => page !== null);
+}

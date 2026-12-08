@@ -182,12 +182,16 @@ export function callFor(
     spot: { x: (spot.tile.x + 0.5) * tileSizePx, y: (spot.tile.y + 0.5) * tileSizePx },
     facing: spot.facing,
   });
-  if (animal.kind === 'cow' && tom?.activity === 'milk') return at(spots.cow);
-  if (animal.kind === 'llama' && tom?.activity === 'brush') return at(spots.llama);
+  // The animal comes over once he is in place: its spot is on his way in, so if it got there first
+  // it would stand between him and his.
+  if (tom?.atErrand && animal.kind === 'cow' && tom.activity === 'milk') return at(spots.cow);
+  if (tom?.atErrand && animal.kind === 'llama' && tom.activity === 'brush') return at(spots.llama);
   const stands = (tile: TilePoint | undefined): boolean =>
     tile?.x === Math.floor(animal.x / tileSizePx) && tile.y === Math.floor(animal.y / tileSizePx);
   const inTheWay =
     stands(tom?.errand?.goal) ||
+    // (On his way there: from the milking stool to the brush he passes the cow's place.)
+    (tom?.route.some(stands) ?? false) ||
     (tom?.activity === 'milk' && stands(spots.cow.tile)) ||
     (tom?.activity === 'brush' && stands(spots.llama.tile));
   // Along the rack, head down in the hay.

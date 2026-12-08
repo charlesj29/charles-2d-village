@@ -79,7 +79,11 @@ import {
   SEATS_TAKEN,
   STALL_EGGS,
   ANIMAL_LINES,
+  WINDMILL_BLUSTERY,
+  WINDMILL_LINES,
 } from '../content/guidance';
+import { noticePages } from '../content/notices';
+import { noticesNow, type NoticeFacts } from '../systems/noticeBoard';
 import { LETTER_WAITING } from '../content/letters';
 import { anglerOnYourCatch } from '../content/fish';
 import { fishableWater, isNightForFish } from '../systems/fishing';
@@ -1135,6 +1139,21 @@ function catchTime(state: GameState, config: IslandConfig): CatchTime {
   };
 }
 
+/** What the notice board goes by right now (it's only read out on the island). */
+function noticeFacts(state: GameState, config: IslandConfig): NoticeFacts {
+  const island = state.maps.get(ISLAND_MAP) ?? state.world;
+  const has = (kind: string): boolean => island.objects.some((o) => o.kind === kind);
+  return {
+    day: state.day,
+    time: villageTime(state),
+    seasonStart: state.seasonStart,
+    raining: state.weather.intensity >= config.rainyDay.shelterAt,
+    hasBoat: state.boat !== null,
+    hasStall: has('market_stall'),
+    hasLighthouse: has('lighthouse'),
+  };
+}
+
 /** The postman out and about, with a letter of yours in the mailbox. */
 function hasLetterForYou(state: GameState, villager: Villager): boolean {
   return villager.role === 'postman' && state.post?.letterWaiting === true;
@@ -1168,6 +1187,14 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
         return duringTimes(villageTime(state), config.lighthouse.openTimes)
           ? null
           : LIGHTHOUSE_LOCKED;
+      }
+      if (object.kind === 'notice_board') {
+        return noticePages(noticesNow(noticeFacts(state, config), config));
+      }
+      if (object.kind === 'windmill') {
+        // In a shower the wind picks up, and the sails race.
+        const blustery = state.weather.intensity >= config.rainyDay.shelterAt;
+        return blustery ? [...WINDMILL_LINES, WINDMILL_BLUSTERY] : null;
       }
       if (object.kind === 'market_stall') {
         // What is on the stall today follows the season (and the eggs, once Old Tom brings them).

@@ -30,7 +30,7 @@ export interface MarketState {
 }
 
 /** Places behind the counter (the line rarely gets longer: three come shopping). */
-const LINE_LENGTH = 3;
+export const MARKET_LINE_LENGTH = 3;
 
 const errandAt = (spot: Spot): Errand => ({
   goal: spot.tile,
@@ -65,7 +65,7 @@ export function marketSpots(world: World, roam: ReadonlySet<number>): MarketSpot
   for (const place of [...front, ...ends]) {
     if (!open(place.tile.x, place.tile.y)) continue;
     const line: Errand[] = [];
-    for (let i = 1; i <= LINE_LENGTH; i++) {
+    for (let i = 1; i <= MARKET_LINE_LENGTH; i++) {
       const x = place.tile.x + place.away.x * i;
       const y = place.tile.y + place.away.y * i;
       if (!open(x, y)) break;
@@ -74,7 +74,7 @@ export function marketSpots(world: World, roam: ReadonlySet<number>): MarketSpot
     if (!best || line.length > best.line.length) {
       best = { counter: errandAt({ tile: place.tile, facing: place.facing }), line };
     }
-    if (line.length === LINE_LENGTH) break;
+    if (line.length === MARKET_LINE_LENGTH) break;
   }
   return best;
 }

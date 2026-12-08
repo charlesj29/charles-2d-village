@@ -84,3 +84,19 @@ export function wrappedLine(
     setPixel(canvas, (((x + i) % canvas.width) + canvas.width) % canvas.width, y, color);
   }
 }
+
+/** Paints rows of letters, each letter a colour (letters without one are left clear). */
+export function stamp(
+  canvas: PixelCanvas,
+  x: number,
+  y: number,
+  rows: readonly string[],
+  colours: Readonly<Record<string, Rgba>>,
+): void {
+  rows.forEach((row, dy) =>
+    [...row].forEach((letter, dx) => {
+      const colour = colours[letter];
+      if (colour) setPixel(canvas, x + dx, y + dy, colour);
+    }),
+  );
+}

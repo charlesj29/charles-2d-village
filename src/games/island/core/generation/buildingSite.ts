@@ -30,6 +30,16 @@ export interface BuildingPlan {
   readonly extraScore?: (house: TilePoint) => number;
   /** The step's name, for its own randomness. */
   readonly stepName: string;
+  /**
+   * Nature that stays put all the same (counts as built): for steps after the brook, its water,
+   * spring and footbridge.
+   */
+  readonly spares?: (object: WorldObject) => boolean;
+}
+
+/** May this object be cleared for the plan's building? */
+function clears(plan: BuildingPlan, object: WorldObject): boolean {
+  return clearsForGlade(object) && !(plan.spares?.(object) ?? false);
 }
 
 /** Each tree, bush or rock it would clear counts like this many tiles further from the village. */
@@ -77,7 +87,7 @@ function findSites(
   const built = (i: number): boolean => {
     const id = occupancy[i] ?? NO_OBJECT;
     const object = id === NO_OBJECT ? undefined : objects[id];
-    return object !== undefined && !clearsForGlade(object) && !inVillage.has(i);
+    return object !== undefined && !clears(plan, object) && !inVillage.has(i);
   };
   const fromBuilt = distanceField(size, built, EIGHT_DIRECTIONS);
   const fromHomes = distanceField(size, (i) => homes.has(i), EIGHT_DIRECTIONS);
@@ -86,7 +96,7 @@ function findSites(
     const id = occupancy[i] ?? NO_OBJECT;
     const object = id === NO_OBJECT ? undefined : objects[id];
     if (!object) return 0;
-    if (!clearsForGlade(object)) return -1;
+    if (!clears(plan, object)) return -1;
     return OBJECT_REGISTRY[object.kind].blocksMovement ? 1 : 0;
   };
   const yard = new Set((plan.yard ?? []).map((item) => `${String(item.x)},${String(item.y)}`));
@@ -207,18 +217,21 @@ export function placeBuilding(context: GenerationContext, plan: BuildingPlan): G
   const underYard = (o: WorldObject): boolean =>
     (plan.yard ?? []).some((item) => touches(o, house.x + item.x, house.y + item.y, 1, 1));
   // Solid nature goes from the whole area; flowers and tufts only from under it, its step and its yard.
-  const layer = objectLayerWithout(context, (o) =>
-    makesWay(o)
-      ? underYard(o) ||
-        touches(
-          o,
-          house.x,
-          house.y - margin.top,
-          footprint.width,
-          footprint.height + margin.top + margin.bottom,
-        )
-      : clearsForGlade(o) && touches(o, site.x, site.y, area.width, area.height),
-  );
+  const goes = (o: WorldObject): boolean => {
+    if (!clears(plan, o)) return false;
+    if (!makesWay(o)) return touches(o, site.x, site.y, area.width, area.height);
+    return (
+      underYard(o) ||
+      touches(
+        o,
+        house.x,
+        house.y - margin.top,
+        footprint.width,
+        footprint.height + margin.top + margin.bottom,
+      )
+    );
+  };
+  const layer = objectLayerWithout(context, goes);
   addObject(layer, plan.kind, house.x, house.y);
   for (const item of plan.yard ?? [])
     addObject(layer, item.kind, house.x + item.x, house.y + item.y);

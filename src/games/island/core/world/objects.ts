@@ -2,9 +2,12 @@
 // a sprite in the atlas); placement steps refer to kinds and categories.
 import { LIGHTHOUSE_DOOR, LIGHTHOUSE_FOOTPRINT, LIGHTHOUSE_RISES_TILES } from './lighthouse';
 import { LOOKOUT_DOOR, LOOKOUT_FOOTPRINT, LOOKOUT_RISES_TILES } from './lookout';
+import { NOTICE_BOARD_FOOTPRINT } from './noticeBoard';
+import { WINDMILL_DOOR, WINDMILL_FOOTPRINT, WINDMILL_RISES_TILES } from './windmill';
 import type { TilePoint } from '@/shared/engine/grid';
 import type { Direction } from '../entities/player';
 import type { PanelId } from '../content/portfolio';
+import { WINDMILL_LINES } from '../content/guidance';
 import { STUDIO_PANELS, type StudioPiece } from '../content/studio';
 
 export const OBJECT_KINDS = [
@@ -95,6 +98,8 @@ export const OBJECT_KINDS = [
   'brook_spring',
   'footbridge',
   'lighthouse',
+  'notice_board',
+  'windmill',
 ] as const;
 
 export type ObjectKind = (typeof OBJECT_KINDS)[number];
@@ -564,6 +569,26 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
     risesTiles: LIGHTHOUSE_RISES_TILES,
     litAtNight: true,
     interaction: { sit: true, climb: true, view: 'sea' },
+  },
+  // The plaza's notice board: what's on in the village (gameState writes today's notices).
+  notice_board: {
+    ...solid('notice_board', 'Notice board', 'structure', '#b88250', NOTICE_BOARD_FOOTPRINT),
+    interaction: says('The village notice board. Nothing pinned up today.'),
+  },
+  // Old Tom's windmill by the farm: its sails turn with the wind (render/WindmillSails). Only its
+  // door answers (gameState adds a line on blustery days).
+  windmill: {
+    kind: 'windmill',
+    name: 'Windmill',
+    category: 'building',
+    footprint: WINDMILL_FOOTPRINT,
+    blocksMovement: true,
+    spriteKey: 'windmill',
+    mapColor: '#f0dfbc',
+    door: WINDMILL_DOOR,
+    risesTiles: WINDMILL_RISES_TILES,
+    litAtNight: true,
+    interaction: says(...WINDMILL_LINES),
   },
 };
 

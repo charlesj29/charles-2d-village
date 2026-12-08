@@ -37,8 +37,10 @@ describe('washing lines', () => {
     // (Compared by kind and place: ids are list positions, which later steps may renumber.)
     const where = (objects: readonly { kind: string; x: number; y: number }[]): string[] =>
       objects.map((o) => `${o.kind}@${String(o.x)},${String(o.y)}`);
-    const others = withLines.objects.filter((o) => o.kind !== 'laundry_line');
-    expect(where(others)).toEqual(where(without.objects));
+    // (The notice board, put up later, keeps clear of the lines: it may stand elsewhere.)
+    const keptOut = (o: { kind: string }): boolean => o.kind !== 'notice_board';
+    const others = withLines.objects.filter((o) => o.kind !== 'laundry_line' && keptOut(o));
+    expect(where(others)).toEqual(where(without.objects.filter(keptOut)));
     expect(withLines.terrain).toEqual(without.terrain);
     expect(withLines.spawn).toEqual(without.spawn);
   });

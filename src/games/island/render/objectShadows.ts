@@ -60,6 +60,8 @@ export const SHADOW_SPECS: Partial<Readonly<Record<ObjectKind, ShadowSpec>>> = {
   studio: { key: SHADOW_KEYS.studio, offsetX: 10, offsetY: -27 },
   desk_laptop: { key: SHADOW_KEYS.large, offsetX: 2, offsetY: -1 },
   post_desk: { key: SHADOW_KEYS.large, offsetX: 2, offsetY: -1 },
+  notice_board: { key: SHADOW_KEYS.large, offsetX: 2, offsetY: -1 },
+  windmill: { key: SHADOW_KEYS.xlarge, offsetX: 4, offsetY: -4 },
 };
 
 /** The player's shadow, relative to the bottom of the feet. */

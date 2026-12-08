@@ -52,6 +52,7 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
   (`carveStream`) is the one optional place: a seed without room for it has none, and one with it
   meets `validateStream.ts`. The lighthouse (`placeLighthouse`) is on every island: its search
   loosens until a shore spot fits, and validation rejects an island without one.
+  A village has its notice board and a farm its windmill (both checked by validation).
   `bakedIsland.test.ts` must stay green.
 - World grids are flat typed arrays, row-major (`y * width + x`), **y grows downwards**;
   render code flips y for Three.js.
@@ -85,7 +86,8 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
   `public/portfolio/` (WebP, other people's details blurred). `guidance.ts`: villager
   conversations and sign labels. `letters.ts`: the mailbox's letters (portfolio voice). `cottage.ts`: the bed's lines and what
   villagers say when you sit beside them. `fish.ts`: what bites at the dock (season, day or night,
-  how often) and the catch messages.
+  how often) and the catch messages. `notices.ts`: the notice board's wording (the facts come from
+  `core/systems/noticeBoard.ts`).
 
 ## UI conventions
 

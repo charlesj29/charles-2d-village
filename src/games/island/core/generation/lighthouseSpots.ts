@@ -7,7 +7,7 @@ import { OBJECT_REGISTRY, type ObjectKind } from '../world/objects';
 import { getTileDefinition, TileId } from '../world/tiles';
 import { NO_OBJECT, type WorldObject } from '../world/world';
 import type { GenerationContext } from './context';
-import { clearsForGlade, distanceFromBusy, reachedFromCabin } from './quietSpots';
+import { clearsForGlade, distanceFromBusy, isBrookPart, reachedFromCabin } from './quietSpots';
 
 const { width: WIDE, height: DEEP } = LIGHTHOUSE_FOOTPRINT;
 /** The other quiet places (and lights): the lighthouse keeps away from them too. */
@@ -40,12 +40,7 @@ export interface LighthouseSpot {
 
 /** Natural things make way for it; not the brook, its spring or its footbridge. */
 export function makesWayForLighthouse(object: WorldObject): boolean {
-  return (
-    clearsForGlade(object) &&
-    OBJECT_REGISTRY[object.kind].category !== 'water' &&
-    !object.kind.startsWith('brook') &&
-    object.kind !== 'footbridge'
-  );
+  return clearsForGlade(object) && !isBrookPart(object);
 }
 
 /** Its own tiles, and the ones behind that the tower rises over (cleared of nature). */

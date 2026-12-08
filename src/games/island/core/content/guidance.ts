@@ -118,7 +118,10 @@ export const VILLAGER_TALKS: readonly (readonly (readonly string[])[])[] = [
       'Some evenings we light the campfire down by the beach.',
       'Come and sit with us when the sun goes down. There is always a seat for you!',
     ],
-    ['Come back for a cinnamon roll sometime.'],
+    [
+      'Come back for a cinnamon roll sometime.',
+      "The flour comes from Old Tom's windmill, ground fresh from his own grain.",
+    ],
   ],
   // Old Tom, who keeps the animals.
   [
@@ -127,7 +130,10 @@ export const VILLAGER_TALKS: readonly (readonly (readonly string[])[])[] = [
       'The run is just over there, by my farmhouse. Mind the rooster, he thinks he owns the place.',
       'Looking for Charles? His workspace is {studio} of here. Full of apps, that place.',
     ],
-    ['Up before the rooster every day. Well, nearly every day.'],
+    [
+      'Up before the rooster every day. Well, nearly every day.',
+      'Then the grain goes to the windmill. The baker gets the flour, and I get a loaf. Fair trade.',
+    ],
     [
       'The cow, the sheep and the llama. Best company there is.',
       'The llama hums when it likes you. Or when it does not. Hard to say.',
@@ -202,6 +208,14 @@ export const SEATS_TAKEN = 'Every seat is taken just now.';
 export const LIGHTHOUSE_LOCKED: readonly string[] = [
   'The lighthouse door is locked. The keeper opens it at dusk, when the lamp is lit.',
 ];
+
+/** Old Tom's windmill, at its door. */
+export const WINDMILL_LINES: readonly string[] = [
+  "Old Tom's windmill. The sails turn with the wind, and the millstones inside grind his grain.",
+  "The flour goes up to the bakery: that's where the village's bread comes from.",
+];
+/** Added on blustery days (in a shower the wind picks up and the sails race). */
+export const WINDMILL_BLUSTERY = 'Blustery today! The sails are fairly racing round.';
 
 /** The places signposts point to. */
 export const SIGN_LABELS = {

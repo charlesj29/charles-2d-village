@@ -44,6 +44,8 @@ export const ROOF_RAMPS: Readonly<Record<string, readonly RoofRamp[]>> = {
   shelter_front: [PALETTE.bark],
   // (its dome; the tower's red bands are a shade apart)
   lighthouse: [PALETTE.roof],
+  // (its thatched cap)
+  windmill: [PALETTE.thatch],
 };
 
 /** A roof patch counts if it reaches this far down from the top at most (share of the height)... */

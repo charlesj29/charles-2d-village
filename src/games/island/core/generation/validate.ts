@@ -42,6 +42,8 @@ export type ValidationIssueCode =
   | 'campfire-stump-missing'
   | 'chicken-coop-missing'
   | 'pasture-missing'
+  | 'notice-board-missing'
+  | 'windmill-missing'
   | StreamIssueCode;
 
 export interface ValidationIssue {
@@ -280,10 +282,18 @@ export function validateGeneration(context: GenerationContext): ValidationIssue[
   const farm = context.objects.some((object) => object.kind === 'farmhouse');
   const pasture = context.objects.some((object) => object.kind === 'field_shelter');
   if (farm && !pasture) issues.push(issue('pasture-missing', 'No room for the pasture'));
+  // ...and his windmill.
+  if (farm && !context.objects.some((object) => object.kind === 'windmill')) {
+    issues.push(issue('windmill-missing', 'No room for the windmill by the farm'));
+  }
   // Every village has its post office.
   const post = context.objects.some((object) => object.kind === 'post_office');
   if (context.village && !post) {
     issues.push(issue('post-office-missing', 'No room for the post office'));
+  }
+  // ...and its notice board.
+  if (context.village && !context.objects.some((object) => object.kind === 'notice_board')) {
+    issues.push(issue('notice-board-missing', 'No room for the notice board'));
   }
   // ...and its lumberjack, who has his own stump at the campfire.
   const has = (test: (kind: string) => boolean): boolean =>

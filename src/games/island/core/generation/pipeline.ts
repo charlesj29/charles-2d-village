@@ -14,9 +14,11 @@ import { placeDock } from './steps/placeDock';
 import { placeHotSpring } from './steps/placeHotSpring';
 import { placeLighthouse } from './steps/placeLighthouse';
 import { placeLedges } from './steps/placeLedges';
+import { placeNoticeBoard } from './steps/placeNoticeBoard';
 import { placePasture } from './steps/placePasture';
 import { placeStargazing } from './steps/placeStargazing';
 import { placePostOffice } from './steps/placePostOffice';
+import { placeWindmill } from './steps/placeWindmill';
 import { placeWoodcutter } from './steps/placeWoodcutter';
 import { placeCampfireStump } from './steps/placeCampfireStump';
 import { placeSignposts } from './steps/placeSignposts';
@@ -60,6 +62,8 @@ export const GENERATION_STEPS: readonly GenerationStep[] = [
   placeCampfireStump,
   carveStream,
   placeLighthouse,
+  placeNoticeBoard,
+  placeWindmill,
   chooseSpawn,
 ];
 
