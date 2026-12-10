@@ -14,6 +14,7 @@ import {
   type SkyLook,
   type Star,
 } from '../core/systems/sky';
+import { shootingStarEvery } from '../core/systems/meteorShower';
 import { mulberry32 } from '@/shared/engine/random';
 import type { TopView } from '../core/entities/player';
 import { css, disc, sheet, type Context, type Rgb } from './pixelPaint';
@@ -118,7 +119,7 @@ export class SkyPainter {
       paintStars(g, this.stars, look.stars, scene.seconds, width, skyHeight);
       paintMoon(g, look.stars, scene, moon);
       if (!sea && look.stars > STARRY) paintConstellation(g, look.stars, scene, width, height);
-      paintShootingStar(g, look.stars, scene.seconds, width, skyHeight);
+      paintShootingStar(g, look.stars, scene, width, skyHeight);
     }
     if (look.clouds > 0.02) this.paintClouds(g, look, scene, width, skyHeight);
     if (scene.rain > 0.05) paintRain(g, this.drops, scene, width, height);
@@ -362,11 +363,20 @@ const TRAIL_STEPS = 26;
 function paintShootingStar(
   g: Context,
   bright: number,
-  seconds: number,
+  scene: SkyScene,
   width: number,
   height: number,
 ): void {
-  const star = shootingStarAt(seconds, ISLAND_CONFIG.stargazing);
+  // On a meteor shower night they come thick and fast.
+  const { stargazing, meteorShower } = ISLAND_CONFIG;
+  const every = shootingStarEvery(
+    stargazing.shootingStarEverySeconds,
+    meteorShower.skyEverySeconds,
+    scene.day,
+    scene.time,
+    meteorShower,
+  );
+  const star = shootingStarAt(scene.seconds, { ...stargazing, shootingStarEverySeconds: every });
   if (!star) return;
   const fade = Math.min(1, (1 - star.progress) * 3) * bright;
   for (let i = 0; i < TRAIL_STEPS; i++) {

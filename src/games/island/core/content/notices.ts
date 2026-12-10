@@ -96,10 +96,23 @@ function lighthousePage(n: Notices): string | null {
     : `The lighthouse opens at ${noticeTime(n.lighthouse.opensAt)}, when the lamp is lit.`;
 }
 
+const WATCH_FROM = {
+  lookout: ' Best seen from the lookout.',
+  lighthouse: ' Climb the lighthouse to watch.',
+} as const;
+
+function meteorPage(n: Notices): string | null {
+  if (!n.meteors) return null;
+  const clear = n.meteors.ifClear ? ' (if the sky clears)' : '';
+  const where = n.meteors.bestFrom ? WATCH_FROM[n.meteors.bestFrom] : '';
+  return `Shooting stars tonight${clear}! A meteor shower from ${noticeTime(n.meteors.from)}.${where}`;
+}
+
 /** The board's pages, in the order they are read. */
 export function noticePages(n: Notices): string[] {
   return [
     tonightPage(n),
+    meteorPage(n),
     aheadPage(n),
     stallPage(n),
     boatPage(n),

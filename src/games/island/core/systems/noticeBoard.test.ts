@@ -4,6 +4,7 @@ import { NOTICE_PAGE_MAX, noticePages, noticeTime } from '../content/notices';
 import { campfireEvening } from './campfire';
 import { festivalEvening } from './festival';
 import { SEASONS } from './seasons';
+import { meteorShowerNight } from './meteorShower';
 import { eveningOf, noticeHeadline, noticesNow, type NoticeFacts } from './noticeBoard';
 
 const SETTINGS = ISLAND_CONFIG;
@@ -20,6 +21,7 @@ function facts(overrides: Partial<NoticeFacts> = {}): NoticeFacts {
     hasBoat: true,
     hasStall: true,
     hasLighthouse: true,
+    hasLookout: true,
     ...overrides,
   };
 }
@@ -187,5 +189,25 @@ describe('the notice board pages', () => {
       const n = noticesNow(facts({ day, time: MORNING, hasBoat: false }), SETTINGS);
       expect(noticeHeadline(n)).not.toBe('boat');
     }
+  });
+
+  it('tells of a meteor shower on its night, and where to watch it from', () => {
+    for (let day = 0; day < 12; day++) {
+      const pages = noticePages(noticesNow(facts({ day }), SETTINGS));
+      const page = pages.find((p) => p.startsWith('Shooting stars tonight'));
+      expect(page !== undefined, String(day)).toBe(meteorShowerNight(day, SETTINGS.meteorShower));
+      if (page) {
+        expect(page).toContain('lookout');
+        expect(page.length).toBeLessThan(NOTICE_PAGE_MAX);
+      }
+    }
+    const day = SETTINGS.meteorShower.offsetDays;
+    const rainy = noticePages(
+      noticesNow(facts({ day, raining: true, hasLookout: false }), SETTINGS),
+    );
+    const page = rainy.find((p) => p.startsWith('Shooting stars tonight')) ?? '';
+    expect(page).toContain('if the sky clears');
+    expect(page).toContain('lighthouse');
+    expect(page.length).toBeLessThan(NOTICE_PAGE_MAX);
   });
 });

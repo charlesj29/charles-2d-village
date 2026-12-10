@@ -1152,6 +1152,7 @@ export function noticeFacts(state: GameState, config: IslandConfig): NoticeFacts
     hasBoat: state.boat !== null,
     hasStall: has('market_stall'),
     hasLighthouse: has('lighthouse'),
+    hasLookout: island.objects.some((o) => o.kind.startsWith('lookout_')),
   };
 }
 

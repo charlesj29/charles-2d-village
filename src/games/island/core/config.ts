@@ -431,6 +431,18 @@ export interface IslandConfig {
   };
   /** The hot spring: where it goes (generation) and its steam. */
   /** The lookout: where it goes (generation), the fade up to the sky, and what's up there. */
+  /**
+   * Meteor shower nights: every `everyDays` nights (counting from `offsetDays`), between `hours`
+   * (time of day, through midnight), shooting stars come about every `skyEverySeconds` in the views
+   * from the lookout and the lighthouse and every `waterEverySeconds` on the water.
+   */
+  readonly meteorShower: {
+    readonly everyDays: number;
+    readonly offsetDays: number;
+    readonly hours: readonly [from: number, to: number];
+    readonly skyEverySeconds: number;
+    readonly waterEverySeconds: number;
+  };
   readonly stargazing: {
     /** Generation: at least this many tiles from the village, the houses and the other quiet places. */
     readonly minGapTiles: number;
@@ -1188,6 +1200,13 @@ export const ISLAND_CONFIG: IslandConfig = {
   },
   farm: { grainSeconds: 25, eggsPerMorning: 3, collectSeconds: 3, haySeconds: 30 },
   laundry: { hangOutAt: 0.3, takeInAt: 0.5, pieceSeconds: 1.2 },
+  meteorShower: {
+    everyDays: 4,
+    offsetDays: 2,
+    hours: [0.85, 0.2],
+    skyEverySeconds: 1.5,
+    waterEverySeconds: 6,
+  },
   stargazing: {
     minGapTiles: 6,
     choices: 3,

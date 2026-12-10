@@ -421,7 +421,10 @@ flowchart LR
   the same `<key>_snow` overlay for fences, benches, lamp posts, crates, rocks, stumps and the like
   (`SNOW_DEPTHS`): a cap wherever a pixel has open sky above it, never under a roof (`UNDER_ROOF`:
   the well, the market stall, which draws its own open/closed snow in `MarketStall`); the dock's
-  planks get a dusting in `seasonColours`. What the seasons leave on the ground:
+  planks get a dusting in `seasonColours`. Floors open to the sky (`OPEN_FLOORS`: the stargazing
+  lookout's deck, `LOOKOUT_FLOOR_ROWS`) snow over along their boards, seams and nail heads a soft blue.
+  The pasture gate's snow is drawn by `Pasture`, swapped with the gate as it swings open (so
+  `WorldObjects` leaves it out); the hot spring's rocks get a cap too. What the seasons leave on the ground:
   `render/SeasonGround` (`assets/paintSeasonGround.ts`, placed by `render/seasonGroundSpots.ts`):
   short cracks in the lake's frozen shallows (lake either side, moved clear of a shore above or
   below) once `winterAmount` passes `CRACKS_FROM`; fallen petals round the foot of each blossom tree
@@ -485,7 +488,10 @@ flowchart LR
   `stepClimb` (`Sitting.climb`); `CharacterSprite` draws a climber in front of it. `core/systems/sky.ts`:
   `updateSky` (`GameState.sky`) and, pure, what is up there (`skyLook`, stars, constellations, shooting
   stars, clouds); `ui/SkyView` + `ui/skyPainter.ts` paint it on a small canvas under the buttons
-  (timer-driven, no React renders; backdrop, clouds and railing are cached).
+  (timer-driven, no React renders; backdrop, clouds and railing are cached). Meteor shower nights
+  (`core/systems/meteorShower.ts`, pure; config `meteorShower`): every few nights, through its
+  hours, `shootingStarEvery` shortens the wait between shooting stars in the sky views and on the
+  water (`render/NightWater`); the notice board says so (`Notices.meteors`, where to watch from).
 - **The lighthouse:** placed by `placeLighthouse` (see the pipeline); `core/world/lighthouse.ts`
   holds its measures (shared by `assets/paintLighthouse.ts`, the placement and the way in). Solid with a
   `door`, `litAtNight` (its lamp is lamp-shade colour, so the night overlay lights it with the glass),

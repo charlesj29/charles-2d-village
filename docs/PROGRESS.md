@@ -38,8 +38,8 @@
 - **Livelier village (agreed 2026-12-05, art approved from a picture):** market morning ✅, afternoon tea ✅, festival evenings ✅.
   **Next:** pick new work from `docs/ROADMAP.md` with the user.
 - **Seasons (agreed 2026-12-06):** all five phases ✅ (season clock from the visitor's calendar, the
-  look of each season blended in, snow and petals and leaves, life through the year). Roofs without
-  snow and seasonal festivals are left for later. **Next:** pick new work from `docs/ROADMAP.md`.
+  look of each season blended in, snow and petals and leaves, life through the year). Seasonal
+  festivals are left for later (every roof and top has its winter snow since 2026-12-10). **Next:** pick new work from `docs/ROADMAP.md`.
 - **Slow living (agreed 2026-12-05):** tea at the cottage, sleeping until morning, sitting together ✅;
   the owl and frogs ✅, the boat and the cat's day ✅, tunes for the time of day and village sounds ✅,
   the kid redrawn, a cozier cottage and polish ✅ (not pushed yet: the user said hold).
@@ -49,6 +49,7 @@
 - **Notice board + windmill (agreed 2026-12-08, built directly: the user checks them afterwards):**
   both ✅, not pushed. Small art touches after them ✅ (the day's poster on the board, the
   lighthouse's shadow, life at the windmill, beach details and crabs, reeds and lily pads), not pushed.
+  Winter on the last bare tops and meteor shower nights ✅ (2026-12-10), not pushed.
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -114,6 +115,27 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-10 — Snow on the last bare tops; meteor shower nights (user request)
+
+- **Done:** the user picked two items from the refreshed list, built directly.
+  - **Snow:** every roof already had its winter snow (the PROGRESS note saying otherwise was out of
+    date), so this covers what was still bare: the stargazing lookout (its deck snowed over along the
+    boards, seams and nail heads a soft blue; the rails, the bench, the lantern), the pasture gate (its
+    snow swings open with it) and the rocks round the hot spring. The steps stay swept.
+  - **Meteor shower nights:** shooting stars were already in the sky (from the lookout and the
+    lighthouse, about every 7 s) and on the water (about every 50 s); the user chose this instead.
+    Every 4th night (from day 2), from 8:24 PM to 4:48 AM, they come about every 1.5 s in the sky
+    views and every 6 s on the water. The notice board says "Shooting stars tonight!" with the time and
+    where to watch from (the lookout, else the lighthouse; "if the sky clears" in the rain).
+  - Code: `assets/paintObjectSnow.ts` (`OPEN_FLOORS`, `floorSnow`), `LOOKOUT_FLOOR_ROWS` in
+    `paintStargazing`, gate snow in `render/Pasture.tsx`; `core/systems/meteorShower.ts` (new),
+    `ui/skyPainter.ts`, `render/NightWater.tsx`, `Notices.meteors` + `meteorPage`. Config `meteorShower`.
+- **Verified:** tests (the lookout's floor mostly covered and its steps clear on all three views; the
+  gate, swung gate and hot spring get snow; the shower's nights and hours through midnight; the
+  board's page on its nights, short, with the rain and no-lookout wording); browser in winter at the
+  lookout, the hot spring and the pasture; a shooting star from the lookout on a shower night; console
+  clean (~240 FPS on the GPU).
 
 ### 2026-12-08 — Small art touches (user request)
 

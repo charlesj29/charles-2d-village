@@ -17,6 +17,8 @@ import { PALETTE } from './palette';
 
 /** The deck's floor, how thick its front edge is, and where its posts meet the ground. */
 const D = { l: 4, t: 34, r: 84, b: 75 } as const;
+/** The rows of the deck's floor (open to the sky: it snows over in winter, see `paintObjectSnow`). */
+export const LOOKOUT_FLOOR_ROWS = { from: D.t, to: D.b } as const;
 const BEAM = 5;
 const GROUND = 95;
 /** The steps, in the middle of the front. */

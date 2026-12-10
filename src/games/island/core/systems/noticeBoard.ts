@@ -7,12 +7,13 @@ import { boatDay } from './boat';
 import { campfireEvening } from './campfire';
 import { dayPhase, duringTimes } from './dayNight';
 import { festivalEvening } from './festival';
+import { meteorShowerNight } from './meteorShower';
 import { bitingNow, isNightForFish } from './fishing';
 import { seasonNow, seasonShown, type Season } from './seasons';
 
 export type NoticeSettings = Pick<
   IslandConfig,
-  'campfire' | 'festival' | 'boat' | 'lighthouse' | 'villageNight' | 'seasons'
+  'campfire' | 'festival' | 'boat' | 'lighthouse' | 'villageNight' | 'seasons' | 'meteorShower'
 >;
 
 /** What the game knows right now. */
@@ -27,6 +28,7 @@ export interface NoticeFacts {
   readonly hasBoat: boolean;
   readonly hasStall: boolean;
   readonly hasLighthouse: boolean;
+  readonly hasLookout: boolean;
 }
 
 /** Where the village spends an evening: the festival, the campfire, or round the well. */
@@ -63,6 +65,15 @@ export interface Notices {
   readonly night: boolean;
   /** The lighthouse: open now, or the time it opens; null without one. */
   readonly lighthouse: { readonly open: boolean; readonly opensAt: number } | null;
+  /**
+   * A meteor shower tonight: from when, where to watch it from, and whether it hangs on the rain
+   * clearing (null if not tonight).
+   */
+  readonly meteors: {
+    readonly from: number;
+    readonly bestFrom: 'lookout' | 'lighthouse' | null;
+    readonly ifClear: boolean;
+  } | null;
 }
 
 /**
@@ -150,6 +161,13 @@ export function noticesNow(facts: NoticeFacts, settings: NoticeSettings): Notice
     night,
     lighthouse: facts.hasLighthouse
       ? { open: duringTimes(time, openTimes), opensAt: openTimes[0] }
+      : null,
+    meteors: meteorShowerNight(day, settings.meteorShower)
+      ? {
+          from: settings.meteorShower.hours[0],
+          bestFrom: facts.hasLookout ? 'lookout' : facts.hasLighthouse ? 'lighthouse' : null,
+          ifClear: facts.raining,
+        }
       : null,
   };
 }

@@ -160,6 +160,10 @@ recoloured; festivals unchanged for now.
   boat, winter); the lighthouse's shadow; a sparrow on the windmill's cap and flour at its door;
   shells, starfish, driftwood and the odd crab on the beach; reeds by the lake and the brook, lily
   pads that flower in summer.
+- ✅ Winter on the last bare tops (2026-12-10): the stargazing lookout's deck and rails, the pasture
+  gate, the hot spring's rocks.
+- ✅ Meteor shower nights (2026-12-10): every few nights shooting stars come thick and fast (from the
+  lookout, the lighthouse and on the water); the notice board says so.
 
 ## Later ideas
 

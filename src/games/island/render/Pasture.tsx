@@ -46,6 +46,21 @@ export function Pasture({ world, state, atlas, lighting }: PastureProps): JSX.El
     () => createSpriteGeometry(atlas.frame(roofSnowKey(SHELTER_FRONT_KEY))),
     [atlas],
   );
+  // ...and along the gate's rails, shut or swung open.
+  const gateSnow = useMemo(
+    () => ({
+      shut: createSpriteGeometry(atlas.frame(roofSnowKey(PASTURE_GATE_KEY))),
+      open: createSpriteGeometry(atlas.frame(roofSnowKey(PASTURE_GATE_OPEN_KEY))),
+    }),
+    [atlas],
+  );
+  useEffect(
+    () => () => {
+      gateSnow.shut.dispose();
+      gateSnow.open.dispose();
+    },
+    [gateSnow],
+  );
   const snowMaterial = useMemo(
     () => createMistMaterial(atlas.texture, lighting),
     [atlas, lighting],
@@ -60,12 +75,17 @@ export function Pasture({ world, state, atlas, lighting }: PastureProps): JSX.El
   useEffect(() => () => front.dispose(), [front]);
   useEffect(() => () => material.dispose(), [material]);
   const gateMesh = useRef<Mesh>(null);
+  const gateSnowMesh = useRef<Mesh>(null);
   const hayMesh = useRef<Mesh>(null);
 
   useFrame(() => {
     const geometry = state.pasture.gateOpen ? open : shut;
     if (gateMesh.current && gateMesh.current.geometry !== geometry) {
       gateMesh.current.geometry = geometry;
+    }
+    const snowGeometry = state.pasture.gateOpen ? gateSnow.open : gateSnow.shut;
+    if (gateSnowMesh.current && gateSnowMesh.current.geometry !== snowGeometry) {
+      gateSnowMesh.current.geometry = snowGeometry;
     }
     if (hayMesh.current) hayMesh.current.visible = state.pasture.haySeconds > 0;
     setMistOpacity(snowMaterial, winterAmount(seasonOf(state, ISLAND_CONFIG)));
@@ -83,6 +103,16 @@ export function Pasture({ world, state, atlas, lighting }: PastureProps): JSX.El
           (gate.x + 0.5) * tile,
           worldYFromMapPx((gate.y + 0.5) * tile),
           standingSpriteZ((gate.y + 1) * tile),
+        ]}
+      />
+      <mesh
+        ref={gateSnowMesh}
+        geometry={gateSnow.shut}
+        material={snowMaterial}
+        position={[
+          (gate.x + 0.5) * tile,
+          worldYFromMapPx((gate.y + 0.5) * tile),
+          standingSpriteZ((gate.y + 1) * tile) + IN_FRONT / 2,
         ]}
       />
       <mesh

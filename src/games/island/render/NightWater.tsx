@@ -19,6 +19,7 @@ import {
   type WaterSpot,
 } from './waterLights';
 import { GROUND_DECAL_Z, worldYFromMapPx } from './worldSpace';
+import { shootingStarEvery } from '../core/systems/meteorShower';
 
 /** Clouds hide the sky: above this much rain, nothing shines on the water. */
 const CLOUDED_OVER = 0.2;
@@ -137,7 +138,18 @@ export function NightWater({ state, atlas, sceneTime }: NightWaterProps): JSX.El
     show(moonMesh, night && moon ? geometry(moonKey) : null);
     if (moonMesh && moon && moonShape) place(moonMesh, moonShape, moon.x, moon.y);
 
-    const streak = night ? shootingStarAt(seconds, settings) : null;
+    // On a meteor shower night they come thick and fast.
+    const { meteorShower } = ISLAND_CONFIG;
+    const every = shootingStarEvery(
+      settings.shootingStarEverySeconds,
+      meteorShower.waterEverySeconds,
+      state.day,
+      time,
+      meteorShower,
+    );
+    const streak = night
+      ? shootingStarAt(seconds, { ...settings, shootingStarEverySeconds: every })
+      : null;
     const from = streak ? glints[streak.index % Math.max(1, glints.length)] : undefined;
     const streakShape = frame('water_shooting_star');
     const streakMesh = meshes.current[streakSlot];
