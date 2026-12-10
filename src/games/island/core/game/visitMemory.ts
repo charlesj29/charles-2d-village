@@ -1,0 +1,139 @@
+// Remembering the visit between sessions (the UI keeps it in the browser): where you were on the
+// home island and the island's clock, and your fish journal (yours on every island). What comes
+// back is checked before it's trusted: a place that isn't open ground any more, or anything that
+// doesn't look right, is just left out. Pure: plain data in and out; storage is the UI's.
+import { hitboxAt, type Direction } from '../entities/player';
+import type { IslandConfig } from '../config';
+import { FISH_IDS, type FishId } from '../content/fish';
+import { WELCOME_BACK } from '../content/welcome';
+import { SEASONS, type Season } from '../systems/seasons';
+import { boxHitsBlocked } from '../systems/movement';
+import type { GameState } from './gameState';
+import { ISLAND_MAP } from './mapTravel';
+
+/** Where you were and when, on the home island. */
+export interface PlaceMemory {
+  readonly version: 1;
+  /** Map pixels on the island (the middle of the feet). */
+  readonly x: number;
+  readonly y: number;
+  readonly facing: Direction;
+  readonly day: number;
+  readonly timeOfDay: number;
+  readonly seasonStart: Season;
+  /** The visitor's calendar season when it was saved: the clock only carries on within it. */
+  readonly calendar: Season;
+}
+
+/** The fish journal: what you've caught, and the best the angler has heard about. */
+export interface FishMemory {
+  readonly version: 1;
+  readonly caught: readonly (readonly [FishId, number])[];
+  readonly toldAngler: FishId | null;
+}
+
+const DIRECTIONS: readonly string[] = ['down', 'up', 'left', 'right'];
+/** Don't carry an absurd day count over (a broken save): this many days at most. */
+const MOST_DAYS = 100_000;
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+const isNumber = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value);
+const isSeason = (value: unknown): value is Season =>
+  typeof value === 'string' && (SEASONS as readonly string[]).includes(value);
+const isFish = (value: unknown): value is FishId =>
+  typeof value === 'string' && (FISH_IDS as readonly string[]).includes(value);
+
+/** Where the player is on the island (out of doors; back out of the door they went in by). */
+function islandSpot(state: GameState, tileSizePx: number): { x: number; y: number } | null {
+  if (state.mapId !== ISLAND_MAP) {
+    const back = state.returnPoint;
+    return back ? { x: (back.x + 0.5) * tileSizePx, y: (back.y + 0.5) * tileSizePx } : null;
+  }
+  // (Sitting, soaking or up the lookout: where they'd stand up again.)
+  const sitting = state.player.sitting;
+  return sitting
+    ? { x: sitting.standX, y: sitting.standY }
+    : { x: state.player.x, y: state.player.y };
+}
+
+export function rememberPlace(
+  state: GameState,
+  config: IslandConfig,
+  calendar: Season,
+): PlaceMemory | null {
+  const spot = islandSpot(state, config.map.tileSizePx);
+  if (!spot) return null;
+  return {
+    version: 1,
+    x: spot.x,
+    y: spot.y,
+    facing: state.player.facing,
+    day: state.day,
+    timeOfDay: state.timeOfDay,
+    seasonStart: state.seasonStart,
+    calendar,
+  };
+}
+
+/**
+ * Puts the player back where they were (if it's still open ground on the island), and the clock
+ * as it was if the calendar's season hasn't moved on since. True if anything came back.
+ */
+export function recallPlace(
+  state: GameState,
+  memory: unknown,
+  config: IslandConfig,
+  calendar: Season,
+): boolean {
+  if (!isRecord(memory) || memory.version !== 1) return false;
+  const { x, y, facing, day, timeOfDay, seasonStart } = memory;
+  if (!isNumber(x) || !isNumber(y) || typeof facing !== 'string' || !DIRECTIONS.includes(facing)) {
+    return false;
+  }
+  const island = state.maps.get(ISLAND_MAP) ?? state.world;
+  const tile = config.map.tileSizePx;
+  if (boxHitsBlocked(island, hitboxAt(x, y, config.player), tile)) return false;
+  const { player } = state;
+  player.x = x;
+  player.y = y;
+  player.previousX = x;
+  player.previousY = y;
+  player.facing = facing as Direction;
+  const sameSeason = memory.calendar === calendar && isSeason(seasonStart);
+  const clockOk =
+    isNumber(day) && day >= 0 && day <= MOST_DAYS && isNumber(timeOfDay) && timeOfDay >= 0;
+  if (sameSeason && clockOk) {
+    state.day = Math.floor(day);
+    state.timeOfDay = timeOfDay - Math.floor(timeOfDay);
+    state.seasonStart = seasonStart;
+  }
+  return true;
+}
+
+export function rememberFish(state: GameState): FishMemory {
+  return {
+    version: 1,
+    caught: [...state.fishing.caught],
+    toldAngler: state.fishing.toldAngler,
+  };
+}
+
+/** Your journal back as it was (anything that doesn't look like a catch is left out). */
+export function recallFish(state: GameState, memory: unknown): void {
+  if (!isRecord(memory) || memory.version !== 1 || !Array.isArray(memory.caught)) return;
+  for (const entry of memory.caught as unknown[]) {
+    if (!Array.isArray(entry)) continue;
+    const [id, count] = entry as unknown[];
+    if (isFish(id) && isNumber(count) && count > 0) {
+      state.fishing.caught.set(id, Math.floor(count));
+    }
+  }
+  if (isFish(memory.toldAngler)) state.fishing.toldAngler = memory.toldAngler;
+}
+
+/** Back on the island where you left it: a word of welcome (the first message of the visit). */
+export function welcomeBack(state: GameState): void {
+  state.dialog = { pages: [WELCOME_BACK], page: 0 };
+}

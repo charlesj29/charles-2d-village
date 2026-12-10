@@ -104,3 +104,11 @@ describe('village gossip', () => {
     expect(GOSSIP.auroraTonight.length).toBeLessThan(NOTICE_PAGE_MAX);
   });
 });
+
+describe('gossip about the visitor', () => {
+  it('passes on that a traveller came off the boat, while they are about', () => {
+    expect(villageNews(facts(notices({ day: 1 }), { visitor: true }))).toContain(GOSSIP.visitor);
+    expect(villageNews(facts(notices({ day: 1 })))).not.toContain(GOSSIP.visitor);
+    expect(GOSSIP.visitor.length).toBeLessThanOrEqual(NOTICE_PAGE_MAX);
+  });
+});

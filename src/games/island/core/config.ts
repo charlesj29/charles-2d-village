@@ -270,6 +270,12 @@ export interface IslandConfig {
     /** The puppy comes to say hello when you are this close (tiles), then not again for a while. */
     readonly greetRangeTiles: number;
     readonly greetCooldownSeconds: number;
+    /**
+     * The puppy runs to meet the postman when he stops on his round within this many tiles, then not
+     * again for a while.
+     */
+    readonly postmanRangeTiles: number;
+    readonly postmanCooldownSeconds: number;
     /** After a shower, how long the kid splashes about in a puddle. */
     readonly splashSeconds: number;
     /**
@@ -332,6 +338,69 @@ export interface IslandConfig {
     readonly heightPx: number;
     readonly flapFrameSeconds: number;
   };
+  /**
+   * Thunder in a summer storm: a shower in summer turns stormy this often (0..1); once it rains this
+   * hard (intensity), a far-off flash now and then (the first after `firstAfterSeconds`, then every
+   * `everySeconds`), its rumble `rumbleAfterSeconds` later, as loud as `loudness` (0..1). The flash
+   * lasts `flashSeconds` and lightens the scene by up to `flashStrength`.
+   */
+  readonly thunder: {
+    readonly stormChance: number;
+    readonly stormFrom: number;
+    readonly firstAfterSeconds: Range;
+    readonly everySeconds: Range;
+    readonly rumbleAfterSeconds: Range;
+    readonly loudness: Range;
+    readonly flashSeconds: number;
+    readonly flashStrength: number;
+  };
+  /**
+   * Footprints in the snow behind you (once winter is this far in, `fromWinter`, on the snowy
+   * grass): at most `max` at a time, each fading away over `fadeSeconds` (sooner while it snows, by
+   * `snowingFadeFactor`); left and right feet this far apart (px).
+   */
+  readonly footprints: {
+    readonly max: number;
+    readonly fadeSeconds: number;
+    readonly snowingFadeFactor: number;
+    readonly fromWinter: number;
+    readonly feetApartPx: number;
+  };
+  /**
+   * Sparrows come to you on a bench by day (dry): the first after you've sat `firstAfterSeconds`,
+   * then another every `everySeconds`, `count` in all. They hop about every `hopSeconds`; now and then
+   * (`seatChance` a hop) one hops up onto the seat beside you for `seatSeconds`. A flight in or off
+   * takes `flySeconds`.
+   */
+  readonly benchBirds: {
+    readonly firstAfterSeconds: number;
+    readonly everySeconds: number;
+    readonly count: Range;
+    readonly hopSeconds: Range;
+    readonly seatChance: number;
+    readonly seatSeconds: Range;
+    readonly flySeconds: number;
+  };
+  /**
+   * A visitor off the boat: every `everyBoats` boat days (from the `offsetBoats`th), a traveller
+   * steps off it and goes round the island's sights (`lookSeconds` at each, on to the next after
+   * `giveUpSeconds` without getting there), then waits on the shore for the boat's evening run
+   * (`evening`: island times it sets out, moors, casts off and is gone) and leaves on it.
+   */
+  readonly visitor: {
+    readonly everyBoats: number;
+    readonly offsetBoats: number;
+    readonly lookSeconds: Range;
+    readonly giveUpSeconds: number;
+    readonly evening: {
+      readonly arriveAt: number;
+      readonly mooredAt: number;
+      readonly leaveAt: number;
+      readonly goneAt: number;
+    };
+  };
+  /** Remembering the visit in the browser (where you were, the time, your fish): saved this often. */
+  readonly memory: { readonly saveEverySeconds: number };
   /** Butterflies flitting between flowers (daytime only; drawn, not simulated). */
   readonly butterflies: {
     readonly count: number;
@@ -654,7 +723,7 @@ export interface IslandConfig {
   };
   readonly villagerDay: Readonly<
     Record<
-      'baker' | 'keeper' | 'owl' | 'rancher' | 'postman' | 'lumberjack',
+      'baker' | 'keeper' | 'owl' | 'rancher' | 'postman' | 'lumberjack' | 'visitor',
       readonly (readonly [start: number, activity: string])[]
     >
   >;
@@ -1160,6 +1229,8 @@ export const ISLAND_CONFIG: IslandConfig = {
     restSeconds: 8,
     greetRangeTiles: 3,
     greetCooldownSeconds: 30,
+    postmanRangeTiles: 7,
+    postmanCooldownSeconds: 60,
     splashSeconds: 8,
     snowmanSeconds: 40,
     snowmanSessionSeconds: 12,
@@ -1199,6 +1270,40 @@ export const ISLAND_CONFIG: IslandConfig = {
     heightPx: 6,
     flapFrameSeconds: 0.05,
   },
+  thunder: {
+    stormChance: 0.6,
+    stormFrom: 0.6,
+    firstAfterSeconds: { min: 3, max: 8 },
+    everySeconds: { min: 9, max: 22 },
+    rumbleAfterSeconds: { min: 1.2, max: 3.5 },
+    loudness: { min: 0.55, max: 1 },
+    flashSeconds: 0.5,
+    flashStrength: 0.45,
+  },
+  footprints: {
+    max: 56,
+    fadeSeconds: 50,
+    snowingFadeFactor: 2.5,
+    fromWinter: 0.85,
+    feetApartPx: 4,
+  },
+  benchBirds: {
+    firstAfterSeconds: 5,
+    everySeconds: 3,
+    count: { min: 2, max: 3 },
+    hopSeconds: { min: 1.2, max: 3.5 },
+    seatChance: 0.25,
+    seatSeconds: { min: 4, max: 8 },
+    flySeconds: 1.3,
+  },
+  visitor: {
+    everyBoats: 2,
+    offsetBoats: 0,
+    lookSeconds: { min: 7, max: 12 },
+    giveUpSeconds: 40,
+    evening: { arriveAt: 0.67, mooredAt: 0.7, leaveAt: 0.75, goneAt: 0.78 },
+  },
+  memory: { saveEverySeconds: 5 },
   butterflies: {
     count: 4,
     minSpacingTiles: 8,
@@ -1417,6 +1522,12 @@ export const ISLAND_CONFIG: IslandConfig = {
       [0.6, 'wander'],
       [0.7, 'gather'],
       [0.86, 'home'],
+    ],
+    // The visitor (on a visitor day; otherwise away): off the boat to see the sights, then back to
+    // the shore to wait for the boat's evening run.
+    visitor: [
+      [0.3, 'visit'],
+      [0.6, 'leave'],
     ],
   },
   post: { paceFactor: 1.9, postSeconds: 3, waitSeconds: 8, giveUpSeconds: 45 },

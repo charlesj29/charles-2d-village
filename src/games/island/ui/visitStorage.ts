@@ -1,0 +1,37 @@
+// Keeping the visit in the browser (see VisitMemory): read and write, and picking it back up.
+import { ISLAND_CONFIG } from '../core/config';
+import type { GameState } from '../core/game/gameState';
+import { recallFish, recallPlace, welcomeBack } from '../core/game/visitMemory';
+import { calendarSeason } from '../core/systems/seasons';
+
+/** Where you were on the home island, and your fish journal (shared by every island). */
+export const PLACE_KEY = 'island.visit.home';
+export const FISH_KEY = 'island.fishJournal';
+
+function readStored(key: string): unknown {
+  try {
+    const text = window.localStorage.getItem(key);
+    return text === null ? null : (JSON.parse(text) as unknown);
+  } catch {
+    return null; // blocked or broken: start afresh
+  }
+}
+
+export function store(key: string, value: unknown): void {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Not remembering is fine.
+  }
+}
+
+/**
+ * Picks the visit up where it was left: your fish journal on any island, and on the home island
+ * where you were and the island's clock (with a word of welcome). Call once, as the visit starts.
+ */
+export function restoreVisit(game: GameState, isHome: boolean): void {
+  recallFish(game, readStored(FISH_KEY));
+  if (!isHome) return;
+  const calendar = calendarSeason(new Date().getMonth());
+  if (recallPlace(game, readStored(PLACE_KEY), ISLAND_CONFIG, calendar)) welcomeBack(game);
+}

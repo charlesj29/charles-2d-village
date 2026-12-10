@@ -32,8 +32,10 @@ export function rainyActivity(
     case 'postman':
     case 'lumberjack':
       return scheduled === 'lunch' ? 'home' : scheduled;
+    // (The visitor has only today: they carry on under an umbrella.)
     case 'keeper':
     case 'rancher':
+    case 'visitor':
       return scheduled;
   }
 }

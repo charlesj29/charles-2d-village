@@ -11,7 +11,7 @@ import type { BubbleKind, Villager } from '../entities/villager';
 type SocialSettings = IslandConfig['social'];
 
 /** Activities during which a villager will stop to chat (not in the middle of a chore). */
-const SOCIAL_ACTIVITIES = new Set(['wander', 'gather', 'owl', 'tea']);
+const SOCIAL_ACTIVITIES = new Set(['wander', 'gather', 'owl', 'tea', 'visit']);
 /** Chores that bring out a hum. */
 const HUMMING_CHORES = new Set(['bake', 'sweep', 'fish', 'water', 'read', 'sort', 'chop', 'stack']);
 /** Gathered (the evening by the well, the night owl on its bench): they chat across a wider circle. */

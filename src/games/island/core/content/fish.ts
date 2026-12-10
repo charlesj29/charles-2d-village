@@ -116,10 +116,13 @@ export const FISH: Readonly<Record<FishId, Fish>> = {
 export function catchPages(id: FishId, newKinds: number | null): readonly string[] {
   const fish = FISH[id];
   const caught = `You caught ${fish.name}! ${fish.line}`;
-  // A new kind for this visit: how many of them there are so far.
+  // A new kind for the journal: how many of them there are so far.
   return newKinds === null
     ? [caught]
-    : [caught, `A new one this visit: ${String(newKinds)} of ${String(FISH_IDS.length)} kinds.`];
+    : [
+        caught,
+        `A new one for your journal: ${String(newKinds)} of ${String(FISH_IDS.length)} kinds.`,
+      ];
 }
 
 /** The boat sails in where the float is: the line comes in. */
@@ -136,7 +139,7 @@ export function anglerOnYourCatch(best: FishId): string {
 /** The fish journal's words. */
 export const JOURNAL = {
   heading: 'Fish Journal',
-  empty: 'Nothing caught yet this visit. Walk to the end of the dock, face the water and cast.',
+  empty: 'Nothing caught yet. Walk to the end of the dock, face the water and cast.',
   notYet: '???',
   /** Not caught yet: when to try for it (the golden carp and the boot keep their secret). */
   luck: 'Any time, with a lot of luck.',

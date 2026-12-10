@@ -1,0 +1,36 @@
+import { useEffect } from 'react';
+import { ISLAND_CONFIG } from '../core/config';
+import type { GameState } from '../core/game/gameState';
+import { rememberFish, rememberPlace } from '../core/game/visitMemory';
+import { calendarSeason } from '../core/systems/seasons';
+import { FISH_KEY, PLACE_KEY, store } from './visitStorage';
+interface VisitMemoryProps {
+  readonly game: GameState;
+  /** The home island (where the place is remembered; generated islands only keep the journal). */
+  readonly isHome: boolean;
+}
+
+/** Keeps the visit in the browser: every few seconds, and as the page is hidden or closed. */
+export function VisitMemory({ game, isHome }: VisitMemoryProps): null {
+  useEffect(() => {
+    const save = (): void => {
+      store(FISH_KEY, rememberFish(game));
+      if (!isHome) return;
+      const place = rememberPlace(game, ISLAND_CONFIG, calendarSeason(new Date().getMonth()));
+      if (place) store(PLACE_KEY, place);
+    };
+    const onHidden = (): void => {
+      if (document.visibilityState === 'hidden') save();
+    };
+    const timer = window.setInterval(save, ISLAND_CONFIG.memory.saveEverySeconds * 1000);
+    window.addEventListener('pagehide', save);
+    document.addEventListener('visibilitychange', onHidden);
+    return () => {
+      save();
+      window.clearInterval(timer);
+      window.removeEventListener('pagehide', save);
+      document.removeEventListener('visibilitychange', onHidden);
+    };
+  }, [game, isHome]);
+  return null;
+}

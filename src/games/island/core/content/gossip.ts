@@ -12,6 +12,8 @@ export const GOSSIP = {
     'Northern lights tonight, they say! Green ribbons right across the sky. Wrap up warm.',
   boatComing: "The boat's due at the dock this morning. Always nice to see it come in.",
   boatIn: "The boat's in! Have you been down to the dock to see it?",
+  visitor:
+    "There's a traveller off the boat today, with a great big backpack. Have you said hello?",
   goldenCarp: 'Word is you caught a golden carp! The whole village is talking about it.',
 } as const;
 

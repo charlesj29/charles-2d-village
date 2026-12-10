@@ -1,5 +1,5 @@
 // Village gossip: what a villager passes on when you talk to them, from what's going on today
-// (the evening's gathering, the boat, a meteor shower, a new season) and what you've been up to
+// (the evening's gathering, the boat and who came on it, a meteor shower, a new season) and what you've been up to
 // (a golden carp gets round). Each villager picks their own piece, and another the next time.
 // Pure: the facts in, a line out (null when there's no news).
 import { FIRST_DAY_GOSSIP, GOSSIP } from '../content/gossip';
@@ -11,13 +11,15 @@ export interface GossipFacts {
   readonly phase: DayPhase;
   /** You have caught a golden carp (the angler tells you about it themselves). */
   readonly goldenCarp: boolean;
+  /** A visitor off the boat is out and about (they don't gossip about themselves). */
+  readonly visitor?: boolean;
 }
 
 /** Before the evening: the time to talk about what's on tonight. */
 const BEFORE_EVENING: ReadonlySet<DayPhase> = new Set(['dawn', 'morning', 'afternoon']);
 
 /** Everything worth passing on right now, the most pressing first. */
-export function villageNews({ notices: n, phase, goldenCarp }: GossipFacts): string[] {
+export function villageNews({ notices: n, phase, goldenCarp, visitor }: GossipFacts): string[] {
   const news: string[] = [];
   const daytime = BEFORE_EVENING.has(phase);
   if (daytime && n.tonight === 'festival') news.push(GOSSIP.festivalTonight);
@@ -27,6 +29,7 @@ export function villageNews({ notices: n, phase, goldenCarp }: GossipFacts): str
   if (n.aurora && phase !== 'night') news.push(GOSSIP.auroraTonight);
   if (n.boat?.kind === 'coming') news.push(GOSSIP.boatComing);
   if (n.boat?.kind === 'in') news.push(GOSSIP.boatIn);
+  if (visitor) news.push(GOSSIP.visitor);
   if (n.tomorrow === 'festival') news.push(GOSSIP.festivalTomorrow);
   if (n.seasonDay === 1) news.push(FIRST_DAY_GOSSIP[n.season]);
   if (goldenCarp) news.push(GOSSIP.goldenCarp);

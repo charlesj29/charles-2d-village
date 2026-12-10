@@ -49,7 +49,7 @@ interface FishJournalViewProps {
 }
 
 /**
- * The fish journal over the game: every kind that bites at the dock, what you've caught this visit
+ * The fish journal over the game: every kind that bites at the dock, what you've caught (kept between visits)
  * and how many, and when to try for the rest. Read from the game as it opens (the game waits
  * while it is open, so nothing changes underneath).
  */

@@ -172,6 +172,10 @@ recoloured; festivals unchanged for now.
 - ✅ A fish journal, northern lights and dragonflies (2026-12-10): J opens what you've caught at the
   dock; green curtains in the winter night sky from the lookout and the lighthouse; dragonflies over the
   lake in summer.
+- ✅ A bigger batch (2026-12-11): the home island remembers where you were, its clock and your fish
+  journal (with a welcome back); thunder in summer storms; footprints in the winter snow; sparrows that
+  come to your bench; umbrellas in the rain; the puppy greets the postman; a visitor off the boat who
+  looks round the island and leaves on the evening boat.
 
 ## Later ideas
 
@@ -179,7 +183,7 @@ Not planned yet; kept for after launch.
 
 - A tea house in the village (from the 2026-11-28 list of chill places)
 - On hold (the user doesn't like it, 2026-12-08): a community garden
-- Saving (position, visited places)
+- Saving visited places (where you were, the clock and the fish journal are kept since 2026-12-11)
 - Gamepad support
 - Minimap from the registries' `mapColor`
 - Per-tile hashed randomness in scatter steps, so local edits don't reshuffle rocks, trees and

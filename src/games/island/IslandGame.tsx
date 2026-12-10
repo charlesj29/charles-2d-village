@@ -26,6 +26,8 @@ import { FishJournalButton, FishJournalView } from './ui/FishJournal';
 import { ScreenFade } from './ui/ScreenFade';
 import { SkyView } from './ui/SkyView';
 import { StudioVisitMemory } from './ui/StudioVisitMemory';
+import { VisitMemory } from './ui/VisitMemory';
+import { restoreVisit } from './ui/visitStorage';
 import { WorldErrorPanel } from './ui/WorldErrorPanel';
 import { ZoomButtons } from './ui/ZoomButtons';
 import { HudMenu } from './ui/HudMenu';
@@ -58,8 +60,10 @@ export function IslandGame({ seed, onNewIsland, onHome }: IslandGameProps): JSX.
     if (ISLAND_CONFIG.seasons.followCalendar) {
       state.seasonStart = calendarSeason(new Date().getMonth());
     }
+    // Back again: your fish journal, and on the home island where you were (see VisitMemory).
+    restoreVisit(state, seed === undefined);
     return state;
-  }, [result]);
+  }, [result, seed]);
 
   // The catches' pictures for the fish journal (painted once).
   const pictures = useMemo(() => fishPictures(), []);
@@ -108,6 +112,7 @@ export function IslandGame({ seed, onNewIsland, onHome }: IslandGameProps): JSX.
       <AmbientSound game={game} />
       <ScreenFade />
       <StudioVisitMemory />
+      <VisitMemory game={game} isHome={seed === undefined} />
       <DialogBox />
       {/* Phones get the D-pad and interact button; otherwise the controls list. */}
       {showTouchControls ? (

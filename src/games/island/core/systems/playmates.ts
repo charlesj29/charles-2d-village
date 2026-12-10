@@ -64,6 +64,12 @@ export interface Playmates {
   timer: number;
   throwsLeft: number;
   greetCooldown: number;
+  /** Who the puppy is greeting (in 'greet'): the player, or the postman on his round. */
+  greeting: 'player' | 'postman';
+  /** Not off to the postman again until this runs out (seconds). */
+  postmanCooldown: number;
+  /** The puppy has just reached the postman, wagging: the game lets him smile back (then clears it). */
+  greetedPostman: boolean;
   bubble: { readonly who: 'kid' | 'dog'; readonly kind: BubbleKind; seconds: number } | null;
   /** The kid's front door (tile), and where the puppy sleeps beside it. */
   readonly door: number;
@@ -101,8 +107,11 @@ const HEART_SECONDS = 1.6;
 const FOLLOW_EVERY_SECONDS = 0.5;
 /** The kid runs a little in a chase. */
 const CHASE_PACE = 1.4;
-/** A greeting is given up if the player walks this far off (tiles). */
+/** A greeting is given up if the player walks this far off (tiles; the postman, a little further). */
 const GREET_GIVE_UP_TILES = 7;
+const POSTMAN_GIVE_UP_EXTRA_TILES = 3;
+/** Got there, but the postman has walked on more than this (tiles): after him again. */
+const FOLLOW_ON_TILES = 2.2;
 const THROW_TRIES = 16;
 /** Building the snowman, the kid pats it this often (seconds). */
 const SNOWMAN_PAT_SECONDS = 0.4;
@@ -186,6 +195,9 @@ export function createPlaymates(
     timer: settings.restSeconds,
     throwsLeft: 0,
     greetCooldown: 0,
+    greeting: 'player',
+    postmanCooldown: 0,
+    greetedPostman: false,
     bubble: null,
     door,
     bed,
@@ -489,32 +501,38 @@ function updateChase(p: Playmates, rng: Rng, stepSeconds: number, settings: Play
 
 function updateGreet(
   p: Playmates,
-  player: Player | null,
+  player: Spot | null,
+  postman: Spot | null,
   rng: Rng,
   stepSeconds: number,
   settings: PlaySettings,
 ): void {
   const { dog } = p;
+  const tile = p.ground.tileSizePx;
+  const who = p.greeting === 'postman' ? postman : player;
+  const giveUp =
+    p.greeting === 'postman'
+      ? settings.postmanRangeTiles + POSTMAN_GIVE_UP_EXTRA_TILES
+      : GREET_GIVE_UP_TILES;
   p.kid.pose = 'stand';
   stepAlong(p.kid, stepSeconds, p.ground);
-  if (
-    !player ||
-    Math.hypot(player.x - dog.x, player.y - dog.y) > GREET_GIVE_UP_TILES * p.ground.tileSizePx
-  ) {
+  if (!who || Math.hypot(who.x - dog.x, who.y - dog.y) > giveUp * tile) {
     startMode(p, 'rest', rng, settings);
     return;
   }
   if (p.timer <= 0) {
     // On the way over.
     if (dog.route.length === 0) {
-      const spot = besideTile(tileOf(player, p.ground), dog, p.ground);
+      const spot = besideTile(tileOf(who, p.ground), dog, p.ground);
       if (spot === null || !routeTo(dog, spot, p.ground)) {
         startMode(p, 'rest', rng, settings);
         return;
       }
     }
     if (!stepAlong(dog, stepSeconds, p.ground)) return;
-    dog.facing = facingTowards(dog, player);
+    // (The postman doesn't stand about: if he has walked on, after him.)
+    if (Math.hypot(who.x - dog.x, who.y - dog.y) > FOLLOW_ON_TILES * tile) return;
+    dog.facing = facingTowards(dog, who);
     dog.pose = 'sniff';
     p.timer = SNIFF_SECONDS + WAG_SECONDS;
     return;
@@ -524,6 +542,7 @@ function updateGreet(
   if (before > WAG_SECONDS && p.timer <= WAG_SECONDS) {
     dog.pose = 'wag';
     say(p, 'dog', 'heart');
+    if (p.greeting === 'postman') p.greetedPostman = true;
   }
   if (p.timer <= 0) startMode(p, 'rest', rng, settings);
 }
@@ -582,6 +601,8 @@ export function updatePlaymates(
   winter = false,
   /** A dry afternoon: they may fly the kite. */
   kiteWeather = false,
+  /** The postman, while he stops on his round (the puppy runs over to say hello). */
+  postman: Spot | null = null,
 ): void {
   p.wet = wet;
   p.winter = winter;
@@ -609,6 +630,7 @@ export function updatePlaymates(
     if (p.bubble.seconds <= 0) p.bubble = null;
   }
   p.greetCooldown = Math.max(0, p.greetCooldown - stepSeconds);
+  p.postmanCooldown = Math.max(0, p.postmanCooldown - stepSeconds);
   const night = !within(time, settings.awake);
   const awake = !night && !raining;
   if (!awake && p.mode !== 'home') {
@@ -641,7 +663,22 @@ export function updatePlaymates(
     p.kid.route = [];
     p.dog.route = [];
     p.greetCooldown = settings.greetCooldownSeconds;
+    p.greeting = 'player';
     startMode(p, 'greet', rng, settings);
+  } else if (
+    calm &&
+    postman &&
+    p.postmanCooldown <= 0 &&
+    Math.hypot(postman.x - p.dog.x, postman.y - p.dog.y) <=
+      settings.postmanRangeTiles * p.ground.tileSizePx
+  ) {
+    p.kid.route = [];
+    p.dog.route = [];
+    p.postmanCooldown = settings.postmanCooldownSeconds;
+    p.greeting = 'postman';
+    startMode(p, 'greet', rng, settings);
+    // (He walks briskly between stops: the puppy dashes to catch him.)
+    p.dog.speedPx = settings.dogRunSpeedTilesPerSecond * p.ground.tileSizePx;
   }
   if (p.dog.route.length > 0 && p.dog.pose !== 'sleep') p.dog.pose = 'sit';
   switch (p.mode) {
@@ -655,7 +692,7 @@ export function updatePlaymates(
       updateChase(p, rng, stepSeconds, settings);
       break;
     case 'greet':
-      updateGreet(p, player, rng, stepSeconds, settings);
+      updateGreet(p, player, postman, rng, stepSeconds, settings);
       break;
     case 'home':
       updateHome(p, stepSeconds, night);

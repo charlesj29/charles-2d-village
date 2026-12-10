@@ -6,9 +6,13 @@ import { ISLAND_CONFIG } from '../core/config';
 import { seasonOf, type GameState } from '../core/game/gameState';
 import { targetLighting } from '../core/systems/dayNight';
 import { winterAmount, winterTint } from '../core/systems/seasons';
+import { flashLight } from '../core/systems/thunder';
 import { rainyTint } from '../core/systems/weather';
 import { useIslandUiStore } from '../state';
 import type { LightingUniforms } from './lighting';
+
+/** Lightning is a cold white: a touch more blue. */
+const FLASH_BLUE = 1.15;
 
 interface DayNightLightingProps {
   readonly state: GameState;
@@ -60,7 +64,18 @@ export function DayNightLighting({ state, lighting, background }: DayNightLighti
     for (let i = 0; i < now.length; i++) {
       now[i] = approach(now[i] ?? 0, goal[i] ?? 0, sharpness, deltaSeconds);
     }
-    applyLight(lighting, scene, base.current, tinted.current, now);
+    // A storm's far-off lightning lightens everything outdoors for a moment (not eased: a flicker).
+    const flash = indoor
+      ? 0
+      : flashLight(state.thunder.flashAge, ISLAND_CONFIG.thunder) *
+        ISLAND_CONFIG.thunder.flashStrength;
+    const [r = 1, g = 1, b = 1, lights = 0] = now;
+    applyLight(lighting, scene, base.current, tinted.current, [
+      r + flash,
+      g + flash,
+      b + flash * FLASH_BLUE,
+      lights,
+    ]);
   });
   return null;
 }

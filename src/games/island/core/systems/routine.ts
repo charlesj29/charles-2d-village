@@ -118,11 +118,19 @@ const ACTIVITIES: readonly Activity[] = [
   'owl',
   'home',
   'shelter',
+  'visit',
+  'leave',
 ];
 const isActivity = (name: string): name is Activity => (ACTIVITIES as string[]).includes(name);
 
 /** Activities whose errand the game hands in, and changes as it goes. */
-const ASSIGNED: ReadonlySet<Activity> = new Set<Activity>(['deliver', 'mail', 'shop']);
+const ASSIGNED: ReadonlySet<Activity> = new Set<Activity>([
+  'deliver',
+  'mail',
+  'shop',
+  'visit',
+  'leave',
+]);
 
 /** Outfits are roles: the farmer keeps house, the angler is the night owl, the baker bakes. */
 const ROLES_BY_LOOK: readonly VillagerRole[] = ['keeper', 'owl', 'baker'];
@@ -506,7 +514,11 @@ export function errandFor(
     case 'laundry':
     case 'tea':
     case 'boat':
-      return null; // (the line to see to, the table, the shore by the dock: handed in by the game)
+    case 'visit':
+    case 'leave':
+      // (the line to see to, the table, the shore by the dock, the visitor's next sight and the
+      // shore to wait on: handed in by the game)
+      return null;
     case 'coopOpen':
     case 'coopClose':
       return places.farm ? errandAt(places.farm.gate) : null;

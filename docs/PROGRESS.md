@@ -51,7 +51,9 @@
   life at the windmill, beach details and crabs, reeds and lily pads). Winter on the last bare tops
   and meteor shower nights ✅ (2026-12-10). A livelier village ✅ (2026-12-10: the keeper's chore by
   season, readers at the notice board, village gossip). All pushed 2026-12-10. Lanterns after dark
-  and the kid's kite ✅, a fish journal, northern lights and dragonflies ✅ (2026-12-10), not pushed.
+  and the kid's kite ✅, a fish journal, northern lights and dragonflies ✅ (2026-12-10), pushed.
+  A bigger batch ✅ (2026-12-11: the visit remembered, thunder, snow footprints, bench birds, umbrellas,
+  the puppy and the postman, a visitor off the boat), not pushed.
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -117,6 +119,37 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-11 — The visit remembered, thunder, footprints, bench birds, umbrellas, the puppy and the postman, a visitor (user request)
+
+- **Done:** the user picked items 1, 2, 3, 5, 6, 7 and 8 from the list, built directly.
+  - **The visit remembered:** on the home island, where you were (out of doors: back out of the door you
+    went in by; sitting: where you'd stand up), the island's clock (only while the calendar season is the
+    same) and the fish journal (on every island) are kept in the browser every few seconds and as the page
+    closes. Coming back: "Welcome back! Everything is just where you left it."
+  - **Thunder:** some summer showers are storms: while it rains hard, the sky flashes now and then and
+    thunder rolls in a moment later (louder or softer), under the rain sound.
+  - **Footprints:** deep in winter you leave prints on the snowy grass, left and right foot, which fill in
+    again (faster while it snows).
+  - **Bench birds:** sit on a bench a while and two or three sparrows fly down to hop and peck in front of
+    it; one may hop up onto the seat beside you. They fly off when you get up.
+  - **Umbrellas:** in rain or snow the keeper (red), the owl (blue), the baker (yellow) and the visitor
+    (plum) walk under an umbrella (front, back and side), not while their hands are busy.
+  - **The puppy and the postman:** when the postman stops at a letterbox near the puppy, it runs over to
+    greet him and he smiles.
+  - **A visitor off the boat:** every few boat days a visitor in a sun hat with a backpack steps off the
+    morning boat, looks round the island's sights (the notice board, the studio, the windmill, the
+    lighthouse, the well, the plaza bench), chats like the villagers, and boards an evening boat home. The
+    villagers mention them in their news.
+  - Code: see ARCHITECTURE (Umbrellas, The puppy greets the postman, A visitor off the boat, Bench birds,
+    Footprints and Thunder under the seasons and Calm, Remembering the visit). Config `thunder`,
+    `footprints`, `benchBirds`, `visitor`, `memory`, `playmates.postman*`, `villagerDay.visitor`.
+- **Verified:** tests (thunder only in summer storms; prints' place and fading; bench birds arrive, perch
+  and fly off; who carries an umbrella; the puppy reaches the postman; the visitor lands, sees two or more
+  sights and boards the evening boat on three seeds, stays away on other days; saving and restoring the
+  visit, broken saves ignored); browser: umbrellas in the village rain, a thunder flash, sparrows at a
+  bench, a trail in the snow, the visitor by the dock, a reload putting you back where you were with the
+  welcome; `npm run check` green.
 
 ### 2026-12-10 — Bug check after the new features (user request)
 

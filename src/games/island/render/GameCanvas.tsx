@@ -23,6 +23,9 @@ import { MailboxFlag } from './MailboxFlag';
 import { OwlLantern } from './OwlLantern';
 import { VillagerLanterns } from './VillagerLanterns';
 import { KiteFlying } from './KiteFlying';
+import { VillagerUmbrellas } from './VillagerUmbrellas';
+import { BenchBirds } from './BenchBirds';
+import { SnowFootprints } from './SnowFootprints';
 import { WoodcutterProps } from './WoodcutterProps';
 import { TeaTable } from './TeaTable';
 import { Festival } from './Festival';
@@ -216,6 +219,10 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       {mapId === ISLAND_MAP && <PlayerFishing state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <OwlLantern state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <VillagerLanterns state={game} atlas={atlas} lighting={lighting} />}
+      {mapId === ISLAND_MAP && <VillagerUmbrellas state={game} atlas={atlas} lighting={lighting} />}
+      {mapId === ISLAND_MAP && <BenchBirds state={game} atlas={atlas} lighting={lighting} />}
+      {/* (Always mounted: your prints wait outside while you're indoors.) */}
+      <SnowFootprints state={game} atlas={atlas} lighting={lighting} />
       {mapId === ISLAND_MAP && <TeaTable state={game} atlas={atlas} lighting={lighting} />}
       {mapId === 'cottage' && <CottageTea state={game} atlas={atlas} lighting={lighting} />}
       <SeasonColours state={game} atlas={atlas} indoors={world.indoor === true} />

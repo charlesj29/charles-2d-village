@@ -38,6 +38,8 @@ export const ACTIVITY_GREETINGS: Readonly<Record<string, string>> = {
   lunch: 'Best bench on the island, and a cheese sandwich.',
   mail: 'Just seeing what is in the letterbox. Somebody has been writing!',
   coopClose: 'All in? One, two, three... good night, hens.',
+  visit: 'Hello! I came over on the boat this morning. What a lovely little island!',
+  leave: 'Waiting for the boat home. I will be sorry to go!',
 };
 
 /** The keeper at her door with the season's tool (the broom's line is the sweep greeting above). */
@@ -60,6 +62,7 @@ export const RAIN_GREETINGS: Readonly<Record<string, string>> = {
   wander: 'A little rain never hurt anyone. Lovely smell, too.',
   bake: 'Come in under the awning! The bread is warm and dry.',
   shelter: 'Dry enough under here. Stay as long as you like.',
+  visit: 'A shower on my day out! Good thing I packed an umbrella.',
   fish: 'They bite better in the rain. Shh... grab a spot on the dock and try!',
   owl: 'Nobody about but us and the rain. I like it.',
   feed: 'Hens do not like the rain. They like breakfast more.',
@@ -87,7 +90,8 @@ export const TIME_GREETINGS: Readonly<Record<string, string>> = {
 };
 
 /**
- * Each villager's conversations, by look (farmer, the angler, baker, Old Tom, the postman, the lumberjack). Talking again
+ * Each villager's conversations, by look (farmer, the angler, baker, Old Tom, the postman, the lumberjack, the
+ * visitor off the boat). Talking again
  * moves on to the next one; each conversation is the pages of one message.
  */
 export const VILLAGER_TALKS: readonly (readonly (readonly string[])[])[] = [
@@ -175,6 +179,18 @@ export const VILLAGER_TALKS: readonly (readonly (readonly string[])[])[] = [
       'On campfire evenings I bring the wood, and I have my own stump by the fire.',
       'Come and sit with us when the sun goes down!',
     ],
+  ],
+  // The visitor off the boat.
+  [
+    [
+      'Just here for the day. Everyone said I had to see this island!',
+      "I hear Charles's Workspace is {studio} of here. I mean to take a look before my boat.",
+    ],
+    [
+      "I'm going round all the sights: the windmill, the lighthouse, the notice board...",
+      'And a sit on the plaza bench, of course. Every good day out needs one.',
+    ],
+    ['The boat comes back for me this evening. Maybe I will come again next week!'],
   ],
 ];
 

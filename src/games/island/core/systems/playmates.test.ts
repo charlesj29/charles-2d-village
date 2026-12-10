@@ -76,3 +76,62 @@ describe('the village kid and the puppy', () => {
     expect(p.kid.hidden).toBe(false);
   });
 });
+
+describe('the puppy and the postman', () => {
+  it('runs over to the postman when he stops near by, wags, and lets him be for a while', () => {
+    const p = playmates();
+    const rng = createRng(7);
+    // Somewhere open a few tiles from the puppy: where the postman stops on his round.
+    const dogTile = tileOf(p.dog, p.ground);
+    const stop = [...roam].find((tile) => {
+      const dx = (tile % world.width) - (dogTile % world.width);
+      const dy = Math.floor(tile / world.width) - Math.floor(dogTile / world.width);
+      return Math.hypot(dx, dy) >= 4 && Math.hypot(dx, dy) <= 5;
+    });
+    if (stop === undefined) throw new Error('nowhere to stop');
+    const postman = {
+      x: ((stop % world.width) + 0.5) * TILE,
+      y: (Math.floor(stop / world.width) + 0.5) * TILE,
+    };
+    let greeted = false;
+    for (let i = 0; i < 20 / STEP && !greeted; i++) {
+      updatePlaymates(
+        p,
+        null,
+        DAY,
+        rng,
+        STEP,
+        settings,
+        false,
+        [postman],
+        0,
+        false,
+        false,
+        postman,
+      );
+      greeted = p.greetedPostman;
+    }
+    expect(greeted).toBe(true);
+    expect(Math.hypot(p.dog.x - postman.x, p.dog.y - postman.y)).toBeLessThan(2.3 * TILE);
+    expect(p.dog.pose).toBe('wag');
+    // Not straight back to him once the greeting is over.
+    p.greetedPostman = false;
+    for (let i = 0; i < 10 / STEP; i++) {
+      updatePlaymates(
+        p,
+        null,
+        DAY,
+        rng,
+        STEP,
+        settings,
+        false,
+        [postman],
+        0,
+        false,
+        false,
+        postman,
+      );
+    }
+    expect(p.greetedPostman).toBe(false);
+  });
+});

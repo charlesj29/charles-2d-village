@@ -175,6 +175,17 @@ export function AmbientSound({ game }: { readonly game: GameState }): null {
     return () => window.clearInterval(timer);
   }, [game, player]);
 
+  // Thunder: a rumble each time one rolls in from a storm's far-off lightning.
+  useEffect(() => {
+    let heard = game.thunder.rumbles;
+    const timer = window.setInterval(() => {
+      if (game.thunder.rumbles === heard) return;
+      heard = game.thunder.rumbles;
+      player.thunder(game.thunder.loudness);
+    }, ISLAND_CONFIG.ambience.sampleMs);
+    return () => window.clearInterval(timer);
+  }, [game, player]);
+
   // Footsteps: one sound per step the player takes, on the ground underfoot.
   useEffect(() => {
     let heard = game.player.footfalls;

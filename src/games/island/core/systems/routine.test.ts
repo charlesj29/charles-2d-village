@@ -64,7 +64,8 @@ describe('the village day', () => {
     wait(state, 90);
     for (const villager of state.villagers) {
       expect(villager.hidden).toBe(false);
-      // (The postman goes from door to door: see post.test.ts.)
+      // (The postman goes from door to door: see post.test.ts. The visitor is away: visitor.test.ts.)
+      if (villager.role === 'visitor') continue;
       if (!villager.errand || villager.role === 'postman') continue;
       expect(villager.atErrand, `${villager.role} doing ${villager.activity}`).toBe(true);
       expect(Math.floor(villager.x / TILE)).toBe(villager.errand.goal.x);
@@ -164,7 +165,10 @@ describe('the village day', () => {
       const state = createGameState(generateValidWorld(seed), STILL);
       Object.assign(state, { mapId: 'cottage', timeOfDay: 0.74, day: 0 });
       wait(state, 200);
-      const village = state.villagers.filter((v) => v.role !== 'owl' || v.activity === 'owl');
+      // (The visitor off the boat has gone home by the evening.)
+      const village = state.villagers.filter(
+        (v) => v.role !== 'visitor' && (v.role !== 'owl' || v.activity === 'owl'),
+      );
       expect(village).toHaveLength(6);
       for (const v of village) expect(v.sitting, v.role).not.toBeNull();
       // All on different places.
@@ -191,7 +195,7 @@ describe('the village day', () => {
     expect(sitOn(state.player, theirs, TILE)).toBe(true);
     wait(state, 220);
     expect(state.player.sitting).not.toBeNull();
-    for (const v of state.villagers) {
+    for (const v of state.villagers.filter((v) => v.role !== 'visitor')) {
       expect(v.sitting, v.role).not.toBeNull();
       expect(v.x === state.player.x && v.y === state.player.y, v.role).toBe(false);
     }

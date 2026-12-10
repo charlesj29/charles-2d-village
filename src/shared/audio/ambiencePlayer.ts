@@ -18,6 +18,7 @@ import {
 import { chop, croak, hoot, kettle } from './homeSounds';
 import { plop, splash } from './waterSounds';
 import { brookBed, trickle } from './brookSounds';
+import { thunder } from './weatherSounds';
 import { startTicker, type Ticker } from './ticker';
 import {
   bell,
@@ -100,6 +101,11 @@ export interface AmbiencePlayer {
   /** Fishing (on the player's own `steps` layer): the float's plop (`loudness` 0..1), a catch's splash. */
   plop: (loudness: number) => void;
   splash: () => void;
+  /**
+   * Far-off thunder (`loudness` 0..1), heard through the rain's layer: as loud as the shower is
+   * where you are (muffled indoors with it).
+   */
+  thunder: (loudness: number) => void;
   dispose: () => void;
 }
 
@@ -372,6 +378,11 @@ export function createAmbiencePlayer(options: AmbiencePlayerOptions): AmbiencePl
     splash: () => {
       if (!graph || graph.context.state !== 'running' || levels.steps < AUDIBLE) return;
       splash(graph.context, graph.noise, graph.layers.steps, graph.context.currentTime);
+    },
+    thunder: (loudness) => {
+      if (!graph || graph.context.state !== 'running' || levels.rain < AUDIBLE) return;
+      const { context, noise, layers } = graph;
+      thunder(context, noise, layers.rain, context.currentTime + 0.05, loudness, rng);
     },
     dispose: () => {
       ticker?.stop();

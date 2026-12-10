@@ -325,6 +325,26 @@ flowchart LR
   then; the kite comes down when the time is up or the weather turns. `render/KiteFlying` draws the kite
   (`assets/paintKite.ts`, its tail waving) drifting with the breeze and the string a pixel at a time
   along a sagging curve.
+- **Umbrellas:** `core/systems/umbrella.ts` (`carriesUmbrella`, pure): the keeper, the owl, the baker and
+  the visitor open one out in the rain or snow (not indoors, sitting, carrying, sheltering, or at a chore
+  that needs both hands). `render/VillagerUmbrellas` holds `umbrella_<colour>_<view>`
+  (`assets/paintUmbrella.ts`: four colours, front, back and side) over the head, the shaft at the hand.
+- **The puppy greets the postman:** `updatePlaymates` takes the postman's spot while he stands at a
+  letterbox or the cottage mailbox (`postmanStopped` in `gameState.ts`); a calm puppy in range runs over
+  (`greeting: 'postman'`), follows him a little, and he smiles (`greetedPostman`). Config
+  `playmates.postman*`.
+- **A visitor off the boat:** the `visitor` role (look `VISITOR_LOOK`, `assets/visitorParts.ts`).
+  `core/systems/visitor.ts`: `visitorDay` (every few boat days), `boatToday` (the morning boat plus an
+  evening one that takes them home), `visitorPlan` (the landing beyond the dock, `boatPlaces.landing`, and
+  the sights: the notice board, the studio, the windmill, the lighthouse, the well, the plaza bench,
+  nearest first) and `visitorErrand` (the `assigned` errand: go to a sight, look a while, on to the next;
+  back to the landing at `leave`). `GameState.visitorPlan`/`visitorTour`; `boardTheBoat` hides them once
+  the evening boat is moored. Away days get a schedule of only `leave` (hidden at the landing).
+  `boatNow` (also for `render/BoatAtDock`) is the boat with the evening run on visitor days.
+- **Bench birds:** `core/systems/benchPlace.ts` (`benchPlace`: the bench you sit on, the ground in
+  front, the free seat spots) and `core/systems/benchBirds.ts` (`updateBenchBirds`: sparrows fly in
+  after a while, hop, peck, sometimes hop up onto the seat, and fly off when you stand up).
+  `render/BenchBirds` draws them with the little birds' frames. Config `benchBirds`.
 - **Market morning:** `core/systems/market.ts`: `marketSpots` (`routinePlaces.market`: the counter and the
   line behind it), `MarketState` (`GameState.market`: the queue, who is served today, their way home),
   `updateMarket` (before the routine: the line, serving) and `marketErrand` (handed to `updateRoutine` as
@@ -416,7 +436,10 @@ flowchart LR
   (gameState: dry in winter, so no puddles, frogs or puddle jumping). `render/Rain` draws soft swaying
   flakes in two sizes when it snows (a tint of their own, nearer white; no lake rings);
   `render/DriftingLeaves` sends petals, leaves, more autumn leaves or nothing; `ui/AmbientSound`
-  hushes the rain sound; `ui/GameClock` shows a snow cloud.
+  hushes the rain sound; `ui/GameClock` shows a snow cloud. Footprints: deep in winter your steps
+  (`Player.footfalls`) leave prints on the snowy grass (`render/footprints.ts`: `stepPrint`, `printFrame`,
+  `takesPrints`; art `assets/paintFootprints.ts`) that fill in again, faster while it snows;
+  `render/SnowFootprints` keeps a pool (always mounted, shown only on the island). Config `footprints`.
   Life: `seasonLife` (butterflies and fireflies in spring and summer, dragonflies in summer, crickets in
   summer and autumn, half the little birds in winter, thicker hot-spring steam in the cold), read by
   `render/Butterflies`, `Dragonflies`, `Fireflies`, `BirdSprites`, `HotSpring` and `ui/AmbientSound`. Winter clothes:
@@ -568,6 +591,17 @@ flowchart LR
   lumberjack chops), the owl (at night, from its tree) and frogs (after rain, from their spots):
   `ui/AmbientSound` hands `soundscapeLevels` their `SoundSources`. The owl's tree and the frogs'
   spots (`core/systems/critterSpots.ts`) are shared with `render/NightCritters`.
+  Thunder: `core/systems/thunder.ts` (`updateThunder`, `flashLight`, pure; `GameState.thunder`) makes
+  some summer showers storms: while it rains hard, flashes now and then (`DayNightLighting` adds the
+  flash outdoors) and a rumble a moment later (`thunder.rumbles` counts them; `ui/AmbientSound` plays
+  `thunder` from `shared/audio/weatherSounds.ts` on the rain layer). Config `thunder`.
+- **Remembering the visit:** `core/game/visitMemory.ts` (pure: `rememberPlace`/`recallPlace`, where you
+  were on the home island and its clock, the clock only within the same calendar season and the place
+  only if still open ground; `rememberFish`/`recallFish`, the journal on every island; `welcomeBack`,
+  words in `content/welcome.ts`). The browser side is `ui/visitStorage.ts` (localStorage keys
+  `island.visit.home` and `island.fishJournal`; `restoreVisit`, called once by `IslandGame` as the
+  state is made) and `ui/VisitMemory.tsx` (saves every `memory.saveEverySeconds`, and as the page is
+  hidden or closed).
 - **Wildlife (D66):** rabbits (`core/systems/rabbits.ts`) and a duck family
   (`core/systems/ducks.ts`: the mother follows smoothed routes over open lake water from
   `waterPaths.ts`, the ducklings follow her) are simulated in `GameState` on the island.

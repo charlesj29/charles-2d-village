@@ -16,6 +16,7 @@ import { SLEEPING_CAT_FRAME_COUNT, SLEEPING_CAT_KEY } from './paintCat';
 import { BROOM_FRAME_COUNT, CHORE_KEYS } from './paintChoreProps';
 import { SEASON_TOOL_KEYS } from './paintSeasonTools';
 import { KITE_FRAME_COUNT, KITE_KEYS } from './paintKite';
+import { FOOTPRINT_FRAME_COUNT, FOOTPRINT_KEYS } from './paintFootprints';
 import { FESTIVAL_KEYS } from './paintFestival';
 import { FESTIVAL_SEASON_KEYS } from './paintFestivalSeasons';
 import { SNOWMAN_KEY, SNOWMAN_STAGES } from './paintSnowman';
@@ -154,15 +155,19 @@ describe('island sprites', () => {
                                         ? DRAGONFLY_FRAME_COUNT
                                         : source.key === KITE_KEYS.kite
                                           ? KITE_FRAME_COUNT
-                                          : source.key === SNOWMAN_KEY
-                                            ? SNOWMAN_STAGES
-                                            : THREE_FRAME_KEYS.includes(source.key)
-                                              ? 3
-                                              : isBrookSprite(source.key)
-                                                ? BROOK_FRAME_COUNT
-                                                : source.key === NOTICE_POSTER_KEY
-                                                  ? NOTICE_POSTER_FRAMES.length
-                                                  : 1;
+                                          : (Object.values(FOOTPRINT_KEYS) as string[]).includes(
+                                                source.key,
+                                              )
+                                            ? FOOTPRINT_FRAME_COUNT
+                                            : source.key === SNOWMAN_KEY
+                                              ? SNOWMAN_STAGES
+                                              : THREE_FRAME_KEYS.includes(source.key)
+                                                ? 3
+                                                : isBrookSprite(source.key)
+                                                  ? BROOK_FRAME_COUNT
+                                                  : source.key === NOTICE_POSTER_KEY
+                                                    ? NOTICE_POSTER_FRAMES.length
+                                                    : 1;
       expect(source.frames.length, source.key).toBe(expected);
     }
   });

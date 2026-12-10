@@ -24,6 +24,19 @@ export interface BoatPlaces {
   readonly crates: readonly TilePoint[];
   /** Another spot on the shore by the dock (the cat watches the fishing from it), facing the dock. */
   readonly watch: { readonly tile: TilePoint; readonly facing: Direction } | null;
+  /**
+   * Where a visitor steps ashore (and waits to leave): on the shore where the dock starts, facing
+   * out along it (null if that is not open ground).
+   */
+  readonly landing: { readonly tile: TilePoint; readonly facing: Direction } | null;
+}
+
+/** A run of the boat: island times it sets out, moors by the dock, casts off and is gone. */
+export interface BoatRun {
+  readonly arriveAt: number;
+  readonly mooredAt: number;
+  readonly leaveAt: number;
+  readonly goneAt: number;
 }
 
 /** It sails in from at most this far out (tiles). */
@@ -115,6 +128,13 @@ export function boatPlaces(
     }
   }
   const [meetTile, crateA, crateB, watchTile, elseTile] = near;
+  const shoreOpen =
+    shore.x >= 0 &&
+    shore.y >= 0 &&
+    shore.x < world.width &&
+    shore.y < world.height &&
+    roam.has(toIndex(world, shore.x, shore.y)) &&
+    !isDock(shore.x, shore.y);
   if (!meetTile) return null;
   const meetAt = (tile: TilePoint): Errand => ({
     goal: tile,
@@ -130,16 +150,17 @@ export function boatPlaces(
     meetElse: elseTile ? meetAt(elseTile) : null,
     crates: [crateA, crateB].filter((t) => t !== undefined),
     watch: watchTile ? { tile: watchTile, facing: facingTowards(watchTile, root) } : null,
+    landing: shoreOpen ? { tile: shore, facing: out } : null,
   };
 }
 
-/** Where the boat is at a time of day on its day (tile units, fractional), or null while away. */
+/** Where the boat is on a run (tile units, fractional), or null while away. */
 export function boatAt(
   time: number,
   places: BoatPlaces,
-  settings: BoatSettings,
+  run: BoatRun,
 ): { x: number; y: number; facing: Direction; moored: boolean } | null {
-  const { arriveAt, mooredAt, leaveAt, goneAt } = settings;
+  const { arriveAt, mooredAt, leaveAt, goneAt } = run;
   if (time < arriveAt || time >= goneAt) return null;
   const lerp = (t: number): { x: number; y: number } => ({
     x: places.from.x + (places.moor.x - places.from.x) * t,

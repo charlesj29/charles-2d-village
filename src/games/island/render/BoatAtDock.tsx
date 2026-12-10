@@ -4,8 +4,8 @@ import type { Mesh } from 'three';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { BOAT_FRAMES, BOAT_KEYS } from '../assets/paintBoat';
 import { ISLAND_CONFIG } from '../core/config';
-import { snowingSeason, villageTime, type GameState } from '../core/game/gameState';
-import { boatAt, boatDay, cratesAt } from '../core/systems/boat';
+import { boatNow, snowingSeason, villageTime, type GameState } from '../core/game/gameState';
+import { boatDay, cratesAt } from '../core/systems/boat';
 import type { LightingUniforms } from './lighting';
 import { createSpriteGeometry } from './spriteGeometry';
 import { createSpriteMaterial, setAnimationFrame } from './spriteMaterial';
@@ -73,7 +73,8 @@ export function BoatAtDock({ state, atlas, lighting }: BoatAtDockProps): JSX.Ele
     const time = villageTime(state);
     // (In winter the lake's edge is frozen: the boat stays at home.)
     const today = boatDay(state.day, settings) && !snowingSeason(state, ISLAND_CONFIG);
-    const boat = today ? boatAt(time, places, settings) : null;
+    // (On a visitor day it comes back in the evening to take them home.)
+    const boat = boatNow(state, ISLAND_CONFIG);
     const sideOn = boat !== null && (boat.facing === 'left' || boat.facing === 'right');
     side.current.visible = sideOn;
     end.current.visible = boat !== null && !sideOn;

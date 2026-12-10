@@ -19,6 +19,7 @@ import {
   LUMBERJACK_LOOK,
   POSTMAN_LOOK,
   RANCHER_LOOK,
+  VISITOR_LOOK,
   type Errand,
   type Villager,
 } from '../entities/villager';
@@ -158,6 +159,18 @@ import {
 } from '../systems/routine';
 import { tourStops, type PixelPoint, type Tour, type TourReturn } from '../systems/tour';
 import { createWeather, updateWeather, type Weather } from '../systems/weather';
+import { createThunder, updateThunder, type Thunder } from '../systems/thunder';
+import { createBenchBirds, updateBenchBirds, type BenchBirds } from '../systems/benchBirds';
+import { benchPlace } from '../systems/benchPlace';
+import {
+  boatToday,
+  createVisitorTour,
+  visitorDay,
+  visitorErrand,
+  visitorPlan,
+  type VisitorPlan,
+  type VisitorTour,
+} from '../systems/visitor';
 
 /** True while the player is outdoors (where the villagers are). */
 export function onIsland(state: GameState): boolean {
@@ -220,6 +233,9 @@ export interface GameState {
   readonly market: MarketState;
   /** The postman's round (null without a post office). */
   readonly post: PostState | null;
+  /** Where a visitor off the boat goes (null: nowhere for them to land), how their tour is going. */
+  readonly visitorPlan: VisitorPlan | null;
+  readonly visitorTour: VisitorTour;
   /** The island as Old Tom walks it (he alone can pass the pasture gate). */
   readonly ranchersIsland: World;
   /** Looking up from the lookout: how far the view has faded to the sky. */
@@ -255,6 +271,9 @@ export interface GameState {
   /** Little birds in their places round the island (island only), with their own rng. */
   readonly birds: readonly Bird[];
   readonly birdRng: Rng;
+  /** Sparrows that come to you while you sit on a bench, with their own rng. */
+  readonly benchBirds: BenchBirds;
+  readonly benchBirdRng: Rng;
   /** The village kid and their puppy (island only, null without a village), with their own rng. */
   readonly playmates: Playmates | null;
   /** Where puddles form after rain: on the village paths and in the kid's field (tiles). */
@@ -265,6 +284,9 @@ export interface GameState {
   /** The weather as the villagers take it (they change what they do a little after it turns). */
   readonly rainSense: RainSense;
   readonly weatherRng: Rng;
+  /** Distant thunder in a summer storm (flashes and rumbles), with its own rng. */
+  readonly thunder: Thunder;
+  readonly thunderRng: Rng;
   /** Seconds with no input; after a while the ambient tour starts (and runs until input). */
   idleSeconds: number;
   tour: Tour | null;
@@ -286,6 +308,10 @@ const BIRD_SEED_SALT = 0xb12d;
 const PLAY_SEED_SALT = 0x9a1d;
 const ANIMAL_SEED_SALT = 0xa41a;
 const FISH_SEED_SALT = 0xf15e;
+const THUNDER_SEED_SALT = 0x7d0e;
+const BENCH_BIRD_SEED_SALT = 0xbe4c;
+/** The visitor's day when it isn't a visitor day: away (waiting to leave is where they end up). */
+const AWAY_DAY: readonly (readonly [number, string])[] = [[0, 'leave']];
 
 function createVillagers(world: World, roam: ReadonlySet<number>, tileSizePx: number): Villager[] {
   if (!world.village) return [];
@@ -457,6 +483,24 @@ export function createGameState(
     places,
     snowman ? [{ x: snowman.spot % world.width, y: Math.floor(snowman.spot / world.width) }] : [],
   );
+  // The visitor off the boat: away until a visitor day brings them (no tea, no festival place).
+  const visiting = visitorPlan(world, places, roam, boat);
+  if (visiting) {
+    const visitor = createVillager(
+      villagers.length,
+      VISITOR_LOOK,
+      visiting.landing.goal,
+      home,
+      config.map.tileSizePx,
+      'visitor',
+      roam,
+    );
+    visitor.hidden = true;
+    visitor.activity = 'leave';
+    visitor.errand = visiting.landing;
+    visitor.atErrand = true;
+    villagers.push(visitor);
+  }
   const maps = new Map<string, World>([[ISLAND_MAP, world]]);
   for (const definition of Object.values(INTERIORS)) {
     maps.set(definition.id, buildInteriorWorld(definition));
@@ -491,6 +535,8 @@ export function createGameState(
     farm: createFarm(config.farm),
     pasture: { haySeconds: 0, gateOpen: false, tending: null },
     post,
+    visitorPlan: visiting,
+    visitorTour: createVisitorTour(),
     market: createMarket(),
     teaSpots: teaPlaces,
     boat,
@@ -524,12 +570,16 @@ export function createGameState(
       config.map.tileSizePx,
     ),
     birdRng,
+    benchBirds: createBenchBirds(),
+    benchBirdRng: createRng(world.generationSeed ^ BENCH_BIRD_SEED_SALT),
     playmates,
     puddles: [...villagePuddles(world, home, config.afterRain), ...(playmates?.puddles ?? [])],
     playRng: createRng(world.generationSeed ^ PLAY_SEED_SALT),
     weather,
     rainSense: { raining: weather.raining, otherwise: 0 },
     weatherRng,
+    thunder: createThunder(),
+    thunderRng: createRng(weatherSeed ^ THUNDER_SEED_SALT),
     idleSeconds: 0,
     tour: null,
     tourReturn: null,
@@ -556,6 +606,15 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
   );
   if (state.timeOfDay < before) state.day += 1;
   updateWeather(state.weather, state.weatherRng, stepSeconds, config.weather);
+  updateThunder(
+    state.thunder,
+    state.weather.raining,
+    state.weather.intensity,
+    seasonShown(seasonOf(state, config)) === 'summer',
+    state.thunderRng,
+    stepSeconds,
+    config.thunder,
+  );
   stepIdleTour(state, stepSeconds, config);
   stepVillagers(state, stepSeconds, config);
   stepAnimals(state, stepSeconds, config);
@@ -576,7 +635,14 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
       wetGround(state, config),
       snowingSeason(state, config),
       kiteWeather(villageTime(state), state.weather.intensity <= 0, config.playmates.kite.hours),
+      postmanStopped(state),
     );
+    // The puppy made it over to the postman: he smiles back.
+    if (state.playmates.greetedPostman) {
+      state.playmates.greetedPostman = false;
+      const postman = postmanStopped(state);
+      if (postman) postman.bubble = { kind: 'smile', seconds: config.social.waveSeconds };
+    }
   }
   if (state.transition) {
     stepTransition(state, stepSeconds, config);
@@ -666,9 +732,19 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
   }
   finishTea(state);
   sitTogether(state, stepSeconds, config);
+  stepBenchBirds(state, stepSeconds, config);
   updateSky(state.sky, player, stepSeconds, config.stargazing);
   updatePlayerAnimation(player, stepSeconds, config.player, tileSizePx);
   clearPresses(input);
+}
+
+/** Sparrows come while the player sits on a bench out on the island, by day and dry. */
+function stepBenchBirds(state: GameState, stepSeconds: number, config: IslandConfig): void {
+  const place =
+    onIsland(state) && wildlifeRest(state, config) === 'free'
+      ? benchPlace(state.world, state.player, villagersAbout(state), config.map.tileSizePx)
+      : null;
+  updateBenchBirds(state.benchBirds, place, state.benchBirdRng, stepSeconds, config.benchBirds);
 }
 
 /** The villagers out of doors (wherever the player is): others keep out of their way. */
@@ -679,6 +755,14 @@ function villagersAbout(state: GameState): Villager[] {
 /** The chickens and the cat, except those in the hen house for the night. */
 function animalsAbout(state: GameState): Animal[] {
   return state.animals.filter((animal) => !animal.hidden);
+}
+
+/** The postman, while he stands at a stop on his round (null otherwise). */
+function postmanStopped(state: GameState): Villager | null {
+  const postman = state.villagers.find((v) => v.role === 'postman');
+  if (!postman || postman.hidden || postman.moving || postman.talking) return null;
+  const onRound = postman.activity === 'deliver' || postman.activity === 'mail';
+  return onRound && postman.atErrand ? postman : null;
 }
 
 /** The kid (when out) and the puppy: where their feet are. */
@@ -1057,7 +1141,11 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     );
   }
   const reading = readingSpot(island, config);
+  // The visitor is away unless today brings them (on the boat, so not in winter).
+  const visitorToday = visitorHere(state, config);
+  const awaySchedule = { ...config.villagerDay, visitor: AWAY_DAY };
   for (const villager of state.villagers) {
+    const visitor = villager.role === 'visitor' && state.visitorPlan ? state.visitorPlan : null;
     const ground = villager.role === 'rancher' ? state.ranchersIsland : island;
     // Who is out right now (someone may just have come out of a door, or gone in).
     const here = { ...crowd, villagers: state.villagers.filter((v) => !v.hidden) };
@@ -1068,13 +1156,22 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
       ground,
       here,
       state.wanderRng,
-      config.villagerDay,
+      visitor && !visitorToday ? awaySchedule : config.villagerDay,
       tileSizePx,
       rain,
       // (Nobody sits round the fire in the rain.)
       campfireEvening(state.day, config.campfire) && !rain.raining,
       villager.role === 'keeper' ? laundry : null,
-      assignedErrand(state, villager),
+      visitor
+        ? visitorErrand(
+            villager,
+            visitor,
+            state.visitorTour,
+            state.wanderRng,
+            stepSeconds,
+            config.visitor,
+          )
+        : assignedErrand(state, villager),
       // (Tea comes before taking the bread home: the basket goes to tea too.)
       stillShopping(state, villager, time, config) && !(teaFor(villager) && !queueing(villager)),
       teaFor(villager),
@@ -1104,6 +1201,7 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
       villager.moving = danceMoves(time, villager.facing, festival).stepping;
     }
     updatePlayerAnimation(villager, stepSeconds, config.player, tileSizePx);
+    if (visitor) boardTheBoat(state, villager, config, time);
   }
   workOnTheWashing(state, config, time, stepSeconds);
   const tom = state.villagers.find((v) => v.role === 'rancher') ?? null;
@@ -1130,13 +1228,54 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
   );
 }
 
+/** A visitor day, with somewhere for them to land (the boat stays home in winter). */
+export function visitorHere(state: GameState, config: IslandConfig): boolean {
+  return (
+    state.visitorPlan !== null &&
+    visitorDay(state.day, config.boat, config.visitor) &&
+    !snowingSeason(state, config)
+  );
+}
+
+/** Where the boat is now (tile units), on its morning run or a visitor day's evening run; or null. */
+export function boatNow(state: GameState, config: IslandConfig): ReturnType<typeof boatToday> {
+  if (!state.boat || !boatDay(state.day, config.boat) || snowingSeason(state, config)) return null;
+  const time = villageTime(state);
+  return boatToday(time, state.boat, config.boat, config.visitor, visitorHere(state, config));
+}
+
+/**
+ * The visitor waiting on the shore steps aboard once the evening boat is moored (and away, should
+ * they have missed it: they never stay the night).
+ */
+function boardTheBoat(
+  state: GameState,
+  visitor: Villager,
+  config: IslandConfig,
+  time: number,
+): void {
+  if (visitor.hidden || visitor.activity !== 'leave') return;
+  const run = config.visitor.evening;
+  const boat = state.boat ? boatAt(time, state.boat, run) : null;
+  const leaveFrom =
+    config.villagerDay.visitor.find(([, activity]) => activity === 'leave')?.[0] ?? 0;
+  const missedIt = time >= run.goneAt || time < leaveFrom;
+  const aboard = visitor.atErrand && !visitor.talking && boat?.moored === true;
+  if (!aboard && !missedIt) return;
+  standUp(visitor);
+  visitor.hidden = true;
+  visitor.route = [];
+  visitor.chat = null;
+  visitor.bubble = null;
+  visitor.talking = false;
+}
+
 /** How near the boat (it sails in to moor beside the dock's end) keeps a float away from it (tiles). */
 const BOAT_CLEARANCE_TILES = 1.5;
 
 /** Whether the boat is out on the water near a tile right now (on its days, but not in winter). */
 function boatNear(state: GameState, config: IslandConfig, tile: TilePoint): boolean {
-  if (!state.boat || !boatDay(state.day, config.boat) || snowingSeason(state, config)) return false;
-  const boat = boatAt(villageTime(state), state.boat, config.boat);
+  const boat = boatNow(state, config);
   return (
     boat !== null &&
     Math.abs(boat.x - tile.x) < BOAT_CLEARANCE_TILES &&
@@ -1161,6 +1300,8 @@ function gossipFacts(state: GameState, villager: Villager, config: IslandConfig)
     phase: dayPhase(villageTime(state)),
     // (The angler has their own word for it.)
     goldenCarp: villager.role !== 'owl' && bestCatch(state.fishing.caught) === 'goldenCarp',
+    visitor:
+      villager.role !== 'visitor' && state.villagers.some((v) => v.role === 'visitor' && !v.hidden),
   };
 }
 

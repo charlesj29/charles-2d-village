@@ -16,6 +16,7 @@ import { ANGLER, ANGLER_IN_RAIN } from './anglerParts';
 import { COLOURED, withoutBackpack } from './characterTorsos';
 import { LUMBERJACK, LUMBERJACK_IN_RAIN } from './lumberjackParts';
 import { POSTMAN, POSTMAN_IN_RAIN } from './postmanParts';
+import { VISITOR } from './visitorParts';
 
 // ── Heads (13 rows: the top ones are free for hats) ─────────────────────────
 
@@ -311,6 +312,8 @@ export const VILLAGER_CHARACTERS: readonly VillagerCharacter[] = [
   POSTMAN,
   // The lumberjack (see lumberjackParts.ts).
   LUMBERJACK,
+  // The visitor off the boat (see visitorParts.ts).
+  VISITOR,
 ];
 
 /**
