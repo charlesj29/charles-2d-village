@@ -118,6 +118,19 @@
 
 ## Session log
 
+### 2026-12-10 — Bug check after the new features (user request)
+
+- **Soak:** six islands (the baked one and seeds 1, 7, 46, 123, 999) × four seasons × two island days,
+  with a shower mid-day: no errors, no NaN positions, nobody stuck on a route, nobody standing on a
+  solid tile. Villagers all get home at night; the baker's walk home from the well round the paths
+  takes until about 11:35 PM (slow, not stuck).
+- **Browser:** the home island, two generated islands, a redirect, phone mode, the studio, the cottage
+  at night, the lighthouse and its sea view in winter, the lookout, the fish journal: console clean.
+- **Fixed:** what villagers carry (baskets, bread, eggs, hay, the new lantern) was placed at their
+  last logic step while the villager is drawn between steps, so it could sit a pixel off the hand
+  while walking; both now use the drawn position. From the lighthouse the northern lights were
+  painted over the moon (tinting it green); they now go behind it.
+
 ### 2026-12-10 — A fish journal, northern lights, dragonflies (user request)
 
 - **Done:** the user picked items 1–3 from a refreshed list, built directly.

@@ -173,10 +173,14 @@ function ChorePropsOf({
   useFrame(({ clock }) => {
     const working = villager.atErrand && !villager.hidden;
     const doing = working ? villager.activity : null;
-    const x = Math.round(villager.x);
-    const y = Math.round(villager.y);
+    // Where the villager is drawn (between logic steps), so what they carry keeps to their hands.
+    const at = state.interpolation;
+    const smoothX = villager.previousX + (villager.x - villager.previousX) * at;
+    const smoothY = villager.previousY + (villager.y - villager.previousY) * at;
+    const x = Math.round(smoothX);
+    const y = Math.round(smoothY);
     // At the depth of their feet, like the villager themselves (just in front, or behind).
-    const z = standingSpriteZ(Math.round(playerFootY(villager.y, ISLAND_CONFIG.player)));
+    const z = standingSpriteZ(Math.round(playerFootY(smoothY, ISLAND_CONFIG.player)));
     const t = clock.elapsedTime;
 
     if (broom.current) {
@@ -238,8 +242,7 @@ function ChorePropsOf({
         const rodFrame = atlas.frame(pose.key);
         rod.current.scale.x = pose.mirror ? -1 : 1;
         // At the angler's own depth (their feet), so the rod sits in their hands, not behind them.
-        const feetZ = standingSpriteZ(Math.round(playerFootY(villager.y, ISLAND_CONFIG.player)));
-        const depth = pose.behind ? feetZ - IN_FRONT : feetZ + IN_FRONT;
+        const depth = pose.behind ? z - IN_FRONT : z + IN_FRONT;
         placeTopLeft(rod.current, rodFrame, x + pose.rod[0], y + pose.rod[1], depth);
         const bob = Math.sin(t * Math.PI * 2 * BOB_HZ) > 0.55 ? 1 : 0;
         placeTopLeft(

@@ -32,12 +32,13 @@ const GLOW_Z = GROUND_DECAL_Z + 0.1;
 const IN_FRONT = 0.002;
 
 interface LanternOfProps {
+  readonly state: GameState;
   readonly villager: Villager;
   readonly atlas: SpriteAtlas;
   readonly lighting: LightingUniforms;
 }
 
-function LanternOf({ villager, atlas, lighting }: LanternOfProps): JSX.Element {
+function LanternOf({ state, villager, atlas, lighting }: LanternOfProps): JSX.Element {
   const lanternFrame = atlas.frame(HAND_LANTERN_KEY);
   const glowFrame = atlas.frame(CHORE_KEYS.lanternGlow);
   const lanternGeometry = useMemo(() => createSpriteGeometry(lanternFrame), [lanternFrame]);
@@ -59,9 +60,12 @@ function LanternOf({ villager, atlas, lighting }: LanternOfProps): JSX.Element {
     if (glow.current) glow.current.visible = carried;
     setMistOpacity(glowMaterial, carried ? GLOW_OPACITY * dark : 0);
     if (!carried || !lantern.current || !glow.current) return;
-    const x = Math.round(villager.x);
-    const y = Math.round(villager.y);
-    const feetZ = standingSpriteZ(Math.round(playerFootY(villager.y, ISLAND_CONFIG.player)));
+    // Where the villager is drawn (between logic steps), so the lantern keeps to their hand.
+    const at = state.interpolation;
+    const smoothY = villager.previousY + (villager.y - villager.previousY) * at;
+    const x = Math.round(villager.previousX + (villager.x - villager.previousX) * at);
+    const y = Math.round(smoothY);
+    const feetZ = standingSpriteZ(Math.round(playerFootY(smoothY, ISLAND_CONFIG.player)));
     const [dx, dy] = HELD_BY_FACING[villager.facing];
     const swing = villager.moving && Math.floor(clock.elapsedTime / SWING_SECONDS) % 2 === 0;
     // Seen from behind, it's carried in front of them, half hidden.
@@ -96,7 +100,13 @@ export function VillagerLanterns({ state, atlas, lighting }: VillagerLanternsPro
   return (
     <group>
       {state.villagers.map((villager) => (
-        <LanternOf key={villager.id} villager={villager} atlas={atlas} lighting={lighting} />
+        <LanternOf
+          key={villager.id}
+          state={state}
+          villager={villager}
+          atlas={atlas}
+          lighting={lighting}
+        />
       ))}
     </group>
   );

@@ -120,12 +120,12 @@ export class SkyPainter {
     g.drawImage(this.backdrop, 0, 0);
     if (look.stars > 0.02) {
       paintStars(g, this.stars, look.stars, scene.seconds, width, skyHeight);
+      // The northern lights behind the moon (hidden as the clouds close in with the rain).
+      const clear = Math.max(0, 1 - scene.rain * 2);
+      paintAurora(g, scene.aurora * look.stars * clear, scene.seconds, width, skyHeight);
       paintMoon(g, look.stars, scene, moon);
       if (!sea && look.stars > STARRY) paintConstellation(g, look.stars, scene, width, height);
       paintShootingStar(g, look.stars, scene, width, skyHeight);
-      // (Hidden as the clouds close in with the rain.)
-      const clear = Math.max(0, 1 - scene.rain * 2);
-      paintAurora(g, scene.aurora * look.stars * clear, scene.seconds, width, skyHeight);
     }
     if (look.clouds > 0.02) this.paintClouds(g, look, scene, width, skyHeight);
     if (scene.rain > 0.05) paintRain(g, this.drops, scene, width, height);
