@@ -108,11 +108,19 @@ function meteorPage(n: Notices): string | null {
   return `Shooting stars tonight${clear}! A meteor shower from ${noticeTime(n.meteors.from)}.${where}`;
 }
 
+function auroraPage(n: Notices): string | null {
+  if (!n.aurora) return null;
+  const clear = n.aurora.ifClear ? ' (if the sky clears)' : '';
+  const where = n.aurora.bestFrom ? WATCH_FROM[n.aurora.bestFrom] : '';
+  return `Northern lights tonight${clear}! Look up after ${noticeTime(n.aurora.from)}, and wrap up warm.${where}`;
+}
+
 /** The board's pages, in the order they are read. */
 export function noticePages(n: Notices): string[] {
   return [
     tonightPage(n),
     meteorPage(n),
+    auroraPage(n),
     aheadPage(n),
     stallPage(n),
     boatPage(n),

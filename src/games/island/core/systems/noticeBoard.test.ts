@@ -5,6 +5,7 @@ import { campfireEvening } from './campfire';
 import { festivalEvening } from './festival';
 import { SEASONS } from './seasons';
 import { meteorShowerNight } from './meteorShower';
+import { auroraNight } from './aurora';
 import { eveningOf, noticeHeadline, noticesNow, type NoticeFacts } from './noticeBoard';
 
 const SETTINGS = ISLAND_CONFIG;
@@ -209,5 +210,24 @@ describe('the notice board pages', () => {
     expect(page).toContain('if the sky clears');
     expect(page).toContain('lighthouse');
     expect(page.length).toBeLessThan(NOTICE_PAGE_MAX);
+  });
+
+  it('tells of the northern lights on their winter nights, and never in summer', () => {
+    let told = 0;
+    for (let day = 0; day < 12; day++) {
+      const pages = noticePages(noticesNow(facts({ day, seasonStart: 'winter' }), SETTINGS));
+      const page = pages.find((p) => p.startsWith('Northern lights tonight'));
+      expect(page !== undefined, String(day)).toBe(auroraNight(day, 'winter', SETTINGS));
+      if (page) {
+        told++;
+        expect(page).toContain('lookout');
+        expect(page.length).toBeLessThan(NOTICE_PAGE_MAX);
+      }
+      const summer = noticePages(noticesNow(facts({ day, seasonStart: 'summer' }), SETTINGS));
+      if (!auroraNight(day, 'summer', SETTINGS)) {
+        expect(summer.some((p) => p.startsWith('Northern lights'))).toBe(false);
+      }
+    }
+    expect(told).toBeGreaterThan(0);
   });
 });

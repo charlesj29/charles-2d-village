@@ -74,6 +74,8 @@ export interface SeasonLife {
   /** Butterflies by day and fireflies at night: spring and summer. */
   readonly butterflies: boolean;
   readonly fireflies: boolean;
+  /** Dragonflies over the lake on summer days. */
+  readonly dragonflies: boolean;
   /** Crickets sing on summer and autumn nights. */
   readonly crickets: boolean;
   /** The share of the little birds about (fewer in winter), for their song too. */
@@ -83,10 +85,38 @@ export interface SeasonLife {
 }
 
 const LIFE: Readonly<Record<Season, SeasonLife>> = {
-  spring: { butterflies: true, fireflies: true, crickets: false, birds: 1, steam: 1 },
-  summer: { butterflies: true, fireflies: true, crickets: true, birds: 1, steam: 1 },
-  autumn: { butterflies: false, fireflies: false, crickets: true, birds: 1, steam: 1.2 },
-  winter: { butterflies: false, fireflies: false, crickets: false, birds: 0.5, steam: 1.6 },
+  spring: {
+    butterflies: true,
+    fireflies: true,
+    dragonflies: false,
+    crickets: false,
+    birds: 1,
+    steam: 1,
+  },
+  summer: {
+    butterflies: true,
+    fireflies: true,
+    dragonflies: true,
+    crickets: true,
+    birds: 1,
+    steam: 1,
+  },
+  autumn: {
+    butterflies: false,
+    fireflies: false,
+    dragonflies: false,
+    crickets: true,
+    birds: 1,
+    steam: 1.2,
+  },
+  winter: {
+    butterflies: false,
+    fireflies: false,
+    dragonflies: false,
+    crickets: false,
+    birds: 0.5,
+    steam: 1.6,
+  },
 };
 
 export function seasonLife(now: SeasonNow): SeasonLife {

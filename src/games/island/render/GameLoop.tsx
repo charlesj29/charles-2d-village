@@ -51,10 +51,11 @@ export function GameLoop({ state }: GameLoopProps): null {
       shownPanel.current = false;
       closePortfolioPanel(state);
     }
-    // A page over the game (the Résumé): the game waits while it is open.
-    if (ui.isResumeOpen !== shownOverlay.current) {
-      shownOverlay.current = ui.isResumeOpen;
-      setOverlayOpen(state, ui.isResumeOpen);
+    // A page over the game (the Résumé, the fish journal): the game waits while it is open.
+    const overlay = ui.isResumeOpen || ui.isJournalOpen;
+    if (overlay !== shownOverlay.current) {
+      shownOverlay.current = overlay;
+      setOverlayOpen(state, overlay);
     }
     // Door transitions: darken while fading out; swap the map (React rebuilds the scene).
     // (Asleep: dark from falling asleep until the morning comes.)

@@ -9,6 +9,7 @@ import { createGameState } from './core/game/gameState';
 import { calendarSeason } from './core/systems/seasons';
 import { loadWorld } from './loadWorld';
 import { GameCanvas } from './render/GameCanvas';
+import { fishPictures } from './render/fishPictures';
 import { useIslandUiStore } from './state';
 import { ControlsHint } from './ui/ControlsHint';
 import { AmbientSound } from './ui/AmbientSound';
@@ -21,6 +22,7 @@ import { IslandSwitcher } from './ui/IslandSwitcher';
 import { MusicToggle } from './ui/MusicToggle';
 import { PortfolioPanel } from './ui/PortfolioPanel';
 import { ResumeButton, ResumeView } from './ui/ResumeView';
+import { FishJournalButton, FishJournalView } from './ui/FishJournal';
 import { ScreenFade } from './ui/ScreenFade';
 import { SkyView } from './ui/SkyView';
 import { StudioVisitMemory } from './ui/StudioVisitMemory';
@@ -59,6 +61,9 @@ export function IslandGame({ seed, onNewIsland, onHome }: IslandGameProps): JSX.
     return state;
   }, [result]);
 
+  // The catches' pictures for the fish journal (painted once).
+  const pictures = useMemo(() => fishPictures(), []);
+
   // A new island starts outdoors with no message, and fades in.
   useLayoutEffect(() => {
     const ui = useIslandUiStore.getState();
@@ -66,6 +71,7 @@ export function IslandGame({ seed, onNewIsland, onHome }: IslandGameProps): JSX.
     ui.setDialogMessage(null);
     ui.closePanel();
     ui.setResumeOpen(false);
+    ui.setJournalOpen(false);
     ui.setScreenDark(false);
     ui.setCalmMode(null);
   }, [game]);
@@ -123,12 +129,14 @@ export function IslandGame({ seed, onNewIsland, onHome }: IslandGameProps): JSX.
             game={game}
           />
           <ResumeButton />
+          <FishJournalButton />
           {switcher}
           <ZoomButtons />
         </HudMenu>
         {import.meta.env.DEV && seed !== undefined && <DevSeedBadge seed={seed} />}
       </div>
       <ResumeView />
+      <FishJournalView game={game} pictures={pictures} />
       {/* Last, so it covers the buttons too while open. */}
       <PortfolioPanel />
     </>

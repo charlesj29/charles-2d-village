@@ -8,12 +8,20 @@ import { campfireEvening } from './campfire';
 import { dayPhase, duringTimes } from './dayNight';
 import { festivalEvening } from './festival';
 import { meteorShowerNight } from './meteorShower';
+import { auroraNight } from './aurora';
 import { bitingNow, isNightForFish } from './fishing';
 import { seasonNow, seasonShown, type Season } from './seasons';
 
 export type NoticeSettings = Pick<
   IslandConfig,
-  'campfire' | 'festival' | 'boat' | 'lighthouse' | 'villageNight' | 'seasons' | 'meteorShower'
+  | 'campfire'
+  | 'festival'
+  | 'boat'
+  | 'lighthouse'
+  | 'villageNight'
+  | 'seasons'
+  | 'meteorShower'
+  | 'aurora'
 >;
 
 /** What the game knows right now. */
@@ -74,6 +82,12 @@ export interface Notices {
     readonly bestFrom: 'lookout' | 'lighthouse' | null;
     readonly ifClear: boolean;
   } | null;
+  /** The northern lights tonight (winter): from when, where to watch, whether it waits on the rain. */
+  readonly aurora: {
+    readonly from: number;
+    readonly bestFrom: 'lookout' | 'lighthouse' | null;
+    readonly ifClear: boolean;
+  } | null;
 }
 
 /**
@@ -124,6 +138,11 @@ function boatNews(facts: NoticeFacts, settings: NoticeSettings): BoatNews | null
   return { kind: 'none' };
 }
 
+/** Where to watch the night sky from: the lookout, else the lighthouse. */
+function watchFrom(facts: NoticeFacts): 'lookout' | 'lighthouse' | null {
+  return facts.hasLookout ? 'lookout' : facts.hasLighthouse ? 'lighthouse' : null;
+}
+
 /** Everything the board has to say right now. */
 export function noticesNow(facts: NoticeFacts, settings: NoticeSettings): Notices {
   const { day, time } = facts;
@@ -163,11 +182,10 @@ export function noticesNow(facts: NoticeFacts, settings: NoticeSettings): Notice
       ? { open: duringTimes(time, openTimes), opensAt: openTimes[0] }
       : null,
     meteors: meteorShowerNight(day, settings.meteorShower)
-      ? {
-          from: settings.meteorShower.hours[0],
-          bestFrom: facts.hasLookout ? 'lookout' : facts.hasLighthouse ? 'lighthouse' : null,
-          ifClear: facts.raining,
-        }
+      ? { from: settings.meteorShower.hours[0], bestFrom: watchFrom(facts), ifClear: facts.raining }
+      : null,
+    aurora: auroraNight(day, facts.seasonStart, settings)
+      ? { from: settings.aurora.hours[0], bestFrom: watchFrom(facts), ifClear: facts.raining }
       : null,
   };
 }

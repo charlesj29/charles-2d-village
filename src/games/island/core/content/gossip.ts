@@ -8,6 +8,8 @@ export const GOSSIP = {
   campfireTonight: 'Campfire on the beach tonight. The best seats by the fire go early!',
   rainBeforeTonight: "I do hope this rain clears before tonight's get-together.",
   meteorsTonight: "Shooting stars tonight, the board says. I'll be out looking up!",
+  auroraTonight:
+    'Northern lights tonight, they say! Green ribbons right across the sky. Wrap up warm.',
   boatComing: "The boat's due at the dock this morning. Always nice to see it come in.",
   boatIn: "The boat's in! Have you been down to the dock to see it?",
   goldenCarp: 'Word is you caught a golden carp! The whole village is talking about it.',

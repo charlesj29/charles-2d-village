@@ -318,6 +318,20 @@ export interface IslandConfig {
     /** Closer than this (tiles) and the family paddles away from the player. */
     readonly shyRadiusTiles: number;
   };
+  /**
+   * Dragonflies over the lake's margins on summer days: how many, how far apart (tiles), how far
+   * each darts about its spot (map pixels), how long it hovers and how quick a dart is (seconds), how
+   * high it flies (map pixels), and one wing beat frame (seconds).
+   */
+  readonly dragonflies: {
+    readonly count: number;
+    readonly minSpacingTiles: number;
+    readonly rangePx: number;
+    readonly hoverSeconds: number;
+    readonly dartSeconds: number;
+    readonly heightPx: number;
+    readonly flapFrameSeconds: number;
+  };
   /** Butterflies flitting between flowers (daytime only; drawn, not simulated). */
   readonly butterflies: {
     readonly count: number;
@@ -454,6 +468,17 @@ export interface IslandConfig {
     readonly hours: readonly [from: number, to: number];
     readonly skyEverySeconds: number;
     readonly waterEverySeconds: number;
+  };
+  /**
+   * The northern lights on winter nights: every `everyDays` days (from `offsetDays`) if it is
+   * winter then, the hours they run (through midnight), and how long they take to fade in or out
+   * (a share of the day). Seen in the views from the lookout and the lighthouse.
+   */
+  readonly aurora: {
+    readonly everyDays: number;
+    readonly offsetDays: number;
+    readonly hours: readonly [from: number, to: number];
+    readonly fade: number;
   };
   readonly stargazing: {
     /** Generation: at least this many tiles from the village, the houses and the other quiet places. */
@@ -1165,6 +1190,15 @@ export const ISLAND_CONFIG: IslandConfig = {
     followRate: 3,
     shyRadiusTiles: 2.5,
   },
+  dragonflies: {
+    count: 4,
+    minSpacingTiles: 5,
+    rangePx: 22,
+    hoverSeconds: 1.6,
+    dartSeconds: 0.3,
+    heightPx: 6,
+    flapFrameSeconds: 0.05,
+  },
   butterflies: {
     count: 4,
     minSpacingTiles: 8,
@@ -1233,6 +1267,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     skyEverySeconds: 1.5,
     waterEverySeconds: 6,
   },
+  aurora: { everyDays: 2, offsetDays: 0, hours: [0.84, 0.2], fade: 0.03 },
   stargazing: {
     minGapTiles: 6,
     choices: 3,

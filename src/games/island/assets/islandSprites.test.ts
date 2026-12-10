@@ -8,7 +8,7 @@ import { PLAYER_FRAME_COUNT } from '../core/systems/animation';
 import { ANIMAL_FRAME_COUNT } from './paintAnimals';
 import { RABBIT_FRAME_COUNT } from './paintRabbits';
 import { DUCK_FRAME_COUNT, DUCK_KEYS, DUCKLING_FRAME_COUNT } from './paintDucks';
-import { BUTTERFLY_FRAME_COUNT } from './paintInsects';
+import { BUTTERFLY_FRAME_COUNT, DRAGONFLY_FRAME_COUNT } from './paintInsects';
 import { BIRD_FRAME_COUNT } from './paintBirds';
 import { KID_FRAME_COUNT } from './paintPlaymates';
 import { DOG_FRAME_COUNT } from './paintPuppy';
@@ -150,17 +150,19 @@ describe('island sprites', () => {
                                         source.key === FESTIVAL_SEASON_KEYS.treeLights ||
                                         source.key === FESTIVAL_KEYS.rocket
                                       ? 2
-                                      : source.key === KITE_KEYS.kite
-                                        ? KITE_FRAME_COUNT
-                                        : source.key === SNOWMAN_KEY
-                                          ? SNOWMAN_STAGES
-                                          : THREE_FRAME_KEYS.includes(source.key)
-                                            ? 3
-                                            : isBrookSprite(source.key)
-                                              ? BROOK_FRAME_COUNT
-                                              : source.key === NOTICE_POSTER_KEY
-                                                ? NOTICE_POSTER_FRAMES.length
-                                                : 1;
+                                      : source.key.startsWith('dragonfly_')
+                                        ? DRAGONFLY_FRAME_COUNT
+                                        : source.key === KITE_KEYS.kite
+                                          ? KITE_FRAME_COUNT
+                                          : source.key === SNOWMAN_KEY
+                                            ? SNOWMAN_STAGES
+                                            : THREE_FRAME_KEYS.includes(source.key)
+                                              ? 3
+                                              : isBrookSprite(source.key)
+                                                ? BROOK_FRAME_COUNT
+                                                : source.key === NOTICE_POSTER_KEY
+                                                  ? NOTICE_POSTER_FRAMES.length
+                                                  : 1;
       expect(source.frames.length, source.key).toBe(expected);
     }
   });

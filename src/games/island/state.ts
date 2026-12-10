@@ -47,6 +47,8 @@ export interface IslandUiState {
   readonly camera: CameraInfo | null;
   /** The Résumé page is open over the game. */
   readonly isResumeOpen: boolean;
+  /** The fish journal is open over the game. */
+  readonly isJournalOpen: boolean;
   /** Day/night: follow the clock, or hold day or night (the top-left button). */
   readonly dayNightMode: DayNightMode;
   /** Resting or touring (mirrored from the game state by the loop). */
@@ -66,6 +68,7 @@ export interface IslandUiState {
   /** One or more zoom steps (+ closer); ignored until the camera has set a default. */
   zoomBy: (steps: number) => void;
   setResumeOpen: (open: boolean) => void;
+  setJournalOpen: (open: boolean) => void;
   setCamera: (camera: CameraInfo) => void;
   setDayNightMode: (mode: DayNightMode) => void;
   /** Auto → Always day → Always night → Auto. */
@@ -84,6 +87,7 @@ export const useIslandUiStore = create<IslandUiState>()((set) => ({
   hasVisitedStudio: false,
   zoomOffset: null,
   isResumeOpen: false,
+  isJournalOpen: false,
   camera: null,
   dayNightMode: 'auto',
   calmMode: null,
@@ -131,6 +135,9 @@ export const useIslandUiStore = create<IslandUiState>()((set) => ({
   },
   setResumeOpen: (open) => {
     set({ isResumeOpen: open });
+  },
+  setJournalOpen: (open) => {
+    set({ isJournalOpen: open });
   },
   setDayNightMode: (mode) => {
     set({ dayNightMode: mode });

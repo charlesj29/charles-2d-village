@@ -1,6 +1,7 @@
 // Where the small visitors sit: the owl's tree (the one nearest the village well) and the
-// frogs' spots along the lake shore (land beside lake water, spread out, away from the dock), and
-// the crabs' on the beach (sand beside the sea, spread out). Pure.
+// frogs' spots along the lake shore (land beside lake water, spread out, away from the dock), the
+// crabs' on the beach (sand beside the sea, spread out), and the dragonflies' over the lake's
+// margins (shallows beside the shore, spread out, away from the dock). Pure.
 import { toIndex, type TilePoint } from '@/shared/engine/grid';
 import { hashCoords } from '@/shared/engine/random';
 import { TileId } from '../world/tiles';
@@ -121,6 +122,43 @@ export function crabSpots(world: World): { tile: TilePoint; along: 'x' | 'y' }[]
         Math.max(Math.abs(c.tile.x - spot.tile.x), Math.abs(c.tile.y - spot.tile.y)) >= CRAB_GAP,
     );
     if (roomy) chosen.push({ tile: spot.tile, along: spot.along });
+  }
+  return chosen;
+}
+
+const DRAGONFLY_SEED = 0xd2a9;
+
+/** Where the dragonflies hover: lake shallows with the shore beside them, spread out. */
+export function dragonflySpots(world: World, count: number, minSpacingTiles: number): TilePoint[] {
+  const at = (x: number, y: number): number | undefined =>
+    x >= 0 && y >= 0 && x < world.width && y < world.height
+      ? world.terrain[toIndex(world, x, y)]
+      : undefined;
+  const margins: { tile: TilePoint; rank: number }[] = [];
+  for (let y = 0; y < world.height; y++) {
+    for (let x = 0; x < world.width; x++) {
+      if (at(x, y) !== TileId.LakeShallow) continue;
+      let shore = false;
+      let dock = false;
+      for (let dy = -DOCK_GAP; dy <= DOCK_GAP; dy++) {
+        for (let dx = -DOCK_GAP; dx <= DOCK_GAP; dx++) {
+          const id = at(x + dx, y + dy);
+          if (id === TileId.Dock) dock = true;
+          const next = Math.abs(dx) + Math.abs(dy) === 1;
+          if (next && id !== undefined && !isLake(id)) shore = true;
+        }
+      }
+      if (shore && !dock) margins.push({ tile: { x, y }, rank: hashCoords(x, y, DRAGONFLY_SEED) });
+    }
+  }
+  margins.sort((a, b) => a.rank - b.rank);
+  const chosen: TilePoint[] = [];
+  for (const { tile } of margins) {
+    if (chosen.length >= count) break;
+    const roomy = chosen.every(
+      (c) => Math.max(Math.abs(c.x - tile.x), Math.abs(c.y - tile.y)) >= minSpacingTiles,
+    );
+    if (roomy) chosen.push(tile);
   }
   return chosen;
 }

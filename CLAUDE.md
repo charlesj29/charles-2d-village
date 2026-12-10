@@ -86,7 +86,7 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
   `public/portfolio/` (WebP, other people's details blurred). `guidance.ts`: villager
   conversations and sign labels. `letters.ts`: the mailbox's letters (portfolio voice). `cottage.ts`: the bed's lines and what
   villagers say when you sit beside them. `fish.ts`: what bites at the dock (season, day or night,
-  how often) and the catch messages. `gossip.ts`: the day's news villagers pass on after hello. `notices.ts`: the notice board's wording (the facts come from
+  how often), the catch messages and the fish journal's words (`JOURNAL`). `gossip.ts`: the day's news villagers pass on after hello. `notices.ts`: the notice board's wording (the facts come from
   `core/systems/noticeBoard.ts`).
 
 ## UI conventions

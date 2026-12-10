@@ -48,6 +48,7 @@ import { PlayerFishing } from './PlayerFishing';
 import { VillagerBubbles } from './VillagerBubbles';
 import { BreadSteam } from './BreadSteam';
 import { Butterflies } from './Butterflies';
+import { Dragonflies } from './Dragonflies';
 import { Fireflies } from './Fireflies';
 import { Puddles } from './Puddles';
 import { SeasonGround } from './SeasonGround';
@@ -140,6 +141,10 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
   );
   const firefliesOut = useCallback(
     () => seasonLife(seasonOf(game, ISLAND_CONFIG)).fireflies,
+    [game],
+  );
+  const dragonfliesOut = useCallback(
+    () => seasonLife(seasonOf(game, ISLAND_CONFIG)).dragonflies,
     [game],
   );
   const isBreezy = useCallback(() => game.weather.intensity < WET_WASHING, [game]);
@@ -300,6 +305,15 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
           lighting={lighting}
           raining={raining}
           inSeason={butterfliesOut}
+        />
+      )}
+      {mapId === ISLAND_MAP && (
+        <Dragonflies
+          world={world}
+          atlas={atlas}
+          lighting={lighting}
+          raining={raining}
+          inSeason={dragonfliesOut}
         />
       )}
       {mapId === ISLAND_MAP && (

@@ -1,6 +1,6 @@
 // Paints the sky seen from the lookout on a small canvas (one canvas
 // pixel per art pixel; CSS scales it up with hard edges): dithered bands of
-// colour, stars, the moon, constellations, shooting stars, clouds, rain coming
+// colour, stars, the moon, constellations, shooting stars, the northern lights, clouds, rain coming
 // down towards you, the sea along the horizon, and the lookout's railing. From the lighthouse
 // (`view` 'sea') the same sky takes the top half: below it the sea, the moon's path on the water,
 // a ship far out, and the gallery's iron railing (seaViewParts.ts).
@@ -19,6 +19,7 @@ import { mulberry32 } from '@/shared/engine/random';
 import type { TopView } from '../core/entities/player';
 import { css, disc, sheet, type Context, type Rgb } from './pixelPaint';
 import { gallerySprite, paintMoonPath, paintShip } from './seaViewParts';
+import { paintAurora } from './auroraPainter';
 
 const STAR_HUES: readonly Rgb[] = [
   [255, 255, 255],
@@ -74,6 +75,8 @@ export interface SkyScene {
   readonly topSeconds: number;
   /** Nights come and go with a different moon. */
   readonly day: number;
+  /** The northern lights (0..1, on their winter nights). */
+  readonly aurora: number;
 }
 
 /** The constellations wait for proper darkness. */
@@ -120,6 +123,9 @@ export class SkyPainter {
       paintMoon(g, look.stars, scene, moon);
       if (!sea && look.stars > STARRY) paintConstellation(g, look.stars, scene, width, height);
       paintShootingStar(g, look.stars, scene, width, skyHeight);
+      // (Hidden as the clouds close in with the rain.)
+      const clear = Math.max(0, 1 - scene.rain * 2);
+      paintAurora(g, scene.aurora * look.stars * clear, scene.seconds, width, skyHeight);
     }
     if (look.clouds > 0.02) this.paintClouds(g, look, scene, width, skyHeight);
     if (scene.rain > 0.05) paintRain(g, this.drops, scene, width, height);

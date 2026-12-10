@@ -83,6 +83,7 @@ src/
                             #   DayNightToggle, MusicToggle,
                             #   DialogBox (messages), ScreenFade (door transitions),
                             #   ZoomButtons (phones), ResumeView (+ ResumeButton), DevSeedBadge,
+                            #   FishJournalView (+ FishJournalButton, J),
                             #   WorldErrorPanel,
                             #   IslandSwitcher (dice / R / Home, fades then asks the page),
                             #   StudioVisitMemory (remembers the first studio visit),
@@ -416,9 +417,9 @@ flowchart LR
   flakes in two sizes when it snows (a tint of their own, nearer white; no lake rings);
   `render/DriftingLeaves` sends petals, leaves, more autumn leaves or nothing; `ui/AmbientSound`
   hushes the rain sound; `ui/GameClock` shows a snow cloud.
-  Life: `seasonLife` (butterflies and fireflies in spring and summer, crickets in summer and autumn,
-  half the little birds in winter, thicker hot-spring steam in the cold), read by `render/Butterflies`,
-  `Fireflies`, `BirdSprites`, `HotSpring` and `ui/AmbientSound`. Winter clothes:
+  Life: `seasonLife` (butterflies and fireflies in spring and summer, dragonflies in summer, crickets in
+  summer and autumn, half the little birds in winter, thicker hot-spring steam in the cold), read by
+  `render/Butterflies`, `Dragonflies`, `Fireflies`, `BirdSprites`, `HotSpring` and `ui/AmbientSound`. Winter clothes:
   `assets/winterWear.ts` (`wrappedUp`: a knitted scarf on any character's collar row with its end
   down the front, and optionally a knitted bobble hat over the top of the head, `wide` or `narrow`;
   its letters f/F e/E m/M u/U are free in every palette, `winterColours` sets them). The villagers'
@@ -508,6 +509,10 @@ flowchart LR
   (`core/systems/meteorShower.ts`, pure; config `meteorShower`): every few nights, through its
   hours, `shootingStarEvery` shortens the wait between shooting stars in the sky views and on the
   water (`render/NightWater`); the notice board says so (`Notices.meteors`, where to watch from).
+  The northern lights (`core/systems/aurora.ts`: `auroraNight`, `auroraAmount`, pure; config
+  `aurora`): every few winter nights, fading in and out over their hours; `ui/auroraPainter.ts`
+  paints rippling curtains of rays (stepped alphas) in both sky views, hidden by rain; the board and
+  the gossip say so (`Notices.aurora`, `GOSSIP.auroraTonight`).
 - **The lighthouse:** placed by `placeLighthouse` (see the pipeline); `core/world/lighthouse.ts`
   holds its measures (shared by `assets/paintLighthouse.ts`, the placement and the way in). Solid with a
   `door`, `litAtNight` (its lamp is lamp-shade colour, so the night overlay lights it with the glass),
@@ -568,7 +573,9 @@ flowchart LR
   `waterPaths.ts`, the ducklings follow her) are simulated in `GameState` on the island.
   Butterflies (day) and fireflies (night, window-light material) are render-only:
   `render/insectMotion.ts` gives a pose for a time, `render/ambientSpots.ts` picks their
-  flowers and swarm spots.
+  flowers and swarm spots. Dragonflies too: `dragonflySpots` (`core/systems/critterSpots.ts`: lake
+  shallows by the shore, away from the dock), `render/dragonflyMotion.ts` (hover, then dart to the next
+  hashed point), `render/Dragonflies` (summer days, not in the rain).
 - **Guidance (D60):** `GameState.landmarks` (studio door, village gate, cottage door) feed the
   villager hints and signposts: a `sign` (registry `signpost`) answers with one line per
   landmark that isn't right next to it ("The Developer's Studio: east"). Signs stand by the
@@ -590,9 +597,16 @@ flowchart LR
   a drag brings up the floating joystick (D79): its ring where the finger came down, the knob
   towards the finger (sprites drawn untinted at `STICK_Z`); `core/systems/stick.ts` turns the drag
   into an eight-way intent (dead zone, run further out, the side view on diagonals) handed to the
-  game with `setStick` and read by the step instead of the keys (it also stands a sitter up). Sound starts on the first `pointerup` (a touch only counts as a gesture then). `GameState.overlayOpen` (the Résumé, via
+  game with `setStick` and read by the step instead of the keys (it also stands a sitter up). Sound starts on the first `pointerup` (a touch only counts as a gesture then). `GameState.overlayOpen` (the Résumé or the fish journal, via
   `setOverlayOpen` from `GameLoop`) pauses the player. `device.ts` (`isTouchFirst`) picks the
   phone camera framing (`render.touchTargetTilesAcross`) and phone-only UI.
+- **Fish journal:** `core/systems/fishJournal.ts` (`fishJournal`, pure) lists every kind with this
+  visit's count (`GameState.fishing.caught`), the caught ones' names and lines (`FISH[id].title`,
+  `line`), when the rest bite (`biteLabel`; the rare ones say only "with a lot of luck"); words in
+  `content/fish.ts` (`JOURNAL`). `ui/FishJournal.tsx` shows it over the game (`isJournalOpen` in the
+  store; J or the fish button opens it, Esc or × closes it; the game waits). The UI can't reach the
+  art, so `IslandGame` paints the catches' pictures once (`render/fishPictures.ts`, data URLs) and
+  passes them in; uncaught ones show as silhouettes.
 - **Portfolio panel (D61):** an interaction can be `{ panel, pagePerTile? }` instead of pages.
   Opening sets `GameState.panel` (the player stands still); `GameLoop` mirrors it to the store's
   `panel`; `ui/PortfolioPanel` shows `PORTFOLIO[id]` page by page and closes it in the store;

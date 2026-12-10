@@ -91,4 +91,16 @@ describe('village gossip', () => {
     expect(none).toBeDefined();
     if (none) expect(gossipFor(facts(none, { phase: 'night' }), 3, 5)).toBeNull();
   });
+
+  it('passes on the northern lights on a winter day, not after dark', () => {
+    let day = -1;
+    for (let d = 0; d < 12 && day < 0; d++) {
+      if (notices({ day: d, seasonStart: 'winter' }).aurora) day = d;
+    }
+    expect(day).toBeGreaterThanOrEqual(0);
+    const n = notices({ day, seasonStart: 'winter' });
+    expect(villageNews(facts(n))).toContain(GOSSIP.auroraTonight);
+    expect(villageNews(facts(n, { phase: 'night' }))).not.toContain(GOSSIP.auroraTonight);
+    expect(GOSSIP.auroraTonight.length).toBeLessThan(NOTICE_PAGE_MAX);
+  });
 });

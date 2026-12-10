@@ -21,6 +21,8 @@ export type BiteTime = 'day' | 'night' | 'any';
 export interface Fish {
   /** As in "You caught …!" */
   readonly name: string;
+  /** Its name in the fish journal. */
+  readonly title: string;
   readonly line: string;
   /** The seasons it bites in (none listed: all year). */
   readonly seasons?: readonly Season[];
@@ -34,6 +36,7 @@ export interface Fish {
 export const FISH: Readonly<Record<FishId, Fish>> = {
   perch: {
     name: 'a perch',
+    title: 'Perch',
     line: 'Green and striped, with a spiky fin. A proper lake fish.',
     time: 'day',
     weight: 6,
@@ -41,6 +44,7 @@ export const FISH: Readonly<Record<FishId, Fish>> = {
   },
   roach: {
     name: 'a roach',
+    title: 'Roach',
     line: 'Small and silver, with red eyes. It still counts.',
     time: 'any',
     weight: 6,
@@ -48,6 +52,7 @@ export const FISH: Readonly<Record<FishId, Fish>> = {
   },
   carp: {
     name: 'a carp',
+    title: 'Carp',
     line: 'Big and bronze, and in no hurry at all.',
     seasons: ['spring', 'summer'],
     time: 'day',
@@ -56,6 +61,7 @@ export const FISH: Readonly<Record<FishId, Fish>> = {
   },
   trout: {
     name: 'a trout',
+    title: 'Trout',
     line: 'Speckled all over, and quick. It nearly got away.',
     seasons: ['spring', 'autumn'],
     time: 'any',
@@ -64,6 +70,7 @@ export const FISH: Readonly<Record<FishId, Fish>> = {
   },
   pike: {
     name: 'a pike',
+    title: 'Pike',
     line: 'Long, with a lot of teeth. It looks rather offended.',
     seasons: ['autumn', 'winter'],
     time: 'any',
@@ -72,6 +79,7 @@ export const FISH: Readonly<Record<FishId, Fish>> = {
   },
   eel: {
     name: 'an eel',
+    title: 'Eel',
     line: 'It came up wriggling in the moonlight.',
     time: 'night',
     weight: 4,
@@ -79,6 +87,7 @@ export const FISH: Readonly<Record<FishId, Fish>> = {
   },
   catfish: {
     name: 'a catfish',
+    title: 'Catfish',
     line: 'Whiskers and all. It only comes out after dark.',
     seasons: ['summer', 'autumn'],
     time: 'night',
@@ -87,6 +96,7 @@ export const FISH: Readonly<Record<FishId, Fish>> = {
   },
   boot: {
     name: 'an old boot',
+    title: 'Old Boot',
     line: 'Just the left one. Someone in the village must be missing it.',
     time: 'any',
     weight: 1,
@@ -94,6 +104,7 @@ export const FISH: Readonly<Record<FishId, Fish>> = {
   },
   goldenCarp: {
     name: 'a golden carp',
+    title: 'Golden Carp',
     line: 'It shines like a coin. Nobody is going to believe this.',
     time: 'any',
     weight: 0.4,
@@ -120,4 +131,43 @@ export function anglerOnYourCatch(best: FishId): string {
     return "A golden carp?! I'm down at that dock every morning and I've never even seen one!";
   if (best === 'boot') return "Caught a boot, I hear. We've all been there. Keep at it!";
   return `I saw you land ${FISH[best].name} off the dock. Not bad at all!`;
+}
+
+/** The fish journal's words. */
+export const JOURNAL = {
+  heading: 'Fish Journal',
+  empty: 'Nothing caught yet this visit. Walk to the end of the dock, face the water and cast.',
+  notYet: '???',
+  /** Not caught yet: when to try for it (the golden carp and the boot keep their secret). */
+  luck: 'Any time, with a lot of luck.',
+  close: 'Close the journal to keep exploring.',
+} as const;
+
+const SEASON_NAMES: Readonly<Record<Season, string>> = {
+  spring: 'Spring',
+  summer: 'Summer',
+  autumn: 'Autumn',
+  winter: 'Winter',
+};
+const TIME_NAMES: Readonly<Record<BiteTime, string>> = {
+  day: 'by day',
+  night: 'at night',
+  any: 'day or night',
+};
+
+/** When it bites, in a few words: "Spring and Summer, by day"; "All year, at night". */
+export function biteLabel(fish: Fish): string {
+  const seasons = fish.seasons?.map((season) => SEASON_NAMES[season]) ?? [];
+  const when =
+    seasons.length === 0
+      ? 'All year'
+      : seasons.length === 1
+        ? (seasons[0] ?? '')
+        : `${seasons.slice(0, -1).join(', ')} and ${seasons.at(-1) ?? ''}`;
+  return `${when}, ${TIME_NAMES[fish.time]}`;
+}
+
+/** How many you've caught and how many kinds: "4 of 9 kinds · 12 caught". */
+export function journalTally(kinds: number, fish: number): string {
+  return `${String(kinds)} of ${String(FISH_IDS.length)} kinds · ${String(fish)} caught`;
 }

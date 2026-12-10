@@ -3,11 +3,47 @@ import { toIndex } from '@/shared/engine/grid';
 import { ISLAND_CONFIG } from '../config';
 import { generateValidWorld } from '../generation/testUtils';
 import { TileId } from '../world/tiles';
-import { crabSpots, frogSpots, owlTree } from './critterSpots';
+import { crabSpots, dragonflySpots, frogSpots, owlTree } from './critterSpots';
 
 const SEEDS = [46, 1, 7, ISLAND_CONFIG.generation.authoringSeed];
 
 describe('where the small visitors sit', () => {
+  it.each(SEEDS)(
+    'dragonflies over the lake shallows by the shore, spread out (seed %i)',
+    (seed) => {
+      const world = generateValidWorld(seed);
+      const { count, minSpacingTiles } = ISLAND_CONFIG.dragonflies;
+      const spots = dragonflySpots(world, count, minSpacingTiles);
+      expect(spots.length).toBeGreaterThan(0);
+      expect(spots.length).toBeLessThanOrEqual(count);
+      const at = (x: number, y: number): number | undefined => world.terrain[toIndex(world, x, y)];
+      for (const spot of spots) {
+        expect(at(spot.x, spot.y)).toBe(TileId.LakeShallow);
+        const around = [
+          [0, 1],
+          [0, -1],
+          [1, 0],
+          [-1, 0],
+        ].map(([dx = 0, dy = 0]) => at(spot.x + dx, spot.y + dy));
+        expect(around.some((id) => id !== TileId.LakeShallow && id !== TileId.LakeWater)).toBe(
+          true,
+        );
+        for (let dy = -2; dy <= 2; dy++) {
+          for (let dx = -2; dx <= 2; dx++)
+            expect(at(spot.x + dx, spot.y + dy)).not.toBe(TileId.Dock);
+        }
+      }
+      for (const a of spots) {
+        for (const b of spots) {
+          if (a === b) continue;
+          expect(Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y))).toBeGreaterThanOrEqual(
+            minSpacingTiles,
+          );
+        }
+      }
+    },
+  );
+
   it.each(SEEDS)('the owl in a tree near the well (seed %i)', (seed) => {
     const world = generateValidWorld(seed);
     const tree = owlTree(world);

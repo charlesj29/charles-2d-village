@@ -51,7 +51,7 @@
   life at the windmill, beach details and crabs, reeds and lily pads). Winter on the last bare tops
   and meteor shower nights ✅ (2026-12-10). A livelier village ✅ (2026-12-10: the keeper's chore by
   season, readers at the notice board, village gossip). All pushed 2026-12-10. Lanterns after dark
-  and the kid's kite ✅ (2026-12-10), not pushed.
+  and the kid's kite ✅, a fish journal, northern lights and dragonflies ✅ (2026-12-10), not pushed.
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -117,6 +117,28 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-10 — A fish journal, northern lights, dragonflies (user request)
+
+- **Done:** the user picked items 1–3 from a refreshed list, built directly.
+  - **Fish journal:** J or the new fish button (top left; in the gear on phones) opens a page over the
+    game: every kind that bites at the dock with its picture, how many you've caught this visit, its line,
+    and when it bites. Uncaught kinds show as a silhouette with "???" and when to try; the golden carp
+    and the boot say only "Any time, with a lot of luck." The game waits while it is open.
+  - **Northern lights:** every other night in winter (from about 8 PM to 4:48 AM, fading in and out),
+    green curtains with a violet fringe ripple across the sky from the lookout and the lighthouse; rain
+    hides them. The notice board and the villagers' gossip say so.
+  - **Dragonflies:** on summer days, blue and red dragonflies hover over the lake's margins and dart from
+    spot to spot (not in the rain, not by the dock).
+  - Code: `core/systems/fishJournal.ts`, `JOURNAL`/`biteLabel`/titles in `content/fish.ts`,
+    `ui/FishJournal.tsx` (+ css), `render/fishPictures.ts`, `isJournalOpen` in the store;
+    `core/systems/aurora.ts`, `ui/auroraPainter.ts`, `Notices.aurora`; `dragonflySpots`,
+    `render/dragonflyMotion.ts`, `render/Dragonflies.tsx`, dragonfly art in `paintInsects`. Config
+    `aurora`, `dragonflies`.
+- **Verified:** tests (the journal's entries, counts, secrets and wording; the lights' nights, hours and
+  fades, never outside winter; the board's page and the gossip; dragonfly spots on four seeds and their
+  hover-and-dart motion); browser: the lights from the lookout, dragonflies at the lake, the journal on
+  desktop and phone; `npm run check` green.
 
 ### 2026-12-10 — Lanterns after dark; the kid flies a kite (user request)
 

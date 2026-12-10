@@ -24,6 +24,7 @@ export function villageNews({ notices: n, phase, goldenCarp }: GossipFacts): str
   if (daytime && n.tonight === 'campfire') news.push(GOSSIP.campfireTonight);
   if (daytime && n.rainCouldStopIt) news.push(GOSSIP.rainBeforeTonight);
   if (n.meteors && phase !== 'night') news.push(GOSSIP.meteorsTonight);
+  if (n.aurora && phase !== 'night') news.push(GOSSIP.auroraTonight);
   if (n.boat?.kind === 'coming') news.push(GOSSIP.boatComing);
   if (n.boat?.kind === 'in') news.push(GOSSIP.boatIn);
   if (n.tomorrow === 'festival') news.push(GOSSIP.festivalTomorrow);

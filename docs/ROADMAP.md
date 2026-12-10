@@ -169,6 +169,9 @@ recoloured; festivals unchanged for now.
   strolls; villagers pass on the day's news after hello.
 - ✅ Lanterns after dark and the kid's kite (2026-12-10): villagers out at night carry a small lantern with
   a warm glow; on dry afternoons the kid flies a kite over the field.
+- ✅ A fish journal, northern lights and dragonflies (2026-12-10): J opens what you've caught at the
+  dock; green curtains in the winter night sky from the lookout and the lighthouse; dragonflies over the
+  lake in summer.
 
 ## Later ideas
 
