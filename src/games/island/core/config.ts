@@ -485,6 +485,13 @@ export interface IslandConfig {
   readonly noticeBoard: {
     /** Generation: it stands at most this many tiles from the well (further only if nothing fits). */
     readonly nearWellTiles: number;
+    /**
+     * Villagers out for a stroll go and read it now and then: the share of strolls that end there,
+     * how long they stand reading (seconds, from..to), and their "..." bubble as they start.
+     */
+    readonly readChance: number;
+    readonly readSeconds: readonly [from: number, to: number];
+    readonly readBubbleSeconds: number;
   };
   /** Old Tom's windmill by the farm: where it goes (generation), and how fast its sails turn. */
   readonly windmill: {
@@ -1232,7 +1239,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     seaGlints: 120,
     shipCrossSeconds: 150,
   },
-  noticeBoard: { nearWellTiles: 6 },
+  noticeBoard: { nearWellTiles: 6, readChance: 0.25, readSeconds: [4, 7], readBubbleSeconds: 2 },
   windmill: {
     homesGapTiles: 5,
     reachTiles: 24,

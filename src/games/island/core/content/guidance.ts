@@ -40,6 +40,19 @@ export const ACTIVITY_GREETINGS: Readonly<Record<string, string>> = {
   coopClose: 'All in? One, two, three... good night, hens.',
 };
 
+/** The keeper at her door with the season's tool (the broom's line is the sweep greeting above). */
+export const DOORSTEP_GREETINGS = {
+  can: 'Watering the flowers by my door. Spring makes them thirsty!',
+  rake: 'Raking up the leaves before the wind brings them all back.',
+  shovel: 'Clearing a path to my door. Mind the ice!',
+} as const;
+
+/** The same, out in the rain (or the snow). */
+export const DOORSTEP_RAIN_GREETINGS = {
+  rake: 'Wet leaves stick to everything. One more heap!',
+  shovel: 'Shovelling as fast as it falls. The snow is winning.',
+} as const;
+
 /** Out in the rain: what they say about it (the rest as usual). */
 export const RAIN_GREETINGS: Readonly<Record<string, string>> = {
   water: 'Fetching water in the rain. Yes, I see the funny side.',

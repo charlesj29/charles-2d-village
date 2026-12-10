@@ -254,6 +254,15 @@ describe('greetings', () => {
     expect(villagerGreeting('owl', 'night')).toMatch(/stars/);
     expect(villagerGreeting('owl', 'evening')).toMatch(/evening/i);
   });
+
+  it("follow the keeper's doorstep chore through the seasons", () => {
+    expect(villagerGreeting('sweep', 'morning')).toMatch(/doorstep/);
+    expect(villagerGreeting('sweep', 'morning', false, 'can')).toMatch(/flowers/);
+    expect(villagerGreeting('sweep', 'morning', false, 'rake')).toMatch(/leaves/);
+    expect(villagerGreeting('sweep', 'morning', true, 'rake')).toMatch(/Wet leaves/);
+    expect(villagerGreeting('sweep', 'morning', false, 'shovel')).toMatch(/path/);
+    expect(villagerGreeting('sweep', 'morning', true, 'shovel')).toMatch(/falls/);
+  });
 });
 
 describe('who lives where', () => {

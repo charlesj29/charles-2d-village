@@ -31,6 +31,13 @@ describe('villagerTalk', () => {
     expect(villagerTalk(0, talks.length, { x: 10, y: 10 }, studio)).toEqual(first);
   });
 
+  it('passes on the news right after hello, if there is any', () => {
+    const plain = villagerTalk(0, 0, { x: 10, y: 10 }, studio, 'Hello!');
+    const told = villagerTalk(0, 0, { x: 10, y: 10 }, studio, 'Hello!', 'The boat is in!');
+    expect(told).toEqual(['Hello!', 'The boat is in!', ...plain.slice(1)]);
+    expect(villagerTalk(0, 0, { x: 10, y: 10 }, studio, 'Hello!', null)).toEqual(plain);
+  });
+
   it('fills in where the studio is from where the villager stands', () => {
     expect(villagerTalk(0, 0, { x: 10, y: 10 }, studio).join(' ')).toContain('east of here');
     expect(villagerTalk(0, 0, { x: 70, y: 10 }, studio).join(' ')).toContain('west of here');

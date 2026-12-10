@@ -14,6 +14,7 @@ import { KID_FRAME_COUNT } from './paintPlaymates';
 import { DOG_FRAME_COUNT } from './paintPuppy';
 import { SLEEPING_CAT_FRAME_COUNT, SLEEPING_CAT_KEY } from './paintCat';
 import { BROOM_FRAME_COUNT, CHORE_KEYS } from './paintChoreProps';
+import { SEASON_TOOL_KEYS } from './paintSeasonTools';
 import { FESTIVAL_KEYS } from './paintFestival';
 import { FESTIVAL_SEASON_KEYS } from './paintFestivalSeasons';
 import { SNOWMAN_KEY, SNOWMAN_STAGES } from './paintSnowman';
@@ -137,7 +138,10 @@ describe('island sprites', () => {
                               ? DUCKLING_FRAME_COUNT
                               : source.key === SLEEPING_CAT_KEY
                                 ? SLEEPING_CAT_FRAME_COUNT
-                                : source.key === CHORE_KEYS.broom
+                                : source.key === CHORE_KEYS.broom ||
+                                    source.key === SEASON_TOOL_KEYS.rake ||
+                                    source.key === SEASON_TOOL_KEYS.shovel ||
+                                    source.key === SEASON_TOOL_KEYS.can
                                   ? BROOM_FRAME_COUNT
                                   : source.key.startsWith(LAUNDRY_WASH_KEYS.full)
                                     ? LAUNDRY_FRAME_COUNT

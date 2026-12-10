@@ -4,7 +4,7 @@ import { ISLAND_CONFIG } from '../config';
 import { createPlayer, hitboxAt } from '../entities/player';
 import { createVillager, overlaps } from '../entities/villager';
 import { areaTiles, makeTestWorld, TEST_TILE } from './testWorld';
-import { startTalking, updateVillager } from './wander';
+import { startTalking, updateVillager, type ReadingSpot } from './wander';
 
 const STEP = 1 / 60;
 const HOME = { left: 2, top: 2, right: 7, bottom: 5 };
@@ -124,5 +124,47 @@ describe('villagers wandering', () => {
       arrived.b ||= Math.floor(b.x / TEST_TILE) === 3 && Math.floor(b.y / TEST_TILE) === 3;
     }
     expect(arrived).toEqual({ a: true, b: true });
+  });
+
+  it('now and then stroll to the notice board and stand facing it a while', () => {
+    // (The rock stands in for the board; the tile below it is where you read it.)
+    const reading: ReadingSpot = {
+      fronts: [{ x: 4, y: 4 }],
+      facing: 'up',
+      chance: 0.5,
+      minSeconds: 4,
+      maxSeconds: 6,
+      bubbleSeconds: 2,
+    };
+    const villager = createVillager(0, 0, { x: 2, y: 2 }, areaTiles(HOME, 10), TEST_TILE);
+    const player = createPlayer({ x: 9, y: 7 }, TEST_TILE);
+    const rng = createRng(7);
+    let visits = 0;
+    let wasReading = false;
+    for (let i = 0; i < 300 * 60; i++) {
+      updateVillager(
+        villager,
+        world,
+        { player, villagers: [villager] },
+        rng,
+        STEP,
+        ISLAND_CONFIG.villagers,
+        ISLAND_CONFIG.player,
+        TEST_TILE,
+        reading,
+      );
+      const there =
+        villager.route.length === 0 &&
+        Math.floor(villager.x / TEST_TILE) === 4 &&
+        Math.floor(villager.y / TEST_TILE) === 4;
+      if (there && !wasReading) {
+        visits++;
+        expect(villager.facing).toBe('up');
+        expect(villager.bubble?.kind).toBe('dots');
+        expect(villager.restTime).toBeGreaterThanOrEqual(reading.minSeconds - STEP);
+      }
+      wasReading = there;
+    }
+    expect(visits).toBeGreaterThan(1);
   });
 });

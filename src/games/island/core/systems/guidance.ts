@@ -3,6 +3,8 @@
 import type { TilePoint } from '@/shared/engine/grid';
 import {
   ACTIVITY_GREETINGS,
+  DOORSTEP_GREETINGS,
+  DOORSTEP_RAIN_GREETINGS,
   RAIN_GREETINGS,
   SIGN_LABELS,
   TIME_GREETINGS,
@@ -11,6 +13,7 @@ import {
 } from '../content/guidance';
 import type { Activity } from '../entities/villager';
 import type { DayPhase } from './dayNight';
+import type { DoorstepTool } from './doorstepChore';
 import { getDoorFrontTile, type World } from '../world/world';
 import { arrowToken, headingTo } from './compass';
 
@@ -29,26 +32,39 @@ export function findLandmarks(world: World): Landmarks {
   };
 }
 
-/** What a villager says the `timesTalked`-th time (conversations take turns). */
+/** What a villager says the `timesTalked`-th time (conversations take turns), after hello and any news. */
 export function villagerTalk(
   look: number,
   timesTalked: number,
   at: TilePoint,
   studio: TilePoint | null,
   greeting?: string,
+  news?: string | null,
 ): readonly string[] {
   const talks = VILLAGER_TALKS[look % VILLAGER_TALKS.length] ?? [];
   const pages = talks[timesTalked % Math.max(1, talks.length)] ?? ['Hi!'];
   const direction = studio ? headingTo(at, studio) : 'nearby';
   const said = pages.map((page) => page.replaceAll('{studio}', direction));
-  return greeting ? [greeting, ...said] : said;
+  // The day's news, if they have any, right after hello.
+  const opening = [greeting, news].filter((page): page is string => Boolean(page));
+  return [...opening, ...said];
 }
 
 /**
  * How a villager says hello: about what they're doing (baking, fishing...),
  * else for the time of day. The night owl greets the evening, then the night.
+ * At her door the keeper talks about the season's chore (`doorstep`: what she holds).
  */
-export function villagerGreeting(activity: Activity, phase: DayPhase, raining = false): string {
+export function villagerGreeting(
+  activity: Activity,
+  phase: DayPhase,
+  raining = false,
+  doorstep: DoorstepTool = 'broom',
+): string {
+  if (activity === 'sweep' && doorstep !== 'broom') {
+    const wet = raining && doorstep !== 'can' ? DOORSTEP_RAIN_GREETINGS[doorstep] : undefined;
+    return wet ?? DOORSTEP_GREETINGS[doorstep];
+  }
   const inRain = raining ? RAIN_GREETINGS[activity] : undefined;
   if (inRain) return inRain;
   const forActivity = activity === 'owl' ? undefined : ACTIVITY_GREETINGS[activity];

@@ -164,6 +164,9 @@ recoloured; festivals unchanged for now.
   gate, the hot spring's rocks.
 - ✅ Meteor shower nights (2026-12-10): every few nights shooting stars come thick and fast (from the
   lookout, the lighthouse and on the water); the notice board says so.
+- ✅ A livelier village (2026-12-10): the keeper's doorstep chore by season (watering can, broom, rake
+  with a leaf heap, snow shovel with a snow heap); villagers stop to read the notice board on their
+  strolls; villagers pass on the day's news after hello.
 
 ## Later ideas
 

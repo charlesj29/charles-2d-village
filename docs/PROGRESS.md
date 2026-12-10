@@ -50,6 +50,8 @@
   both ✅, not pushed. Small art touches after them ✅ (the day's poster on the board, the
   lighthouse's shadow, life at the windmill, beach details and crabs, reeds and lily pads), not pushed.
   Winter on the last bare tops and meteor shower nights ✅ (2026-12-10), not pushed.
+  A livelier village ✅ (2026-12-10: the keeper's chore by season, readers at the notice board,
+  village gossip), not pushed.
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -115,6 +117,30 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-10 — A livelier village: seasonal chores, readers at the board, gossip (user request)
+
+- **Done:** the user picked three items from a list of medium-effort ideas, built directly.
+  - **Seasonal chores:** the keeper's doorstep chore changes with the season: the broom in summer, a
+    watering can over the flowers by her door in spring (the broom when it rains), a rake in autumn and
+    a snow shovel in winter. Raking and shovelling leave a heap of leaves or snow beside the door until
+    the day is out. Her hello follows the chore (and the rain or snow).
+  - **Readers at the notice board:** a villager out for a stroll sometimes (1 in 4) walks to the board
+    instead, stands facing it with a "..." bubble for 4–7 s, then walks on (not Old Tom on his farm).
+  - **Village gossip:** after hello, villagers pass on the day's news: the festival or campfire tonight
+    (by day), rain coming, shooting stars tonight, the boat coming or in, the festival tomorrow, the
+    first day of a season, and your golden carp if you've caught one. Each villager picks a different
+    piece, and it moves on as you keep talking; none when there's no news.
+  - Code: `assets/paintSeasonTools.ts` (new: rake, shovel, can, the two heaps),
+    `core/systems/doorstepChore.ts` (new), `doorstepToolNow` in `gameState`, `render/ChoreProps`;
+    `ReadingSpot` in `core/systems/wander.ts` (`readingSpot` in `gameState`); `core/systems/gossip.ts` and
+    `core/content/gossip.ts` (new), `villagerTalk`'s news page. Config `noticeBoard.readChance`,
+    `readSeconds`, `readBubbleSeconds`.
+- **Verified:** tests (the tool and heap for each season and the rain; the keeper's greetings; strollers
+  reach the board and face it with the bubble; the news by day phase and order, a different piece per
+  villager, none without news; the news page right after hello); browser at the keeper's door in spring,
+  autumn and winter, and a festival-day talk that opens with the news; `npm run check` green
+  (135 files, 1,127 tests).
 
 ### 2026-12-10 — Snow on the last bare tops; meteor shower nights (user request)
 

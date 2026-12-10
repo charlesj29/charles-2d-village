@@ -63,7 +63,10 @@ import { createBirds, updateBird, type Bird } from '../systems/birds';
 import { createDuckFamily, duckWater, updateDuckFamily, type DuckFamily } from '../systems/ducks';
 import { movePlayer } from '../systems/movement';
 import { followWalk, planTap, type AutoWalk } from '../systems/tapToWalk';
-import { startTalking, updateVillager, type Crowd } from '../systems/wander';
+import { gossipFor, type GossipFacts } from '../systems/gossip';
+import { bestCatch } from '../systems/fishing';
+import { doorstepTool, type DoorstepTool } from '../systems/doorstepChore';
+import { startTalking, updateVillager, type Crowd, type ReadingSpot } from '../systems/wander';
 import type { Transition } from '../systems/doors';
 import { buildInteriorWorld, INTERIORS } from '../world/interiors';
 import { checkDoors, ISLAND_MAP, stepTransition } from './mapTravel';
@@ -338,6 +341,12 @@ function villagersOut(state: GameState): Villager[] {
 /** The season now, and how far the next has blended in. */
 export function seasonOf(state: GameState, config: IslandConfig): SeasonNow {
   return seasonNow(state.day, state.timeOfDay, state.seasonStart, config.seasons);
+}
+
+/** What the keeper takes to her doorstep now: the season's tool (no watering in the rain). */
+export function doorstepToolNow(state: GameState, config: IslandConfig): DoorstepTool {
+  const raining = state.weather.intensity >= config.rainyDay.shelterAt;
+  return doorstepTool(seasonShown(seasonOf(state, config)), raining);
 }
 
 /** Is what falls now snow (winter), not rain? */
@@ -1045,6 +1054,7 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
       tileSizePx,
     );
   }
+  const reading = readingSpot(island, config);
   for (const villager of state.villagers) {
     const ground = villager.role === 'rancher' ? state.ranchersIsland : island;
     // Who is out right now (someone may just have come out of a door, or gone in).
@@ -1084,6 +1094,8 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
       config.villagers,
       config.player,
       tileSizePx,
+      // (Old Tom keeps to the farm.)
+      ground === island ? reading : undefined,
     );
     // Dancing: stepping on the spot.
     if (festival && dancing(villager)) {
@@ -1140,6 +1152,32 @@ function catchTime(state: GameState, config: IslandConfig): CatchTime {
 }
 
 /** What the notice board goes by right now (it's only read out on the island). */
+/** What a villager knows of the day's news (the board's facts, and your fishing). */
+function gossipFacts(state: GameState, villager: Villager, config: IslandConfig): GossipFacts {
+  return {
+    notices: noticesNow(noticeFacts(state, config), config),
+    phase: dayPhase(villageTime(state)),
+    // (The angler has their own word for it.)
+    goldenCarp: villager.role !== 'owl' && bestCatch(state.fishing.caught) === 'goldenCarp',
+  };
+}
+
+/** In front of the notice board, facing it: where strolling villagers stop to read (none without one). */
+function readingSpot(island: World, config: IslandConfig): ReadingSpot | undefined {
+  const board = island.objects.find((o) => o.kind === 'notice_board');
+  if (!board) return undefined;
+  const { width, height } = OBJECT_REGISTRY.notice_board.footprint;
+  const { readChance, readSeconds, readBubbleSeconds } = config.noticeBoard;
+  return {
+    fronts: Array.from({ length: width }, (_, dx) => ({ x: board.x + dx, y: board.y + height })),
+    facing: 'up',
+    chance: readChance,
+    minSeconds: readSeconds[0],
+    maxSeconds: readSeconds[1],
+    bubbleSeconds: readBubbleSeconds,
+  };
+}
+
 /** What the notice board knows now (its pages, and the poster in its corner). */
 export function noticeFacts(state: GameState, config: IslandConfig): NoticeFacts {
   const island = state.maps.get(ISLAND_MAP) ?? state.world;
@@ -1180,7 +1218,9 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
                 villager.activity,
                 dayPhase(villageTime(state)),
                 state.weather.intensity >= config.rainyDay.shelterAt,
+                doorstepToolNow(state, config),
               )),
+        gossipFor(gossipFacts(state, villager, config), villager.look, villager.timesTalked),
       ),
     signPages: (sign) => signpostPages({ x: sign.x, y: sign.y }, state.landmarks),
     livePages: (object) => {

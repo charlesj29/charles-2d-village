@@ -5,7 +5,8 @@
 // tiles other villagers stand on, step onto next or head for, and a villager
 // that still bumps into another plans a way round instead of waiting. They go
 // round the rabbits, the kid and the puppy the same way. Only the player can
-// make them wait.
+// make them wait. Now and then a stroll goes to the notice board instead (a `ReadingSpot`): they
+// stand facing it a while, mulling it over, then wander on.
 import { toIndex, toPoint, type TilePoint } from '@/shared/engine/grid';
 import { findPath } from '@/shared/engine/pathfinding';
 import type { Rng } from '@/shared/engine/random';
@@ -27,6 +28,20 @@ export interface WanderSettings {
   readonly maxRestSeconds: number;
   /** Give up on a route after being blocked this long. */
   readonly giveUpSeconds: number;
+}
+
+/**
+ * A place strollers now and then walk to and stand facing a while (the notice board): where to
+ * stand, which way to face, how often a stroll goes there, and how long they stay.
+ */
+export interface ReadingSpot {
+  readonly fronts: readonly TilePoint[];
+  readonly facing: Direction;
+  readonly chance: number;
+  readonly minSeconds: number;
+  readonly maxSeconds: number;
+  /** The bubble over a reader as they start (mulling it over), and for how long. */
+  readonly bubbleSeconds: number;
 }
 
 /** Closer than this to a waypoint's centre counts as arrived. */
@@ -123,6 +138,36 @@ function planRoute(
   return [];
 }
 
+/** A route to a free place in front of the reading spot (empty if none is free or reachable). */
+function routeToRead(
+  villager: Villager,
+  world: World,
+  crowd: Crowd,
+  rng: Rng,
+  tileSizePx: number,
+  reading: ReadingSpot,
+): TilePoint[] {
+  const taken = heldGoals(villager, crowd, world);
+  const occupied = occupiedTiles(villager, crowd, world, tileSizePx);
+  for (const front of reading.fronts) {
+    const index = toIndex(world, front.x, front.y);
+    if (taken.has(index) || occupied.has(index)) continue;
+    const route = planRoute(villager, world, crowd, rng, tileSizePx, front);
+    if (route.length > 0) return route;
+  }
+  return [];
+}
+
+/** Arrived in front of the reading spot: turn to it and stay a while, mulling it over. */
+function startReading(villager: Villager, rng: Rng, reading: ReadingSpot): void {
+  villager.facing = reading.facing;
+  villager.restTime = rng.range(reading.minSeconds, reading.maxSeconds);
+  villager.bubble = { kind: 'dots', seconds: reading.bubbleSeconds };
+}
+
+const standsAt = (villager: Villager, tile: TilePoint, tileSizePx: number): boolean =>
+  Math.floor(villager.x / tileSizePx) === tile.x && Math.floor(villager.y / tileSizePx) === tile.y;
+
 /** A route to the villager's errand, or to `goal` on the way (empty if there's no way right now). */
 export function planErrandRoute(
   villager: Villager,
@@ -210,6 +255,7 @@ export function updateVillager(
   settings: WanderSettings,
   movement: MovementSettings,
   tileSizePx: number,
+  reading?: ReadingSpot,
 ): void {
   villager.previousX = villager.x;
   villager.previousY = villager.y;
@@ -226,7 +272,12 @@ export function updateVillager(
     if (villager.errand) return;
     villager.restTime -= stepSeconds;
     if (villager.restTime <= 0) {
-      villager.route = planRoute(villager, world, crowd, rng, tileSizePx);
+      const toRead =
+        reading && rng.next() < reading.chance
+          ? routeToRead(villager, world, crowd, rng, tileSizePx, reading)
+          : [];
+      villager.route =
+        toRead.length > 0 ? toRead : planRoute(villager, world, crowd, rng, tileSizePx);
       if (villager.route.length === 0) {
         // Shut in by animals: set off all the same (they move on, or are squeezed past).
         const people = { player: crowd.player, villagers: crowd.villagers };
@@ -251,7 +302,12 @@ export function updateVillager(
     villager.route.shift();
     if (villager.route.length === 0) {
       if (villager.errand) villager.stuckTime = 0;
-      else rest(villager, rng, settings);
+      else {
+        rest(villager, rng, settings);
+        if (reading?.fronts.some((front) => standsAt(villager, front, tileSizePx))) {
+          startReading(villager, rng, reading);
+        }
+      }
     }
     return;
   }

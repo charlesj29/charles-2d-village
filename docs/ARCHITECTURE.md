@@ -252,7 +252,13 @@ flowchart LR
   stall, well, dock end, plaza bench, gathering spots; `updateRoutine` before `updateVillager`),
   errand routes via `planErrandRoute` in `wander.ts`, benches via `seat.ts`; greetings in
   `content/guidance.ts` + `villagerGreeting`; props drawn by `render/ChoreProps`; steam over the stall's loaves by
-  `render/BreadSteam`. Washing lines come from the last generation step, `hangLaundry` (after the
+  `render/BreadSteam`. The keeper's doorstep tool follows the season (`core/systems/doorstepChore.ts`,
+  `doorstepToolNow`; art `assets/paintSeasonTools.ts`): `ChoreProps` swaps the broom for the can, rake or
+  shovel and leaves the day's heap by her door; `villagerGreeting` takes the tool. After hello,
+  `core/systems/gossip.ts` (`villageNews`, `gossipFor`, pure; words in `content/gossip.ts`) adds a page
+  of the day's news from the notice board's facts. Strollers sometimes read the board
+  (`ReadingSpot` in `wander.ts`, from `readingSpot` in `gameState`; config `noticeBoard.read*`).
+  Washing lines come from the last generation step, `hangLaundry` (after the
   flowers, so earlier placements never change).
 - **Washing lines:** `core/systems/laundry.ts`: `laundryOut` (by day, not raining, dry again after
   a shower), `laundryLines` (each line's stage 0/1/2 and where to stand), `laundryJob`,

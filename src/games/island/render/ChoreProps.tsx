@@ -1,17 +1,20 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, type JSX } from 'react';
-import type { Mesh } from 'three';
+import type { BufferGeometry, Mesh } from 'three';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { BROOM_FRAME_COUNT, BROOM_SPRITE, CHORE_KEYS } from '../assets/paintChoreProps';
+import { SEASON_TOOL_KEYS } from '../assets/paintSeasonTools';
+import { doorstepHeap, type DoorstepHeap, type DoorstepTool } from '../core/systems/doorstepChore';
+import { seasonShown } from '../core/systems/seasons';
 import { playerFootY } from '../core/entities/player';
 import type { Villager } from '../core/entities/villager';
 import { ISLAND_CONFIG } from '../core/config';
-import type { GameState } from '../core/game/gameState';
+import { doorstepToolNow, seasonOf, type GameState } from '../core/game/gameState';
 import type { LightingUniforms } from './lighting';
 import { BOB_HZ, placeTopLeft, ROD_BY_FACING } from './rodPose';
 import { createSpriteGeometry } from './spriteGeometry';
 import { createSpriteMaterial, showAnimationFrameAt } from './spriteMaterial';
-import { standingSpriteZ } from './worldSpace';
+import { GROUND_DECAL_Z, standingSpriteZ } from './worldSpace';
 
 /** One frame of the sweeping stroke. */
 const SWEEP_SECONDS = 0.22;
@@ -20,6 +23,20 @@ const SWEEP_SECONDS = 0.22;
  * above the feet, level with the body's middle (from the feet, map pixels).
  */
 const HANDS = { forward: 0, up: 7 } as const;
+/** The keeper's heap of leaves or snow: beside her door (its top-left, from the door tile's). */
+const HEAP_FROM_DOOR_PX = { x: 13, y: 10 } as const;
+/** The tools of the doorstep chore, by what she holds (all the broom's size). */
+const TOOL_KEYS: Readonly<Record<DoorstepTool, string>> = {
+  broom: CHORE_KEYS.broom,
+  can: SEASON_TOOL_KEYS.can,
+  rake: SEASON_TOOL_KEYS.rake,
+  shovel: SEASON_TOOL_KEYS.shovel,
+};
+const HEAP_KEYS: Readonly<Record<DoorstepHeap, string>> = {
+  leaves: SEASON_TOOL_KEYS.leafHeap,
+  snow: SEASON_TOOL_KEYS.snowHeap,
+};
+
 /** Brushing the llama: strokes a second, and how far up and down. */
 const BRUSH_HZ = 0.8;
 const BRUSH_STROKE_PX = 2;
@@ -45,6 +62,7 @@ const TACKLE_BY_FACING = {
 } as const satisfies Record<string, readonly [number, number]>;
 
 interface ChorePropsOfProps {
+  readonly state: GameState;
   readonly villager: Villager;
   readonly pasture: GameState['pasture'];
   readonly post: GameState['post'];
@@ -53,6 +71,7 @@ interface ChorePropsOfProps {
 }
 
 function ChorePropsOf({
+  state,
   villager,
   pasture,
   post,
@@ -61,7 +80,6 @@ function ChorePropsOf({
 }: ChorePropsOfProps): JSX.Element {
   const frames = useMemo(
     () => ({
-      broom: atlas.frame(CHORE_KEYS.broom),
       bucket: atlas.frame(CHORE_KEYS.bucket),
       bobber: atlas.frame(CHORE_KEYS.bobber),
       book: atlas.frame(CHORE_KEYS.book),
@@ -82,7 +100,6 @@ function ChorePropsOf({
   );
   const geometries = useMemo(
     () => ({
-      broom: createSpriteGeometry(frames.broom),
       bucket: createSpriteGeometry(frames.bucket),
       // One per way of holding it: the rods differ in size, so each needs its own plane.
       rodSide: createSpriteGeometry(atlas.frame(CHORE_KEYS.rodSide)),
@@ -105,6 +122,22 @@ function ChorePropsOf({
     }),
     [atlas, frames],
   );
+  const tools = useMemo(
+    (): Record<DoorstepTool, BufferGeometry> => ({
+      broom: createSpriteGeometry(atlas.frame(TOOL_KEYS.broom)),
+      can: createSpriteGeometry(atlas.frame(TOOL_KEYS.can)),
+      rake: createSpriteGeometry(atlas.frame(TOOL_KEYS.rake)),
+      shovel: createSpriteGeometry(atlas.frame(TOOL_KEYS.shovel)),
+    }),
+    [atlas],
+  );
+  const heaps = useMemo(
+    (): Record<DoorstepHeap, BufferGeometry> => ({
+      leaves: createSpriteGeometry(atlas.frame(HEAP_KEYS.leaves)),
+      snow: createSpriteGeometry(atlas.frame(HEAP_KEYS.snow)),
+    }),
+    [atlas],
+  );
   // The broom sweeps on its own clock; everything else is still.
   const broomMaterial = useMemo(
     () => createSpriteMaterial(atlas.texture, lighting),
@@ -112,9 +145,14 @@ function ChorePropsOf({
   );
   const material = useMemo(() => createSpriteMaterial(atlas.texture, lighting), [atlas, lighting]);
   useEffect(() => () => Object.values(geometries).forEach((g) => g.dispose()), [geometries]);
+  useEffect(() => () => Object.values(tools).forEach((g) => g.dispose()), [tools]);
+  useEffect(() => () => Object.values(heaps).forEach((g) => g.dispose()), [heaps]);
   useEffect(() => () => broomMaterial.dispose(), [broomMaterial]);
   useEffect(() => () => material.dispose(), [material]);
   const broom = useRef<Mesh>(null);
+  const heap = useRef<Mesh>(null);
+  /** The day she last raked or shovelled at her door: the heap stays there till the day is out. */
+  const heapedOn = useRef<number | null>(null);
   const bucket = useRef<Mesh>(null);
   const rod = useRef<Mesh>(null);
   const bobber = useRef<Mesh>(null);
@@ -144,12 +182,38 @@ function ChorePropsOf({
     if (broom.current) {
       broom.current.visible = doing === 'sweep';
       if (doing === 'sweep') {
+        // The season's tool: broom, watering can, rake or snow shovel (one size, one stroke).
+        const tool = doorstepToolNow(state, ISLAND_CONFIG);
+        if (broom.current.geometry !== tools[tool]) broom.current.geometry = tools[tool];
         showAnimationFrameAt(broomMaterial, t, SWEEP_SECONDS, BROOM_FRAME_COUNT);
-        // Side on, sweeping the ground in front; mirrored when facing left.
+        // Side on, working the ground in front; mirrored when facing left.
         const left = villager.facing === 'left';
         broom.current.scale.x = left ? -1 : 1;
         const broomLeft = left ? x - HANDS.forward - BROOM_SPRITE.width : x + HANDS.forward;
-        placeTopLeft(broom.current, frames.broom, broomLeft, y - HANDS.up, z + IN_FRONT);
+        placeTopLeft(
+          broom.current,
+          atlas.frame(TOOL_KEYS[tool]),
+          broomLeft,
+          y - HANDS.up,
+          z + IN_FRONT,
+        );
+        if (tool === 'rake' || tool === 'shovel') heapedOn.current = state.day;
+      }
+    }
+    if (heap.current) {
+      const kind = doorstepHeap(seasonShown(seasonOf(state, ISLAND_CONFIG)));
+      const shown = kind !== null && heapedOn.current === state.day;
+      heap.current.visible = shown;
+      if (shown) {
+        if (heap.current.geometry !== heaps[kind]) heap.current.geometry = heaps[kind];
+        const tile = ISLAND_CONFIG.map.tileSizePx;
+        placeTopLeft(
+          heap.current,
+          atlas.frame(HEAP_KEYS[kind]),
+          villager.door.x * tile + HEAP_FROM_DOOR_PX.x,
+          villager.door.y * tile + HEAP_FROM_DOOR_PX.y,
+          GROUND_DECAL_Z,
+        );
       }
     }
     if (bucket.current) {
@@ -304,7 +368,8 @@ function ChorePropsOf({
 
   return (
     <group>
-      <mesh ref={broom} geometry={geometries.broom} material={broomMaterial} visible={false} />
+      <mesh ref={broom} geometry={tools.broom} material={broomMaterial} visible={false} />
+      <mesh ref={heap} geometry={heaps.leaves} material={material} visible={false} />
       <mesh ref={bucket} geometry={geometries.bucket} material={material} visible={false} />
       <mesh ref={rod} geometry={geometries.rodDown} material={material} visible={false} />
       <mesh ref={bobber} geometry={geometries.bobber} material={material} visible={false} />
@@ -338,6 +403,7 @@ export function ChoreProps({ state, atlas, lighting }: ChorePropsProps): JSX.Ele
       {state.villagers.map((villager) => (
         <ChorePropsOf
           key={villager.id}
+          state={state}
           villager={villager}
           pasture={state.pasture}
           post={state.post}

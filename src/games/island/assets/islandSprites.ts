@@ -6,6 +6,7 @@ import { paintBubbleSprites } from './paintBubbles';
 import { paintFishSprites } from './paintFish';
 import { paintCatSprites } from './paintCat';
 import { paintChorePropSprites } from './paintChoreProps';
+import { paintSeasonToolSprites } from './paintSeasonTools';
 import { paintCabinSprites } from './paintCabin';
 import { paintCampfireSprites } from './paintCampfire';
 import { paintWoodcutterSprites } from './paintWoodcutter';
@@ -122,6 +123,7 @@ export function paintIslandSprites(): SpriteSource[] {
     ...paintBubbleSprites(),
     ...paintFishSprites(),
     ...paintChorePropSprites(),
+    ...paintSeasonToolSprites(),
     ...paintLaundrySprites(),
     ...paintWeatherSprites(),
     ...paintShadowSprites(),
