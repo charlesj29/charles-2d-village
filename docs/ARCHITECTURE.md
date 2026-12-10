@@ -314,6 +314,16 @@ flowchart LR
 - **The night owl:** a young angler (`assets/anglerParts.ts`, look 1). `ChoreProps` puts a tackle box
   behind him while he fishes; `render/OwlLantern` lights a lantern at his feet on the plaza bench
   after dark (sprite in the untinted `DAYLIGHT` material, a soft `glow_lantern` in the mist material).
+- **Lanterns after dark:** `core/systems/lantern.ts` (`carriesLantern`, pure): out walking or standing
+  about once the lights are on (not at an errand, sitting, or with the washing). `render/VillagerLanterns`
+  hangs `chore_hand_lantern` (`assets/paintHandLantern.ts`) at the hand on the side they face, swinging
+  as they walk, with the owl's `glow_lantern` round their feet.
+- **The kite:** the kid's `'kite'` play mode (`core/systems/playmates.ts`; `core/systems/kite.ts`:
+  `kiteWeather`, `riseKite`; config `playmates.kite`): on dry afternoons a break may go to it; the kid
+  stands holding the string up (the throw pose), facing the kite's side, and strolls the field now and
+  then; the kite comes down when the time is up or the weather turns. `render/KiteFlying` draws the kite
+  (`assets/paintKite.ts`, its tail waving) drifting with the breeze and the string a pixel at a time
+  along a sagging curve.
 - **Market morning:** `core/systems/market.ts`: `marketSpots` (`routinePlaces.market`: the counter and the
   line behind it), `MarketState` (`GameState.market`: the queue, who is served today, their way home),
   `updateMarket` (before the routine: the line, serving) and `marketErrand` (handed to `updateRoutine` as

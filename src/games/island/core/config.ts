@@ -280,6 +280,18 @@ export interface IslandConfig {
     readonly snowmanSessionSeconds: number;
     readonly snowmanChance: number;
     readonly snowmanMeltSeconds: number;
+    /**
+     * Flying a kite on dry afternoons (`hours`, not raining): how likely a break goes to it, how long
+     * a flight lasts (seconds), how long the kid stands holding it between strolls, and how long the
+     * kite takes to climb all the way up (or come down).
+     */
+    readonly kite: {
+      readonly hours: readonly [from: number, to: number];
+      readonly chance: number;
+      readonly flySeconds: number;
+      readonly holdSeconds: Range;
+      readonly riseSeconds: number;
+    };
     /** Their field: how far outside the village edge (tiles), and how big (radius, tiles). */
     readonly fieldTiles: Range;
     readonly playRadiusTiles: number;
@@ -1128,6 +1140,13 @@ export const ISLAND_CONFIG: IslandConfig = {
     snowmanSessionSeconds: 12,
     snowmanChance: 0.6,
     snowmanMeltSeconds: 150,
+    kite: {
+      hours: [0.5, 0.74],
+      chance: 0.5,
+      flySeconds: 40,
+      holdSeconds: { min: 3, max: 7 },
+      riseSeconds: 2.5,
+    },
     fieldTiles: { min: 2, max: 6 },
     playRadiusTiles: 4,
   },

@@ -4,7 +4,8 @@
 // (the puppy sits wagging). When the player comes near, the puppy trots over,
 // sniffs and wags with a heart, then goes back to play. At dusk they go home:
 // the kid indoors, the puppy curled up asleep by the door. In winter the kid builds a snowman
-// between games (see snowman.ts). In the rain the kid
+// between games (see snowman.ts); on dry afternoons they fly a kite now and then (kite.ts), the
+// kid strolling about the field with it, the puppy alongside. In the rain the kid
 // goes indoors too and the puppy waits by the door, out of the rain. Pure: the fixed
 // step moves them; randomness comes from the rng passed in.
 import type { Rng } from '@/shared/engine/random';
@@ -28,12 +29,14 @@ import { tileUnder, type Spot } from './bodies';
 import { playField } from './playField';
 import { pickPuddles } from './puddles';
 import { buildSnowman, meltSnowman, snowmanSpot, type Snowman } from './snowman';
+import { createKite, riseKite, type Kite } from './kite';
 
 type PlaySettings = IslandConfig['playmates'];
 
 export type KidPose = 'stand' | 'throw' | 'cheer';
 export type DogPose = 'sit' | 'wag' | 'sniff' | 'sleep';
-export type PlayMode = 'rest' | 'fetch' | 'chase' | 'greet' | 'home' | 'splash' | 'snowman';
+export type PlayMode =
+  'rest' | 'fetch' | 'chase' | 'greet' | 'home' | 'splash' | 'snowman' | 'kite';
 type FetchPhase = 'aim' | 'run' | 'bring' | 'cheer';
 
 export interface Ball {
@@ -80,6 +83,9 @@ export interface Playmates {
    * once the village's errand spots are known: see `placeSnowman`.)
    */
   snowman: Snowman | null;
+  /** The kite (up only while they fly it), and whether it's kite weather just now. */
+  readonly kite: Kite;
+  kiteWeather: boolean;
   readonly ground: Ground;
 }
 
@@ -190,6 +196,8 @@ export function createPlaymates(
     winter: false,
     snowmanSpotTaken: false,
     snowman: null,
+    kite: createKite(),
+    kiteWeather: false,
     ground,
   };
 }
@@ -248,6 +256,12 @@ function startMode(p: Playmates, mode: PlayMode, rng: Rng, settings: PlaySetting
   if (mode === 'snowman' && p.snowman) {
     p.timer = settings.snowmanSessionSeconds;
     routeTo(p.kid, p.snowman.stand, p.ground);
+  }
+  if (mode === 'kite') {
+    p.timer = settings.kite.flySeconds;
+    p.kite.side = rng.chance(0.5) ? 'left' : 'right';
+    p.kite.hold = rng.range(settings.kite.holdSeconds.min, settings.kite.holdSeconds.max);
+    p.kid.route = [];
   }
   if (mode === 'splash') {
     p.timer = settings.splashSeconds;
@@ -370,12 +384,49 @@ function updateRest(p: Playmates, rng: Rng, stepSeconds: number, settings: PlayS
   const splashy = p.wet > SPLASH_WET && p.puddles.length > 0 && rng.chance(0.7);
   const snowy =
     p.winter && p.snowman !== null && p.snowman.size < 1 && rng.chance(settings.snowmanChance);
+  // (The kite's chance only drawn in kite weather, so other days play out as they always have.)
+  const kitey = !splashy && !snowy && p.kiteWeather && rng.chance(settings.kite.chance);
   startMode(
     p,
-    splashy ? 'splash' : snowy ? 'snowman' : rng.chance(0.65) ? 'fetch' : 'chase',
+    splashy ? 'splash' : snowy ? 'snowman' : kitey ? 'kite' : rng.chance(0.65) ? 'fetch' : 'chase',
     rng,
     settings,
   );
+}
+
+/**
+ * Flying the kite: the kid stands holding the string up, facing it, then strolls a few steps
+ * across the field and stands again; the puppy follows. When the time is up (or the weather turns)
+ * the kid stops and reels it in, then they rest.
+ */
+function updateKite(p: Playmates, rng: Rng, stepSeconds: number, settings: PlaySettings): void {
+  const { kid, kite } = p;
+  p.timer -= stepSeconds;
+  const flying = p.timer > 0 && p.kiteWeather;
+  riseKite(kite, flying, stepSeconds, settings.kite.riseSeconds);
+  if (!flying) {
+    kid.route = [];
+    stepAlong(kid, stepSeconds, p.ground);
+    kid.pose = 'throw';
+    kid.facing = kite.side;
+    if (kite.height <= 0) {
+      kid.pose = 'stand';
+      startMode(p, 'rest', rng, settings);
+    }
+    return;
+  }
+  if (stepAlong(kid, stepSeconds, p.ground)) {
+    kid.pose = 'throw';
+    kid.facing = kite.side;
+    kite.hold -= stepSeconds;
+    if (kite.hold <= 0) {
+      kite.hold = rng.range(settings.kite.holdSeconds.min, settings.kite.holdSeconds.max);
+      routeTo(kid, pickField(p, rng), p.ground);
+    }
+  }
+  // (As in a rest: the puppy waits while the kid walks, then comes to sit by them.)
+  if (kid.route.length > 0) stepAlong(p.dog, stepSeconds, p.ground);
+  else if (dogToKid(p, stepSeconds)) p.dog.pose = 'wag';
 }
 
 /** In winter: to the snowman's side, then building (patting it into shape), the puppy wagging by. */
@@ -529,9 +580,14 @@ export function updatePlaymates(
   wet = 0,
   /** Winter: the snowman gets built (and once winter is over, it melts). */
   winter = false,
+  /** A dry afternoon: they may fly the kite. */
+  kiteWeather = false,
 ): void {
   p.wet = wet;
   p.winter = winter;
+  p.kiteWeather = kiteWeather;
+  // Not flying it (any more): the kite comes down.
+  if (p.mode !== 'kite') riseKite(p.kite, false, stepSeconds, settings.kite.riseSeconds);
   if (p.snowman) meltSnowman(p.snowman, winter, stepSeconds, settings);
   for (const mate of [p.kid, p.dog]) {
     mate.previousX = mate.x;
@@ -609,6 +665,9 @@ export function updatePlaymates(
       break;
     case 'snowman':
       updateSnowman(p, rng, stepSeconds, settings);
+      break;
+    case 'kite':
+      updateKite(p, rng, stepSeconds, settings);
       break;
   }
 }

@@ -66,6 +66,7 @@ import { followWalk, planTap, type AutoWalk } from '../systems/tapToWalk';
 import { gossipFor, type GossipFacts } from '../systems/gossip';
 import { bestCatch } from '../systems/fishing';
 import { doorstepTool, type DoorstepTool } from '../systems/doorstepChore';
+import { kiteWeather } from '../systems/kite';
 import { startTalking, updateVillager, type Crowd, type ReadingSpot } from '../systems/wander';
 import type { Transition } from '../systems/doors';
 import { buildInteriorWorld, INTERIORS } from '../world/interiors';
@@ -574,6 +575,7 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
       [...villagersAbout(state), ...state.rabbits, ...animalsAbout(state)],
       wetGround(state, config),
       snowingSeason(state, config),
+      kiteWeather(villageTime(state), state.weather.intensity <= 0, config.playmates.kite.hours),
     );
   }
   if (state.transition) {

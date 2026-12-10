@@ -21,6 +21,8 @@ import { BeachCrabs } from './BeachCrabs';
 import { FarmGrain } from './FarmGrain';
 import { MailboxFlag } from './MailboxFlag';
 import { OwlLantern } from './OwlLantern';
+import { VillagerLanterns } from './VillagerLanterns';
+import { KiteFlying } from './KiteFlying';
 import { WoodcutterProps } from './WoodcutterProps';
 import { TeaTable } from './TeaTable';
 import { Festival } from './Festival';
@@ -208,6 +210,7 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       {mapId === ISLAND_MAP && <ChoreProps state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <PlayerFishing state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <OwlLantern state={game} atlas={atlas} lighting={lighting} />}
+      {mapId === ISLAND_MAP && <VillagerLanterns state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <TeaTable state={game} atlas={atlas} lighting={lighting} />}
       {mapId === 'cottage' && <CottageTea state={game} atlas={atlas} lighting={lighting} />}
       <SeasonColours state={game} atlas={atlas} indoors={world.indoor === true} />
@@ -231,6 +234,15 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       )}
       {mapId === ISLAND_MAP && <EveningMusic state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <PlaymateSprites state={game} atlas={atlas} lighting={lighting} />}
+      {mapId === ISLAND_MAP && (
+        <KiteFlying
+          state={game}
+          atlas={atlas}
+          lighting={lighting}
+          windStrength={wind}
+          calmWind={ISLAND_CONFIG.breeze.base}
+        />
+      )}
       {mapId === ISLAND_MAP && <Snowman state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <VillagerBubbles state={game} atlas={atlas} />}
       {mapId === ISLAND_MAP && (

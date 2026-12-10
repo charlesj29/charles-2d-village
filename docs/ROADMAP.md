@@ -167,6 +167,8 @@ recoloured; festivals unchanged for now.
 - ✅ A livelier village (2026-12-10): the keeper's doorstep chore by season (watering can, broom, rake
   with a leaf heap, snow shovel with a snow heap); villagers stop to read the notice board on their
   strolls; villagers pass on the day's news after hello.
+- ✅ Lanterns after dark and the kid's kite (2026-12-10): villagers out at night carry a small lantern with
+  a warm glow; on dry afternoons the kid flies a kite over the field.
 
 ## Later ideas
 

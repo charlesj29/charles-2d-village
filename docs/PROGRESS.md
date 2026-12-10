@@ -47,11 +47,11 @@
 - **Village scenery (agreed 2026-12-07, pictures approved):** a brook with a footbridge ✅, a
   lighthouse on every island ✅. **Next:** pick new work from `docs/ROADMAP.md` with the user.
 - **Notice board + windmill (agreed 2026-12-08, built directly: the user checks them afterwards):**
-  both ✅, not pushed. Small art touches after them ✅ (the day's poster on the board, the
-  lighthouse's shadow, life at the windmill, beach details and crabs, reeds and lily pads), not pushed.
-  Winter on the last bare tops and meteor shower nights ✅ (2026-12-10), not pushed.
-  A livelier village ✅ (2026-12-10: the keeper's chore by season, readers at the notice board,
-  village gossip), not pushed.
+  both ✅. Small art touches after them ✅ (the day's poster on the board, the lighthouse's shadow,
+  life at the windmill, beach details and crabs, reeds and lily pads). Winter on the last bare tops
+  and meteor shower nights ✅ (2026-12-10). A livelier village ✅ (2026-12-10: the keeper's chore by
+  season, readers at the notice board, village gossip). All pushed 2026-12-10. Lanterns after dark
+  and the kid's kite ✅ (2026-12-10), not pushed.
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -117,6 +117,24 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-10 — Lanterns after dark; the kid flies a kite (user request)
+
+- **Done:** the user picked items 4 and 5 from the list, built directly.
+  - **Lanterns:** once the lights come on, villagers out walking or standing about carry a small lantern
+    at the hand on the side they face (it swings as they walk), with a warm pool of light round their feet.
+    Put down at their work, sitting, indoors, or with the washing basket.
+  - **The kite:** on dry afternoons (noon to about 5:45 PM) the kid sometimes flies a kite instead of
+    fetch or chase: holding the string up and facing it, strolling the field now and then, the puppy
+    following. The kite drifts with the breeze, its tail of bows waving; the string sags a little. It
+    comes down when the flight is over, or if it starts to rain (then they head home).
+  - Code: `core/systems/lantern.ts`, `render/VillagerLanterns.tsx`, `assets/paintHandLantern.ts`;
+    `core/systems/kite.ts`, the `'kite'` mode in `playmates.ts`, `render/KiteFlying.tsx`,
+    `assets/paintKite.ts`. Config `playmates.kite`.
+- **Verified:** tests (lantern rule; kite weather; the kite climbs and comes down; a kite flight on a dry
+  afternoon, held facing it and strolling, never without kite weather, reeled in when the rain comes);
+  browser: the kite over the field, a villager walking home with a lantern at 10 PM; `npm run check`
+  green (137 files, 1,133 tests); ~240 FPS on the GPU, console clean.
 
 ### 2026-12-10 — A livelier village: seasonal chores, readers at the board, gossip (user request)
 

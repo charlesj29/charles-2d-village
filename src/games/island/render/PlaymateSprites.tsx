@@ -208,7 +208,9 @@ export function PlaymateSprites({
     } else if (b.flight) {
       lift = Math.round(Math.sin(Math.PI * b.flight.t) * BALL_ARC_PX);
     }
-    ball.current.visible = !(b.holder === 'kid' && p.kid.hidden);
+    // (Put away while the kid holds the kite's string.)
+    const kiting = p.mode === 'kite' || p.kite.height > 0;
+    ball.current.visible = !(b.holder === 'kid' && (p.kid.hidden || kiting));
     ball.current.position.set(
       bx - Math.floor(ballFrame.width / 2) + ballFrame.width / 2,
       worldYFromMapPx(by - lift) + ballFrame.height / 2,
