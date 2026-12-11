@@ -9,6 +9,8 @@ describe('island UI store', () => {
       isMusicMuted: false,
       dialogMessage: null,
       dayNightMode: 'auto',
+      reduceMotion: false,
+      textSize: 'normal',
     });
   });
 
@@ -48,5 +50,12 @@ describe('island UI store', () => {
     useIslandUiStore.getState().markStartedWalking();
     useIslandUiStore.getState().markStartedWalking();
     expect(useIslandUiStore.getState().hasStartedWalking).toBe(true);
+  });
+
+  it('keeps the accessibility choices: reduce motion and the text size', () => {
+    useIslandUiStore.getState().setReduceMotion(true);
+    useIslandUiStore.getState().setTextSize('larger');
+    expect(useIslandUiStore.getState().reduceMotion).toBe(true);
+    expect(useIslandUiStore.getState().textSize).toBe('larger');
   });
 });

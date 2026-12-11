@@ -54,7 +54,7 @@
   and the kid's kite ✅, a fish journal, northern lights and dragonflies ✅ (2026-12-10), pushed.
   A bigger batch ✅ (2026-12-11: the visit remembered, thunder, snow footprints, bench birds, umbrellas,
   the puppy and the postman, a visitor off the boat), not pushed. Winter lights ✅, New Year by the lake ✅
-  and the tea house ✅ (2026-12-11), not pushed; accessibility settings next (item 9).
+  the tea house ✅ and accessibility settings ✅ (2026-12-11), not pushed.
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -120,6 +120,25 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-11 — Accessibility settings (user request)
+
+- **Done:** item 9 of the list, the last of the four. A new button in the HUD (a figure with open arms;
+  inside the gear menu on phones) opens a small panel:
+  - **Reduce motion:** rain and snow fall at half speed with 40% of the drops and flakes (and fewer
+    rings on the lake), lightning no longer flashes the scene (the thunder still rolls), and the
+    message box's ▼ stops blinking. On a first visit it starts on if the device asks for less motion
+    (`prefers-reduced-motion`).
+  - **Text size:** Normal, Large or Larger (1.2× and 1.4×) for the message box's text.
+  - Both are remembered for the next visit (`island.accessibility` in localStorage). Keys pressed while
+    the panel is open stay in it (Space ticks the box, Tab moves, Escape closes) instead of walking or
+    talking in the game.
+  - Code: `ui/AccessibilityMenu.tsx`, `ui/accessibilityStorage.ts`, `render/weatherMotion.ts`; store
+    `reduceMotion`, `textSize`. Config `accessibility`.
+- **Verified:** tests (the stored choices read back, defaults from the device, broken values filled in;
+  the weather's motion with and without; the store); browser: the panel on a laptop and a phone, ticked by
+  default with reduced motion emulated, Larger text in a message, the choice saved, rain thinner with
+  reduce motion on; `npm run check` green.
 
 ### 2026-12-11 — The tea house (user request)
 

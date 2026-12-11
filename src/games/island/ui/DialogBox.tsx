@@ -1,4 +1,5 @@
-import type { JSX, ReactNode } from 'react';
+import type { CSSProperties, JSX, ReactNode } from 'react';
+import { ISLAND_CONFIG } from '../core/config';
 import { ARROW_TOKEN, headingAngle } from '../core/systems/compass';
 import { useIslandUiStore } from '../state';
 import './islandUi.css';
@@ -32,12 +33,23 @@ function withArrows(message: string): ReactNode[] {
   return parts;
 }
 
-/** The message box along the bottom (no reply choices); Space closes it. A small arrow says "more". */
+/**
+ * The message box along the bottom (no reply choices); Space closes it. A small arrow says "more"
+ * (it blinks, unless motion is reduced). Its text is as big as the Accessibility panel says.
+ */
 export function DialogBox(): JSX.Element | null {
   const message = useIslandUiStore((state) => state.dialogMessage);
+  const textSize = useIslandUiStore((state) => state.textSize);
+  const steady = useIslandUiStore((state) => state.reduceMotion);
   if (message === null) return null;
+  const scale = { '--island-text-scale': ISLAND_CONFIG.accessibility.textScale[textSize] };
   return (
-    <div className="island-dialog" role="dialog" aria-live="polite">
+    <div
+      className={`island-dialog${steady ? ' is-steady' : ''}`}
+      style={scale as CSSProperties}
+      role="dialog"
+      aria-live="polite"
+    >
       <p className="island-dialog-text">{withArrows(message)}</p>
       <span className="island-dialog-arrow" aria-hidden="true" />
     </div>

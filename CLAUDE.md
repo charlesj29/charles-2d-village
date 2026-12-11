@@ -95,6 +95,9 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
 - UI overlays live in `games/island/ui/` and read the shared `GameState` (sampled on a timer,
   never per frame) or the zustand store (`state.ts`, UI flags only). Top right: the clock plaque (`ui/GameClock`, `debug.showClock`); F3 (dev server only) adds the FPS
   under it (`debug.fpsOnly` off: also tile and camera); `debug.alwaysShowFps` shows it always.
+- Accessibility (`ui/AccessibilityMenu`): the store's `reduceMotion` and `textSize`. New flashing or
+  fast-moving effects should calm down with `reduceMotion` (render reads it with
+  `useIslandUiStore.getState()`, see `render/weatherMotion.ts`).
 - The loading screen and the tab icon share one cottage (`pages/cottageArt.ts`), dressed for the
   calendar's season (`shared/engine/calendar.ts`, so the site needn't load the game); summer's
   must stay identical to `public/favicon.svg` (a test checks).

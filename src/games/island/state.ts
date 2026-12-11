@@ -8,6 +8,10 @@ import type { PanelOpen } from './core/systems/interaction';
  */
 export type CalmMode = 'resting' | 'touring' | null;
 
+/** The message box's text sizes (the Accessibility panel). */
+export const TEXT_SIZES = ['normal', 'large', 'larger'] as const;
+export type TextSize = (typeof TEXT_SIZES)[number];
+
 /** The camera's zoom, as the F3 readout shows it. */
 export interface CameraInfo {
   /** Screen pixels per art pixel (the 2D "distance": higher = closer). */
@@ -53,6 +57,13 @@ export interface IslandUiState {
   readonly dayNightMode: DayNightMode;
   /** Resting or touring (mirrored from the game state by the loop). */
   readonly calmMode: CalmMode;
+  /**
+   * Accessibility: reduce motion (calmer rain and snow, no lightning flashes, no blinking). Remembered by
+   * the UI; starts as the device asks (`prefers-reduced-motion`).
+   */
+  readonly reduceMotion: boolean;
+  /** Accessibility: how big the message box's text is (remembered by the UI). */
+  readonly textSize: TextSize;
   toggleDebugOverlay: () => void;
   markStartedWalking: () => void;
   setMusicMuted: (muted: boolean) => void;
@@ -74,6 +85,8 @@ export interface IslandUiState {
   /** Auto → Always day → Always night → Auto. */
   cycleDayNightMode: () => void;
   setCalmMode: (mode: CalmMode) => void;
+  setReduceMotion: (on: boolean) => void;
+  setTextSize: (size: TextSize) => void;
 }
 
 export const useIslandUiStore = create<IslandUiState>()((set) => ({
@@ -91,6 +104,8 @@ export const useIslandUiStore = create<IslandUiState>()((set) => ({
   camera: null,
   dayNightMode: 'auto',
   calmMode: null,
+  reduceMotion: false,
+  textSize: 'normal',
   toggleDebugOverlay: () => {
     set((state) => ({ isDebugOverlayVisible: !state.isDebugOverlayVisible }));
   },
@@ -144,6 +159,12 @@ export const useIslandUiStore = create<IslandUiState>()((set) => ({
   },
   setCalmMode: (mode) => {
     set({ calmMode: mode });
+  },
+  setReduceMotion: (on) => {
+    set({ reduceMotion: on });
+  },
+  setTextSize: (size) => {
+    set({ textSize: size });
   },
   cycleDayNightMode: () => {
     set((state) => {

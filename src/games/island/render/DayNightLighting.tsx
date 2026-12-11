@@ -10,6 +10,7 @@ import { flashLight } from '../core/systems/thunder';
 import { rainyTint } from '../core/systems/weather';
 import { useIslandUiStore } from '../state';
 import type { LightingUniforms } from './lighting';
+import { weatherMotion } from './weatherMotion';
 
 /** Lightning is a cold white: a touch more blue. */
 const FLASH_BLUE = 1.15;
@@ -64,11 +65,17 @@ export function DayNightLighting({ state, lighting, background }: DayNightLighti
     for (let i = 0; i < now.length; i++) {
       now[i] = approach(now[i] ?? 0, goal[i] ?? 0, sharpness, deltaSeconds);
     }
-    // A storm's far-off lightning lightens everything outdoors for a moment (not eased: a flicker).
+    // A storm's far-off lightning lightens everything outdoors for a moment (not eased: a flicker;
+    // none with reduce motion on, in the Accessibility panel).
+    const calm = weatherMotion(
+      useIslandUiStore.getState().reduceMotion,
+      ISLAND_CONFIG.accessibility,
+    );
     const flash = indoor
       ? 0
       : flashLight(state.thunder.flashAge, ISLAND_CONFIG.thunder) *
-        ISLAND_CONFIG.thunder.flashStrength;
+        ISLAND_CONFIG.thunder.flashStrength *
+        calm.flash;
     const [r = 1, g = 1, b = 1, lights = 0] = now;
     applyLight(lighting, scene, base.current, tinted.current, [
       r + flash,

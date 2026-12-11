@@ -83,6 +83,9 @@ report.
   address and `og:image` come from the repo name, or from `PAGES_DOMAIN` for a custom domain.
 - A custom domain (ready to switch on), optional privacy-friendly analytics.
 - Final content pass with Charles, accessibility pass, a launch checklist.
+- ✅ Accessibility settings (2026-12-11): a button in the HUD with "reduce motion" (calmer rain and
+  snow, no lightning flashes, a steady ▼; on by default when the device asks for less motion) and
+  three text sizes for the message box, both remembered.
 
 ### Chill places (agreed 2026-11-28)
 

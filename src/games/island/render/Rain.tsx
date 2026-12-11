@@ -17,6 +17,8 @@ import type { LightingUniforms } from './lighting';
 import { dropAt, dropLean, type RainDrop } from './rainPattern';
 import { createSpriteGeometry } from './spriteGeometry';
 import { createSpriteMaterial } from './spriteMaterial';
+import { useIslandUiStore } from '../state';
+import { weatherMotion } from './weatherMotion';
 import { GROUND_DECAL_Z, RAIN_Z, worldYFromMapPx } from './worldSpace';
 
 /** Streaks fall a little faster or slower than each other, so the rain never looks like a grid. */
@@ -117,12 +119,18 @@ export function Rain({ world, state, atlas, lighting, windStrength }: RainProps)
   const ringMeshes = useRef<(Mesh | null)[]>([]);
 
   useFrame(({ clock }, delta) => {
-    const t = clock.elapsedTime;
-    const windPx = settings.windPx * windStrength();
-    travelled.current.fallen += settings.fallSpeedPx * delta;
+    // (Reduce motion, in the Accessibility panel: slower and sparser, the same slant.)
+    const motion = weatherMotion(
+      useIslandUiStore.getState().reduceMotion,
+      ISLAND_CONFIG.accessibility,
+    );
+    const t = clock.elapsedTime * motion.fall;
+    const windPx = settings.windPx * windStrength() * motion.fall;
+    const fallSpeedPx = settings.fallSpeedPx * motion.fall;
+    travelled.current.fallen += fallSpeedPx * delta;
     travelled.current.blown += windPx * delta;
     const seasons = ISLAND_CONFIG.seasons;
-    snowTravelled.current.fallen += settings.fallSpeedPx * seasons.snowFallFactor * delta;
+    snowTravelled.current.fallen += fallSpeedPx * seasons.snowFallFactor * delta;
     snowTravelled.current.blown += windPx * seasons.snowDriftFactor * delta;
     const snowing = snowingSeason(state, ISLAND_CONFIG);
     const { fallen, blown } = snowing ? snowTravelled.current : travelled.current;
@@ -138,7 +146,10 @@ export function Rain({ world, state, atlas, lighting, windStrength }: RainProps)
     };
     // As dense on a big screen as on a phone: the count follows the area in view.
     const full = Math.min(drops.length, (width * height * settings.dropDensity) / DENSITY_AREA_PX);
-    const shown = Math.min(drops.length, Math.round(full * intensity * (snowing ? SNOW_MORE : 1)));
+    const shown = Math.min(
+      drops.length,
+      Math.round(full * intensity * motion.density * (snowing ? SNOW_MORE : 1)),
+    );
     snowLight.uTint.value.copy(lighting.uTint.value).lerp(WHITE, SNOW_BRIGHTER);
     const batch = dropsRef.current;
     const bigBatch = bigFlakesRef.current;
@@ -146,7 +157,7 @@ export function Rain({ world, state, atlas, lighting, windStrength }: RainProps)
       // Rain: streaks, slanting with the wind. Snow: half small flakes, half big, swaying.
       const geometry = snowing
         ? flakeGeometries.small
-        : dropGeometries[dropLean(windPx, settings.fallSpeedPx, RAIN_DROP_LENGTH)];
+        : dropGeometries[dropLean(windPx, fallSpeedPx, RAIN_DROP_LENGTH)];
       if (geometry && batch.geometry !== geometry) batch.geometry = geometry;
       const look = snowing ? snowMaterial : material;
       if (batch.material !== look) batch.material = look;
@@ -169,7 +180,10 @@ export function Rain({ world, state, atlas, lighting, windStrength }: RainProps)
 
     const tile = ISLAND_CONFIG.map.tileSizePx;
     // (Snow lands on the lake without a ring.)
-    const rings = lakeTiles.length > 0 && !snowing ? Math.round(settings.lakeRings * intensity) : 0;
+    const rings =
+      lakeTiles.length > 0 && !snowing
+        ? Math.round(settings.lakeRings * intensity * motion.density)
+        : 0;
     ringMeshes.current.forEach((mesh, i) => {
       if (!mesh) return;
       mesh.visible = i < rings;

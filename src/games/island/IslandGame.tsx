@@ -14,6 +14,7 @@ import { fishPictures } from './render/fishPictures';
 import { useIslandUiStore } from './state';
 import { ControlsHint } from './ui/ControlsHint';
 import { AmbientSound } from './ui/AmbientSound';
+import { AccessibilityMenu } from './ui/AccessibilityMenu';
 import { DayNightToggle } from './ui/DayNightToggle';
 import { DebugOverlay } from './ui/DebugOverlay';
 import { GameClock } from './ui/GameClock';
@@ -137,6 +138,7 @@ export function IslandGame({ seed, onNewIsland, onHome }: IslandGameProps): JSX.
             night={NIGHT_TUNE}
             game={game}
           />
+          <AccessibilityMenu />
           <ResumeButton />
           <FishJournalButton />
           {switcher}

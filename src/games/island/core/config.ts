@@ -359,6 +359,20 @@ export interface IslandConfig {
     readonly flashStrength: number;
   };
   /**
+   * The Accessibility panel. Reduce motion: rain and snow fall at `calmFallFactor` of their speed, with
+   * `calmDensityFactor` of the drops and flakes (and lake rings); no lightning flash (the thunder still
+   * rolls). Text size: the message box's text, this many times its usual size.
+   */
+  readonly accessibility: {
+    readonly calmFallFactor: number;
+    readonly calmDensityFactor: number;
+    readonly textScale: {
+      readonly normal: number;
+      readonly large: number;
+      readonly larger: number;
+    };
+  };
+  /**
    * Footprints in the snow behind you (once winter is this far in, `fromWinter`, on the snowy
    * grass): at most `max` at a time, each fading away over `fadeSeconds` (sooner while it snows, by
    * `snowingFadeFactor`); left and right feet this far apart (px).
@@ -1308,6 +1322,11 @@ export const ISLAND_CONFIG: IslandConfig = {
     loudness: { min: 0.55, max: 1 },
     flashSeconds: 0.5,
     flashStrength: 0.45,
+  },
+  accessibility: {
+    calmFallFactor: 0.5,
+    calmDensityFactor: 0.4,
+    textScale: { normal: 1, large: 1.2, larger: 1.4 },
   },
   footprints: {
     max: 56,

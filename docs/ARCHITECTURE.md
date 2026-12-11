@@ -80,7 +80,8 @@ src/
       #   paintInterior (floor, walls, doormat), paintFurniture, paintStudio,
       #   paintStudioFurniture; core/world/interiors.ts (rooms: cottage, studio)
       ui/                   # ControlsHint (fades after first walk), DebugOverlay (F3, top-right),
-                            #   DayNightToggle, MusicToggle,
+                            #   DayNightToggle, MusicToggle, AccessibilityMenu (reduce
+                            #   motion, text size; accessibilityStorage remembers them),
                             #   DialogBox (messages), ScreenFade (door transitions),
                             #   ZoomButtons (phones), ResumeView (+ ResumeButton), DevSeedBadge,
                             #   FishJournalView (+ FishJournalButton, J),
@@ -594,7 +595,11 @@ flowchart LR
   lake rings) and `render/CloudShadows`. `core/systems/tour.ts` (stops, `tourPoint`) and
   `core/game/idleTour.ts` (idle timer, `noteActivity` from keys and taps, `cameraFocus` read by
   `GameCanvas`). `GameLoop` mirrors `calmMode` (resting / touring) into the store: the HUD
-  fades or hides and `MusicToggle` makes the music mellow. Nature sounds:
+  fades or hides and `MusicToggle` makes the music mellow. Accessibility: `ui/AccessibilityMenu` sets
+  the store's `reduceMotion` (first visit: `prefers-reduced-motion`) and `textSize`;
+  `render/weatherMotion.ts` turns `reduceMotion` into slower, sparser rain and snow (`render/Rain`)
+  and no lightning flash (`DayNightLighting`); `ui/DialogBox` scales its text
+  (`--island-text-scale`) and stops the ▼ blinking. Nature sounds:
   `shared/audio/ambiencePlayer.ts` + `ambienceSounds.ts`, mixed by `core/systems/soundscape.ts`,
   driven by `ui/AmbientSound`. Village sounds (chimes, voices, footsteps by ground, the bell) are
   in `shared/audio/villageSounds.ts`; footsteps follow `Player.footfalls`. `shared/audio/homeSounds.ts`:
