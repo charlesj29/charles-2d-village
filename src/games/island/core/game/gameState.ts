@@ -128,6 +128,7 @@ import { catCall, catPlaces, type CatPlaces } from '../systems/catDay';
 import type { Call } from '../systems/pastureChores';
 import {
   seasonAfter,
+  seasonAmount,
   seasonNow,
   seasonShown,
   snowsInstead,
@@ -173,6 +174,7 @@ import {
 import { tourStops, type PixelPoint, type Tour, type TourReturn } from '../systems/tour';
 import { createWeather, updateWeather, type Weather } from '../systems/weather';
 import { createThunder, updateThunder, type Thunder } from '../systems/thunder';
+import { createGeese, updateGeese, type Geese } from '../systems/geese';
 import { createBenchBirds, updateBenchBirds, type BenchBirds } from '../systems/benchBirds';
 import { createShore, findAt, pickUp, updateShore, type Shore } from '../systems/shoreFinds';
 import { pickUpPages } from '../content/shore';
@@ -312,6 +314,8 @@ export interface GameState {
   /** Distant thunder in a summer storm (flashes and rumbles), with its own rng. */
   readonly thunder: Thunder;
   readonly thunderRng: Rng;
+  /** Geese flying south over the island in autumn. */
+  readonly geese: Geese;
   /** Seconds with no input; after a while the ambient tour starts (and runs until input). */
   idleSeconds: number;
   tour: Tour | null;
@@ -619,6 +623,7 @@ export function createGameState(
     weatherRng,
     thunder: createThunder(),
     thunderRng: createRng(weatherSeed ^ THUNDER_SEED_SALT),
+    geese: createGeese(),
     idleSeconds: 0,
     tour: null,
     tourReturn: null,
@@ -655,6 +660,20 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
     state.thunderRng,
     stepSeconds,
     config.thunder,
+  );
+  updateGeese(
+    state.geese,
+    {
+      day: state.day,
+      time: state.timeOfDay,
+      shownTime: villageTime(state),
+      autumn: seasonAmount(seasonOf(state, config), 'autumn'),
+      raining: state.weather.intensity > 0,
+      player: onIsland(state) ? state.player : null,
+      seed: state.world.generationSeed,
+    },
+    stepSeconds,
+    config.geese,
   );
   stepIdleTour(state, stepSeconds, config);
   stepVillagers(state, stepSeconds, config);

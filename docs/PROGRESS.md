@@ -55,8 +55,8 @@
   A bigger batch ✅ (2026-12-11: the visit remembered, thunder, snow footprints, bench birds, umbrellas,
   the puppy and the postman, a visitor off the boat), not pushed. Winter lights ✅, New Year by the lake ✅
   the tea house ✅ and accessibility settings ✅ (2026-12-11), pushed. Postcards ✅, shell
-  collecting ✅ and a faster first load ✅ (2026-12-11), not pushed. Ice skating ✅ (2026-12-12),
-  not pushed.
+  collecting ✅ and a faster first load ✅ (2026-12-11), not pushed. Ice skating ✅ and geese flying
+  south ✅ (2026-12-12), not pushed.
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -122,6 +122,18 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-12 — Geese flying south (user request)
+
+- **Done:** item 2 of the list (2 and 3, one commit each). On autumn days, by day and when it's dry,
+  a V of 5 to 9 geese now and then flies over the island heading south (leaning a little east or
+  west), passing over where you are: it comes in from out of sight, wings beating out of step, its
+  shadows far below, and is gone again ~15 s later. They call as they go (a few nasal honks, softer
+  far off), on the birds' sound layer, so not indoors. About 1–3 flocks an autumn day, depending on
+  the island; which stretches of the day bring one comes from a hash of the island and the time, so
+  no other dice change and the rest of the island's day is as before.
+- **Verified:** `npm run check` (1,308 tests); in the browser a flock crossed over the cottage with a
+  clean console.
 
 ### 2026-12-12 — Ice skating (user request)
 

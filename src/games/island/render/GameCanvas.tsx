@@ -64,6 +64,7 @@ import { EveningMusic } from './EveningMusic';
 import { LakeLife } from './LakeLife';
 import { PlaymateSprites } from './PlaymateSprites';
 import { BirdSprites } from './BirdSprites';
+import { Geese } from './Geese';
 import { NightWater } from './NightWater';
 import { CloudShadows } from './CloudShadows';
 import { Rain } from './Rain';
@@ -226,6 +227,7 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       {mapId === ISLAND_MAP && <VillagerLanterns state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <VillagerUmbrellas state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <BenchBirds state={game} atlas={atlas} lighting={lighting} />}
+      {mapId === ISLAND_MAP && <Geese state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <ShoreFinds state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <NewYearFireworks state={game} atlas={atlas} />}
       {/* (Always mounted: your prints wait outside while you're indoors.) */}

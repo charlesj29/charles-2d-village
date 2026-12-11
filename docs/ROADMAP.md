@@ -94,6 +94,8 @@ report.
   and time, the site's address, a stamp) to save or share.
 - ✅ Ice skating (2026-12-12): deep in winter the whole lake freezes; glide on it (push, coast,
   skate marks), and on dry winter afternoons two villagers skate a loop on the rink.
+- ✅ Geese flying south (2026-12-12): now and then on an autumn day a V of geese crosses the sky
+  over you, calling.
 
 ### Chill places (agreed 2026-11-28)
 

@@ -2,7 +2,8 @@
 // the head tucked into it, a stubby tail, a dot of an eye, a rosy cheek and a
 // tiny beak. Two colours (a brown sparrow and a blue tit), seen from the side
 // facing left (mirrored for right), with six frames: stand, blink, peck, wings
-// up, wings down, and fluffed up into a ball (sheltering from the rain). And a seagull seen from above, gliding or flapping.
+// up, wings down, and fluffed up into a ball (sheltering from the rain). And, seen from above, a
+// seagull gliding or flapping, and a goose flying south (wings out, up and down).
 import type { SpriteSource } from '@/shared/render/atlasLayout';
 import { hexToRgba, type Rgba } from '@/shared/render/pixelCanvas';
 import { capsule, ellipse, outline, put, softCanvas, softGrid, type SoftGrid } from './softShapes';
@@ -20,6 +21,9 @@ export const BIRD_COLORS = ['brown', 'blue'] as const;
 export type BirdColor = (typeof BIRD_COLORS)[number];
 export const birdKey = (color: BirdColor): string => `bird_${color}`;
 export const GULL_KEYS = { glide: 'gull_glide', flap: 'gull_flap' } as const;
+/** A goose's wing beat, seen from above: out, up (tips forward) and down (tips back). */
+export const GOOSE_KEYS = { out: 'goose_out', up: 'goose_up', down: 'goose_down' } as const;
+export type GooseWings = keyof typeof GOOSE_KEYS;
 
 const BIRD_W = 12;
 const BIRD_H = 11;
@@ -113,6 +117,45 @@ const GULL_COLORS: Readonly<Record<string, Rgba>> = {
   y: hexToRgba('#f2b84a'),
 };
 
+/** Where a goose's wing tips are in each pose (x out from the middle, y down the sprite). */
+const GOOSE_TIPS: Readonly<Record<GooseWings, readonly [out: number, y: number]>> = {
+  out: [6.6, 5.4],
+  up: [5.6, 7.4],
+  down: [6, 3.4],
+};
+
+/**
+ * A goose overhead flying south (head down the sprite): a long black neck and head with a pale
+ * chin, a grey-brown back and wings darker at the tips, a pale band before the dark tail.
+ */
+function goose(wings: GooseWings): SoftGrid {
+  const g = softGrid(17, 14);
+  const [out, tipY] = GOOSE_TIPS[wings];
+  const mid = 8;
+  capsule(g, mid, 5, mid - out, tipY, 1.1, 'k');
+  capsule(g, mid, 5, mid + out, tipY, 1.1, 'k');
+  capsule(g, mid, 5, mid - out * 0.55, tipY - 0.2, 1.2, 'w');
+  capsule(g, mid, 5, mid + out * 0.55, tipY - 0.2, 1.2, 'w');
+  ellipse(g, mid, 4.6, 1.6, 2.8, 'b');
+  put(g, mid, 1.6, 't');
+  put(g, mid, 1, 'n');
+  capsule(g, mid, 7.4, mid, 10, 0.6, 'n');
+  ellipse(g, mid, 11, 1, 1.1, 'n');
+  put(g, mid, 10.4, 'c');
+  outline(g);
+  return g;
+}
+
+const GOOSE_COLORS: Readonly<Record<string, Rgba>> = {
+  o: hexToRgba('#3b3732'),
+  k: hexToRgba('#655c52'),
+  w: hexToRgba('#8b8173'),
+  b: hexToRgba('#7a7064'),
+  t: hexToRgba('#e6e1d6'),
+  n: hexToRgba('#26262a'),
+  c: hexToRgba('#e9e5dc'),
+};
+
 export function paintBirdSprites(): SpriteSource[] {
   return [
     ...BIRD_COLORS.map((color) => ({
@@ -123,5 +166,9 @@ export function paintBirdSprites(): SpriteSource[] {
     })),
     { key: GULL_KEYS.glide, frames: [softCanvas(gull(false), GULL_COLORS)] },
     { key: GULL_KEYS.flap, frames: [softCanvas(gull(true), GULL_COLORS)] },
+    ...(Object.keys(GOOSE_KEYS) as GooseWings[]).map((wings) => ({
+      key: GOOSE_KEYS[wings],
+      frames: [softCanvas(goose(wings), GOOSE_COLORS)],
+    })),
   ];
 }

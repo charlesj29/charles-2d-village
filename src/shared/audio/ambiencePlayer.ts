@@ -19,6 +19,7 @@ import { chop, croak, hoot, kettle } from './homeSounds';
 import { plop, splash } from './waterSounds';
 import { brookBed, trickle } from './brookSounds';
 import { thunder } from './weatherSounds';
+import { geeseCall } from './geeseSounds';
 import { startTicker, type Ticker } from './ticker';
 import {
   bell,
@@ -106,6 +107,8 @@ export interface AmbiencePlayer {
    * where you are (muffled indoors with it).
    */
   thunder: (loudness: number) => void;
+  /** Geese calling as they fly over (`loudness` 0..1), heard as loud as the birds' layer allows. */
+  geese: (loudness: number) => void;
   dispose: () => void;
 }
 
@@ -383,6 +386,10 @@ export function createAmbiencePlayer(options: AmbiencePlayerOptions): AmbiencePl
       if (!graph || graph.context.state !== 'running' || levels.rain < AUDIBLE) return;
       const { context, noise, layers } = graph;
       thunder(context, noise, layers.rain, context.currentTime + 0.05, loudness, rng);
+    },
+    geese: (loudness) => {
+      if (!graph || graph.context.state !== 'running' || levels.birds < AUDIBLE) return;
+      geeseCall(graph.context, graph.layers.birds, graph.context.currentTime + 0.05, loudness, rng);
     },
     dispose: () => {
       ticker?.stop();

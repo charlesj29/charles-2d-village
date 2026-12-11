@@ -254,6 +254,28 @@ export interface IslandConfig {
     readonly gullLoopSeconds: number;
   };
   /**
+   * Geese flying south in autumn (once it is `fromAutumn` in), by day (`hours`, the scene's time)
+   * and only when it's dry. The day is cut into `slotsPerDay` stretches; each brings a flock by
+   * `chance` (one at a time). A flock of `flockSize` flies a V (`spacingBackPx` behind and
+   * `spacingSidePx` out per place) at `speedPx` per second, from `approachPx` away (out of sight) over
+   * the player, within `passWithinPx` to one side, leaning up to `turnRadians` east or west of due
+   * south; they call every `callEverySeconds`.
+   */
+  readonly geese: {
+    readonly fromAutumn: number;
+    readonly hours: readonly [from: number, to: number];
+    readonly slotsPerDay: number;
+    readonly chance: number;
+    readonly flockSize: Range;
+    readonly speedPx: number;
+    readonly approachPx: number;
+    readonly passWithinPx: number;
+    readonly turnRadians: number;
+    readonly spacingBackPx: number;
+    readonly spacingSidePx: number;
+    readonly callEverySeconds: number;
+  };
+  /**
    * A village kid and a puppy who play in a field just outside the village by day (fetch, chase,
    * a rest) and go home at
    * dusk; the puppy trots over to say hello when you come near.
@@ -1308,6 +1330,20 @@ export const ISLAND_CONFIG: IslandConfig = {
     songSeconds: 2.5,
     gullLoopPx: 40,
     gullLoopSeconds: 26,
+  },
+  geese: {
+    fromAutumn: 0.5,
+    hours: [0.28, 0.72],
+    slotsPerDay: 12,
+    chance: 0.45,
+    flockSize: { min: 5, max: 9 },
+    speedPx: 52,
+    approachPx: 380,
+    passWithinPx: 56,
+    turnRadians: 0.3,
+    spacingBackPx: 10,
+    spacingSidePx: 9,
+    callEverySeconds: 2.8,
   },
   playmates: {
     enabled: true,

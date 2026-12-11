@@ -457,6 +457,12 @@ flowchart LR
   (`assets/skateLegs.ts`: blades). `render/SkateMarks` (`render/skateMarkWays.ts`, art
   `assets/paintSkateMarks.ts`) leaves fading marks at `SEASON_GROUND_Z`; ducks and fish leaps hide while
   frozen; the footstep sound is a scrape (`'ice'`). Config `skating`.
+  Geese: `core/systems/geese.ts` (`GameState.geese`, `updateGeese`): in autumn, by day and dry, each
+  stretch of the day (`geese.slotsPerDay`) may bring a flock, chosen by a hash of the island and the
+  stretch (no shared rng); it sets off out of sight to the north and flies south over the player,
+  counting its calls (`calls`, `callLoudness`). `geesePlaces` lays out the V; `render/Geese` draws it
+  (art `GOOSE_KEYS` in `assets/paintBirds.ts`) with shadows far below; `ui/AmbientSound` plays a call
+  (`shared/audio/geeseSounds.ts`) on the birds' layer each time `calls` goes up. Config `geese`.
   Life: `seasonLife` (butterflies and fireflies in spring and summer, dragonflies in summer, crickets in
   summer and autumn, half the little birds in winter, thicker hot-spring steam in the cold), read by
   `render/Butterflies`, `Dragonflies`, `Fireflies`, `BirdSprites`, `HotSpring` and `ui/AmbientSound`. Winter clothes:

@@ -186,6 +186,17 @@ export function AmbientSound({ game }: { readonly game: GameState }): null {
     return () => window.clearInterval(timer);
   }, [game, player]);
 
+  // Geese: a call each time the flock flying over calls (softer while it's still far off).
+  useEffect(() => {
+    let heard = game.geese.calls;
+    const timer = window.setInterval(() => {
+      if (game.geese.calls === heard) return;
+      heard = game.geese.calls;
+      player.geese(game.geese.callLoudness);
+    }, ISLAND_CONFIG.ambience.sampleMs);
+    return () => window.clearInterval(timer);
+  }, [game, player]);
+
   // Footsteps: one sound per step the player takes, on the ground underfoot.
   useEffect(() => {
     let heard = game.player.footfalls;
