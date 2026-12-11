@@ -11,3 +11,11 @@ export function calendarSeason(month: number): CalendarSeason {
   if (m >= 8 && m <= 10) return 'autumn';
   return 'winter';
 }
+
+/**
+ * New Year on the calendar: New Year's Eve or New Year's Day (`month` 0 = January). The island
+ * keeps it on every evening it can while the date lasts.
+ */
+export function isNewYear(month: number, dayOfMonth: number): boolean {
+  return (month === 11 && dayOfMonth === 31) || (month === 0 && dayOfMonth === 1);
+}

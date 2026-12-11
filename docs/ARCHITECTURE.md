@@ -599,6 +599,18 @@ flowchart LR
   some summer showers storms: while it rains hard, flashes now and then (`DayNightLighting` adds the
   flash outdoors) and a rumble a moment later (`thunder.rumbles` counts them; `ui/AmbientSound` plays
   `thunder` from `shared/audio/weatherSounds.ts` on the rain layer). Config `thunder`.
+- **New Year by the lake:** `isNewYear` (`shared/engine/calendar.ts`: 31 December or 1 January) sets
+  `GameState.newYear` in `IslandGame` (core never reads the clock). `core/systems/newYear.ts`:
+  `newYearPlaces` (`GameState.newYearPlaces`: shore spots by the dock's foot facing the lake, kept only
+  if none shuts another in once everyone stands at theirs; open-lake spots for the fireworks with water
+  below and beside them for the reflections), `newYearEvening` (the evenings that would be round the
+  well; campfire and festival evenings stay), `newYearFireworks`, `newYearMusicPlays`. On such an
+  evening `stepVillagers` hands the routine `routinePlaces` with `gather` swapped for the shore spots
+  (`newYearTonight`), and there is no tea (the lake is a long walk). `render/NewYearFireworks` sends the
+  festival's rockets and bursts up over the lake, each mirrored on the water at half height and tinted
+  dark (`render/newYearSky.ts`: `burstPlace`, `reflectionReachPx`, pure). The notice board's evening
+  `'newYear'` (with the festival poster), a gossip line, and the festive tune by the shore
+  (`ui/MusicToggle`). Config `newYear`.
 - **Remembering the visit:** `core/game/visitMemory.ts` (pure: `rememberPlace`/`recallPlace`, where you
   were on the home island and its clock, the clock only within the same calendar season and the place
   only if still open ground; `rememberFish`/`recallFish`, the journal on every island; `welcomeBack`,

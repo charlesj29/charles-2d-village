@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState, type JSX, type MouseEvent } from 
 import { createMusicPlayer, type MusicPlayer } from '@/shared/audio/musicPlayer';
 import type { Song } from '@/shared/audio/song';
 import { ISLAND_CONFIG } from '../core/config';
-import { onIsland, villageTime, type GameState } from '../core/game/gameState';
+import { newYearTonight, onIsland, villageTime, type GameState } from '../core/game/gameState';
 import { festiveMusicPlays } from '../core/systems/festival';
+import { newYearMusicPlays } from '../core/systems/newYear';
 import { tuneOfDay, type TuneOfDay } from '../core/systems/tuneOfDay';
 import { useIslandUiStore } from '../state';
 import './islandUi.css';
@@ -46,19 +47,26 @@ const TUNE_CHECK_MS = 1000;
 /** Which tune is playing: one for the time of day, or the festive one. */
 type TuneName = TuneOfDay | 'festive';
 
-/** Is the festive tune for the player right now (a festival evening, by the plaza)? */
+/** Is the festive tune for the player right now (a festival evening by the plaza, New Year by the lake)? */
 function festiveNow(game: GameState): boolean {
   const tile = ISLAND_CONFIG.map.tileSizePx;
   const player = onIsland(game)
     ? { x: Math.floor(game.player.x / tile), y: Math.floor(game.player.y / tile) }
     : null;
-  return festiveMusicPlays(
+  const time = villageTime(game);
+  const raining = game.rainSense.raining;
+  const festival = festiveMusicPlays(
     game.day,
-    game.rainSense.raining,
-    villageTime(game),
+    raining,
+    time,
     player,
     game.routinePlaces.well?.tile ?? null,
     ISLAND_CONFIG.festival,
+  );
+  const shore = game.newYearPlaces?.shore[0]?.tile ?? null;
+  const tonight = newYearTonight(game, ISLAND_CONFIG);
+  return (
+    festival || newYearMusicPlays(tonight, raining, time, player, shore, ISLAND_CONFIG.newYear)
   );
 }
 

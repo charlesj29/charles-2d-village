@@ -26,6 +26,7 @@ import { KiteFlying } from './KiteFlying';
 import { VillagerUmbrellas } from './VillagerUmbrellas';
 import { BenchBirds } from './BenchBirds';
 import { SnowFootprints } from './SnowFootprints';
+import { NewYearFireworks } from './NewYearFireworks';
 import { WoodcutterProps } from './WoodcutterProps';
 import { TeaTable } from './TeaTable';
 import { Festival } from './Festival';
@@ -221,6 +222,7 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       {mapId === ISLAND_MAP && <VillagerLanterns state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <VillagerUmbrellas state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <BenchBirds state={game} atlas={atlas} lighting={lighting} />}
+      {mapId === ISLAND_MAP && <NewYearFireworks state={game} atlas={atlas} />}
       {/* (Always mounted: your prints wait outside while you're indoors.) */}
       <SnowFootprints state={game} atlas={atlas} lighting={lighting} />
       {mapId === ISLAND_MAP && <TeaTable state={game} atlas={atlas} lighting={lighting} />}

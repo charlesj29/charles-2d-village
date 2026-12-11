@@ -24,6 +24,7 @@ export function villageNews({ notices: n, phase, goldenCarp, visitor }: GossipFa
   const daytime = BEFORE_EVENING.has(phase);
   if (daytime && n.tonight === 'festival') news.push(GOSSIP.festivalTonight);
   if (daytime && n.tonight === 'campfire') news.push(GOSSIP.campfireTonight);
+  if (n.tonight === 'newYear' && phase !== 'night') news.push(GOSSIP.newYearTonight);
   if (daytime && n.rainCouldStopIt) news.push(GOSSIP.rainBeforeTonight);
   if (n.meteors && phase !== 'night') news.push(GOSSIP.meteorsTonight);
   if (n.aurora && phase !== 'night') news.push(GOSSIP.auroraTonight);

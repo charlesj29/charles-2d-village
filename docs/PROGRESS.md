@@ -53,7 +53,7 @@
   season, readers at the notice board, village gossip). All pushed 2026-12-10. Lanterns after dark
   and the kid's kite ✅, a fish journal, northern lights and dragonflies ✅ (2026-12-10), pushed.
   A bigger batch ✅ (2026-12-11: the visit remembered, thunder, snow footprints, bench birds, umbrellas,
-  the puppy and the postman, a visitor off the boat), not pushed. Winter lights ✅ (2026-12-11), not pushed.
+  the puppy and the postman, a visitor off the boat), not pushed. Winter lights ✅ and New Year by the lake ✅ (2026-12-11), not pushed.
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -119,6 +119,32 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-11 — New Year by the lake (user request)
+
+- **Done:** item 2 of the list. Fireworks already end every festival evening, so the user chose a
+  lakeside New Year instead:
+  - On 31 December and 1 January (the visitor's own calendar), the island's evenings round the well
+    become New Year by the lake: the village gathers on the lakeshore beside the dock, facing the water
+    (no afternoon tea those days: the lake is a long walk), and from about 7 PM fireworks go up from the
+    lake one after another, more at once than at the festival, each mirrored dimly in the water. The
+    festive tune plays by the shore. Campfire and festival evenings stay as they are; rain calls the
+    fireworks off.
+  - The notice board says "New Year by the lake! Fireworks over the water after sunset" (and the day
+    before, "Tomorrow night: New Year by the lake"), with the festival poster; villagers wish you a happy
+    New Year.
+  - Code: `isNewYear` (`shared/engine/calendar.ts`), `core/systems/newYear.ts`,
+    `render/NewYearFireworks.tsx`, `render/newYearSky.ts`; `GameState.newYear`/`newYearPlaces`,
+    `newYearTonight`; the `'newYear'` evening on the board. Config `newYear`.
+- **Found and fixed on the way:** the first shore spots could shut one another in on a narrow strip of
+  shore (seed 1: one spot reached only past another), so the keeper waited there; spots are now kept
+  only if each can still be walked up to with everyone else standing at theirs.
+- **Verified:** tests (the dates; only the well's evenings; a shore spot for every gatherer on six
+  islands, facing the water, none shut in; open lake under each firework; the village on the shore on
+  two islands; the well as usual otherwise; the board's and the gossip's lines; reflections never past
+  the open water); every one of 40 islands has its New Year places; a soak of 20 islands with New Year
+  on, in three seasons: nobody stuck; browser: the village on the shore and fireworks with their
+  reflections over the lake; `npm run check` green.
 
 ### 2026-12-11 — Winter lights (user request)
 

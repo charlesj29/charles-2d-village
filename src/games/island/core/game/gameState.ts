@@ -124,6 +124,7 @@ import { festivalEvening, danceMoves, festivalPartners } from '../systems/festiv
 import { teaErrand, teaSpots, teaToday, type TeaSpot } from '../systems/tea';
 import { boatAt, boatDay, boatPlaces, boatVisit, type BoatPlaces } from '../systems/boat';
 import { festivalTreeSpot } from '../systems/festivalTreeSpot';
+import { newYearEvening, newYearPlaces, type NewYearPlaces } from '../systems/newYear';
 import { catCall, catPlaces, type CatPlaces } from '../systems/catDay';
 import type { Call } from '../systems/pastureChores';
 import {
@@ -225,6 +226,8 @@ export interface GameState {
   readonly teaSpots: ReadonlyMap<number, TeaSpot>;
   /** Where the winter fir tree stands, all winter (null without a place for it). */
   readonly festivalTree: TilePoint | null;
+  /** Where the village sees the New Year in by the lake (null without a shore for it). */
+  readonly newYearPlaces: NewYearPlaces | null;
   /** Where the boat comes to on its mornings (null without a dock it can moor by). */
   readonly boat: BoatPlaces | null;
   /** The cat's places in its day: sunny naps, watching the fishing, by the campfire. */
@@ -246,6 +249,8 @@ export interface GameState {
   day: number;
   /** The season the visit started in (the visitor's calendar, set by the app; see `seasonOf`). */
   seasonStart: Season;
+  /** The calendar says New Year (set by the app): the well's evenings go down to the lake. */
+  newYear: boolean;
   /**
    * The time the scene shows when the day/night button holds day or night
    * (null: follow the clock). Villagers keep to it, so a held night is quiet.
@@ -538,6 +543,7 @@ export function createGameState(
     timeOfDay: config.dayNight.startTime,
     day: 0,
     seasonStart: config.seasons.start,
+    newYear: false,
     heldTime: null,
     routinePlaces: places,
     farm: createFarm(config.farm),
@@ -549,6 +555,7 @@ export function createGameState(
     teaSpots: teaPlaces,
     boat,
     festivalTree,
+    newYearPlaces: newYearPlaces(world, roam, places),
     catPlaces: catPlaces(
       world,
       cat?.home ?? new Set(home),
@@ -1118,8 +1125,11 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
   const laundry = laundryErrand(state, config, time);
   const festival =
     festivalEvening(state.day, config.festival) && !rain.raining ? config.festival : null;
-  // No tea on a festival evening: it would run into the festival (the two would miss the start).
-  const tea = festival ? null : teaToday(state.day, state.villagers, state.teaSpots);
+  // New Year: the evening's gathering is on the lakeshore by the dock, not round the well.
+  const lakeside = newYearTonight(state, config) ? state.newYearPlaces : null;
+  // No tea on a festival or New Year evening: it would run into it (the two would miss the start;
+  // the lake is a long walk).
+  const tea = festival || lakeside ? null : teaToday(state.day, state.villagers, state.teaSpots);
   const teaFor = (v: Villager): Errand | null => teaErrand(tea, v, time, rain.raining, config.tea);
   // (Nobody goes down to the boat in the rain.)
   const playerTile = crowd.player
@@ -1147,6 +1157,9 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
   // The visitor is away unless today brings them (on the boat, so not in winter).
   const visitorToday = visitorHere(state, config);
   const awaySchedule = { ...config.villagerDay, visitor: AWAY_DAY };
+  const places = lakeside
+    ? { ...state.routinePlaces, gather: lakeside.shore }
+    : state.routinePlaces;
   for (const villager of state.villagers) {
     const visitor = villager.role === 'visitor' && state.visitorPlan ? state.visitorPlan : null;
     const ground = villager.role === 'rancher' ? state.ranchersIsland : island;
@@ -1155,7 +1168,7 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     updateRoutine(
       villager,
       time,
-      state.routinePlaces,
+      places,
       ground,
       here,
       state.wanderRng,
@@ -1337,7 +1350,18 @@ export function noticeFacts(state: GameState, config: IslandConfig): NoticeFacts
     hasStall: has('market_stall'),
     hasLighthouse: has('lighthouse'),
     hasLookout: island.objects.some((o) => o.kind.startsWith('lookout_')),
+    newYear: newYearTonightPossible(state),
   };
+}
+
+/** New Year on the calendar, and a shore to see it in from. */
+function newYearTonightPossible(state: GameState): boolean {
+  return state.newYear && state.newYearPlaces !== null;
+}
+
+/** Is tonight New Year by the lake (whatever the weather)? */
+export function newYearTonight(state: GameState, config: IslandConfig): boolean {
+  return newYearTonightPossible(state) && newYearEvening(true, state.day, config);
 }
 
 /** The postman out and about, with a letter of yours in the mailbox. */

@@ -178,6 +178,8 @@ recoloured; festivals unchanged for now.
   looks round the island and leaves on the evening boat.
 - ✅ Winter lights (2026-12-11): the plaza's fir tree stays up all winter and lights up after dark, and
   the homes hang twinkling string lights along their eaves.
+- ✅ New Year by the lake (2026-12-11): on 31 December and 1 January the evenings round the well move
+  to the lakeshore by the dock, with fireworks over the water and their reflections in it.
 
 ## Later ideas
 

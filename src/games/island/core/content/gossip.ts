@@ -6,6 +6,8 @@ export const GOSSIP = {
   festivalTonight: "The festival's tonight! I've been practising my dance steps all week.",
   festivalTomorrow: 'Festival tomorrow night! The baker is making something special, I hear.',
   campfireTonight: 'Campfire on the beach tonight. The best seats by the fire go early!',
+  newYearTonight:
+    "Happy New Year! We're all going down to the lake tonight to watch the fireworks.",
   rainBeforeTonight: "I do hope this rain clears before tonight's get-together.",
   meteorsTonight: "Shooting stars tonight, the board says. I'll be out looking up!",
   auroraTonight:

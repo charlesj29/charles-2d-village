@@ -6,6 +6,7 @@ import { FESTIVE_TUNE } from './assets/festiveTune';
 import { NIGHT_TUNE } from './assets/nightTune';
 import { ISLAND_CONFIG } from './core/config';
 import { createGameState } from './core/game/gameState';
+import { isNewYear } from '@/shared/engine/calendar';
 import { calendarSeason } from './core/systems/seasons';
 import { loadWorld } from './loadWorld';
 import { GameCanvas } from './render/GameCanvas';
@@ -57,9 +58,12 @@ export function IslandGame({ seed, onNewIsland, onHome }: IslandGameProps): JSX.
     if (!result.ok) return null;
     const state = createGameState(result.world, ISLAND_CONFIG, createRandomSeed());
     // The visit starts in the season of the visitor's calendar (core never reads the clock).
+    const today = new Date();
     if (ISLAND_CONFIG.seasons.followCalendar) {
-      state.seasonStart = calendarSeason(new Date().getMonth());
+      state.seasonStart = calendarSeason(today.getMonth());
     }
+    // New Year's Eve and Day: the evenings round the well go down to the lake for fireworks.
+    state.newYear = isNewYear(today.getMonth(), today.getDate());
     // Back again: your fish journal, and on the home island where you were (see VisitMemory).
     restoreVisit(state, seed === undefined);
     return state;

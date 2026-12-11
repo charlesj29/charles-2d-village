@@ -405,6 +405,17 @@ export interface IslandConfig {
    * String lights along the homes' eaves in winter: up once winter is this far in (0..1), lit once it
    * is this dark (the lamps' evening light, 0..1), the colours stepping along every `twinkleSeconds`.
    */
+  /**
+   * New Year by the lake (while the calendar says New Year, on the evenings round the well): the
+   * fireworks go up `show` (times of day), one every `fireworkEverySeconds`; the festive tune plays
+   * `music` within `musicRangeTiles` of the shore.
+   */
+  readonly newYear: {
+    readonly show: readonly [from: number, to: number];
+    readonly fireworkEverySeconds: number;
+    readonly music: readonly [from: number, to: number];
+    readonly musicRangeTiles: number;
+  };
   readonly winterLights: {
     readonly fromWinter: number;
     readonly fromDark: number;
@@ -1313,6 +1324,12 @@ export const ISLAND_CONFIG: IslandConfig = {
     evening: { arriveAt: 0.67, mooredAt: 0.7, leaveAt: 0.75, goneAt: 0.78 },
   },
   memory: { saveEverySeconds: 5 },
+  newYear: {
+    show: [0.79, 0.885],
+    fireworkEverySeconds: 0.45,
+    music: [0.7, 0.89],
+    musicRangeTiles: 16,
+  },
   winterLights: { fromWinter: 0.6, fromDark: 0.25, twinkleSeconds: 0.7 },
   butterflies: {
     count: 4,
