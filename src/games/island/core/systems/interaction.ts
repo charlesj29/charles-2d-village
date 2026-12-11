@@ -7,6 +7,7 @@ import { hitboxAt, type HitboxSize, type Player } from '../entities/player';
 import type { Villager } from '../entities/villager';
 import type { Animal } from './animals';
 import type { PanelId } from '../content/portfolio';
+import type { ShoreFind } from './shoreFinds';
 import { OBJECT_REGISTRY } from '../world/objects';
 import { NO_OBJECT, type World, type WorldObject } from '../world/world';
 
@@ -32,6 +33,8 @@ export type InteractTarget =
     }
   | { readonly kind: 'villager'; readonly villager: Villager; readonly pages: readonly string[] }
   | { readonly kind: 'animal'; readonly animal: Animal; readonly pages: readonly string[] }
+  /** Something on the beach to pick up (in front of you, or at your feet). */
+  | { readonly kind: 'find'; readonly find: ShoreFind; readonly pages: readonly string[] }
   /** Open water off the dock: cast a line into it. */
   | { readonly kind: 'water'; readonly tile: TilePoint; readonly pages: readonly string[] };
 
@@ -97,6 +100,8 @@ export interface InteractionSettings extends HitboxSize {
   readonly animalReachPx?: number;
   /** Whether a line can go in from the tile stood on into the tile faced (off the dock). */
   readonly canFish?: (stand: TilePoint, water: TilePoint) => boolean;
+  /** A find lying on the beach at this tile, to pick up. */
+  readonly findAt?: (tile: TilePoint) => ShoreFind | null;
 }
 
 /** The animal nearest the point, if its feet are within `reachPx` of it. */
@@ -135,13 +140,16 @@ export function findInteractTarget(
 
   const tileX = Math.floor(point.x / tileSizePx);
   const tileY = Math.floor(point.y / tileSizePx);
+  const feet = { x: Math.floor(player.x / tileSizePx), y: Math.floor(player.y / tileSizePx) };
+  // (Finds lie on open sand, never under a thing: the one in front first, then at your feet.)
+  const find = settings.findAt?.({ x: tileX, y: tileY }) ?? settings.findAt?.(feet);
+  if (find) return { kind: 'find', find, pages: [] };
   if (!isInBounds(world, tileX, tileY)) return null;
   const id = world.occupancy[toIndex(world, tileX, tileY)] ?? NO_OBJECT;
   const object = id === NO_OBJECT ? undefined : world.objects[id];
   if (!object) {
-    const stand = { x: Math.floor(player.x / tileSizePx), y: Math.floor(player.y / tileSizePx) };
     const water = { x: tileX, y: tileY };
-    return settings.canFish?.(stand, water) ? { kind: 'water', tile: water, pages: [] } : null;
+    return settings.canFish?.(feet, water) ? { kind: 'water', tile: water, pages: [] } : null;
   }
   const { interaction, door, signpost } = OBJECT_REGISTRY[object.kind];
   if (signpost) return { kind: 'object', object, pages: settings.signPages(object) };

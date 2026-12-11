@@ -1,10 +1,11 @@
 // Remembering the visit between sessions (the UI keeps it in the browser): where you were on the
-// home island and the island's clock, and your fish journal (yours on every island). What comes
+// home island and the island's clock, and your journal: fish and shore finds (yours on every island). What comes
 // back is checked before it's trusted: a place that isn't open ground any more, or anything that
 // doesn't look right, is just left out. Pure: plain data in and out; storage is the UI's.
 import { hitboxAt, type Direction } from '../entities/player';
 import type { IslandConfig } from '../config';
 import { FISH_IDS, type FishId } from '../content/fish';
+import { SHORE_FIND_IDS, type ShoreFindId } from '../content/shore';
 import { WELCOME_BACK } from '../content/welcome';
 import { SEASONS, type Season } from '../systems/seasons';
 import { boxHitsBlocked } from '../systems/movement';
@@ -32,6 +33,12 @@ export interface FishMemory {
   readonly toldAngler: FishId | null;
 }
 
+/** What you've picked up on the beach. */
+export interface ShoreMemory {
+  readonly version: 1;
+  readonly found: readonly (readonly [ShoreFindId, number])[];
+}
+
 const DIRECTIONS: readonly string[] = ['down', 'up', 'left', 'right'];
 /** Don't carry an absurd day count over (a broken save): this many days at most. */
 const MOST_DAYS = 100_000;
@@ -44,6 +51,8 @@ const isSeason = (value: unknown): value is Season =>
   typeof value === 'string' && (SEASONS as readonly string[]).includes(value);
 const isFish = (value: unknown): value is FishId =>
   typeof value === 'string' && (FISH_IDS as readonly string[]).includes(value);
+const isShoreFind = (value: unknown): value is ShoreFindId =>
+  typeof value === 'string' && (SHORE_FIND_IDS as readonly string[]).includes(value);
 
 /** Where the player is on the island (out of doors; back out of the door they went in by). */
 function islandSpot(state: GameState, tileSizePx: number): { x: number; y: number } | null {
@@ -131,6 +140,22 @@ export function recallFish(state: GameState, memory: unknown): void {
     }
   }
   if (isFish(memory.toldAngler)) state.fishing.toldAngler = memory.toldAngler;
+}
+
+export function rememberShore(state: GameState): ShoreMemory {
+  return { version: 1, found: [...state.shore.found] };
+}
+
+/** Your shore finds back as they were (anything that doesn't look like one is left out). */
+export function recallShore(state: GameState, memory: unknown): void {
+  if (!isRecord(memory) || memory.version !== 1 || !Array.isArray(memory.found)) return;
+  for (const entry of memory.found as unknown[]) {
+    if (!Array.isArray(entry)) continue;
+    const [id, count] = entry as unknown[];
+    if (isShoreFind(id) && isNumber(count) && count > 0) {
+      state.shore.found.set(id, Math.floor(count));
+    }
+  }
 }
 
 /** Back on the island where you left it: a word of welcome (the first message of the visit). */

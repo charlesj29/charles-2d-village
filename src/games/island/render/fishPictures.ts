@@ -4,7 +4,8 @@ import type { PixelCanvas } from '@/shared/render/pixelCanvas';
 import { catchKey, paintFishSprites } from '../assets/paintFish';
 import { FISH_IDS, type FishId } from '../core/content/fish';
 
-function dataUrl(picture: PixelCanvas): string {
+/** A painted picture as an image URL (for pages over the game). */
+export function pictureUrl(picture: PixelCanvas): string {
   const canvas = document.createElement('canvas');
   canvas.width = picture.width;
   canvas.height = picture.height;
@@ -21,7 +22,7 @@ export function fishPictures(): Readonly<Record<FishId, string>> {
   return Object.fromEntries(
     FISH_IDS.map((id) => {
       const picture = sprites.get(catchKey(id));
-      return [id, picture ? dataUrl(picture) : ''];
+      return [id, picture ? pictureUrl(picture) : ''];
     }),
   ) as Record<FishId, string>;
 }

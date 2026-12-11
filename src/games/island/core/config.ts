@@ -815,6 +815,19 @@ export interface IslandConfig {
    */
   readonly fishing: FishingSettings;
   /**
+   * Finds on the beach to pick up: `findsPerDay` wash up each day, at least `spacingTiles` apart, on
+   * open sand within `seaReachTiles` of the sea and not within `dockClearanceTiles` of the dock. In
+   * the world each glints for `glintSeconds` every `glintEverySeconds` (not with reduce motion).
+   */
+  readonly shore: {
+    readonly findsPerDay: number;
+    readonly spacingTiles: number;
+    readonly seaReachTiles: number;
+    readonly dockClearanceTiles: number;
+    readonly glintEverySeconds: number;
+    readonly glintSeconds: number;
+  };
+  /**
    * Afternoon tea (times of day: 0.62 = about 3 PM). To the tea house they walk at `housePace`
    * against a stroll (it's further than a neighbour's doorstep).
    */
@@ -1590,6 +1603,14 @@ export const ISLAND_CONFIG: IslandConfig = {
   market: { serveSeconds: 3, joinTiles: 3 },
   tea: { from: 0.62, to: 0.74, housePace: 1.6 },
   fishing: { biteAfterSeconds: [4, 10], biteWindowSeconds: 1.1, rainWaitFactor: 0.6 },
+  shore: {
+    findsPerDay: 5,
+    spacingTiles: 6,
+    seaReachTiles: 2,
+    dockClearanceTiles: 3,
+    glintEverySeconds: 2.6,
+    glintSeconds: 0.45,
+  },
   sleep: { sleepyFrom: 0.7, sleepyUntil: 0.22, wakeAt: 0.24, asleepSeconds: 1.6 },
   company: { firstAfterSeconds: 6, everySeconds: 45, nearTiles: 2.5 },
   festival: {

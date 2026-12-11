@@ -15,7 +15,7 @@ const KEYBOARD_CONTROLS: readonly Control[] = [
   { keys: 'Space', action: 'Interact' },
   { keys: '+ / −', action: 'Zoom' },
   { keys: 'M', action: 'Music' },
-  { keys: 'J', action: 'Fish Journal' },
+  { keys: 'J', action: 'Journal' },
   { keys: 'P', action: 'Postcard' },
   { keys: 'R', action: 'New Island' },
 ];

@@ -138,6 +138,9 @@ export function anglerOnYourCatch(best: FishId): string {
 
 /** The fish journal's words. */
 export const JOURNAL = {
+  /** The whole journal (its Fish and Shore pages). */
+  title: 'Journal',
+  tab: 'Fish',
   heading: 'Fish Journal',
   empty: 'Nothing caught yet. Walk to the end of the dock, face the water and cast.',
   notYet: '???',

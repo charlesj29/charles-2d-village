@@ -4,7 +4,15 @@ import { generateValidWorld } from '../generation/testUtils';
 import { hitboxAt } from '../entities/player';
 import { boxHitsBlocked } from '../systems/movement';
 import { createGameState } from './gameState';
-import { recallFish, recallPlace, rememberFish, rememberPlace, welcomeBack } from './visitMemory';
+import {
+  recallFish,
+  recallPlace,
+  recallShore,
+  rememberFish,
+  rememberPlace,
+  rememberShore,
+  welcomeBack,
+} from './visitMemory';
 
 const TILE = ISLAND_CONFIG.map.tileSizePx;
 const world = generateValidWorld(46);
@@ -87,6 +95,22 @@ describe('remembering the visit', () => {
     expect(after.fishing.toldAngler).toBe('goldenCarp');
     recallFish(after, 'junk');
     expect(after.fishing.caught.size).toBe(2);
+  });
+
+  it('keeps your shore finds, leaving out anything that is not one', () => {
+    const before = createGameState(world, ISLAND_CONFIG);
+    before.shore.found.set('cockle', 4);
+    before.shore.found.set('cowrie', 1);
+    const memory = JSON.parse(JSON.stringify(rememberShore(before)));
+    memory.found.push(['pearl', 2], ['whelk', 0], 'nonsense');
+    const after = createGameState(world, ISLAND_CONFIG);
+    recallShore(after, memory);
+    expect([...after.shore.found]).toEqual([
+      ['cockle', 4],
+      ['cowrie', 1],
+    ]);
+    recallShore(after, { version: 2, found: [['whelk', 1]] });
+    expect(after.shore.found.size).toBe(2);
   });
 
   it('says welcome back', () => {

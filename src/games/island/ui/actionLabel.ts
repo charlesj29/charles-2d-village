@@ -16,6 +16,7 @@ export function actionLabel(game: GameState): string | null {
   if (interactTarget.kind === 'villager') return 'Talk';
   if (interactTarget.kind === 'animal') return 'Look';
   if (interactTarget.kind === 'water') return 'Fish';
+  if (interactTarget.kind === 'find') return 'Pick up';
   if (interactTarget.sit) {
     if (isLookoutSeat(interactTarget.object)) return 'Climb up';
     return isSoakSeat(interactTarget.object) ? 'Soak' : 'Sit';

@@ -20,6 +20,8 @@ const PROMPT_Z = 60;
 const GAP_PX = 2;
 /** Roughly how tall a door is on the building sprites. */
 const DOOR_HEIGHT_PX = 22;
+/** How far a find on the sand rises above its tile's middle. */
+const FIND_RISE_PX = 4;
 /** The key bobs one pixel up and down. */
 const BOB_SECONDS = 0.5;
 
@@ -57,6 +59,17 @@ function promptAnchor(
     return {
       x: (target.tile.x + 0.5) * tile,
       topY: state.player.facing === 'up' ? Math.min(waterMid, headTop) : waterMid,
+    };
+  }
+  if (target.kind === 'find') {
+    // Over the find; over your head when it's at your feet (the arrow would cover you).
+    const { find } = target;
+    const atFeet =
+      find.x === Math.floor(state.player.x / tile) && find.y === Math.floor(state.player.y / tile);
+    const headTop = Math.round(playerFootY(state.player.y, ISLAND_CONFIG.player)) - PLAYER_HEIGHT;
+    return {
+      x: (find.x + 0.5) * tile,
+      topY: atFeet ? headTop : (find.y + 0.5) * tile - FIND_RISE_PX,
     };
   }
   const { object } = target;

@@ -54,8 +54,8 @@
   and the kid's kite ✅, a fish journal, northern lights and dragonflies ✅ (2026-12-10), pushed.
   A bigger batch ✅ (2026-12-11: the visit remembered, thunder, snow footprints, bench birds, umbrellas,
   the puppy and the postman, a visitor off the boat), not pushed. Winter lights ✅, New Year by the lake ✅
-  the tea house ✅ and accessibility settings ✅ (2026-12-11), pushed. Postcards ✅ (2026-12-11), not
-  pushed; shell collecting and a faster first load next.
+  the tea house ✅ and accessibility settings ✅ (2026-12-11), pushed. Postcards ✅ and shell
+  collecting ✅ (2026-12-11), not pushed; a faster first load next.
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -121,6 +121,26 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-11 — Shell collecting (user request)
+
+- **Done:** item 1 of the list (6, 1 and 8, one commit each). Each day 5 finds wash up on the open sand
+  near the sea (spread out, clear of the dock), the same for everyone that day and new the next:
+  - Eight kinds, common to rare: cockle shell, pink scallop, whelk, starfish and green sea glass (those
+    two only right at the water's edge), sand dollar, blue sea glass, spotted cowrie. Each is a small
+    sprite on the sand, a little bigger and brighter than the painted scenery shells, with a glint now
+    and then (none with reduce motion).
+  - Face one or stand on it: Space picks it up ("Pick up" on the phone button; a tap on one walks there
+    and picks it up). The message names it, and a new kind says so with the count.
+  - The journal (J) now has two tabs, Fish and Shore (← → turn between them): the Shore page lists
+    every kind, with ??? and where to look for the ones not found yet (the rarest keep their secret).
+    Kept between visits like the fish (`island.shoreFinds`). The button and the hint now say "Journal".
+  - Code: `core/content/shore.ts`, `core/systems/shoreFinds.ts`, `core/systems/shoreJournal.ts`,
+    `assets/paintShoreFinds.ts`, `render/ShoreFinds.tsx`, `render/shorePictures.ts`; config `shore`.
+- **Verified:** tests (spots only on open sand by the sea and clear of the dock on the home island;
+  5 a day, spaced, by-the-sea kinds only by the sea; the same per day and island; rarity; every
+  generated island has some; Space and a tap pick one up; the journal page; remembering); browser: a
+  starfish with its glint by the shore, the pickup message, the Shore page; `npm run check` green.
 
 ### 2026-12-11 — Postcards (user request)
 

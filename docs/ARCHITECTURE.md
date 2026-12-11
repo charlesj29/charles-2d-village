@@ -84,7 +84,7 @@ src/
                             #   motion, text size; accessibilityStorage remembers them),
                             #   DialogBox (messages), ScreenFade (door transitions),
                             #   ZoomButtons (phones), ResumeView (+ ResumeButton), DevSeedBadge,
-                            #   FishJournalView (+ FishJournalButton, J),
+                            #   FishJournalView (+ FishJournalButton, J; pages Fish and Shore),
                             #   PostcardView (+ PostcardButton, P; postcardPainter frames it,
                             #   clockFace: the clock's time and season marks, shared),
                             #   WorldErrorPanel,
@@ -631,9 +631,10 @@ flowchart LR
   (`ui/MusicToggle`). Config `newYear`.
 - **Remembering the visit:** `core/game/visitMemory.ts` (pure: `rememberPlace`/`recallPlace`, where you
   were on the home island and its clock, the clock only within the same calendar season and the place
-  only if still open ground; `rememberFish`/`recallFish`, the journal on every island; `welcomeBack`,
+  only if still open ground; `rememberFish`/`recallFish` and `rememberShore`/`recallShore`, the
+  journal on every island; `welcomeBack`,
   words in `content/welcome.ts`). The browser side is `ui/visitStorage.ts` (localStorage keys
-  `island.visit.home` and `island.fishJournal`; `restoreVisit`, called once by `IslandGame` as the
+  `island.visit.home`, `island.fishJournal` and `island.shoreFinds`; `restoreVisit`, called once by `IslandGame` as the
   state is made) and `ui/VisitMemory.tsx` (saves every `memory.saveEverySeconds`, and as the page is
   hidden or closed).
 - **Wildlife (D66):** rabbits (`core/systems/rabbits.ts`) and a duck family
@@ -675,6 +676,16 @@ flowchart LR
   store; J or the fish button opens it, Esc or × closes it; the game waits). The UI can't reach the
   art, so `IslandGame` paints the catches' pictures once (`render/fishPictures.ts`, data URLs) and
   passes them in; uncaught ones show as silhouettes.
+- **Shore finds:** `core/systems/shoreFinds.ts` (pure). `shoreSpots` lists the island's open sand
+  within `shore.seaReachTiles` of the sea and clear of the dock (`bySea`: the sea right beside it);
+  `updateShore` lays the day's finds when `GameState.day` changes (`shore.findsPerDay`, at least
+  `shore.spacingTiles` apart, kinds by weight from `content/shore.ts`, the starfish and sea glass only
+  by the sea), seeded by the island's seed and the day. `findInteractTarget` offers a `'find'` target
+  (the tile faced, then the one stood on; `InteractionSettings.findAt`), Space picks it up
+  (`pickUp`, `pickUpPages`) into `GameState.shore.found`; a tap on one walks there and picks it up
+  (`tapAt`). `render/ShoreFinds.tsx` draws them at `GROUND_DECAL_Z` with a glint (not with reduce
+  motion); `assets/paintShoreFinds.ts` paints them. The journal's Shore page:
+  `core/systems/shoreJournal.ts`, pictures from `render/shorePictures.ts`.
 - **Portfolio panel (D61):** an interaction can be `{ panel, pagePerTile? }` instead of pages.
   Opening sets `GameState.panel` (the player stands still); `GameLoop` mirrors it to the store's
   `panel`; `ui/PortfolioPanel` shows `PORTFOLIO[id]` page by page and closes it in the store;

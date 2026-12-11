@@ -31,9 +31,11 @@ import { BROOK_FRAME_COUNT, isBrookSprite } from './paintStream';
 import { fenceSpriteKey } from './paintStructures';
 import { WATER_FRAME_COUNT } from './paintTiles';
 import { EDGE_MATERIALS } from './paintTransitions';
+import { SHORE_GLINT_KEY } from './paintShoreFinds';
 
 /** The owl, the frog, the crab and the boat: three frames each. */
 const THREE_FRAME_KEYS: readonly string[] = [
+  SHORE_GLINT_KEY,
   ...Object.values(CRITTER_KEYS),
   BOAT_KEYS.side,
   BOAT_KEYS.end,

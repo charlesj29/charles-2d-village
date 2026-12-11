@@ -11,6 +11,7 @@ import { calendarSeason } from './core/systems/seasons';
 import { loadWorld } from './loadWorld';
 import { GameCanvas } from './render/GameCanvas';
 import { fishPictures } from './render/fishPictures';
+import { shorePictures } from './render/shorePictures';
 import { useIslandUiStore } from './state';
 import { ControlsHint } from './ui/ControlsHint';
 import { AmbientSound } from './ui/AmbientSound';
@@ -66,13 +67,14 @@ export function IslandGame({ seed, onNewIsland, onHome }: IslandGameProps): JSX.
     }
     // New Year's Eve and Day: the evenings round the well go down to the lake for fireworks.
     state.newYear = isNewYear(today.getMonth(), today.getDate());
-    // Back again: your fish journal, and on the home island where you were (see VisitMemory).
+    // Back again: your journal, and on the home island where you were (see VisitMemory).
     restoreVisit(state, seed === undefined);
     return state;
   }, [result, seed]);
 
-  // The catches' pictures for the fish journal (painted once).
+  // The catches' and finds' pictures for the journal (painted once).
   const pictures = useMemo(() => fishPictures(), []);
+  const findPictures = useMemo(() => shorePictures(), []);
 
   // A new island starts outdoors with no message, and fades in.
   useLayoutEffect(() => {
@@ -149,7 +151,7 @@ export function IslandGame({ seed, onNewIsland, onHome }: IslandGameProps): JSX.
         {import.meta.env.DEV && seed !== undefined && <DevSeedBadge seed={seed} />}
       </div>
       <ResumeView />
-      <FishJournalView game={game} pictures={pictures} />
+      <FishJournalView game={game} pictures={pictures} shorePictures={findPictures} />
       <PostcardView game={game} seed={seed} />
       {/* Last, so it covers the buttons too while open. */}
       <PortfolioPanel />

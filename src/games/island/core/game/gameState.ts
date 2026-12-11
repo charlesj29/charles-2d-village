@@ -162,6 +162,8 @@ import { tourStops, type PixelPoint, type Tour, type TourReturn } from '../syste
 import { createWeather, updateWeather, type Weather } from '../systems/weather';
 import { createThunder, updateThunder, type Thunder } from '../systems/thunder';
 import { createBenchBirds, updateBenchBirds, type BenchBirds } from '../systems/benchBirds';
+import { createShore, findAt, pickUp, updateShore, type Shore } from '../systems/shoreFinds';
+import { pickUpPages } from '../content/shore';
 import { benchPlace } from '../systems/benchPlace';
 import {
   boatToday,
@@ -281,6 +283,8 @@ export interface GameState {
   /** Sparrows that come to you while you sit on a bench, with their own rng. */
   readonly benchBirds: BenchBirds;
   readonly benchBirdRng: Rng;
+  /** What the sea leaves on the beach today to pick up, and what you've found (island only). */
+  readonly shore: Shore;
   /** The village kid and their puppy (island only, null without a village), with their own rng. */
   readonly playmates: Playmates | null;
   /** Where puddles form after rain: on the village paths and in the kid's field (tiles). */
@@ -591,6 +595,7 @@ export function createGameState(
     birdRng,
     benchBirds: createBenchBirds(),
     benchBirdRng: createRng(world.generationSeed ^ BENCH_BIRD_SEED_SALT),
+    shore: createShore(world, config.shore),
     playmates,
     puddles: [...villagePuddles(world, home, config.afterRain), ...(playmates?.puddles ?? [])],
     playRng: createRng(world.generationSeed ^ PLAY_SEED_SALT),
@@ -624,6 +629,7 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
     config.dayNight.dayLengthSeconds,
   );
   if (state.timeOfDay < before) state.day += 1;
+  updateShore(state.shore, state.day, config.shore);
   updateWeather(state.weather, state.weatherRng, stepSeconds, config.weather);
   updateThunder(
     state.thunder,
@@ -1435,6 +1441,7 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
       return line ? [LAUNDRY_LINES[line.stage]] : null;
     },
     animals: onIsland(state) ? animalsAbout(state).filter((a) => isGrazer(a.kind)) : [],
+    findAt: (tile) => (onIsland(state) ? findAt(state.shore, tile) : null),
     animalPages: (animal) => ANIMAL_LINES[animal.kind] ?? [],
     // Off the dock (in winter the shallows are ice: only open water), clear of the boat.
     canFish: (stand, water) =>
@@ -1468,6 +1475,13 @@ function openDialog(state: GameState, config: IslandConfig): void {
   }
   if (target.kind === 'object' && target.sleep) {
     goToBed(state, config.sleep);
+    return;
+  }
+  if (target.kind === 'find') {
+    state.dialog = {
+      pages: pickUpPages(target.find.kind, pickUp(state.shore, target.find)),
+      page: 0,
+    };
     return;
   }
   if (target.kind === 'water') {
@@ -1572,7 +1586,10 @@ export function tapAt(
   const tileSizePx = config.map.tileSizePx;
   const tile = { x: Math.floor(point.x / tileSizePx), y: Math.floor(point.y / tileSizePx) };
   const villagers = villagersOut(state);
-  state.autoWalk = planTap(state.world, state.player, villagers, tile, tileSizePx);
+  const walk = planTap(state.world, state.player, villagers, tile, tileSizePx);
+  // A tap on something on the beach: walk onto it and pick it up.
+  const onFind = onIsland(state) && findAt(state.shore, tile) !== null;
+  state.autoWalk = walk && onFind ? { ...walk, arrival: 'interact' } : walk;
 }
 
 /** A page over the game (the Résumé) opened or closed; the game waits while it is open. */
