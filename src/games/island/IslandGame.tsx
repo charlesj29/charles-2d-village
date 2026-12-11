@@ -15,6 +15,7 @@ import { useIslandUiStore } from './state';
 import { ControlsHint } from './ui/ControlsHint';
 import { AmbientSound } from './ui/AmbientSound';
 import { AccessibilityMenu } from './ui/AccessibilityMenu';
+import { PostcardButton, PostcardView } from './ui/Postcard';
 import { DayNightToggle } from './ui/DayNightToggle';
 import { DebugOverlay } from './ui/DebugOverlay';
 import { GameClock } from './ui/GameClock';
@@ -141,6 +142,7 @@ export function IslandGame({ seed, onNewIsland, onHome }: IslandGameProps): JSX.
           <AccessibilityMenu />
           <ResumeButton />
           <FishJournalButton />
+          <PostcardButton />
           {switcher}
           <ZoomButtons />
         </HudMenu>
@@ -148,6 +150,7 @@ export function IslandGame({ seed, onNewIsland, onHome }: IslandGameProps): JSX.
       </div>
       <ResumeView />
       <FishJournalView game={game} pictures={pictures} />
+      <PostcardView game={game} seed={seed} />
       {/* Last, so it covers the buttons too while open. */}
       <PortfolioPanel />
     </>

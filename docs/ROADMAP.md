@@ -86,6 +86,8 @@ report.
 - ✅ Accessibility settings (2026-12-11): a button in the HUD with "reduce motion" (calmer rain and
   snow, no lightning flashes, a steady ▼; on by default when the device asks for less motion) and
   three text sizes for the message box, both remembered.
+- ✅ Postcards (2026-12-11): P or the camera button frames the view as a postcard (greeting, season
+  and time, the site's address, a stamp) to save or share.
 
 ### Chill places (agreed 2026-11-28)
 

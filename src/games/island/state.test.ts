@@ -11,6 +11,8 @@ describe('island UI store', () => {
       dayNightMode: 'auto',
       reduceMotion: false,
       textSize: 'normal',
+      photoRequest: 0,
+      postcardShot: null,
     });
   });
 
@@ -57,5 +59,15 @@ describe('island UI store', () => {
     useIslandUiStore.getState().setTextSize('larger');
     expect(useIslandUiStore.getState().reduceMotion).toBe(true);
     expect(useIslandUiStore.getState().textSize).toBe('larger');
+  });
+
+  it('asks the canvas for a picture, then holds the postcard until closed', () => {
+    useIslandUiStore.getState().requestPhoto();
+    useIslandUiStore.getState().requestPhoto();
+    expect(useIslandUiStore.getState().photoRequest).toBe(2);
+    useIslandUiStore.getState().setPostcardShot('data:image/png;base64,AAAA');
+    expect(useIslandUiStore.getState().postcardShot).not.toBeNull();
+    useIslandUiStore.getState().setPostcardShot(null);
+    expect(useIslandUiStore.getState().postcardShot).toBeNull();
   });
 });

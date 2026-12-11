@@ -51,8 +51,8 @@ export function GameLoop({ state }: GameLoopProps): null {
       shownPanel.current = false;
       closePortfolioPanel(state);
     }
-    // A page over the game (the Résumé, the fish journal): the game waits while it is open.
-    const overlay = ui.isResumeOpen || ui.isJournalOpen;
+    // A page over the game (the Résumé, the fish journal, a postcard): the game waits while it's open.
+    const overlay = ui.isResumeOpen || ui.isJournalOpen || ui.postcardShot !== null;
     if (overlay !== shownOverlay.current) {
       shownOverlay.current = overlay;
       setOverlayOpen(state, overlay);

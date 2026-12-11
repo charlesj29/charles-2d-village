@@ -85,6 +85,8 @@ src/
                             #   DialogBox (messages), ScreenFade (door transitions),
                             #   ZoomButtons (phones), ResumeView (+ ResumeButton), DevSeedBadge,
                             #   FishJournalView (+ FishJournalButton, J),
+                            #   PostcardView (+ PostcardButton, P; postcardPainter frames it,
+                            #   clockFace: the clock's time and season marks, shared),
                             #   WorldErrorPanel,
                             #   IslandSwitcher (dice / R / Home, fades then asks the page),
                             #   StudioVisitMemory (remembers the first studio visit),
@@ -599,7 +601,11 @@ flowchart LR
   the store's `reduceMotion` (first visit: `prefers-reduced-motion`) and `textSize`;
   `render/weatherMotion.ts` turns `reduceMotion` into slower, sparser rain and snow (`render/Rain`)
   and no lightning flash (`DayNightLighting`); `ui/DialogBox` scales its text
-  (`--island-text-scale`) and stops the ▼ blinking. Nature sounds:
+  (`--island-text-scale`) and stops the ▼ blinking. Postcards: `ui/Postcard` (P or the camera button)
+  bumps the store's `photoRequest`; `render/PhotoCapture` draws the scene once more and reads the canvas
+  into `postcardShot` (the HUD isn't in the canvas); `ui/postcardPainter.ts` frames it on a 2D canvas
+  (greeting, season and time from `ui/clockFace.ts`, the site's address, a stamp with the season's
+  mark and a postmark) as a PNG to save or share. The game waits while it's open (`GameLoop`). Nature sounds:
   `shared/audio/ambiencePlayer.ts` + `ambienceSounds.ts`, mixed by `core/systems/soundscape.ts`,
   driven by `ui/AmbientSound`. Village sounds (chimes, voices, footsteps by ground, the bell) are
   in `shared/audio/villageSounds.ts`; footsteps follow `Player.footfalls`. `shared/audio/homeSounds.ts`:

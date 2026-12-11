@@ -64,6 +64,10 @@ export interface IslandUiState {
   readonly reduceMotion: boolean;
   /** Accessibility: how big the message box's text is (remembered by the UI). */
   readonly textSize: TextSize;
+  /** Asked for a postcard (P or the camera button): goes up by one each time; the canvas answers. */
+  readonly photoRequest: number;
+  /** The picture just taken (a PNG data URL), shown as a postcard until closed; null: none open. */
+  readonly postcardShot: string | null;
   toggleDebugOverlay: () => void;
   markStartedWalking: () => void;
   setMusicMuted: (muted: boolean) => void;
@@ -87,6 +91,8 @@ export interface IslandUiState {
   setCalmMode: (mode: CalmMode) => void;
   setReduceMotion: (on: boolean) => void;
   setTextSize: (size: TextSize) => void;
+  requestPhoto: () => void;
+  setPostcardShot: (shot: string | null) => void;
 }
 
 export const useIslandUiStore = create<IslandUiState>()((set) => ({
@@ -106,6 +112,8 @@ export const useIslandUiStore = create<IslandUiState>()((set) => ({
   calmMode: null,
   reduceMotion: false,
   textSize: 'normal',
+  photoRequest: 0,
+  postcardShot: null,
   toggleDebugOverlay: () => {
     set((state) => ({ isDebugOverlayVisible: !state.isDebugOverlayVisible }));
   },
@@ -165,6 +173,12 @@ export const useIslandUiStore = create<IslandUiState>()((set) => ({
   },
   setTextSize: (size) => {
     set({ textSize: size });
+  },
+  requestPhoto: () => {
+    set((state) => ({ photoRequest: state.photoRequest + 1 }));
+  },
+  setPostcardShot: (shot) => {
+    set({ postcardShot: shot });
   },
   cycleDayNightMode: () => {
     set((state) => {

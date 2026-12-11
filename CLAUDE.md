@@ -88,7 +88,7 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
   villagers say when you sit beside them. `fish.ts`: what bites at the dock (season, day or night,
   how often), the catch messages and the fish journal's words (`JOURNAL`). `gossip.ts`: the day's news villagers pass on after hello. `notices.ts`: the notice board's wording (the facts come from
   `core/systems/noticeBoard.ts`). `welcome.ts`: the welcome back when the visit is remembered
-  (`ui/visitStorage.ts` keeps it in localStorage).
+  (`ui/visitStorage.ts` keeps it in localStorage). `postcard.ts`: the postcard's words.
 
 ## UI conventions
 
@@ -98,6 +98,8 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
 - Accessibility (`ui/AccessibilityMenu`): the store's `reduceMotion` and `textSize`. New flashing or
   fast-moving effects should calm down with `reduceMotion` (render reads it with
   `useIslandUiStore.getState()`, see `render/weatherMotion.ts`).
+- Postcards (P): `render/PhotoCapture` answers the store's `photoRequest`; `ui/Postcard` frames and
+  saves it. The words are in `core/content/postcard.ts`.
 - The loading screen and the tab icon share one cottage (`pages/cottageArt.ts`), dressed for the
   calendar's season (`shared/engine/calendar.ts`, so the site needn't load the game); summer's
   must stay identical to `public/favicon.svg` (a test checks).

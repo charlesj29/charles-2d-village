@@ -54,7 +54,8 @@
   and the kid's kite ✅, a fish journal, northern lights and dragonflies ✅ (2026-12-10), pushed.
   A bigger batch ✅ (2026-12-11: the visit remembered, thunder, snow footprints, bench birds, umbrellas,
   the puppy and the postman, a visitor off the boat), not pushed. Winter lights ✅, New Year by the lake ✅
-  the tea house ✅ and accessibility settings ✅ (2026-12-11), not pushed.
+  the tea house ✅ and accessibility settings ✅ (2026-12-11), pushed. Postcards ✅ (2026-12-11), not
+  pushed; shell collecting and a faster first load next.
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -120,6 +121,23 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-11 — Postcards (user request)
+
+- **Done:** item 6 of a new list (the user picked 6, 1 and 8, one commit each, built directly). P, or a
+  new camera button in the HUD (in the gear menu on phones), takes a postcard of what's on screen:
+  - The picture (only the island: the buttons and the clock aren't on it) in a cream card with a dark
+    edge, "Greetings from the island" (or "from island N" on a generated one), the season and the time
+    as the clock shows them, the site's address small underneath, and a perforated stamp with the
+    season's mark under a faded postmark.
+  - Save downloads it as a PNG (`island-postcard-<date>-<time>.png`); Share appears where the device can
+    share files (phones). Esc or × closes it; the game waits meanwhile. The controls hint lists P.
+  - Code: `render/PhotoCapture.tsx`, `ui/Postcard.tsx`, `ui/postcardPainter.ts`, `ui/postcard.css`,
+    `core/content/postcard.ts`; the clock's time and season marks moved into `ui/clockFace.ts` (shared
+    with the clock). Store `photoRequest`, `postcardShot`.
+- **Verified:** tests (the card's layout for laptop, phone and small pictures; the store); browser: the
+  postcard on a laptop and a phone (with Share), the full-size PNG checked up close, P opens it and Esc
+  closes it; `npm run check` green.
 
 ### 2026-12-11 — Accessibility settings (user request)
 

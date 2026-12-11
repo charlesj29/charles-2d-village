@@ -11,6 +11,7 @@ import { cameraFocus, noteActivity } from '../core/game/idleTour';
 import { useIslandUiStore } from '../state';
 import { FollowCamera } from './FollowCamera';
 import { DayNightLighting } from './DayNightLighting';
+import { PhotoCapture } from './PhotoCapture';
 import { GameLoop } from './GameLoop';
 import { Campfire } from './Campfire';
 import { LighthouseGlow } from './LighthouseGlow';
@@ -180,6 +181,7 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
     <Canvas flat linear gl={{ antialias: false }} onCreated={exposeRendererInDev}>
       <color attach="background" args={[background]} />
       <GameLoop state={game} />
+      <PhotoCapture />
       <TapToWalk state={game} atlas={atlas} />
       <DayNightLighting
         key={`light:${mapId}`}
