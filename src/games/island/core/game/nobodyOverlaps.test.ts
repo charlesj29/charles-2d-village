@@ -11,7 +11,11 @@ const VILLAGER_FEET_PX = 4;
 function feet(state: GameState): { x: number; y: number }[] {
   const p = state.playmates;
   return [
-    ...state.villagers.filter((v) => !v.hidden).map((v) => ({ x: v.x, y: v.y + VILLAGER_FEET_PX })),
+    // (Not while squeezing past someone met head-on in a one-tile gap: that's for a moment, so
+    // nobody is stuck for ever; see wander.ts.)
+    ...state.villagers
+      .filter((v) => !v.hidden && v.squeezing <= 0)
+      .map((v) => ({ x: v.x, y: v.y + VILLAGER_FEET_PX })),
     ...state.rabbits,
     ...state.animals.filter((a) => !a.hidden),
     ...(p && !p.kid.hidden ? [p.kid] : []),

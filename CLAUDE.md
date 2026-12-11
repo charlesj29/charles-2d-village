@@ -49,8 +49,8 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
   hand edits); `npm run overview:island -- <out.png>` draws a contact sheet to compare seeds.
   Visitors can also play generated islands: R or the dice button opens `/?seed=N` (shareable),
   Home goes back to `/`. Every seed must pass validation (village included). The brook
-  (`carveStream`) is the one optional place: a seed without room for it has none, and one with it
-  meets `validateStream.ts`. The lighthouse (`placeLighthouse`) is on every island: its search
+  (`carveStream`) and the tea house (`placeTeaHouse`) are the optional places: a seed without room
+  for one has none (tea is then on a neighbour's doorstep), and a brook meets `validateStream.ts`. The lighthouse (`placeLighthouse`) is on every island: its search
   loosens until a shore spot fits, and validation rejects an island without one.
   A village has its notice board and a farm its windmill (both checked by validation).
   `bakedIsland.test.ts` must stay green.

@@ -84,9 +84,19 @@ describe('wild rabbits', () => {
 
   it('hop away when the player comes close', () => {
     const near = createGameState(generateValidWorld(46), ISLAND_CONFIG);
-    const rabbit = near.rabbits[0];
-    if (!rabbit) throw new Error('no rabbit');
-    Object.assign(near.player, { x: rabbit.x + TILE, y: rabbit.y });
+    // (A rabbit with room to run: the player a tile to one side, open meadow on the other.)
+    const { world } = near;
+    const tileAt = (x: number, y: number): number =>
+      Math.floor(y / TILE) * world.width + Math.floor(x / TILE);
+    const open = (x: number, y: number): boolean => world.blocked[tileAt(x, y)] === 0;
+    const pick = near.rabbits.flatMap((r) =>
+      [TILE, -TILE]
+        .filter((dx) => open(r.x + dx, r.y) && near.rabbitMeadow.has(tileAt(r.x - dx, r.y)))
+        .map((dx) => ({ rabbit: r, side: dx })),
+    )[0];
+    if (!pick) throw new Error('no rabbit with room to run');
+    const { rabbit, side } = pick;
+    Object.assign(near.player, { x: rabbit.x + side, y: rabbit.y });
     const before = Math.hypot(near.player.x - rabbit.x, near.player.y - rabbit.y);
     for (let i = 0; i < 1.2 / STEP; i++) stepGame(near, STEP, ISLAND_CONFIG);
     const after = Math.hypot(near.player.x - rabbit.x, near.player.y - rabbit.y);

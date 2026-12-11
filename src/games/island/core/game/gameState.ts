@@ -121,7 +121,7 @@ import {
 } from '../systems/post';
 import { createMarket, marketErrand, updateMarket, type MarketState } from '../systems/market';
 import { festivalEvening, danceMoves, festivalPartners } from '../systems/festival';
-import { teaErrand, teaSpots, teaToday, type TeaSpot } from '../systems/tea';
+import { teaErrand, teaHouseTables, teaSpots, teaToday, type TeaSpot } from '../systems/tea';
 import { boatAt, boatDay, boatPlaces, boatVisit, type BoatPlaces } from '../systems/boat';
 import { festivalTreeSpot } from '../systems/festivalTreeSpot';
 import { newYearEvening, newYearPlaces, type NewYearPlaces } from '../systems/newYear';
@@ -224,6 +224,8 @@ export interface GameState {
   readonly pasture: PastureState;
   /** Where each villager could host afternoon tea (by villager id). */
   readonly teaSpots: ReadonlyMap<number, TeaSpot>;
+  /** The tea house terrace's tables, left to right (none without a tea house): tea is there then. */
+  readonly teaHouse: readonly TeaSpot[];
   /** Where the winter fir tree stands, all winter (null without a place for it). */
   readonly festivalTree: TilePoint | null;
   /** Where the village sees the New Year in by the lake (null without a shore for it). */
@@ -455,6 +457,7 @@ export function createGameState(
     doorSteps(world),
     places.gather.map((spot) => spot.tile),
   );
+  const teaHouse = teaHouseTables(world, roam);
   const lines = laundryLines(
     world,
     roam,
@@ -473,7 +476,7 @@ export function createGameState(
     ...(places.market
       ? [places.market.counter.goal, ...places.market.line.map((e) => e.goal)]
       : []),
-    ...[...teaPlaces.values()].flatMap((t) => [t.table, t.left.goal, t.right.goal]),
+    ...[...teaPlaces.values(), ...teaHouse].flatMap((t) => [t.table, t.left.goal, t.right.goal]),
     ...lines.map((l) => l.spot.tile),
     ...(letterbox ? [letterbox.goal] : []),
     ...(boat ? [boat.meet.goal, ...(boat.meetElse ? [boat.meetElse.goal] : [])] : []),
@@ -553,6 +556,7 @@ export function createGameState(
     visitorTour: createVisitorTour(),
     market: createMarket(),
     teaSpots: teaPlaces,
+    teaHouse,
     boat,
     festivalTree,
     newYearPlaces: newYearPlaces(world, roam, places),
@@ -1129,7 +1133,10 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
   const lakeside = newYearTonight(state, config) ? state.newYearPlaces : null;
   // No tea on a festival or New Year evening: it would run into it (the two would miss the start;
   // the lake is a long walk).
-  const tea = festival || lakeside ? null : teaToday(state.day, state.villagers, state.teaSpots);
+  const tea =
+    festival || lakeside
+      ? null
+      : teaToday(state.day, state.villagers, state.teaSpots, state.teaHouse);
   const teaFor = (v: Villager): Errand | null => teaErrand(tea, v, time, rain.raining, config.tea);
   // (Nobody goes down to the boat in the rain.)
   const playerTile = crowd.player
@@ -1196,6 +1203,10 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     );
     if (villager.role === 'postman' && walksBriskly(villager) && !villager.atErrand) {
       villager.speedFactor = Math.max(villager.speedFactor, config.post.paceFactor);
+    }
+    // (The tea house is further off than a neighbour's doorstep: they step out to get there.)
+    if (villager.activity === 'tea' && tea?.spot.furnished && !villager.atErrand) {
+      villager.speedFactor = Math.max(villager.speedFactor, config.tea.housePace);
     }
     if (villager.role === 'lumberjack' && LONG_WALKS.has(villager.activity) && !villager.atErrand) {
       villager.speedFactor = Math.max(villager.speedFactor, config.woodcutter.paceFactor);

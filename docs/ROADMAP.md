@@ -180,12 +180,13 @@ recoloured; festivals unchanged for now.
   the homes hang twinkling string lights along their eaves.
 - ✅ New Year by the lake (2026-12-11): on 31 December and 1 January the evenings round the well move
   to the lakeshore by the dock, with fireworks over the water and their reflections in it.
+- ✅ The tea house (2026-12-11): a tea house at the edge of the village with a terrace of two laid
+  tables; afternoon tea is there (inside in the rain), and you can sit down with whoever dropped in.
 
 ## Later ideas
 
 Not planned yet; kept for after launch.
 
-- A tea house in the village (from the 2026-11-28 list of chill places)
 - On hold (the user doesn't like it, 2026-12-08): a community garden
 - Saving visited places (where you were, the clock and the fish journal are kept since 2026-12-11)
 - Gamepad support

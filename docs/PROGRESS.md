@@ -53,7 +53,8 @@
   season, readers at the notice board, village gossip). All pushed 2026-12-10. Lanterns after dark
   and the kid's kite ✅, a fish journal, northern lights and dragonflies ✅ (2026-12-10), pushed.
   A bigger batch ✅ (2026-12-11: the visit remembered, thunder, snow footprints, bench birds, umbrellas,
-  the puppy and the postman, a visitor off the boat), not pushed. Winter lights ✅ and New Year by the lake ✅ (2026-12-11), not pushed.
+  the puppy and the postman, a visitor off the boat), not pushed. Winter lights ✅, New Year by the lake ✅
+  and the tea house ✅ (2026-12-11), not pushed; accessibility settings next (item 9).
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -119,6 +120,36 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-11 — The tea house (user request)
+
+- **Done:** item 7 of the list. The user chose a tea house with a terrace (villagers can't be shown
+  inside rooms):
+  - A tea house at the edge of the village: cream walls under a jade tiled roof, striped awnings over
+    two curtained windows, a teacup sign over a glazed door, potted plants. Out front, its terrace: two
+    laid tables (the doorstep tea's, with the teapot) with a cushioned stool either side. Its windows glow
+    at night; in winter it gets roof snow, a wreath and the string lights.
+  - Afternoon tea moves there: the day's two at one table, and the third of the regulars (the keeper, the
+    baker, the lumberjack) drops in at the other, facing an empty stool: sit on it and they talk now and
+    then (new lines for the terrace). They walk there briskly (it's further than a doorstep), so they're
+    all seated by about 4 PM. In the rain they have tea inside, and come out of its door one at a time
+    afterwards.
+  - It stands within 5 tiles of the village. A generated island with no room that near has no tea house
+    (5 of the first 40 seeds), and tea stays on a neighbour's doorstep there as before. The home island
+    was re-baked: the only changes are the tea house, its terrace and the few trees cleared for it.
+  - Code: `generation/steps/placeTeaHouse.ts` (`placeBuilding` gained `withinReach`),
+    `assets/paintTeaHouse.ts`, `teaHouseTables` and `Tea.others` in `core/systems/tea.ts`,
+    `GameState.teaHouse`, objects `tea_house`, `tea_table`, `tea_stool_left/right`. Config
+    `tea.housePace`, `village.teaHouseHomesGapTiles`/`teaHouseReachTiles`.
+- **Tests adjusted:** the re-bake moved the rabbits' starting spots, so the rabbit test now picks a rabbit
+  with room to run (its first one started boxed in), and the "nobody walks through anybody" test lets the
+  existing squeeze past someone met head-on in a one-tile gap through (it showed up once on the moved island).
+- **Verified:** tests (the tea house by the village with its terrace and walkway on six islands, nothing
+  built moved, left out where there's no room, on the home island; the pair and the drop-in seated
+  facing the tables on four islands over four days; everyone inside in the rain; sitting across from the
+  drop-in brings a terrace line; doorstep tea as before on islands without one); a soak of 20 islands in
+  summer and winter with random showers: nobody stuck; browser: the tea house by day, villagers at tea on
+  the terrace, a winter night (snow, lights, glowing windows); `npm run check` green.
 
 ### 2026-12-11 — New Year by the lake (user request)
 

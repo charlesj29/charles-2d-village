@@ -39,10 +39,11 @@ export function TeaTable({ state, atlas, lighting }: TeaTableProps): JSX.Element
   const stools = useRef<(Mesh | null)[]>([]);
 
   useFrame(() => {
-    const tea = teaToday(state.day, state.villagers, state.teaSpots);
+    const tea = teaToday(state.day, state.villagers, state.teaSpots, state.teaHouse);
     const seated = (v: GameState['villagers'][number] | undefined): boolean =>
       v !== undefined && !v.hidden && v.activity === 'tea' && v.atErrand && v.sitting !== null;
-    const laid = tea !== null && (seated(tea.host) || seated(tea.guest));
+    // (The tea house terrace has tables of its own.)
+    const laid = tea !== null && !tea.spot.furnished && (seated(tea.host) || seated(tea.guest));
     if (tableMesh.current) tableMesh.current.visible = laid;
     for (const mesh of stools.current) if (mesh) mesh.visible = laid;
     if (!tea || !laid || !tableMesh.current) return;

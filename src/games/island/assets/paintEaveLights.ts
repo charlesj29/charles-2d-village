@@ -27,6 +27,7 @@ export const EAVE_LIGHT_BUILDINGS: readonly string[] = [
   'post_office',
   'studio',
   'woodcutter_cabin',
+  'tea_house',
 ];
 
 const BULBS = ['#ff5a4a', '#ffd040', '#5ae06a', '#6ab8ff', '#fff6d8'].map((hex) => hexToRgba(hex));

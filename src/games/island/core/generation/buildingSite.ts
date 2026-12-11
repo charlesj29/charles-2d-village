@@ -24,6 +24,8 @@ export interface BuildingPlan {
   readonly homesGapTiles: number;
   /** At most this far from the village (further only if nothing fits). */
   readonly reachTiles: number;
+  /** Never further from the village than `reachTiles` (nothing is placed if nothing fits). */
+  readonly withinReach?: boolean;
   /** Things in its yard (tiles from the house's top-left, inside the walkway): on grass of their own. */
   readonly yard?: readonly { readonly kind: ObjectKind; readonly x: number; readonly y: number }[];
   /** Added to a site's score (lower is better), given the house's top-left. */
@@ -157,7 +159,7 @@ function findSites(
 
 /**
  * Puts the building (and its yard) on the best site: tried with the plan's gap from home and reach,
- * then closer to home, then anywhere. Unchanged if nothing fits.
+ * then closer to home, then anywhere (unless kept within reach). Unchanged if nothing fits.
  */
 export function placeBuilding(context: GenerationContext, plan: BuildingPlan): GenerationContext {
   const { size } = context;
@@ -186,7 +188,7 @@ export function placeBuilding(context: GenerationContext, plan: BuildingPlan): G
   for (const [gap, reach] of [
     [plan.homesGapTiles, plan.reachTiles],
     [2, plan.reachTiles],
-    [2, Infinity],
+    ...(plan.withinReach ? [] : [[2, Infinity] as const]),
   ] as const) {
     sites = findSites(context, plan, gap, reach)
       .sort((a, b) => a.score - b.score)

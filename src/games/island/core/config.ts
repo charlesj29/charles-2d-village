@@ -160,6 +160,10 @@ export interface IslandConfig {
     readonly woodcutterHomesGapTiles: number;
     /** ...and stands at most this far from the village (by the forest; further only if nothing fits). */
     readonly woodcutterReachTiles: number;
+    /** The tea house keeps at least this many tiles from the cottage and the workspace... */
+    readonly teaHouseHomesGapTiles: number;
+    /** ...and stands at most this far from the village (further only if nothing fits). */
+    readonly teaHouseReachTiles: number;
   };
   /** The village's animals: the chickens and the cat, and the pasture's cow, sheep and llama. */
   readonly animals: {
@@ -796,8 +800,11 @@ export interface IslandConfig {
    * go again if not struck within `biteWindowSeconds`; in the rain the wait is `rainWaitFactor` of it.
    */
   readonly fishing: FishingSettings;
-  /** Afternoon tea between two neighbours (times of day: 0.62 = about 3 PM). */
-  readonly tea: { readonly from: number; readonly to: number };
+  /**
+   * Afternoon tea (times of day: 0.62 = about 3 PM). To the tea house they walk at `housePace`
+   * against a stroll (it's further than a neighbour's doorstep).
+   */
+  readonly tea: { readonly from: number; readonly to: number; readonly housePace: number };
   readonly post: {
     /** His pace on the round, against a stroll. */
     readonly paceFactor: number;
@@ -1178,6 +1185,8 @@ export const ISLAND_CONFIG: IslandConfig = {
     postOfficeReachTiles: 8,
     woodcutterHomesGapTiles: 5,
     woodcutterReachTiles: 14,
+    teaHouseHomesGapTiles: 5,
+    teaHouseReachTiles: 5,
   },
   animals: {
     enabled: true,
@@ -1560,7 +1569,7 @@ export const ISLAND_CONFIG: IslandConfig = {
   post: { paceFactor: 1.9, postSeconds: 3, waitSeconds: 8, giveUpSeconds: 45 },
   woodcutter: { paceFactor: 1.5 },
   market: { serveSeconds: 3, joinTiles: 3 },
-  tea: { from: 0.62, to: 0.74 },
+  tea: { from: 0.62, to: 0.74, housePace: 1.6 },
   fishing: { biteAfterSeconds: [4, 10], biteWindowSeconds: 1.1, rainWaitFactor: 0.6 },
   sleep: { sleepyFrom: 0.7, sleepyUntil: 0.22, wakeAt: 0.24, asleepSeconds: 1.6 },
   company: { firstAfterSeconds: 6, everySeconds: 45, nearTiles: 2.5 },

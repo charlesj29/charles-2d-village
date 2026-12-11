@@ -67,6 +67,8 @@ export const PALETTE = {
   moss: ramp('#1c3420', '#2e5634', '#3e7444', '#58945a', '#84bc7a'),
   thatch: ramp('#5e4218', '#9c7230', '#c49a4c', '#dcb86a', '#f0d690'),
   roof: ramp('#4c1810', '#902c22', '#c44434', '#e06450', '#f4947c'),
+  // The tea house's glazed jade tiles.
+  jade: ramp('#143a34', '#21584e', '#2f7868', '#4a9a84', '#80c4a6'),
   wall: ramp('#4a2c14', '#8c5a2c', '#b87c44', '#d09858', '#e4b474'),
   cabin: {
     door: c('#6c3c1c'),

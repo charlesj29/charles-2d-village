@@ -40,6 +40,7 @@ import {
 } from './paintHouseTouches';
 import { postOffice } from './paintPostOffice';
 import { woodcutterCabin } from './paintWoodcutter';
+import { teaHouse, teaStool } from './paintTeaHouse';
 import { PALETTE } from './palette';
 
 const SIZE = 80;
@@ -373,6 +374,8 @@ const PAINTERS: Readonly<Record<string, () => Painted>> = {
   post_office: postOffice,
   // The lumberjack's, by the forest (see paintWoodcutter.ts).
   woodcutter_cabin: woodcutterCabin,
+  // The village tea house (see paintTeaHouse.ts).
+  tea_house: teaHouse,
 };
 
 /** Where smoke leaves each house's chimney (sprite pixels from the top-left). */
@@ -385,5 +388,9 @@ export const HOUSE_DOORS: Readonly<Record<string, HouseDoor>> = Object.fromEntri
 );
 
 export function paintHouseSprites(): SpriteSource[] {
-  return Object.entries(PAINTERS).map(([key, paint]) => ({ key, frames: [paint().canvas] }));
+  return [
+    ...Object.entries(PAINTERS).map(([key, paint]) => ({ key, frames: [paint().canvas] })),
+    // The tea house terrace's stools (both ways they face).
+    { key: 'tea_stool', frames: [teaStool()] },
+  ];
 }

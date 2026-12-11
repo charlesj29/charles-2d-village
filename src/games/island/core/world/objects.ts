@@ -100,6 +100,10 @@ export const OBJECT_KINDS = [
   'lighthouse',
   'notice_board',
   'windmill',
+  'tea_house',
+  'tea_table',
+  'tea_stool_left',
+  'tea_stool_right',
 ] as const;
 
 export type ObjectKind = (typeof OBJECT_KINDS)[number];
@@ -242,6 +246,15 @@ function stumpSeat(kind: ObjectKind, faces: Direction): ObjectDefinition {
   return {
     ...solid(kind, 'Tree stump', 'structure', '#80542c'),
     spriteKey: 'stump_seat',
+    interaction: { sit: true, faces },
+  };
+}
+
+/** A tea house terrace stool, facing its table. */
+function teaStool(kind: ObjectKind, faces: Direction): ObjectDefinition {
+  return {
+    ...solid(kind, 'Stool', 'structure', '#3c8a76'),
+    spriteKey: 'tea_stool',
     interaction: { sit: true, faces },
   };
 }
@@ -590,6 +603,21 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
     litAtNight: true,
     interaction: says(...WINDMILL_LINES),
   },
+  // The tea house in the village, and its terrace out front: two laid tables, a stool either side
+  // of each (villagers drop in for tea in the afternoon; anyone may sit).
+  tea_house: house(
+    'tea_house',
+    'Tea house',
+    '#2f7868',
+    'The tea house. Tea on the terrace every afternoon, and inside when it rains.',
+  ),
+  tea_table: {
+    ...solid('tea_table', 'Tea table', 'structure', '#c84444'),
+    spriteKey: 'chore_tea_table',
+    interaction: says('A teapot and a cup, still warm. Pull up a stool.'),
+  },
+  tea_stool_left: teaStool('tea_stool_left', 'left'),
+  tea_stool_right: teaStool('tea_stool_right', 'right'),
 };
 
 export function kindsInCategory(category: ObjectCategory): readonly ObjectKind[] {
