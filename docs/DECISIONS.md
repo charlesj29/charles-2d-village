@@ -1079,3 +1079,32 @@ _Superseded by D79._
 - **Consequences:** the campfire's seventh place is a separate late step (`placeCampfireStump`), so the
   campfire and everything placed after it keep their layout. Props drawn over someone take the depth of
   their feet (as `CharacterSprite` does), so a held book or sandwich is never hidden behind them.
+
+## D89 — A faster first load: the loading screen in index.html, own files for React and Three.js
+
+- **Context:** on a phone (slow 4G, a 4× slower CPU), the loading screen showed only after the first
+  script (React and the router, ~102 kB gzip) had downloaded and run (~0.8 s), and the game's one big
+  file (~476 kB gzip) was requested only after that. Every deploy changed that file, so a returning
+  visitor downloaded Three.js again.
+- **Decision:** three build-only steps in `vite.config.ts`:
+  - `loadingScreenInHtml` writes the loading screen into index.html (`pages/loadingScreenHtml.ts`, the
+    same markup as `RouteLoadingPage`, which a test checks), with a small inline script choosing the
+    visitor's season. It shows with the first paint (~0.4 s); React swaps in its own copy and fades
+    the first line of text in.
+  - `codeSplitting` groups: `react` (react, react-dom, scheduler) and `three` (three, React Three
+    Fiber and the packages it uses: zustand, use-sync-external-store, its-fine, ...). Only the game's
+    file and the small first script change with a deploy (checked: a one-line game change renames
+    only those two). `includeDependenciesRecursively: false`, or React lands in the Three.js file.
+  - `preloadWorld` names the game's files in index.html (`modulepreload`, low priority), so they
+    download alongside the first script instead of after it.
+- **Measured** (headless Chrome, slow 4G and a 4× slower CPU, `vite preview`): loading screen
+  ~0.8 s → ~0.4 s; game ~3.9 s → ~3.55 s. No file is over D7's 1200 kB limit any more (Three.js's is
+  ~890 kB minified).
+- **Alternatives:** dropping react-router (~20 kB gzip off the first script; it does the one-page
+  redirects, the error page and the lazy route): not worth the rework now that the loading screen no
+  longer waits for any script.
+- **Consequences:** `vite.config.ts` imports `pages/loadingScreenHtml.ts`, so that file (and what it
+  imports) uses relative imports with `.ts` extensions (the config loads before the `@/` alias;
+  `tsconfig.node.json` has the alias for types only). New packages that React Three Fiber relies on
+  belong in the `three` group (a test of the build isn't practical; check that the Three.js file
+  imports nothing but React's).

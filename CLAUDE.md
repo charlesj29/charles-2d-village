@@ -102,7 +102,9 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
   saves it. The words are in `core/content/postcard.ts`.
 - The loading screen and the tab icon share one cottage (`pages/cottageArt.ts`), dressed for the
   calendar's season (`shared/engine/calendar.ts`, so the site needn't load the game); summer's
-  must stay identical to `public/favicon.svg` (a test checks).
+  must stay identical to `public/favicon.svg` (a test checks). The build also writes the loading
+  screen into index.html (`pages/loadingScreenHtml.ts`, kept identical to `LoadingCottage` by a
+  test): change both together. Build chunks and preloads: `vite.config.ts` (D89).
 - Short game text uses `var(--game-font)` (M PLUS Rounded 1c, `app/global.css`); paragraphs keep
   the system font; the pixel font is for the loading line only.
 - Dev-only features check `import.meta.env.DEV` (the "Dev preview · seed" badge,

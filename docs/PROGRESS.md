@@ -54,8 +54,8 @@
   and the kid's kite ✅, a fish journal, northern lights and dragonflies ✅ (2026-12-10), pushed.
   A bigger batch ✅ (2026-12-11: the visit remembered, thunder, snow footprints, bench birds, umbrellas,
   the puppy and the postman, a visitor off the boat), not pushed. Winter lights ✅, New Year by the lake ✅
-  the tea house ✅ and accessibility settings ✅ (2026-12-11), pushed. Postcards ✅ and shell
-  collecting ✅ (2026-12-11), not pushed; a faster first load next.
+  the tea house ✅ and accessibility settings ✅ (2026-12-11), pushed. Postcards ✅, shell
+  collecting ✅ and a faster first load ✅ (2026-12-11), not pushed.
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -121,6 +121,24 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-11 — A faster first load (user request)
+
+- **Done:** item 8 of the list (6, 1 and 8). Build-only changes in `vite.config.ts` (D89):
+  - The loading screen is written into index.html (`pages/loadingScreenHtml.ts`, a small inline script
+    picks the season), so it shows with the first paint instead of after the first script; React swaps
+    in its identical copy (a test keeps them the same).
+  - React and Three.js (with React Three Fiber) get files of their own, which don't change when the
+    game does: after a deploy a returning visitor downloads the game (~238 kB gzip) and the small
+    first script (~34 kB), not Three.js (~237 kB) and React (~68 kB) again.
+  - The game's files are preloaded from index.html (low priority), alongside the first script.
+  - The old "chunk larger than 1200 kB" build warning is gone.
+- **Measured** (headless Chrome, slow 4G, 4× slower CPU, production build, 3 runs each): loading screen
+  ~0.8 s → ~0.4 s, game ~3.9 s → ~3.55 s.
+- **Verified:** `npm run check`; the built page under the Pages prefix (`/slow-living/`) has the right
+  addresses; the production build and the dev server load with a clean console; a screenshot at the
+  first paint shows the winter cottage before any script ran; a one-line game change renames only the
+  game's file and the first script.
 
 ### 2026-12-11 — Shell collecting (user request)
 

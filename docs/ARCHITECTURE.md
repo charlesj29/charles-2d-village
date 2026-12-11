@@ -26,7 +26,8 @@ imports a game. All of this is enforced by `no-restricted-imports` blocks in
 
 The browser tab title is "Slow Living · Charles", with a pixel-art cottage icon (`index.html`;
 `public/favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`). Outside summer `app/seasonalIcon.ts`
-swaps in the season's cottage (`pages/cottageArt.ts`, shared with the loading screen; the season from
+swaps in the season's cottage (`pages/cottageArt.ts`, shared with the loading screen, which the build
+also writes into index.html so it shows before any script: `pages/loadingScreenHtml.ts`, D89; the season from
 `shared/engine/calendar.ts`).
 
 ## Folder map

@@ -86,6 +86,8 @@ report.
 - ✅ Accessibility settings (2026-12-11): a button in the HUD with "reduce motion" (calmer rain and
   snow, no lightning flashes, a steady ▼; on by default when the device asks for less motion) and
   three text sizes for the message box, both remembered.
+- ✅ Faster first load (2026-12-11): the loading screen is in index.html (shows with the first paint),
+  React and Three.js have files of their own (cached across deploys), the game's files preload (D89).
 - ✅ Shell collecting (2026-12-11): a few shells, starfish and sea glass wash up on the beach each
   day to pick up, kept on a new Shore page of the journal.
 - ✅ Postcards (2026-12-11): P or the camera button frames the view as a postcard (greeting, season

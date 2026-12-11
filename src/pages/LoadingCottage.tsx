@@ -1,9 +1,7 @@
 import type { JSX } from 'react';
 import type { CalendarSeason } from '@/shared/engine/calendar';
 import { cottageRuns } from './cottageArt';
-
-/** How many snowflakes, petals or leaves drift past (summer: none). */
-const DRIFTERS = 5;
+import { LOADING_DRIFTERS } from './loadingScreenHtml';
 
 interface LoadingCottageProps {
   readonly season: CalendarSeason;
@@ -11,7 +9,8 @@ interface LoadingCottageProps {
 
 /**
  * The pixel cottage dressed for the season, smoke rising from its chimney (the puffs are CSS), and
- * snowflakes, petals or leaves drifting down past it (CSS too).
+ * snowflakes, petals or leaves drifting down past it (CSS too). index.html has the same markup from
+ * the start (`loadingScreenHtml.ts`, kept identical by a test).
  */
 export function LoadingCottage({ season }: LoadingCottageProps): JSX.Element {
   return (
@@ -33,7 +32,7 @@ export function LoadingCottage({ season }: LoadingCottageProps): JSX.Element {
       <span className="loading-cottage__puff" />
       <span className="loading-cottage__puff" />
       {season !== 'summer' &&
-        Array.from({ length: DRIFTERS }, (_, i) => (
+        Array.from({ length: LOADING_DRIFTERS }, (_, i) => (
           <span key={i} className="loading-cottage__drift" />
         ))}
     </div>
