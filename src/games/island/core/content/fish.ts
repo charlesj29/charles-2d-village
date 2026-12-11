@@ -1,4 +1,4 @@
-// What bites at the dock: each catch, when it bites (seasons, day or night), how often, and what
+// What bites at the dock (and in winter through the ice): each catch, when it bites (seasons, day or night), how often, and what
 // the message says when you reel it in. Plus what the angler says about your best catch.
 import type { Season } from '../systems/seasons';
 
@@ -10,6 +10,8 @@ export const FISH_IDS = [
   'pike',
   'eel',
   'catfish',
+  'char',
+  'burbot',
   'boot',
   'goldenCarp',
 ] as const;
@@ -27,6 +29,8 @@ export interface Fish {
   /** The seasons it bites in (none listed: all year). */
   readonly seasons?: readonly Season[];
   readonly time: BiteTime;
+  /** Only comes up through a hole in the winter ice. */
+  readonly throughIce?: boolean;
   /** How likely, against the others biting at the same time. */
   readonly weight: number;
   /** How much the angler thinks of it (the best you've caught is the one they mention). */
@@ -94,6 +98,26 @@ export const FISH: Readonly<Record<FishId, Fish>> = {
     weight: 2,
     prize: 5,
   },
+  char: {
+    name: 'an arctic char',
+    title: 'Arctic Char',
+    line: 'Silver-green with a rosy belly. It likes the water as cold as it comes.',
+    seasons: ['winter'],
+    time: 'day',
+    weight: 3,
+    prize: 5,
+    throughIce: true,
+  },
+  burbot: {
+    name: 'a burbot',
+    title: 'Burbot',
+    line: 'Mottled and slippery, with a whisker on its chin. It only stirs under the ice, after dark.',
+    seasons: ['winter'],
+    time: 'night',
+    weight: 3,
+    prize: 6,
+    throughIce: true,
+  },
   boot: {
     name: 'an old boot',
     title: 'Old Boot',
@@ -133,7 +157,8 @@ export function anglerOnYourCatch(best: FishId): string {
   if (best === 'goldenCarp')
     return "A golden carp?! I'm down at that dock every morning and I've never even seen one!";
   if (best === 'boot') return "Caught a boot, I hear. We've all been there. Keep at it!";
-  return `I saw you land ${FISH[best].name} off the dock. Not bad at all!`;
+  const where = FISH[best].throughIce ? 'through the ice' : 'off the dock';
+  return `I saw you land ${FISH[best].name} ${where}. Not bad at all!`;
 }
 
 /** The fish journal's words. */
@@ -161,7 +186,7 @@ const TIME_NAMES: Readonly<Record<BiteTime, string>> = {
   any: 'day or night',
 };
 
-/** When it bites, in a few words: "Spring and Summer, by day"; "All year, at night". */
+/** When it bites, in a few words: "Spring and Summer, by day"; "Winter, at night, through the ice". */
 export function biteLabel(fish: Fish): string {
   const seasons = fish.seasons?.map((season) => SEASON_NAMES[season]) ?? [];
   const when =
@@ -170,7 +195,7 @@ export function biteLabel(fish: Fish): string {
       : seasons.length === 1
         ? (seasons[0] ?? '')
         : `${seasons.slice(0, -1).join(', ')} and ${seasons.at(-1) ?? ''}`;
-  return `${when}, ${TIME_NAMES[fish.time]}`;
+  return `${when}, ${TIME_NAMES[fish.time]}${fish.throughIce ? ', through the ice' : ''}`;
 }
 
 /** How many you've caught and how many kinds: "4 of 9 kinds · 12 caught". */

@@ -39,6 +39,8 @@ export interface NoticeFacts {
   readonly hasLookout: boolean;
   /** The calendar says New Year and there is a lakeshore to see it in from. */
   readonly newYear?: boolean;
+  /** The lake is frozen over: the fishing is through the ice. */
+  readonly throughIce?: boolean;
 }
 
 /**
@@ -72,10 +74,11 @@ export interface Notices {
   /** The market stall's hours, if there is one. */
   readonly stall: { readonly opens: number; readonly closes: number } | null;
   readonly boat: BoatNews | null;
-  /** What bites at the dock now, and (not yet biting) after dark or by day. */
+  /** What bites at the dock (or through the ice) now, and (not yet biting) after dark or by day. */
   readonly bitingNow: readonly FishId[];
   readonly bitingLater: readonly FishId[];
   readonly night: boolean;
+  readonly throughIce: boolean;
   /** The lighthouse: open now, or the time it opens; null without one. */
   readonly lighthouse: { readonly open: boolean; readonly opensAt: number } | null;
   /**
@@ -165,8 +168,11 @@ export function noticesNow(facts: NoticeFacts, settings: NoticeSettings): Notice
   }
   const night = isNightForFish(dayPhase(time));
   const season = seasonShown(now);
-  const biting = bitingNow(season, night).filter((id) => !NOT_NEWS.has(id));
-  const later = bitingNow(season, !night).filter((id) => !NOT_NEWS.has(id) && !biting.includes(id));
+  const throughIce = facts.throughIce === true;
+  const biting = bitingNow(season, night, throughIce).filter((id) => !NOT_NEWS.has(id));
+  const later = bitingNow(season, !night, throughIce).filter(
+    (id) => !NOT_NEWS.has(id) && !biting.includes(id),
+  );
   const { openTimes } = settings.lighthouse;
   return {
     season: now.season,
@@ -185,6 +191,7 @@ export function noticesNow(facts: NoticeFacts, settings: NoticeSettings): Notice
     bitingNow: biting,
     bitingLater: later,
     night,
+    throughIce,
     lighthouse: facts.hasLighthouse
       ? { open: duringTimes(time, openTimes), opensAt: openTimes[0] }
       : null,

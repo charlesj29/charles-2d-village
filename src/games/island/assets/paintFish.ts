@@ -1,8 +1,9 @@
 // What comes up on the line, held up over the player's head while the catch's message shows:
 // each fish drawn side on from soft round shapes with their own outline (like the bubbles' icons),
 // head to the left: a striped green perch with orange fins, a silver roach, a bronze carp, a
-// speckled trout, a long pike, a thin eel, a whiskered catfish, the golden carp with its sparkle,
-// and an old boot. Light from the top-left.
+// speckled trout, a long pike, a thin eel, a whiskered catfish, a rosy-bellied arctic char and a
+// mottled, whiskered burbot (from under the ice), the golden carp with its sparkle, and an old
+// boot. Light from the top-left.
 import type { SpriteSource } from '@/shared/render/atlasLayout';
 import { hexToRgba, type Rgba } from '@/shared/render/pixelCanvas';
 import { FISH_IDS, type FishId } from '../core/content/fish';
@@ -72,6 +73,25 @@ const LOOKS: Readonly<Record<Exclude<FishId, 'eel' | 'boot'>, FishLook>> = {
     shade: '#4c4034',
     belly: '#cbbba2',
     fins: '#5a4c3e',
+    whiskers: true,
+  },
+  char: {
+    rx: 5.2,
+    ry: 2.4,
+    base: '#6f8c8a',
+    shade: '#4d6866',
+    belly: '#ef8f6e',
+    fins: '#e2705a',
+    marks: { kind: 'spots', colour: '#e8e4d2' },
+  },
+  burbot: {
+    rx: 6.6,
+    ry: 2.1,
+    base: '#7c6c46',
+    shade: '#56492e',
+    belly: '#d9cd9f',
+    fins: '#66563a',
+    marks: { kind: 'spots', colour: '#4a3d24' },
     whiskers: true,
   },
   goldenCarp: {

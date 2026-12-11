@@ -398,6 +398,13 @@ flowchart LR
   `render/PlayerFishing` draws the rod and float (`render/rodPose.ts`,
   shared with `ChoreProps`), the 'bite' bubble and the catch held up; `ui/AmbientSound` plays the
   plop and splash (`shared/audio/waterSounds.ts`).
+- **Fishing through the ice:** while the lake is frozen, `canFish` asks `core/game/iceFishing.ts`
+  (`canFishThroughIce`: standing on the ice or the dock, stopped, facing deep ice with ice beyond);
+  casting stops any glide. `CatchTime.throughIce` lets `bitingNow` / `chooseCatch` include the fish
+  marked `throughIce` in `content/fish.ts` (the arctic char by day, the burbot at night); the journal
+  says "through the ice", and so do the angler and the notice board (`NoticeFacts.throughIce`).
+  `render/PlayerFishing` draws the float in a hole in the ice (`assets/paintIceHole.ts`,
+  `SEASON_GROUND_Z`).
 - **The brook:** laid by `carveStream` (see the pipeline) as objects over the ground, so the map
   format is unchanged and the grass under it still turns with the seasons: `brook` (a solid tile of
   water, Space: a line about it), `brook_inlet` (over the lake's first tile), `brook_spring` (2×1, a

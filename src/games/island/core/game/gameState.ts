@@ -71,6 +71,7 @@ import { startTalking, updateVillager, type Crowd, type ReadingSpot } from '../s
 import type { Transition } from '../systems/doors';
 import { buildInteriorWorld, INTERIORS } from '../world/interiors';
 import { checkDoors, ISLAND_MAP, stepTransition } from './mapTravel';
+import { canFishThroughIce } from './iceFishing';
 import { finishTea, goToBed, makeTea, stepSleep, type CottageTea, type Sleep } from './cottageLife';
 import { stepIdleTour } from './idleTour';
 import { sitOn, standUp, stepClimb } from '../systems/seat';
@@ -1382,6 +1383,7 @@ function catchTime(state: GameState, config: IslandConfig): CatchTime {
     season: seasonShown(seasonOf(state, config)),
     night: isNightForFish(dayPhase(villageTime(state))),
     raining: state.weather.intensity >= config.rainyDay.shelterAt,
+    throughIce: state.lakeIce.frozen,
   };
 }
 
@@ -1428,6 +1430,7 @@ export function noticeFacts(state: GameState, config: IslandConfig): NoticeFacts
     hasLighthouse: has('lighthouse'),
     hasLookout: island.objects.some((o) => o.kind.startsWith('lookout_')),
     newYear: newYearTonightPossible(state),
+    throughIce: state.lakeIce.frozen,
   };
 }
 
@@ -1503,13 +1506,14 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
     animals: onIsland(state) ? animalsAbout(state).filter((a) => isGrazer(a.kind)) : [],
     findAt: (tile) => (onIsland(state) ? findAt(state.shore, tile) : null),
     animalPages: (animal) => ANIMAL_LINES[animal.kind] ?? [],
-    // Off the dock (in winter the shallows are ice: only open water; frozen over, none), clear of
-    // the boat.
+    // Off the dock (in winter the shallows are ice: only open water), clear of the boat; frozen
+    // over, through a hole in the ice.
     canFish: (stand, water) =>
-      onIsland(state) &&
-      !state.lakeIce.frozen &&
-      fishableWater(state.world, stand, water, snowingSeason(state, config)) &&
-      !boatNear(state, config, water),
+      state.lakeIce.frozen
+        ? canFishThroughIce(state, stand, water)
+        : onIsland(state) &&
+          fishableWater(state.world, stand, water, snowingSeason(state, config)) &&
+          !boatNear(state, config, water),
   };
 }
 

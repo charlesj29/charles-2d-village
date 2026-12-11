@@ -85,7 +85,8 @@ function fishPage(n: Notices): string | null {
   if (now.length === 0) return null;
   const when = n.night ? 'tonight' : 'today';
   const next = later.length > 0 ? ` ${n.night ? 'By day' : 'After dark'}: ${fishList(later)}.` : '';
-  const page = `Biting at the dock ${when}: ${fishList(now)}.${next}`;
+  const where = n.throughIce ? 'through the ice' : 'at the dock';
+  const page = `Biting ${where} ${when}: ${fishList(now)}.${next}`;
   // (The golden carp is a rumour: mentioned only when there's room for it.)
   const golden = n.bitingNow.includes('goldenCarp') ? GOLDEN_CARP : '';
   return (page + golden).length < NOTICE_PAGE_MAX ? page + golden : page;

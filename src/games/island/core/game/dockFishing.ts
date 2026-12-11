@@ -1,4 +1,4 @@
-// Fishing off the dock, as the game plays it: Space at the water casts, Space on a bite lands the
+// Fishing off the dock (or through the winter ice, see iceFishing.ts), as the game plays it: Space at the water casts, Space on a bite lands the
 // catch (a message, and a tally for this visit), Space before one or a step away winds the line
 // in. The angler hears about your best catch. The rules of the line are in `systems/fishing`.
 import type { TilePoint } from '@/shared/engine/grid';
@@ -9,6 +9,7 @@ import type { Villager } from '../entities/villager';
 import { bestCatch, castLine, chooseCatch, stepFishing, type Fishing } from '../systems/fishing';
 import type { MovementIntent } from '../systems/controls';
 import type { Season } from '../systems/seasons';
+import { stopGliding } from '../systems/skating';
 import type { GameState } from './gameState';
 
 export interface DockFishing {
@@ -30,6 +31,8 @@ export interface CatchTime {
   readonly season: Season;
   readonly night: boolean;
   readonly raining: boolean;
+  /** The lake is frozen: the line is down a hole in the ice. */
+  readonly throughIce: boolean;
 }
 
 export function createDockFishing(rng: Rng): DockFishing {
@@ -44,6 +47,8 @@ export function castFrom(
   raining: boolean,
 ): void {
   state.player.moving = false;
+  // (Out on the ice they've stopped to fish: nothing carries them on afterwards.)
+  stopGliding(state.player.skate);
   state.autoWalk = null;
   state.interactTarget = null;
   state.fishing.line = castLine(state.fishing.rng, config.fishing, raining);
@@ -92,7 +97,7 @@ export function strike(state: GameState, when: CatchTime): void {
   const line = fishing.line;
   fishing.line = null;
   if (line?.phase !== 'bite') return;
-  const id = chooseCatch(fishing.rng, when.season, when.night);
+  const id = chooseCatch(fishing.rng, when.season, when.night, when.throughIce);
   const isNew = !fishing.caught.has(id);
   fishing.caught.set(id, (fishing.caught.get(id) ?? 0) + 1);
   fishing.landed = id;

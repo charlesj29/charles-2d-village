@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { pressKey } from '@/shared/engine/input';
 import { ISLAND_CONFIG, type IslandConfig } from '../config';
-import { anglerOnYourCatch, BOAT_COMING, FISH } from '../content/fish';
+import { anglerOnYourCatch, BOAT_COMING, FISH, FISH_IDS } from '../content/fish';
 import { createVillager } from '../entities/villager';
 import { boatDay } from '../systems/boat';
 import { ISLAND_KEY_BINDINGS } from '../systems/controls';
@@ -71,7 +71,7 @@ describe('fishing off the dock', () => {
     expect(landed).not.toBeNull();
     if (!landed) return;
     expect(state.dialog?.pages[0]).toContain(`You caught ${FISH[landed].name}!`);
-    expect(state.dialog?.pages[1]).toContain('1 of 9');
+    expect(state.dialog?.pages[1]).toContain(`1 of ${String(FISH_IDS.length)}`);
     expect(state.fishing.caught.get(landed)).toBe(1);
     // Reading on to the end closes the message, and the fish is put away.
     press(state);
@@ -122,10 +122,10 @@ describe('fishing off the dock', () => {
     expect(onTheDock(true, 'summer').interactTarget?.kind).toBe('water');
   });
 
-  it('frozen over (deep in winter), none at all; before that, open water still takes a line', () => {
+  it('frozen over (deep in winter), the line goes through the ice; before that, open water', () => {
     const frozen = onTheDock(false, 'winter');
     expect(frozen.lakeIce.frozen).toBe(true);
-    expect(frozen.interactTarget).toBeNull();
+    expect(frozen.interactTarget?.kind).toBe('water');
     const coming = onTheDock(false, 'autumn');
     coming.timeOfDay = 0.2;
     coming.day = 2;

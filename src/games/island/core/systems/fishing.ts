@@ -1,8 +1,9 @@
 // Fishing off the dock: standing on its planks facing open water, Space casts the line. The float
 // sits a while, then a fish bites (the float dips): Space while it bites reels it in, a little
 // late and it lets go and the wait starts again. Space before a bite, or walking off, winds the
-// line in empty. What bites depends on the season and on day or night. In winter the shallows
-// are ice: only the open water takes a line. In the rain they bite sooner. Pure: randomness from the rng handed in.
+// line in empty. What bites depends on the season and on day or night (and through the winter ice,
+// a few that only come up there). In winter the shallows are ice: only the open water takes a
+// line. In the rain they bite sooner. Pure: randomness from the rng handed in.
 import { isInBounds, toIndex, type TilePoint } from '@/shared/engine/grid';
 import type { Rng } from '@/shared/engine/random';
 import { FISH, FISH_IDS, type FishId } from '../content/fish';
@@ -75,10 +76,11 @@ export function stepFishing(
 export const isNightForFish = (phase: DayPhase): boolean =>
   phase === 'evening' || phase === 'night';
 
-/** What can bite now. */
-export function bitingNow(season: Season, night: boolean): FishId[] {
+/** What can bite now (`throughIce`: the line is down a hole in the frozen lake). */
+export function bitingNow(season: Season, night: boolean, throughIce = false): FishId[] {
   return FISH_IDS.filter((id) => {
     const fish = FISH[id];
+    if (fish.throughIce && !throughIce) return false;
     const inSeason = !fish.seasons || fish.seasons.includes(season);
     const atTime = fish.time === 'any' || (fish.time === 'night') === night;
     return inSeason && atTime;
@@ -86,8 +88,8 @@ export function bitingNow(season: Season, night: boolean): FishId[] {
 }
 
 /** What comes up on the line: one of what bites now, the commoner ones more often. */
-export function chooseCatch(rng: Rng, season: Season, night: boolean): FishId {
-  const candidates = bitingNow(season, night);
+export function chooseCatch(rng: Rng, season: Season, night: boolean, throughIce = false): FishId {
+  const candidates = bitingNow(season, night, throughIce);
   const total = candidates.reduce((sum, id) => sum + FISH[id].weight, 0);
   let roll = rng.next() * total;
   for (const id of candidates) {

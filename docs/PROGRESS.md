@@ -55,8 +55,8 @@
   A bigger batch ✅ (2026-12-11: the visit remembered, thunder, snow footprints, bench birds, umbrellas,
   the puppy and the postman, a visitor off the boat), not pushed. Winter lights ✅, New Year by the lake ✅
   the tea house ✅ and accessibility settings ✅ (2026-12-11), pushed. Postcards ✅, shell
-  collecting ✅ and a faster first load ✅ (2026-12-11), not pushed. Ice skating ✅ and geese flying
-  south ✅ (2026-12-12), not pushed.
+  collecting ✅ and a faster first load ✅ (2026-12-11), not pushed. Ice skating ✅, geese flying
+  south ✅ and ice fishing ✅ (2026-12-12), not pushed.
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -122,6 +122,18 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-12 — Ice fishing (user request)
+
+- **Done:** item 3 of the list (2 and 3, one commit each). While the lake is frozen, standing on the
+  ice (or the dock), stopped, facing deep ice with more ice beyond it, Space ("Fish") cuts a hole
+  and the line goes down through it: the float sits in a dark hole with a rim of broken ice. What
+  bites is winter's fish plus two new ones that only come up through the ice: the arctic char by
+  day and the burbot at night (painted like the others; the journal now has 11 kinds and says
+  "Winter, by day, through the ice"). The angler says "through the ice", and in winter the notice
+  board says "Biting through the ice" (before, it still said "at the dock" while the lake was frozen).
+- **Verified:** `npm run check` (1,313 tests); in the browser the player fished from the middle of the
+  frozen lake (facing right and up) with the float in its hole; clean console.
 
 ### 2026-12-12 — Geese flying south (user request)
 
