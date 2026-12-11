@@ -92,6 +92,50 @@ describe('a visitor off the boat', () => {
     expect(eveningBoat).toBe(false);
   });
 
+  it.each(SEEDS)(
+    'views each sight from a spot of its own, off the villagers\u2019 (seed %i)',
+    (seed) => {
+      const state = createGameState(generateValidWorld(seed), DRY);
+      const places = state.routinePlaces;
+      const theirs = [places.well, places.stall, places.dock, places.dockWait]
+        .flatMap((spot) => (spot ? [spot.tile] : []))
+        .concat(places.market?.line.map((e) => e.goal) ?? []);
+      for (const sight of state.visitorPlan?.sights ?? []) {
+        const clash = theirs.some((t) => t.x === sight.goal.x && t.y === sight.goal.y);
+        expect(clash, JSON.stringify(sight.goal)).toBe(false);
+      }
+    },
+  );
+
+  it('gets up off the plaza bench to go back to the boat', () => {
+    // (Seed 1: the bench is the last sight before it's time to leave.)
+    const state = stateFor(1, 0, 0.25);
+    const visitor = visitorOf(state);
+    const bench = state.visitorPlan?.sights.find((e) => e.bench !== null);
+    expect(bench).toBeDefined();
+    if (!bench) return;
+    // Sitting on the bench as the time to leave comes.
+    runTo(state, 0.59);
+    Object.assign(visitor, { hidden: false, activity: 'visit', atErrand: false, route: [] });
+    visitor.x = (bench.goal.x + 0.5) * DRY.map.tileSizePx;
+    visitor.y = (bench.goal.y + 0.5) * DRY.map.tileSizePx;
+    const tour = state.visitorTour;
+    tour.sight = state.visitorPlan?.sights.indexOf(bench) ?? 0;
+    tour.lookFor = 1e9;
+    runTo(state, 0.598);
+    expect(visitor.sitting).not.toBeNull();
+    runTo(state, 0.66);
+    expect(visitor.sitting).toBeNull();
+    expect(visitor.activity).toBe('leave');
+    const landing = state.visitorPlan?.landing.goal;
+    const tile = DRY.map.tileSizePx;
+    const atLanding =
+      landing !== undefined &&
+      Math.floor(visitor.x / tile) === landing.x &&
+      Math.floor(visitor.y / tile) === landing.y;
+    expect(atLanding || visitor.moving, 'on the way back, or there').toBe(true);
+  });
+
   it('stays away in winter (the boat stays home)', () => {
     const state = stateFor(46, 0, 0.25);
     Object.assign(state, { seasonStart: 'winter' });

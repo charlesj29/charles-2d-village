@@ -746,7 +746,8 @@ export function updateRoutine(
     switchActivity(villager, wanted, places, tileSizePx, campfire, chore, festival !== null);
   }
   if (assigned && ASSIGNED.has(villager.activity) && free && villager.errand !== assigned) {
-    // On to the next stop, or up the line.
+    // On to the next stop, or up the line (up off the bench first, if they sat at the last one).
+    standUp(villager);
     villager.errand = assigned;
     villager.atErrand = false;
     villager.route = [];

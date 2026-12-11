@@ -120,6 +120,17 @@
 
 ## Session log
 
+### 2026-12-11 — Fix: the visitor stuck on the bench (soak)
+
+- **Found** by a soak (20 islands, a day and a half, every season): when the time to go back to the
+  boat came while the visitor sat on the plaza bench (one of their sights), they kept sitting with a
+  route home and never set off. Going on to an assigned errand now stands a sitter up first (as
+  changing activity always did). Also, a sight's viewing spot could be a villager's own (the spot by
+  the well), so the visitor waited there for the villager to leave; viewing spots now keep off
+  everyone's places by day and the notice board's reading spots.
+- **Verified:** tests (the visitor gets up off the bench and heads for the boat; viewing spots off the
+  villagers' spots on three seeds); the soak again in all four seasons: nobody stuck.
+
 ### 2026-12-11 — The visit remembered, thunder, footprints, bench birds, umbrellas, the puppy and the postman, a visitor (user request)
 
 - **Done:** the user picked items 1, 2, 3, 5, 6, 7 and 8 from the list, built directly.

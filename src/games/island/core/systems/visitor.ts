@@ -69,15 +69,26 @@ const errandAt = (
   goInside: false,
 });
 
-/** In front of a sight, looking at it (a few tiles off if there's room), or null if no way near. */
-function viewOf(object: WorldObject, world: World, roam: ReadonlySet<number>): Errand | null {
+/**
+ * In front of a sight, looking at it (a few tiles off if there's room), or null if no way near.
+ * Never on a tile in `avoid` (someone's place: the visitor would stand in their way).
+ */
+function viewOf(
+  object: WorldObject,
+  world: World,
+  roam: ReadonlySet<number>,
+  avoid: ReadonlySet<number>,
+): Errand | null {
   const { width, height } = OBJECT_REGISTRY[object.kind].footprint;
   const x = object.x + Math.floor((width - 1) / 2);
+  const free = (t: TilePoint): boolean => !avoid.has(toIndex(world, t.x, t.y));
   for (const off of VIEW_TILES) {
     const y = object.y + height - 1 + off;
-    if (y < world.height && roam.has(toIndex(world, x, y))) return errandAt({ x, y }, 'up');
+    if (y < world.height && roam.has(toIndex(world, x, y)) && free({ x, y })) {
+      return errandAt({ x, y }, 'up');
+    }
   }
-  const [beside] = spotsAround(object, world, roam);
+  const beside = spotsAround(object, world, roam).find((s) => free(s.tile));
   return beside ? errandAt(beside.tile, beside.facing) : null;
 }
 
@@ -87,12 +98,15 @@ export function visitorPlan(
   places: RoutinePlaces,
   roam: ReadonlySet<number>,
   boat: BoatPlaces | null,
+  /** The others' places (the viewing spots keep off them). */
+  avoid: readonly TilePoint[] = [],
 ): VisitorPlan | null {
   if (!boat?.landing) return null;
   const landing = errandAt(boat.landing.tile, boat.landing.facing);
+  const taken = new Set(avoid.map((t) => toIndex(world, t.x, t.y)));
   const found = SIGHTS.flatMap((kind) => {
     const object = world.objects.find((o) => o.kind === kind);
-    const view = object ? viewOf(object, world, roam) : null;
+    const view = object ? viewOf(object, world, roam, taken) : null;
     return view ? [view] : [];
   });
   // A rest on the plaza bench (its right end: the left is where the night owl reads).

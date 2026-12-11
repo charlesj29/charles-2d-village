@@ -458,14 +458,13 @@ export function createGameState(
   );
   // Where the villagers stand for their errands (the cat naps clear of them).
   const post = createPost(world, roam, letterbox);
-  const errandTiles = [
+  const dayTiles = [
     ...(post
       ? [...post.stops.flatMap((stop) => stop.spots.map((e) => e.goal)), post.back.goal]
       : []),
     ...[places.well, places.stall, places.dock, places.dockWait].flatMap((s) =>
       s ? [s.tile] : [],
     ),
-    ...places.gather.map((s) => s.tile),
     ...(places.market
       ? [places.market.counter.goal, ...places.market.line.map((e) => e.goal)]
       : []),
@@ -474,6 +473,7 @@ export function createGameState(
     ...(letterbox ? [letterbox.goal] : []),
     ...(boat ? [boat.meet.goal, ...(boat.meetElse ? [boat.meetElse.goal] : [])] : []),
   ];
+  const errandTiles = [...dayTiles, ...places.gather.map((s) => s.tile)];
   // The kid's snowman keeps clear of every errand spot (nobody walks through it).
   if (playmates) placeSnowman(playmates, errandTiles);
   // The winter festival's fir tree on the plaza: clear of everyone's places, and of the snowman.
@@ -484,7 +484,11 @@ export function createGameState(
     snowman ? [{ x: snowman.spot % world.width, y: Math.floor(snowman.spot / world.width) }] : [],
   );
   // The visitor off the boat: away until a visitor day brings them (no tea, no festival place).
-  const visiting = visitorPlan(world, places, roam, boat);
+  // (Their sights' viewing spots keep off everyone's places by day and the board's readers.)
+  const visiting = visitorPlan(world, places, roam, boat, [
+    ...dayTiles,
+    ...(readingSpot(world, config)?.fronts ?? []),
+  ]);
   if (visiting) {
     const visitor = createVillager(
       villagers.length,
