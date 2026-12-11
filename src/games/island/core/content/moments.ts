@@ -1,0 +1,108 @@
+// The journal's Moments page: things you can see happen on the island, if you're in the right
+// place at the right time (see systems/moments.ts for when each counts). Each one's name, its
+// line once you've seen it, and a hint for when (and where) to look before you have.
+
+export const MOMENT_IDS = [
+  'storm',
+  'snowfall',
+  'geese',
+  'fireflies',
+  'kite',
+  'skating',
+  'visitor',
+  'campfire',
+  'festival',
+  'meteorShower',
+  'northernLights',
+  'newYear',
+] as const;
+export type MomentId = (typeof MOMENT_IDS)[number];
+
+export interface Moment {
+  readonly title: string;
+  /** Its line once seen. */
+  readonly line: string;
+  /** Before it's seen: when, and where, to look. */
+  readonly hint: string;
+}
+
+export const MOMENTS: Readonly<Record<MomentId, Moment>> = {
+  storm: {
+    title: 'Summer Storm',
+    line: 'Lightning over the island, and the thunder rolling in after it.',
+    hint: 'Summer, when a shower turns stormy.',
+  },
+  snowfall: {
+    title: 'Snowfall',
+    line: 'Big soft flakes, and the whole island going quiet.',
+    hint: 'Winter, when the clouds come in.',
+  },
+  geese: {
+    title: 'Geese Flying South',
+    line: 'A V of geese overhead, calling to each other as they go.',
+    hint: 'Autumn days, now and then. Listen for them.',
+  },
+  fireflies: {
+    title: 'Fireflies',
+    line: 'Little lights drifting over the grass by the lake.',
+    hint: 'Spring and summer nights, by the lake.',
+  },
+  kite: {
+    title: 'A Kite in the Sky',
+    line: "The kid's kite, dancing high on the breeze.",
+    hint: 'Dry afternoons, when the kid is in the mood.',
+  },
+  skating: {
+    title: 'Skating on the Lake',
+    line: 'Villagers gliding round and round the frozen lake.',
+    hint: 'Dry winter afternoons, once the lake has frozen.',
+  },
+  visitor: {
+    title: 'A Visitor',
+    line: 'Someone new off the morning boat, seeing the sights.',
+    hint: 'Some boat days, outside winter. The notice board says when the boat comes.',
+  },
+  campfire: {
+    title: 'Campfire Evening',
+    line: 'Everyone round the fire on the beach, and a guitar.',
+    hint: 'Some evenings, down by the campfire. The notice board says which.',
+  },
+  festival: {
+    title: 'Festival Night',
+    line: 'Lanterns over the plaza, music, and everyone dancing.',
+    hint: 'Every few evenings, on the plaza. The notice board says which.',
+  },
+  meteorShower: {
+    title: 'Meteor Shower',
+    line: 'Shooting stars, one after another. Too many to wish on.',
+    hint: 'Some clear nights, from the lookout or the lighthouse. The notice board knows which.',
+  },
+  northernLights: {
+    title: 'Northern Lights',
+    line: 'Green and violet curtains, rippling slowly over the stars.',
+    hint: 'Some winter nights, from the lookout or the lighthouse.',
+  },
+  newYear: {
+    title: 'New Year by the Lake',
+    line: 'Fireworks over the lake, and every one of them twice in the water.',
+    hint: 'Once a year, at the very end of it.',
+  },
+};
+
+/** The journal's Moments page. */
+export const MOMENTS_JOURNAL = {
+  tab: 'Moments',
+  heading: 'Moments',
+  empty: 'Nothing yet. Keep your eyes open: some things only happen now and then.',
+  notYet: '???',
+} as const;
+
+/** How many you've seen: "3 of 12 moments". */
+export function momentsTally(seen: number): string {
+  return `${String(seen)} of ${String(MOMENT_IDS.length)} moments`;
+}
+
+/** The note on screen as a new one goes into the journal. */
+export function newMomentNote(id: MomentId): string {
+  return `New in your journal: ${MOMENTS[id].title}`;
+}

@@ -88,7 +88,8 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
   villagers say when you sit beside them. `fish.ts`: what bites at the dock or through the winter ice (season, day or night,
   how often), the catch messages and the fish journal's words (`JOURNAL`). `gossip.ts`: the day's news villagers pass on after hello. `notices.ts`: the notice board's wording (the facts come from
   `core/systems/noticeBoard.ts`). `welcome.ts`: the welcome back when the visit is remembered
-  (`ui/visitStorage.ts` keeps it in localStorage). `postcard.ts`: the postcard's words. `shore.ts`: the beach's finds (the journal's Shore page).
+  (`ui/visitStorage.ts` keeps it in localStorage). `postcard.ts`: the postcard's words. `shore.ts`: the beach's finds (the journal's Shore page). `moments.ts`: the journal's Moments
+  page (what counts is in `core/systems/moments.ts`).
 
 ## UI conventions
 

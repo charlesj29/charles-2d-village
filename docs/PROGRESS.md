@@ -55,8 +55,8 @@
   A bigger batch ✅ (2026-12-11: the visit remembered, thunder, snow footprints, bench birds, umbrellas,
   the puppy and the postman, a visitor off the boat), not pushed. Winter lights ✅, New Year by the lake ✅
   the tea house ✅ and accessibility settings ✅ (2026-12-11), pushed. Postcards ✅, shell
-  collecting ✅ and a faster first load ✅ (2026-12-11), not pushed. Ice skating ✅, geese flying
-  south ✅ and ice fishing ✅ (2026-12-12), not pushed.
+  collecting ✅ and a faster first load ✅ (2026-12-11), ice skating ✅, geese flying south ✅ and ice
+  fishing ✅ (2026-12-12): all pushed 2026-12-12. The journal's Moments page ✅ (2026-12-12), not pushed.
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -122,6 +122,23 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-12 — Moments in the journal (user request)
+
+- **Done:** item 4 of the list. The journal has a third page, Moments: twelve special things you can
+  be there to see, each counted when it's in sight (a storm's lightning or a real snowfall out of
+  doors; geese, the kid's kite, skaters, the visitor, the campfire or festival evening once a couple
+  have gathered, New Year fireworks within 10 tiles; fireflies on a spring or summer night near the
+  lake; a meteor shower or the northern lights from up the lookout or the lighthouse). Seen again
+  after two minutes of game time away counts again. Unseen ones show a silhouette and a hint (only
+  what the game really does: the notice board does tell the boat, campfire, festival and meteor
+  nights). The first sighting shows a small note at the top for a few seconds (no slide with reduce
+  motion). Kept between visits (`island.moments`), on every island. ←/→ now turn through the three
+  pages. Also: PROGRESS now says the six commits up to ice fishing are pushed (they were, 2026-12-12).
+- **Verified:** `npm run check` (1,328 tests: detection of each moment, counting and the wait,
+  the page, the save round trip; on the authoring island the campfire and festival evenings are
+  seen among the real gathered villagers, fireflies by the lake at night only). In the browser the
+  note showed and faded, and the page showed all twelve pictures; clean console.
 
 ### 2026-12-12 — Ice fishing (user request)
 

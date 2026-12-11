@@ -85,7 +85,8 @@ src/
                             #   motion, text size; accessibilityStorage remembers them),
                             #   DialogBox (messages), ScreenFade (door transitions),
                             #   ZoomButtons (phones), ResumeView (+ ResumeButton), DevSeedBadge,
-                            #   FishJournalView (+ FishJournalButton, J; pages Fish and Shore),
+                            #   FishJournalView (+ FishJournalButton, J; pages Fish, Shore,
+                            #   Moments; ←/→ turn), MomentNote (a new moment),
                             #   PostcardView (+ PostcardButton, P; postcardPainter frames it,
                             #   clockFace: the clock's time and season marks, shared),
                             #   WorldErrorPanel,
@@ -657,10 +658,10 @@ flowchart LR
   (`ui/MusicToggle`). Config `newYear`.
 - **Remembering the visit:** `core/game/visitMemory.ts` (pure: `rememberPlace`/`recallPlace`, where you
   were on the home island and its clock, the clock only within the same calendar season and the place
-  only if still open ground; `rememberFish`/`recallFish` and `rememberShore`/`recallShore`, the
-  journal on every island; `welcomeBack`,
+  only if still open ground; `rememberFish`/`recallFish`, `rememberShore`/`recallShore` and
+  `rememberMoments`/`recallMoments`, the journal on every island; `welcomeBack`,
   words in `content/welcome.ts`). The browser side is `ui/visitStorage.ts` (localStorage keys
-  `island.visit.home`, `island.fishJournal` and `island.shoreFinds`; `restoreVisit`, called once by `IslandGame` as the
+  `island.visit.home`, `island.fishJournal`, `island.shoreFinds` and `island.moments`; `restoreVisit`, called once by `IslandGame` as the
   state is made) and `ui/VisitMemory.tsx` (saves every `memory.saveEverySeconds`, and as the page is
   hidden or closed).
 - **Wildlife (D66):** rabbits (`core/systems/rabbits.ts`) and a duck family
@@ -712,6 +713,17 @@ flowchart LR
   (`tapAt`). `render/ShoreFinds.tsx` draws them at `GROUND_DECAL_Z` with a glint (not with reduce
   motion); `assets/paintShoreFinds.ts` paints them. The journal's Shore page:
   `core/systems/shoreJournal.ts`, pictures from `render/shorePictures.ts`.
+- **Moments:** `core/systems/moments.ts` (pure): every `moments.checkEverySeconds` `watchMoments` asks
+  for `MomentFacts` (built by `core/game/momentFacts.ts` from `GameState`, with the season, the shown
+  time and whether you're outdoors handed in by `stepGame`, so no import cycle) and `momentsInSight`
+  says what you can see: the weather out of doors (a storm's flash, a real snowfall), things within
+  `moments.seeTiles` (the geese, the kid's kite, skaters, the visitor, the gathered campfire or
+  festival evening, the New Year fireworks), fireflies on a spring or summer night near the lake, and
+  from up the lookout or the lighthouse a meteor shower or the northern lights. Seen again after
+  `moments.apartSeconds` away counts again; a first sighting sets `latest`/`notes`, which
+  `ui/MomentNote` shows for `moments.noteSeconds`. Words in `content/moments.ts`; the journal's
+  Moments page from `core/systems/momentsJournal.ts`, pictures `assets/paintMomentIcons.ts` (only for
+  the page, not the atlas) via `render/momentPictures.ts`.
 - **Portfolio panel (D61):** an interaction can be `{ panel, pagePerTile? }` instead of pages.
   Opening sets `GameState.panel` (the player stands still); `GameLoop` mirrors it to the store's
   `panel`; `ui/PortfolioPanel` shows `PORTFOLIO[id]` page by page and closes it in the store;

@@ -478,6 +478,17 @@ export interface IslandConfig {
   /** Remembering the visit in the browser (where you were, the time, your fish): saved this often. */
   readonly memory: { readonly saveEverySeconds: number };
   /**
+   * The journal's Moments: what you've seen happen. Looked for every `checkEverySeconds`; things
+   * on the island count within `seeTiles` of you; seen again after `apartSeconds` (game time)
+   * without it, it counts as another time. A new one is noted on screen for `noteSeconds`.
+   */
+  readonly moments: {
+    readonly checkEverySeconds: number;
+    readonly seeTiles: number;
+    readonly apartSeconds: number;
+    readonly noteSeconds: number;
+  };
+  /**
    * String lights along the homes' eaves in winter: up once winter is this far in (0..1), lit once it
    * is this dark (the lamps' evening light, 0..1), the colours stepping along every `twinkleSeconds`.
    */
@@ -1460,6 +1471,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     evening: { arriveAt: 0.67, mooredAt: 0.7, leaveAt: 0.75, goneAt: 0.78 },
   },
   memory: { saveEverySeconds: 5 },
+  moments: { checkEverySeconds: 0.5, seeTiles: 10, apartSeconds: 120, noteSeconds: 4.5 },
   newYear: {
     show: [0.79, 0.885],
     fireworkEverySeconds: 0.45,

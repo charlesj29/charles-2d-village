@@ -1,10 +1,11 @@
 // Remembering the visit between sessions (the UI keeps it in the browser): where you were on the
-// home island and the island's clock, and your journal: fish and shore finds (yours on every island). What comes
+// home island and the island's clock, and your journal: fish, shore finds and moments (yours on every island). What comes
 // back is checked before it's trusted: a place that isn't open ground any more, or anything that
 // doesn't look right, is just left out. Pure: plain data in and out; storage is the UI's.
 import { hitboxAt, type Direction } from '../entities/player';
 import type { IslandConfig } from '../config';
 import { FISH_IDS, type FishId } from '../content/fish';
+import { MOMENT_IDS, type MomentId } from '../content/moments';
 import { SHORE_FIND_IDS, type ShoreFindId } from '../content/shore';
 import { WELCOME_BACK } from '../content/welcome';
 import { SEASONS, type Season } from '../systems/seasons';
@@ -39,6 +40,12 @@ export interface ShoreMemory {
   readonly found: readonly (readonly [ShoreFindId, number])[];
 }
 
+/** The moments you've been there to see, and how many times. */
+export interface MomentsMemory {
+  readonly version: 1;
+  readonly seen: readonly (readonly [MomentId, number])[];
+}
+
 const DIRECTIONS: readonly string[] = ['down', 'up', 'left', 'right'];
 /** Don't carry an absurd day count over (a broken save): this many days at most. */
 const MOST_DAYS = 100_000;
@@ -51,6 +58,8 @@ const isSeason = (value: unknown): value is Season =>
   typeof value === 'string' && (SEASONS as readonly string[]).includes(value);
 const isFish = (value: unknown): value is FishId =>
   typeof value === 'string' && (FISH_IDS as readonly string[]).includes(value);
+const isMoment = (value: unknown): value is MomentId =>
+  typeof value === 'string' && (MOMENT_IDS as readonly string[]).includes(value);
 const isShoreFind = (value: unknown): value is ShoreFindId =>
   typeof value === 'string' && (SHORE_FIND_IDS as readonly string[]).includes(value);
 
@@ -156,6 +165,22 @@ export function recallShore(state: GameState, memory: unknown): void {
     const [id, count] = entry as unknown[];
     if (isShoreFind(id) && isNumber(count) && count > 0) {
       state.shore.found.set(id, Math.floor(count));
+    }
+  }
+}
+
+export function rememberMoments(state: GameState): MomentsMemory {
+  return { version: 1, seen: [...state.moments.seen] };
+}
+
+/** The moments you've seen back as they were (anything that doesn't look like one is left out). */
+export function recallMoments(state: GameState, memory: unknown): void {
+  if (!isRecord(memory) || memory.version !== 1 || !Array.isArray(memory.seen)) return;
+  for (const entry of memory.seen as unknown[]) {
+    if (!Array.isArray(entry)) continue;
+    const [id, count] = entry as unknown[];
+    if (isMoment(id) && isNumber(count) && count > 0) {
+      state.moments.seen.set(id, Math.floor(count));
     }
   }
 }

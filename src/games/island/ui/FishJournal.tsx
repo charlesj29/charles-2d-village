@@ -1,22 +1,38 @@
 import { useEffect, useMemo, useState, type JSX, type MouseEvent } from 'react';
 import { JOURNAL, type FishId } from '../core/content/fish';
+import { MOMENTS_JOURNAL, type MomentId } from '../core/content/moments';
 import { SHORE_JOURNAL, type ShoreFindId } from '../core/content/shore';
 import type { GameState } from '../core/game/gameState';
 import { fishJournal } from '../core/systems/fishJournal';
+import { momentsJournal } from '../core/systems/momentsJournal';
 import { shoreJournal } from '../core/systems/shoreJournal';
 import { useIslandUiStore } from '../state';
 import './fishJournal.css';
 
 /** J opens and closes it (not while another page or panel is open); Esc closes it. */
 const JOURNAL_KEY = 'KeyJ';
-/** ← and → turn between its pages. */
-const PAGE_KEYS: Readonly<Record<string, Page>> = { ArrowLeft: 'fish', ArrowRight: 'shore' };
+/** ← and → turn back and on through its pages (no further than the first and the last). */
+const PAGE_KEYS: Readonly<Record<string, -1 | 1>> = { ArrowLeft: -1, ArrowRight: 1 };
 
-type Page = 'fish' | 'shore';
+type Page = 'fish' | 'shore' | 'moments';
 const PAGES: readonly { readonly id: Page; readonly label: string }[] = [
   { id: 'fish', label: JOURNAL.tab },
   { id: 'shore', label: SHORE_JOURNAL.tab },
+  { id: 'moments', label: MOMENTS_JOURNAL.tab },
 ];
+
+function turnPage(page: Page, by: -1 | 1): Page {
+  const at = PAGES.findIndex((tab) => tab.id === page);
+  return PAGES[Math.max(0, Math.min(PAGES.length - 1, at + by))]?.id ?? page;
+}
+
+/** What a page shows: its heading, the tally, a word when it is still empty, and its lines. */
+interface PageContent {
+  readonly heading: string;
+  readonly tally: string;
+  readonly empty: string | null;
+  readonly rows: readonly Row[];
+}
 
 /** One line of a page: its picture, name (and how many), its line once known, and when or where. */
 interface Row {
@@ -77,7 +93,7 @@ export function FishJournalButton(): JSX.Element {
       type="button"
       className="island-hud-button island-journal-button"
       onClick={open}
-      aria-label="Journal: your catches at the dock and your finds on the beach"
+      aria-label="Journal: your catches, your finds on the beach and the moments you've seen"
       title="Journal (J)"
     >
       <FishIcon />
@@ -90,32 +106,79 @@ interface FishJournalViewProps {
   /** Each catch's and each find's picture (painted by the game, as an image URL). */
   readonly pictures: Readonly<Record<FishId, string>>;
   readonly shorePictures: Readonly<Record<ShoreFindId, string>>;
+  readonly momentPictures: Readonly<Record<MomentId, string>>;
 }
 
 /**
- * The journal over the game, in two pages: Fish (every kind that bites at the dock, what you've
- * caught and how many, and when to try for the rest) and Shore (what you've picked up on the beach).
- * Both kept between visits. Read from the game as it opens (the game waits while it is open, so
+ * The journal over the game, in three pages: Fish (every kind that bites at the dock, what you've
+ * caught and how many, and when to try for the rest), Shore (what you've picked up on the beach) and
+ * Moments (the special things you've been there to see). All kept between visits. Read from the game as it opens (the game waits while it is open, so
  * nothing changes underneath).
  */
 export function FishJournalView({
   game,
   pictures,
   shorePictures,
+  momentPictures,
 }: FishJournalViewProps): JSX.Element | null {
   const isOpen = useIslandUiStore((state) => state.isJournalOpen);
   const [page, setPage] = useState<Page>('fish');
   // Read afresh each time it opens.
-  const journal = useMemo(() => (isOpen ? fishJournal(game.fishing.caught) : null), [isOpen, game]);
-  const shore = useMemo(() => (isOpen ? shoreJournal(game.shore.found) : null), [isOpen, game]);
+  const content = useMemo((): Readonly<Record<Page, PageContent>> | null => {
+    if (!isOpen) return null;
+    const fish = fishJournal(game.fishing.caught);
+    const shore = shoreJournal(game.shore.found);
+    const moments = momentsJournal(game.moments.seen);
+    return {
+      fish: {
+        heading: JOURNAL.heading,
+        tally: fish.tally,
+        empty: fish.empty,
+        rows: fish.entries.map((entry) => ({
+          id: entry.id,
+          count: entry.caught,
+          title: entry.title,
+          line: entry.line,
+          hint: entry.when,
+          picture: pictures[entry.id],
+        })),
+      },
+      shore: {
+        heading: SHORE_JOURNAL.heading,
+        tally: shore.tally,
+        empty: shore.empty,
+        rows: shore.entries.map((entry) => ({
+          id: entry.id,
+          count: entry.found,
+          title: entry.title,
+          line: entry.line,
+          hint: entry.where,
+          picture: shorePictures[entry.id],
+        })),
+      },
+      moments: {
+        heading: MOMENTS_JOURNAL.heading,
+        tally: moments.tally,
+        empty: moments.empty,
+        rows: moments.entries.map((entry) => ({
+          id: entry.id,
+          count: entry.seen,
+          title: entry.title,
+          line: entry.line,
+          hint: entry.hint,
+          picture: momentPictures[entry.id],
+        })),
+      },
+    };
+  }, [isOpen, game, pictures, shorePictures, momentPictures]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
       const ui = useIslandUiStore.getState();
       if (event.code === 'Escape' && ui.isJournalOpen) setOpen(false);
-      const turnTo = PAGE_KEYS[event.code];
-      if (turnTo && ui.isJournalOpen) setPage(turnTo);
+      const by = PAGE_KEYS[event.code];
+      if (by && ui.isJournalOpen) setPage((page) => turnPage(page, by));
       if (event.code !== JOURNAL_KEY) return;
       if (ui.isJournalOpen) setOpen(false);
       else if (!ui.isResumeOpen && !ui.panel && !ui.isScreenDark) setOpen(true);
@@ -124,7 +187,8 @@ export function FishJournalView({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  if (!isOpen || !journal || !shore) return null;
+  if (!isOpen || !content) return null;
+  const shown = content[page];
   const close = (event: MouseEvent<HTMLButtonElement>): void => {
     event.currentTarget.blur();
     setOpen(false);
@@ -150,39 +214,10 @@ export function FishJournalView({
             </button>
           ))}
         </div>
-        {page === 'fish' ? (
-          <>
-            <h2 className="journal-heading">{JOURNAL.heading}</h2>
-            <p className="journal-tally">{journal.tally}</p>
-            {journal.empty && <p className="journal-empty">{journal.empty}</p>}
-            <JournalRows
-              rows={journal.entries.map((entry) => ({
-                id: entry.id,
-                count: entry.caught,
-                title: entry.title,
-                line: entry.line,
-                hint: entry.when,
-                picture: pictures[entry.id],
-              }))}
-            />
-          </>
-        ) : (
-          <>
-            <h2 className="journal-heading">{SHORE_JOURNAL.heading}</h2>
-            <p className="journal-tally">{shore.tally}</p>
-            {shore.empty && <p className="journal-empty">{shore.empty}</p>}
-            <JournalRows
-              rows={shore.entries.map((entry) => ({
-                id: entry.id,
-                count: entry.found,
-                title: entry.title,
-                line: entry.line,
-                hint: entry.where,
-                picture: shorePictures[entry.id],
-              }))}
-            />
-          </>
-        )}
+        <h2 className="journal-heading">{shown.heading}</h2>
+        <p className="journal-tally">{shown.tally}</p>
+        {shown.empty && <p className="journal-empty">{shown.empty}</p>}
+        <JournalRows rows={shown.rows} />
         <p className="journal-footer">{JOURNAL.close}</p>
       </div>
     </div>

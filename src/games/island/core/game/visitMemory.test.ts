@@ -6,9 +6,11 @@ import { boxHitsBlocked } from '../systems/movement';
 import { createGameState } from './gameState';
 import {
   recallFish,
+  recallMoments,
   recallPlace,
   recallShore,
   rememberFish,
+  rememberMoments,
   rememberPlace,
   rememberShore,
   welcomeBack,
@@ -111,6 +113,23 @@ describe('remembering the visit', () => {
     ]);
     recallShore(after, { version: 2, found: [['whelk', 1]] });
     expect(after.shore.found.size).toBe(2);
+  });
+
+  it('keeps the moments you have seen, leaving out anything that is not one', () => {
+    const before = createGameState(world, ISLAND_CONFIG);
+    before.moments.seen.set('fireflies', 3);
+    before.moments.seen.set('newYear', 1);
+    const memory = JSON.parse(JSON.stringify(rememberMoments(before)));
+    memory.seen.push(['rainbow', 2], ['storm', 0], ['kite', 'x'], 7);
+    const after = createGameState(world, ISLAND_CONFIG);
+    recallMoments(after, memory);
+    expect([...after.moments.seen]).toEqual([
+      ['fireflies', 3],
+      ['newYear', 1],
+    ]);
+    recallMoments(after, { version: 2, seen: [['storm', 1]] });
+    recallMoments(after, null);
+    expect(after.moments.seen.size).toBe(2);
   });
 
   it('says welcome back', () => {

@@ -176,6 +176,8 @@ import { tourStops, type PixelPoint, type Tour, type TourReturn } from '../syste
 import { createWeather, updateWeather, type Weather } from '../systems/weather';
 import { createThunder, updateThunder, type Thunder } from '../systems/thunder';
 import { createGeese, updateGeese, type Geese } from '../systems/geese';
+import { createMoments, watchMoments, type MomentFacts, type Moments } from '../systems/moments';
+import { momentFacts } from './momentFacts';
 import { createBenchBirds, updateBenchBirds, type BenchBirds } from '../systems/benchBirds';
 import { createShore, findAt, pickUp, updateShore, type Shore } from '../systems/shoreFinds';
 import { pickUpPages } from '../content/shore';
@@ -317,6 +319,8 @@ export interface GameState {
   readonly thunderRng: Rng;
   /** Geese flying south over the island in autumn. */
   readonly geese: Geese;
+  /** The special things you've been there to see (the journal's Moments page). */
+  readonly moments: Moments;
   /** Seconds with no input; after a while the ambient tour starts (and runs until input). */
   idleSeconds: number;
   tour: Tour | null;
@@ -625,6 +629,7 @@ export function createGameState(
     thunder: createThunder(),
     thunderRng: createRng(weatherSeed ^ THUNDER_SEED_SALT),
     geese: createGeese(),
+    moments: createMoments(),
     idleSeconds: 0,
     tour: null,
     tourReturn: null,
@@ -803,7 +808,26 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
   stepBenchBirds(state, stepSeconds, config);
   updateSky(state.sky, player, stepSeconds, config.stargazing);
   updatePlayerAnimation(player, stepSeconds, config.player, tileSizePx);
+  watchMoments(
+    state.moments,
+    () => momentsNow(state, config),
+    stepSeconds,
+    config.moments,
+    tileSizePx,
+  );
   clearPresses(input);
+}
+
+/** What is going on just now, for the journal's Moments. */
+function momentsNow(state: GameState, config: IslandConfig): MomentFacts {
+  const context = {
+    outdoors: onIsland(state) && !state.transition,
+    season: seasonOf(state, config),
+    time: villageTime(state),
+    snowing: snowingSeason(state, config),
+    newYearTonight: newYearTonight(state, config),
+  };
+  return momentFacts(state, context, config);
 }
 
 /** Sparrows come while the player sits on a bench out on the island, by day and dry. */

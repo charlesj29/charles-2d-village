@@ -11,6 +11,7 @@ import { calendarSeason } from './core/systems/seasons';
 import { loadWorld } from './loadWorld';
 import { GameCanvas } from './render/GameCanvas';
 import { fishPictures } from './render/fishPictures';
+import { momentPictures } from './render/momentPictures';
 import { shorePictures } from './render/shorePictures';
 import { useIslandUiStore } from './state';
 import { ControlsHint } from './ui/ControlsHint';
@@ -27,6 +28,7 @@ import { MusicToggle } from './ui/MusicToggle';
 import { PortfolioPanel } from './ui/PortfolioPanel';
 import { ResumeButton, ResumeView } from './ui/ResumeView';
 import { FishJournalButton, FishJournalView } from './ui/FishJournal';
+import { MomentNote } from './ui/MomentNote';
 import { ScreenFade } from './ui/ScreenFade';
 import { SkyView } from './ui/SkyView';
 import { StudioVisitMemory } from './ui/StudioVisitMemory';
@@ -72,9 +74,10 @@ export function IslandGame({ seed, onNewIsland, onHome }: IslandGameProps): JSX.
     return state;
   }, [result, seed]);
 
-  // The catches' and finds' pictures for the journal (painted once).
+  // The catches', finds' and moments' pictures for the journal (painted once).
   const pictures = useMemo(() => fishPictures(), []);
   const findPictures = useMemo(() => shorePictures(), []);
+  const seenPictures = useMemo(() => momentPictures(), []);
 
   // A new island starts outdoors with no message, and fades in.
   useLayoutEffect(() => {
@@ -122,6 +125,7 @@ export function IslandGame({ seed, onNewIsland, onHome }: IslandGameProps): JSX.
       <StudioVisitMemory />
       <VisitMemory game={game} isHome={seed === undefined} />
       <DialogBox />
+      <MomentNote game={game} pictures={seenPictures} />
       {/* Phones get the D-pad and interact button; otherwise the controls list. */}
       {showTouchControls ? (
         <TouchControls game={game} />
@@ -151,7 +155,12 @@ export function IslandGame({ seed, onNewIsland, onHome }: IslandGameProps): JSX.
         {import.meta.env.DEV && seed !== undefined && <DevSeedBadge seed={seed} />}
       </div>
       <ResumeView />
-      <FishJournalView game={game} pictures={pictures} shorePictures={findPictures} />
+      <FishJournalView
+        game={game}
+        pictures={pictures}
+        shorePictures={findPictures}
+        momentPictures={seenPictures}
+      />
       <PostcardView game={game} seed={seed} />
       {/* Last, so it covers the buttons too while open. */}
       <PortfolioPanel />
