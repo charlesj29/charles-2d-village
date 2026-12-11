@@ -62,8 +62,7 @@ import { villagePuddles, wetness } from '../systems/puddles';
 import { bumpsIntoSmall, tilesUnder, type Spot } from '../systems/bodies';
 import { createBirds, updateBird, type Bird } from '../systems/birds';
 import { createDuckFamily, duckWater, updateDuckFamily, type DuckFamily } from '../systems/ducks';
-import { movePlayer } from '../systems/movement';
-import { followWalk, planTap, type AutoWalk } from '../systems/tapToWalk';
+import { followWalk, planTap, walkLeftPx, type AutoWalk } from '../systems/tapToWalk';
 import { gossipFor, type GossipFacts } from '../systems/gossip';
 import { bestCatch } from '../systems/fishing';
 import { doorstepTool, type DoorstepTool } from '../systems/doorstepChore';
@@ -132,9 +131,22 @@ import {
   seasonNow,
   seasonShown,
   snowsInstead,
+  winterAmount,
   type Season,
   type SeasonNow,
 } from '../systems/seasons';
+import { stopGliding } from '../systems/skating';
+import {
+  createLakeIce,
+  groundUnderfoot,
+  movePlayerOver,
+  skateErrand,
+  skatersToday,
+  skatingNow,
+  stepRinkSkater,
+  updateLakeIce,
+  type LakeIce,
+} from './lakeSkating';
 import { createCompany, companyLine, updateCompany, type Company } from '../systems/company';
 import { senseRain, type RainSense } from '../systems/rainyDay';
 import { updateSky, type SkyState } from '../systems/sky';
@@ -234,6 +246,8 @@ export interface GameState {
   readonly newYearPlaces: NewYearPlaces | null;
   /** Where the boat comes to on its mornings (null without a dock it can moor by). */
   readonly boat: BoatPlaces | null;
+  /** The lake's ice: frozen deep in winter, skated on; and the villagers out on it. */
+  readonly lakeIce: LakeIce;
   /** The cat's places in its day: sunny naps, watching the fishing, by the campfire. */
   readonly catPlaces: CatPlaces;
   /** The line at the market stall, and who has done their shopping. */
@@ -553,6 +567,7 @@ export function createGameState(
     newYear: false,
     heldTime: null,
     routinePlaces: places,
+    lakeIce: createLakeIce(world, roam, config),
     farm: createFarm(config.farm),
     pasture: { haySeconds: 0, gateOpen: false, tending: null },
     post,
@@ -630,6 +645,7 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
   );
   if (state.timeOfDay < before) state.day += 1;
   updateShore(state.shore, state.day, config.shore);
+  updateLakeIce(state, winterAmount(seasonOf(state, config)), config);
   updateWeather(state.weather, state.weatherRng, stepSeconds, config.weather);
   updateThunder(
     state.thunder,
@@ -711,18 +727,24 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
     // The joystick (phones) or the keys; either takes over from a walk to a tap.
     let intent = state.stick ?? readMovementIntent(input);
     let interactNow = false;
+    // (On a walk to a tap, how far it still goes: on the ice they keep to its way and slow to stop.)
+    let walkLeft: number | null = null;
     if (intent.facing) {
       state.autoWalk = null;
     } else if (state.autoWalk) {
       const step = followWalk(state.autoWalk, player, stepSeconds, tileSizePx);
-      if (step.kind === 'move') intent = step.intent;
-      else {
+      if (step.kind === 'move') {
+        intent = step.intent;
+        walkLeft = walkLeftPx(state.autoWalk, player, tileSizePx);
+      } else {
         interactNow = step.kind === 'interact';
         state.autoWalk = null;
+        // (Arrived: out on the ice, they've slowed right down by now; there they stop.)
+        stopGliding(player.skate);
       }
     }
     if (intent.facing) player.facing = intent.facing;
-    movePlayer(player, intent, state.world, stepSeconds, config.player, tileSizePx);
+    movePlayerOver(state, intent, walkLeft, stepSeconds, config);
     const villagersHere = villagersOut(state);
     const smallHere = onIsland(state)
       ? [
@@ -736,10 +758,11 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
       bumpsInto(player, villagersHere, config.player) ||
       bumpsIntoSmall(player, smallHere, config.player)
     ) {
-      // Villagers are solid: step back.
+      // Villagers are solid: step back (out on the ice, stopped dead).
       player.x = player.previousX;
       player.y = player.previousY;
       player.moving = false;
+      stopGliding(player.skate);
     }
     state.interactTarget = findInteractTarget(
       state.world,
@@ -881,6 +904,8 @@ function stepBirds(state: GameState, stepSeconds: number, config: IslandConfig):
 }
 
 function stepDucks(state: GameState, stepSeconds: number, config: IslandConfig): void {
+  // (While the lake is frozen they are away, out of sight; their day still goes on, so the rest of
+  // the island's day, which shares their dice, goes on as it always has.)
   if (!state.ducks) return;
   const island = state.maps.get(ISLAND_MAP) ?? state.world;
   updateDuckFamily(
@@ -1144,6 +1169,13 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
       ? null
       : teaToday(state.day, state.villagers, state.teaSpots, state.teaHouse);
   const teaFor = (v: Villager): Errand | null => teaErrand(tea, v, time, rain.raining, config.tea);
+  // Skating on the frozen lake (not those having tea).
+  const atTea = new Set(
+    tea ? [tea.host.id, tea.guest.id, ...tea.others.map((o) => o.villager.id)] : [],
+  );
+  const skaters = skatersToday(state.day, state.villagers, atTea, config.skating.villagers);
+  const skateFor = (v: Villager): Errand | null =>
+    skateErrand(state, v, time, rain.raining, skaters, config);
   // (Nobody goes down to the boat in the rain.)
   const playerTile = crowd.player
     ? { x: Math.floor(crowd.player.x / tileSizePx), y: Math.floor(crowd.player.y / tileSizePx) }
@@ -1202,10 +1234,14 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
           )
         : assignedErrand(state, villager),
       // (Tea comes before taking the bread home: the basket goes to tea too.)
-      stillShopping(state, villager, time, config) && !(teaFor(villager) && !queueing(villager)),
+      (stillShopping(state, villager, time, config) &&
+        !(teaFor(villager) && !queueing(villager))) ||
+        // (Out on the ice: back to the bank first.)
+        skatingNow(state, villager),
       teaFor(villager),
       festival,
       villager.role === 'keeper' ? boatIn : null,
+      skateFor(villager),
     );
     if (villager.role === 'postman' && walksBriskly(villager) && !villager.atErrand) {
       villager.speedFactor = Math.max(villager.speedFactor, config.post.paceFactor);
@@ -1217,18 +1253,23 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     if (villager.role === 'lumberjack' && LONG_WALKS.has(villager.activity) && !villager.atErrand) {
       villager.speedFactor = Math.max(villager.speedFactor, config.woodcutter.paceFactor);
     }
-    updateVillager(
-      villager,
-      ground,
-      here,
-      state.wanderRng,
-      stepSeconds,
-      config.villagers,
-      config.player,
-      tileSizePx,
-      // (Old Tom keeps to the farm.)
-      ground === island ? reading : undefined,
-    );
+    if (villager.activity === 'skate' && villager.atErrand) {
+      // At the rink: out onto the ice and round (back to the bank when it's time).
+      stepRinkSkater(state, villager, skateFor(villager) === null, stepSeconds, config);
+    } else {
+      updateVillager(
+        villager,
+        ground,
+        here,
+        state.wanderRng,
+        stepSeconds,
+        config.villagers,
+        config.player,
+        tileSizePx,
+        // (Old Tom keeps to the farm.)
+        ground === island ? reading : undefined,
+      );
+    }
     // Dancing: stepping on the spot.
     if (festival && dancing(villager)) {
       villager.moving = danceMoves(time, villager.facing, festival).stepping;
@@ -1443,9 +1484,11 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
     animals: onIsland(state) ? animalsAbout(state).filter((a) => isGrazer(a.kind)) : [],
     findAt: (tile) => (onIsland(state) ? findAt(state.shore, tile) : null),
     animalPages: (animal) => ANIMAL_LINES[animal.kind] ?? [],
-    // Off the dock (in winter the shallows are ice: only open water), clear of the boat.
+    // Off the dock (in winter the shallows are ice: only open water; frozen over, none), clear of
+    // the boat.
     canFish: (stand, water) =>
       onIsland(state) &&
+      !state.lakeIce.frozen &&
       fishableWater(state.world, stand, water, snowingSeason(state, config)) &&
       !boatNear(state, config, water),
   };
@@ -1586,7 +1629,8 @@ export function tapAt(
   const tileSizePx = config.map.tileSizePx;
   const tile = { x: Math.floor(point.x / tileSizePx), y: Math.floor(point.y / tileSizePx) };
   const villagers = villagersOut(state);
-  const walk = planTap(state.world, state.player, villagers, tile, tileSizePx);
+  // (Onto the ice too, while the lake is frozen.)
+  const walk = planTap(groundUnderfoot(state), state.player, villagers, tile, tileSizePx);
   // A tap on something on the beach: walk onto it and pick it up.
   const onFind = onIsland(state) && findAt(state.shore, tile) !== null;
   state.autoWalk = walk && onFind ? { ...walk, arrival: 'interact' } : walk;

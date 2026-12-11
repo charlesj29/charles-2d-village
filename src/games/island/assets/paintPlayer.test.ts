@@ -4,6 +4,7 @@ import { DIRECTIONS } from '../core/entities/player';
 import { PLAYER_FRAME_COUNT, PLAYER_FRAMES } from '../core/systems/animation';
 import { paintPixelMap, paintPlayerSprites, playerSpriteKey } from './paintPlayer';
 import { PLAYER_PIXEL_MAPS } from './playerFrames';
+import { SKATE_BLADE_PIXEL } from './skateLegs';
 import { PLAYER_HEIGHT, PLAYER_PALETTE, PLAYER_WIDTH } from './playerPixels';
 
 describe('player sprites', () => {
@@ -70,6 +71,22 @@ describe('player sprites', () => {
           `${direction} ${String(i)}`,
         ).toBe(true);
       }
+    }
+  });
+
+  it('skates on blades in every direction (and only while skating)', () => {
+    const skating = [
+      ...Array.from(
+        { length: PLAYER_FRAMES.skateCycleLength },
+        (_, i) => PLAYER_FRAMES.skateStart + i,
+      ),
+      PLAYER_FRAMES.skateGlide,
+    ];
+    for (const direction of DIRECTIONS) {
+      PLAYER_PIXEL_MAPS[direction].forEach((rows, frame) => {
+        const blades = rows.join('').includes(SKATE_BLADE_PIXEL);
+        expect(blades, `${direction} frame ${frame}`).toBe(skating.includes(frame));
+      });
     }
   });
 

@@ -26,6 +26,19 @@ export interface Player {
   footfalls: number;
   /** Sitting on a bench (or soaking in the hot spring, or up on the lookout): where to stand up again, or null. */
   sitting: Sitting | null;
+  /** On the frozen lake: gliding (null on solid ground). */
+  skate: Skate | null;
+}
+
+/** Gliding on skates: the velocity (map px per second), and whether pushing off just now. */
+export interface Skate {
+  vx: number;
+  vy: number;
+  pushing: boolean;
+  /** Px glided since the last push began (pushes and glides take turns). */
+  rhythmPx: number;
+  /** How far into the push, in strokes (one stroke: a push with each foot). */
+  strokes: number;
 }
 
 /** What the view becomes from the top: the night sky (the lookout) or the sea (the lighthouse). */
@@ -82,6 +95,7 @@ export function createPlayer(spawn: TilePoint, tileSizePx: number): Player {
     idleTime: 0,
     footfalls: 0,
     sitting: null,
+    skate: null,
   };
 }
 

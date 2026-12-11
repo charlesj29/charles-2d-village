@@ -252,6 +252,18 @@ export type WalkStep =
   /** Done (arrived, or gave up). */
   | { readonly kind: 'done' };
 
+/** How far (px) the walk still goes: to the next tile's middle, then from middle to middle. */
+export function walkLeftPx(walk: AutoWalk, player: Player, tileSizePx: number): number {
+  let left = 0;
+  let from = { x: player.x, y: player.y };
+  for (const tile of walk.route) {
+    const centre = { x: (tile.x + 0.5) * tileSizePx, y: (tile.y + 0.5) * tileSizePx };
+    left += Math.hypot(centre.x - from.x, centre.y - from.y);
+    from = centre;
+  }
+  return left;
+}
+
 /**
  * Follows the walk for one fixed step: heads for the next tile centre (snapping
  * onto it when close), turns on arrival and then stops, asks to interact, or

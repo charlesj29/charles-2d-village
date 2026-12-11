@@ -5,7 +5,7 @@ import type { Rng } from '@/shared/engine/random';
 import { filter } from './ambienceSounds';
 
 /** What a footstep sounds like (the game names the ground underfoot). */
-export type FootstepGround = 'path' | 'grass' | 'sand' | 'wood';
+export type FootstepGround = 'path' | 'grass' | 'sand' | 'wood' | 'ice';
 
 /** A gentle major-pentatonic set, high and airy. */
 const CHIME_NOTES = [1047, 1175, 1319, 1568, 1760, 2093] as const;
@@ -78,7 +78,10 @@ export function syllable(syllables: GainNode, time: number, rng: Rng): number {
   return time + length + (rng.chance(0.15) ? rng.range(0.6, 1.6) : rng.range(0.02, 0.08));
 }
 
-/** A footstep: a short burst shaped by the ground (crunch, swish, hush or hollow knock). */
+/**
+ * A footstep: a short burst shaped by the ground (crunch, swish, hush or hollow knock; on ice, the
+ * long scrape of a skate's blade pushing off).
+ */
 export function footstep(
   context: BaseAudioContext,
   noise: AudioBuffer,
@@ -117,6 +120,22 @@ export function footstep(
       osc.start(time);
       osc.stop(time + 0.12);
       burst(1300, 2, 0.015, 0.25, time);
+      break;
+    }
+    case 'ice': {
+      // The blade bites, then hisses along: a bright scrape that falls away, a softer one under it.
+      const source = context.createBufferSource();
+      source.buffer = noise;
+      const scrape = filter(context, 'bandpass', 4200 * rng.range(0.92, 1.08), 1.6);
+      scrape.frequency.setValueAtTime(scrape.frequency.value, time);
+      scrape.frequency.exponentialRampToValueAtTime(2600, time + 0.22);
+      source
+        .connect(scrape)
+        .connect(envelope(context, time, 0.32, 0.02, 0.24))
+        .connect(out);
+      source.start(time, rng.range(0, 2));
+      source.stop(time + 0.3);
+      burst(1600, 0.9, 0.18, 0.12, time + 0.01);
       break;
     }
   }

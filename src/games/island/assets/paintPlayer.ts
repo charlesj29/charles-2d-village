@@ -15,6 +15,7 @@ import { VILLAGER_CHARACTERS, VILLAGER_RAINCOATS } from './villagerParts';
 import { VILLAGER_WINTER_COATS } from './villagerWinter';
 import { wrappedUp, winterColours } from './winterWear';
 import { PLAYER_HEIGHT, PLAYER_PALETTE, PLAYER_WIDTH } from './playerPixels';
+import { SKATE_BLADE_COLOUR, SKATE_BLADE_PIXEL } from './skateLegs';
 
 /** Atlas key of the player's animation strip for a direction (frames in `PLAYER_FRAMES` order). */
 export function playerSpriteKey(direction: keyof typeof PLAYER_PIXEL_MAPS): string {
@@ -50,7 +51,7 @@ export function paintPixelMap(
       throw new Error(`Row ${String(y)} must be ${String(PLAYER_WIDTH)} pixels`);
     [...row].forEach((char, x) => {
       if (char === '.') return;
-      const hex = palette[char];
+      const hex = palette[char] ?? (char === SKATE_BLADE_PIXEL ? SKATE_BLADE_COLOUR : undefined);
       if (!hex) throw new Error(`Unknown pixel "${char}" at (${String(x)}, ${String(y)})`);
       setPixel(canvas, x, y, hexToRgba(hex));
     });

@@ -445,6 +445,18 @@ flowchart LR
   (`Player.footfalls`) leave prints on the snowy grass (`render/footprints.ts`: `stepPrint`, `printFrame`,
   `takesPrints`; art `assets/paintFootprints.ts`) that fill in again, faster while it snows;
   `render/SnowFootprints` keeps a pool (always mounted, shown only on the island). Config `footprints`.
+  Ice skating: `core/game/lakeSkating.ts` (`LakeIce` on `GameState.lakeIce`): the lake freezes at
+  `skating.fromWinter` and thaws only with nobody on it (`updateLakeIce`); `groundUnderfoot` is the
+  island with its ice to walk on (`core/systems/iceRink.ts` `iceSheet`), used by movement and `tapAt`;
+  `movePlayerOver` glides out on the ice (`core/systems/skating.ts`: `glide`, `stepRhythm` for the
+  push and glide frames, `Player.skate`; on a walk to a tap it slows to arrive, `walkLeftPx`). The
+  rink (`iceRink`): the biggest oval well out on the ice (`core/systems/rinkOval.ts`), a bank tile, and curves on and off it
+  (`core/systems/rinkPaths.ts`: evenly spaced `Line`s). Villagers: activity `'skate'` (an errand to
+  the bank, `skateErrand`, `skatersToday`), then `stepRinkSkater` → `core/systems/skaters.ts`
+  (`stepSkater`: in, round, out; easing, braking, waiting for a gap). Frames `skateStart`/`skateGlide`
+  (`assets/skateLegs.ts`: blades). `render/SkateMarks` (`render/skateMarkWays.ts`, art
+  `assets/paintSkateMarks.ts`) leaves fading marks at `SEASON_GROUND_Z`; ducks and fish leaps hide while
+  frozen; the footstep sound is a scrape (`'ice'`). Config `skating`.
   Life: `seasonLife` (butterflies and fireflies in spring and summer, dragonflies in summer, crickets in
   summer and autumn, half the little birds in winter, thicker hot-spring steam in the cold), read by
   `render/Butterflies`, `Dragonflies`, `Fireflies`, `BirdSprites`, `HotSpring` and `ui/AmbientSound`. Winter clothes:

@@ -55,7 +55,8 @@
   A bigger batch ✅ (2026-12-11: the visit remembered, thunder, snow footprints, bench birds, umbrellas,
   the puppy and the postman, a visitor off the boat), not pushed. Winter lights ✅, New Year by the lake ✅
   the tea house ✅ and accessibility settings ✅ (2026-12-11), pushed. Postcards ✅, shell
-  collecting ✅ and a faster first load ✅ (2026-12-11), not pushed.
+  collecting ✅ and a faster first load ✅ (2026-12-11), not pushed. Ice skating ✅ (2026-12-12),
+  not pushed.
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -121,6 +122,31 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-12 — Ice skating (user request)
+
+- **Done:** item 8 of the new list, built directly ("make sure that animation is smooth").
+  - **The lake freezes** once winter is far enough in (`skating.fromWinter`), the middle as deep blue
+    ice (`assets/seasonColours.ts`), and thaws only once nobody is on it. While frozen: no fishing
+    on the lake, no fish leaps, the ducks are away (still simulated, so the island's day keeps its dice).
+  - **You glide** out on the ice: push and coast, slowing to a stop, banks stop you on that axis;
+    skating poses for every character in all four views (push strokes and a glide, blades on the
+    boots), a scrape for each push, and fading skate marks on the ice. A tap out on the ice glides
+    there and slows to stop on the spot.
+  - **Villagers skate** on dry winter afternoons (`skating.from`–`to`): two of the keeper, the
+    baker, the lumberjack and the owl by turns (not those at tea) walk to the rink's bank, skate out
+    along a curve onto an oval loop, go round, and when it's time come back off along another curve.
+    They ease up to speed, brake for anyone ahead (the player too), wait for a gap before joining,
+    and glide in to the bank. A line for the owl's chat about the ice.
+- **Smoothness:** the ways on and off meet the loop along its direction; paths are sampled every 1 px;
+  a test checks that a skater's step never changes by more than a tenth of its length from one step
+  to the next, all the way out, round and back (worst seen: under 0.05 px).
+- **Verified:** `npm run check` (1,303 tests); 40 generated islands all have a rink (worst 7 ms to
+  find); game tests on three islands (villagers on and off the ice by evening, never closer than 10 px);
+  in the browser the player glides and leaves marks, two villagers skate the loop in the late
+  afternoon and walk off to the evening gathering at dusk; clean console.
+- **Limits:** skating needs a dry afternoon on a frozen day; a reload while out on the ice puts you
+  back at your last spot on land.
 
 ### 2026-12-11 — A faster first load (user request)
 

@@ -57,6 +57,9 @@ function DuckSprite({ duck, family, state, atlas, lighting }: DuckSpriteProps): 
   useFrame(({ clock }) => {
     const mesh = meshRef.current;
     if (!mesh) return;
+    // (Away somewhere while the lake is frozen.)
+    mesh.visible = !state.lakeIce.frozen;
+    if (!mesh.visible) return;
     setAnimationFrame(material, duckFrame(duck, family, clock.elapsedTime));
     const t = state.interpolation;
     const x = Math.round(duck.previousX + (duck.x - duck.previousX) * t);

@@ -63,7 +63,7 @@ export interface Distances {
 }
 
 /** What a footstep sounds like on the ground underfoot. */
-export type Ground = 'path' | 'grass' | 'sand' | 'wood';
+export type Ground = 'path' | 'grass' | 'sand' | 'wood' | 'ice';
 
 const GROUND_BY_TILE: Readonly<Partial<Record<number, Ground>>> = {
   [TileId.Path]: 'path',
@@ -72,6 +72,9 @@ const GROUND_BY_TILE: Readonly<Partial<Record<number, Ground>>> = {
   [TileId.Dock]: 'wood',
   [TileId.Floor]: 'wood',
   [TileId.Doormat]: 'grass',
+  // (Footfalls out on the lake only come from skating: the push of a blade on the ice.)
+  [TileId.LakeWater]: 'ice',
+  [TileId.LakeShallow]: 'ice',
 };
 
 export function groundAt(world: World, x: number, y: number, tileSizePx: number): Ground {

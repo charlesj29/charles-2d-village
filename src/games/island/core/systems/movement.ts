@@ -30,7 +30,7 @@ export function boxHitsBlocked(world: World, box: Box, tileSizePx: number): bool
   return false;
 }
 
-type Axis = 'x' | 'y';
+export type Axis = 'x' | 'y';
 
 function isFreeAt(
   world: World,
@@ -46,7 +46,7 @@ function isFreeAt(
  * Moves along one axis. If the full move would collide, stops flush against
  * the obstacle instead. Returns true if the move was not blocked.
  */
-function moveAxis(
+export function moveAxis(
   player: Player,
   axis: Axis,
   delta: number,

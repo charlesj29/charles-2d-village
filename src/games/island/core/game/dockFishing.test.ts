@@ -120,7 +120,18 @@ describe('fishing off the dock', () => {
   it('in winter the shallows are ice: no line goes in', () => {
     expect(onTheDock(true, 'winter').interactTarget).toBeNull();
     expect(onTheDock(true, 'summer').interactTarget?.kind).toBe('water');
-    expect(onTheDock(false, 'winter').interactTarget?.kind).toBe('water');
+  });
+
+  it('frozen over (deep in winter), none at all; before that, open water still takes a line', () => {
+    const frozen = onTheDock(false, 'winter');
+    expect(frozen.lakeIce.frozen).toBe(true);
+    expect(frozen.interactTarget).toBeNull();
+    const coming = onTheDock(false, 'autumn');
+    coming.timeOfDay = 0.2;
+    coming.day = 2;
+    stepGame(coming, STEP, DRY);
+    expect(coming.lakeIce.frozen).toBe(false);
+    expect(coming.interactTarget?.kind).toBe('water');
   });
 
   it('not from the sand or grass beside the water', () => {

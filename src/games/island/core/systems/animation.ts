@@ -2,7 +2,8 @@ import type { Player } from '../entities/player';
 
 /**
  * Frame layout of each direction's sprite strip: three idle frames, then an
- * 8-frame walk cycle and an 8-frame run cycle (two steps each), then sitting.
+ * 8-frame walk cycle and an 8-frame run cycle (two steps each), then sitting,
+ * then skating: a 4-frame stroke (a push with each foot) and a glide.
  */
 export const PLAYER_FRAMES = {
   stand: 0,
@@ -13,8 +14,12 @@ export const PLAYER_FRAMES = {
   cycleLength: 8,
   /** Sitting on a bench (shorter legs: the knees point at the viewer). */
   sit: 19,
+  /** On the ice: pushing off (one foot, then the other), and gliding with both feet together. */
+  skateStart: 20,
+  skateCycleLength: 4,
+  skateGlide: 24,
 } as const;
-export const PLAYER_FRAME_COUNT = PLAYER_FRAMES.sit + 1;
+export const PLAYER_FRAME_COUNT = PLAYER_FRAMES.skateGlide + 1;
 
 export interface AnimationSettings {
   /** Distance covered by one full walk cycle (two steps), so feet don't slide. */
@@ -31,7 +36,8 @@ export interface AnimationSettings {
 /**
  * Advances the step cycle by the distance actually walked (so strides match
  * the ground), or by walking speed when pushing against an obstacle (walking
- * in place). Standing still resets it and counts idle time instead.
+ * in place). Standing still resets it and counts idle time instead. (On the
+ * ice the glide counts the pushes itself: see `skating.ts`.)
  */
 export function updatePlayerAnimation(
   player: Player,
@@ -45,6 +51,7 @@ export function updatePlayerAnimation(
     return;
   }
   player.idleTime = 0;
+  if (player.skate) return;
   const moved = Math.hypot(player.x - player.previousX, player.y - player.previousY);
   const inPlace = settings.walkSpeedTilesPerSecond * tileSizePx * stepSeconds;
   const before = player.strideDistance;
@@ -73,6 +80,13 @@ export function playerFrameIndex(player: Player, settings: AnimationSettings): n
   // (Up the lookout they walk, and on top they stand.)
   if (player.sitting && !player.sitting.climb) return PLAYER_FRAMES.sit;
   if (!player.moving) return idleFrame(player.idleTime, settings);
+  const { skate } = player;
+  if (skate) {
+    if (!skate.pushing) return PLAYER_FRAMES.skateGlide;
+    const length = PLAYER_FRAMES.skateCycleLength;
+    const phase = Math.floor(skate.strokes * length) % length;
+    return PLAYER_FRAMES.skateStart + phase;
+  }
   const cyclePx = player.running ? settings.runCyclePx : settings.walkCyclePx;
   const { cycleLength } = PLAYER_FRAMES;
   const phase = (Math.floor((player.strideDistance / cyclePx) * cycleLength) + 1) % cycleLength;

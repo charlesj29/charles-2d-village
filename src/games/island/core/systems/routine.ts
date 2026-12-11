@@ -110,6 +110,7 @@ const ACTIVITIES: readonly Activity[] = [
   'stack',
   'shop',
   'tea',
+  'skate',
   'boat',
   'sort',
   'deliver',
@@ -513,11 +514,12 @@ export function errandFor(
       return gatherSpot ? errandAt(gatherSpot) : null;
     case 'laundry':
     case 'tea':
+    case 'skate':
     case 'boat':
     case 'visit':
     case 'leave':
-      // (the line to see to, the table, the shore by the dock, the visitor's next sight and the
-      // shore to wait on: handed in by the game)
+      // (the line to see to, the table, the bank by the rink, the shore by the dock, the
+      // visitor's next sight and the shore to wait on: handed in by the game)
       return null;
     case 'coopOpen':
     case 'coopClose':
@@ -704,6 +706,8 @@ export function updateRoutine(
   festival: IslandConfig['festival'] | null = null,
   /** The boat is in: down to the shore by the dock to meet it. */
   meet: Errand | null = null,
+  /** Skating on the frozen lake: down to the bank by the rink (the game then takes them round). */
+  skate: Errand | null = null,
 ): void {
   const scheduled = activityAt(schedule[villager.role], time);
   const wanted = hold
@@ -714,9 +718,11 @@ export function updateRoutine(
         ? 'laundry'
         : tea
           ? 'tea'
-          : rain.raining
-            ? rainyActivity(villager.role, scheduled, places.stall !== null)
-            : scheduled;
+          : skate
+            ? 'skate'
+            : rain.raining
+              ? rainyActivity(villager.role, scheduled, places.stall !== null)
+              : scheduled;
   // (Coming out of a neighbour's door: not while someone else stands on its step.)
   const doorstepTaken =
     villager.hidden &&
@@ -736,7 +742,7 @@ export function updateRoutine(
     timeLeftAt(schedule[villager.role], time) < (rain.comeBackFor ?? 0);
   const free = !villager.talking && !villager.chat && !doorstepTaken && !notWorthIt;
   // (The boat waits for nobody: the washing can wait for it.)
-  const chore = hold ? null : (meet ?? laundry ?? tea);
+  const chore = hold ? null : (meet ?? laundry ?? tea ?? skate);
   if (wanted !== villager.activity && free) {
     // Home because of the rain (not because it is bedtime)?
     villager.rainedIn = wanted === 'home' && scheduled !== 'home';

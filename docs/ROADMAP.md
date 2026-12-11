@@ -92,6 +92,8 @@ report.
   day to pick up, kept on a new Shore page of the journal.
 - ✅ Postcards (2026-12-11): P or the camera button frames the view as a postcard (greeting, season
   and time, the site's address, a stamp) to save or share.
+- ✅ Ice skating (2026-12-12): deep in winter the whole lake freezes; glide on it (push, coast,
+  skate marks), and on dry winter afternoons two villagers skate a loop on the rink.
 
 ### Chill places (agreed 2026-11-28)
 

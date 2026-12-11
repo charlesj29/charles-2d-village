@@ -385,6 +385,42 @@ export interface IslandConfig {
     readonly feetApartPx: number;
   };
   /**
+   * Skating on the frozen lake (once winter is this far in, `fromWinter`; it thaws again only when
+   * nobody is out on it). You glide at `speedTilesPerSecond` (`runSpeedTilesPerSecond` holding
+   * run), getting up to speed and turning at `pushPerSecond` (`steerPerSecond` on a walk to a tap,
+   * which slows to arrive: no faster than `arrivePerSecond` times the px still to go, per second),
+   * and coast on when you let go, slowing by `coastPerSecond` until below `stopTilesPerSecond`.
+   * One stroke (a push with each foot) covers `strokeCyclePx`; at full speed you push for
+   * `pushStrokes` strokes, then glide `glidePx`. Villagers (`villagers` of them, by turns, not those
+   * at tea) skate a loop from `from` to `to` (the island clock) at `villagerTilesPerSecond`, keeping
+   * `clearancePx` behind anyone ahead. Their loop is an oval well out on the ice (a tile clear of
+   * every bank), its radii from `minRadiusTiles` to `maxRadiusTiles`. Skate marks: at most `marks`,
+   * one every `markEveryPx`, fading over `markFadeSeconds`.
+   */
+  readonly skating: {
+    readonly fromWinter: number;
+    readonly speedTilesPerSecond: number;
+    readonly runSpeedTilesPerSecond: number;
+    readonly pushPerSecond: number;
+    readonly steerPerSecond: number;
+    readonly arrivePerSecond: number;
+    readonly coastPerSecond: number;
+    readonly stopTilesPerSecond: number;
+    readonly strokeCyclePx: number;
+    readonly pushStrokes: number;
+    readonly glidePx: number;
+    readonly villagers: number;
+    readonly from: number;
+    readonly to: number;
+    readonly villagerTilesPerSecond: number;
+    readonly clearancePx: number;
+    readonly minRadiusTiles: number;
+    readonly maxRadiusTiles: number;
+    readonly marks: number;
+    readonly markEveryPx: number;
+    readonly markFadeSeconds: number;
+  };
+  /**
    * Sparrows come to you on a bench by day (dry): the first after you've sat `firstAfterSeconds`,
    * then another every `everySeconds`, `count` in all. They hop about every `hopSeconds`; now and then
    * (`seatChance` a hop) one hops up onto the seat beside you for `seatSeconds`. A flight in or off
@@ -1347,6 +1383,29 @@ export const ISLAND_CONFIG: IslandConfig = {
     snowingFadeFactor: 2.5,
     fromWinter: 0.85,
     feetApartPx: 4,
+  },
+  skating: {
+    fromWinter: 0.8,
+    speedTilesPerSecond: 5,
+    runSpeedTilesPerSecond: 8,
+    pushPerSecond: 2.6,
+    steerPerSecond: 9,
+    arrivePerSecond: 3,
+    coastPerSecond: 1.1,
+    stopTilesPerSecond: 0.25,
+    strokeCyclePx: 44,
+    pushStrokes: 1,
+    glidePx: 30,
+    villagers: 2,
+    from: 0.6,
+    to: 0.8,
+    villagerTilesPerSecond: 2.6,
+    clearancePx: 14,
+    minRadiusTiles: 1.5,
+    maxRadiusTiles: 6,
+    marks: 260,
+    markEveryPx: 3,
+    markFadeSeconds: 40,
   },
   benchBirds: {
     firstAfterSeconds: 5,

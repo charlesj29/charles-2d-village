@@ -104,7 +104,9 @@ export function LakeLife({ state, atlas, lighting }: LakeLifeProps): JSX.Element
 
     // Each leap picks its spot once, as it starts, clear of the ducks (the fish never jumps
     // out under a duck), and keeps it for the whole leap.
-    const due = fishJumpAt(seconds, spots, ISLAND_CONFIG.lakeLife);
+    // (Not through the ice.)
+    const frozen = state.lakeIce.frozen;
+    const due = frozen ? null : fishJumpAt(seconds, spots, ISLAND_CONFIG.lakeLife);
     if (due && leapSpot.current.index !== due.index) {
       const clear = LEAP_CLEAR_OF_DUCKS_TILES * ISLAND_CONFIG.map.tileSizePx;
       leapSpot.current = {
@@ -133,10 +135,12 @@ export function LakeLife({ state, atlas, lighting }: LakeLifeProps): JSX.Element
     splash(3, scene?.dive ?? null);
 
     ducks.forEach((duck, i) => {
-      const key = duck.swimming
-        ? (WAKE_KEYS[Math.floor(seconds / WAKE_FRAME_SECONDS + duck.id * 0.5) % WAKE_KEYS.length] ??
-          null)
-        : null;
+      const key =
+        duck.swimming && !frozen
+          ? (WAKE_KEYS[
+              Math.floor(seconds / WAKE_FRAME_SECONDS + duck.id * 0.5) % WAKE_KEYS.length
+            ] ?? null)
+          : null;
       const wake = show(5 + i, key);
       const frame = key ? frames.get(key) : undefined;
       if (!wake || !frame) return;

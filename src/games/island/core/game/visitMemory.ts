@@ -60,6 +60,8 @@ function islandSpot(state: GameState, tileSizePx: number): { x: number; y: numbe
     const back = state.returnPoint;
     return back ? { x: (back.x + 0.5) * tileSizePx, y: (back.y + 0.5) * tileSizePx } : null;
   }
+  // (Out on the ice: the last place on solid ground stays remembered.)
+  if (state.player.skate) return null;
   // (Sitting, soaking or up the lookout: where they'd stand up again.)
   const sitting = state.player.sitting;
   return sitting

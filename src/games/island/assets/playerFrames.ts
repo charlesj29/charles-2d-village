@@ -1,7 +1,8 @@
 // Assembles a character's body parts (the explorer's in playerPixels.ts, the
 // villagers' in villagerParts.ts) into animation strips, laid out as
 // `PLAYER_FRAMES` says: idle (stand, breath, blink), an 8-frame
-// walk cycle, an 8-frame run cycle and a sitting frame per direction.
+// walk cycle, an 8-frame run cycle, a sitting frame, and skating (a 4-frame
+// stroke and a glide) per direction.
 //
 // Smoothness comes from small, consistent moves: the upper body bobs one
 // pixel (down on contact, up while passing), arms swing against the legs,
@@ -23,6 +24,7 @@ import {
   type Rows,
 } from './playerPixels';
 import { sideLegs, type FootPose } from './sideLegs';
+import { FRONT_SKATE_PUSH, withBlades } from './skateLegs';
 
 /** Upper-body offset in pixels: +1 sinks into the legs (bent knees), -1 rises (legs stretch). */
 type Bob = -1 | 0 | 1;
@@ -142,6 +144,13 @@ function symmetricStrip(
     ...cycle(walkStep),
     ...cycle(runStep),
     overlay(sitting(head, torso.stand, legs.stand), pixels, 2),
+    // Skating: low on the knees, a push out to the side and the foot brought back in, then the
+    // other; gliding on both feet.
+    ...cycle([
+      { torso: torso.swing, legs: FRONT_SKATE_PUSH, bob: 1 },
+      { torso: torso.stand, legs: mirror(legs.step), bob: 0 },
+    ]).map(withBlades),
+    withBlades(overlay(compose(head, { ...stand, bob: 1 }), pixels, 1)),
   ];
 }
 
@@ -184,6 +193,19 @@ const SIDE_RUN: readonly SideStep[] = [
 const WALK_HIP_X = 6;
 const RUN_HIP_X = 5;
 
+/**
+ * Skating: leaning in, one foot under the body while the other pushes out behind, then comes back
+ * through just off the ice; then the other foot. Gliding: both feet on the ice, knees bent.
+ */
+const SIDE_SKATE: readonly SideStep[] = [
+  [foot(7), foot(2), 1, false],
+  [foot(7), foot(5, 1), 0, false],
+  [foot(2), foot(7), 1, false],
+  [foot(5, 1), foot(7), 0, false],
+];
+const SIDE_GLIDE: SideStep = [foot(8), foot(6), 1, false];
+const SKATE_HIP_X = 5;
+
 /** Facing right; facing left is the mirror image. */
 function sideStrip(parts: CharacterParts): string[][] {
   const t = parts.sideTorso;
@@ -201,6 +223,14 @@ function sideStrip(parts: CharacterParts): string[][] {
     }));
   const walk = cycle(SIDE_WALK, WALK_HIP_X);
   const run = cycle(SIDE_RUN, RUN_HIP_X);
+  // (The arms swing against the pushing foot.)
+  const skateArms = [t.forward, t.stand, t.back, t.stand];
+  const skatePose = ([near, far, bob]: SideStep, torso: Rows): Pose => ({
+    torso,
+    legs: sideLegs(near, far, SKATE_HIP_X),
+    bob,
+  });
+  const skate = SIDE_SKATE.map((step, i) => skatePose(step, skateArms[i] ?? t.stand));
   return [
     compose(head, stand),
     compose(head, { ...stand, bob: 1 }),
@@ -208,6 +238,8 @@ function sideStrip(parts: CharacterParts): string[][] {
     ...walk.map((pose) => compose(head, pose)),
     ...run.map((pose) => compose(head, pose)),
     sideSitting(head, t.stand),
+    ...skate.map((pose) => withBlades(compose(head, pose))),
+    withBlades(compose(head, skatePose(SIDE_GLIDE, t.stand))),
   ];
 }
 
