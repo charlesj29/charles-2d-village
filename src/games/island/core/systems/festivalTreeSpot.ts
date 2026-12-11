@@ -1,7 +1,8 @@
-// Where the festival's seasonal touches go: at the foot of each festival pole, and (for the winter
-// lantern night) the little fir tree on the plaza: a grass tile near the well, off the paths, on no
-// one's place for the evening (the gathering, the dance floor, the watching seat, the poles),
-// preferably tucked beside something solid, out of everyone's way. Pure.
+// Where the little fir tree stands on the plaza (up all winter, lit after dark, and dressed for the
+// winter lantern night): a grass tile near the well, off the paths, on no one's place for the
+// evening (the gathering, the dance floor, the watching seat, the poles) nor any of the others the
+// caller passes (everyone's places by day), preferably tucked beside something solid, out of
+// everyone's way. Pure.
 import { toIndex, type TilePoint } from '@/shared/engine/grid';
 import type { RoutinePlaces } from './routine';
 import { TileId } from '../world/tiles';
@@ -13,7 +14,7 @@ const TREE_REACH = { min: 2, max: 5 } as const;
 export function festivalTreeSpot(
   world: World,
   places: RoutinePlaces,
-  /** Other things standing about (the kid's snowman): the tree keeps a tile off them. */
+  /** Other places to keep off (the kid's snowman, everyone's errand spots): a tile all round. */
   keepClear: readonly TilePoint[] = [],
 ): TilePoint | null {
   const well = places.well?.tile;

@@ -17,6 +17,7 @@ import { BROOM_FRAME_COUNT, CHORE_KEYS } from './paintChoreProps';
 import { SEASON_TOOL_KEYS } from './paintSeasonTools';
 import { KITE_FRAME_COUNT, KITE_KEYS } from './paintKite';
 import { FOOTPRINT_FRAME_COUNT, FOOTPRINT_KEYS } from './paintFootprints';
+import { EAVE_LIGHTS_FRAME_COUNT } from './paintEaveLights';
 import { FESTIVAL_KEYS } from './paintFestival';
 import { FESTIVAL_SEASON_KEYS } from './paintFestivalSeasons';
 import { SNOWMAN_KEY, SNOWMAN_STAGES } from './paintSnowman';
@@ -167,7 +168,9 @@ describe('island sprites', () => {
                                                   ? BROOK_FRAME_COUNT
                                                   : source.key === NOTICE_POSTER_KEY
                                                     ? NOTICE_POSTER_FRAMES.length
-                                                    : 1;
+                                                    : source.key.endsWith('_eave_lights')
+                                                      ? EAVE_LIGHTS_FRAME_COUNT
+                                                      : 1;
       expect(source.frames.length, source.key).toBe(expected);
     }
   });

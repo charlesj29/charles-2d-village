@@ -11,6 +11,7 @@ import { BROOK_FRAME_COUNT, isBrookSprite } from '../assets/paintStream';
 import { ISLAND_CONFIG } from '../core/config';
 import type { World } from '../core/world/world';
 import type { LightingUniforms } from './lighting';
+import { EaveLights } from './EaveLights';
 import { LanternLights } from './LanternLights';
 import { HouseLights, MarketStall } from './VillageNightObjects';
 import { HOUSE_LIGHT_KEYS, MARKET_STALL_KEY } from './villageNight';
@@ -226,6 +227,7 @@ export function WorldObjects({
           instances={instances}
         />
       ))}
+      {winter && <EaveLights atlas={atlas} batches={batches} lighting={lighting} winter={winter} />}
       {lightsBatches
         .filter(([key]) => key === LANTERN_LIGHTS_KEY)
         .map(([key, instances]) => (

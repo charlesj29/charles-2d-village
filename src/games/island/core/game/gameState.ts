@@ -223,7 +223,7 @@ export interface GameState {
   readonly pasture: PastureState;
   /** Where each villager could host afternoon tea (by villager id). */
   readonly teaSpots: ReadonlyMap<number, TeaSpot>;
-  /** Where the winter festival's fir tree stands (null without a place for it). */
+  /** Where the winter fir tree stands, all winter (null without a place for it). */
   readonly festivalTree: TilePoint | null;
   /** Where the boat comes to on its mornings (null without a dock it can moor by). */
   readonly boat: BoatPlaces | null;
@@ -476,13 +476,6 @@ export function createGameState(
   const errandTiles = [...dayTiles, ...places.gather.map((s) => s.tile)];
   // The kid's snowman keeps clear of every errand spot (nobody walks through it).
   if (playmates) placeSnowman(playmates, errandTiles);
-  // The winter festival's fir tree on the plaza: clear of everyone's places, and of the snowman.
-  const snowman = playmates?.snowman;
-  const festivalTree = festivalTreeSpot(
-    world,
-    places,
-    snowman ? [{ x: snowman.spot % world.width, y: Math.floor(snowman.spot / world.width) }] : [],
-  );
   // The visitor off the boat: away until a visitor day brings them (no tea, no festival place).
   // (Their sights' viewing spots keep off everyone's places by day and the board's readers.)
   const visiting = visitorPlan(world, places, roam, boat, [
@@ -505,6 +498,17 @@ export function createGameState(
     visitor.atErrand = true;
     villagers.push(visitor);
   }
+  // The winter fir tree on the plaza (up all winter): clear of everyone's places by day and by
+  // evening, of the visitor's sights and the notice board's readers, and of the snowman.
+  const snowman = playmates?.snowman;
+  const festivalTree = festivalTreeSpot(world, places, [
+    ...(snowman
+      ? [{ x: snowman.spot % world.width, y: Math.floor(snowman.spot / world.width) }]
+      : []),
+    ...errandTiles,
+    ...(visiting ? visiting.sights.map((e) => e.goal) : []),
+    ...(readingSpot(world, config)?.fronts ?? []),
+  ]);
   const maps = new Map<string, World>([[ISLAND_MAP, world]]);
   for (const definition of Object.values(INTERIORS)) {
     maps.set(definition.id, buildInteriorWorld(definition));
@@ -776,19 +780,14 @@ function playmateSpots(state: GameState): Spot[] {
   return p.kid.hidden ? [p.dog] : [p.kid, p.dog];
 }
 
-/** Is the winter festival's fir tree up on the plaza now (a winter festival evening)? */
-export function festivalTreeUp(state: GameState, config: IslandConfig): boolean {
-  return (
-    state.festivalTree !== null &&
-    festivalEvening(state.day, config.festival) &&
-    duringTimes(villageTime(state), config.festival.decorated) &&
-    snowingSeason(state, config)
-  );
+/** Is the fir tree up on the plaza now? All winter (its lights shine after dark). */
+export function winterTreeUp(state: GameState, config: IslandConfig): boolean {
+  return state.festivalTree !== null && snowingSeason(state, config);
 }
 
 /**
  * Things that stand in everyone's way, as bodies: the kid's snowman (once there is one), and the
- * winter festival's tree while it is up.
+ * winter fir tree while it is up.
  */
 function standingThings(state: GameState, config: IslandConfig): Spot[] {
   const tile = config.map.tileSizePx;
@@ -799,7 +798,7 @@ function standingThings(state: GameState, config: IslandConfig): Spot[] {
   if (snowman && snowman.size > 0) {
     things.push(at(snowman.spot % width, Math.floor(snowman.spot / width)));
   }
-  if (state.festivalTree && festivalTreeUp(state, config)) {
+  if (state.festivalTree && winterTreeUp(state, config)) {
     things.push(at(state.festivalTree.x, state.festivalTree.y));
   }
   return things;

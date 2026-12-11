@@ -35,8 +35,8 @@ interface FestivalDecorProps {
 
 /**
  * The festival's seasonal touches, out while the festival is: flower baskets at the poles for the
- * spring blossom fair, glowing carved pumpkins for the autumn harvest, and a fir tree with
- * twinkling lights on the plaza for the winter lantern night. (Summer's festival is as it was.)
+ * spring blossom fair and glowing carved pumpkins for the autumn harvest. (Summer's festival is as
+ * it was.) The fir tree on the plaza stays up all winter, its lights twinkling after dark.
  */
 export function FestivalDecor({ state, atlas, lighting }: FestivalDecorProps): JSX.Element {
   const settings = ISLAND_CONFIG.festival;
@@ -82,7 +82,7 @@ export function FestivalDecor({ state, atlas, lighting }: FestivalDecorProps): J
     if (springRef.current) springRef.current.visible = out && season === 'spring';
     if (autumnRef.current) autumnRef.current.visible = out && season === 'autumn';
     if (glowRef.current) glowRef.current.visible = out && season === 'autumn' && glowing;
-    if (winterRef.current) winterRef.current.visible = out && season === 'winter' && tree !== null;
+    if (winterRef.current) winterRef.current.visible = season === 'winter' && tree !== null;
     if (treeLightsRef.current) treeLightsRef.current.visible = glowing;
     setAnimationFrame(lightsMaterial, Math.floor(clock.elapsedTime / TWINKLE_SECONDS) % 2);
   });

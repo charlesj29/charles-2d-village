@@ -53,7 +53,7 @@
   season, readers at the notice board, village gossip). All pushed 2026-12-10. Lanterns after dark
   and the kid's kite ✅, a fish journal, northern lights and dragonflies ✅ (2026-12-10), pushed.
   A bigger batch ✅ (2026-12-11: the visit remembered, thunder, snow footprints, bench birds, umbrellas,
-  the puppy and the postman, a visitor off the boat), not pushed.
+  the puppy and the postman, a visitor off the boat), not pushed. Winter lights ✅ (2026-12-11), not pushed.
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -119,6 +119,24 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-11 — Winter lights (user request)
+
+- **Done:** the user picked 1, 2, 7 and 9 from a new list, one commit each, built directly. Item 1 was a
+  winter lights festival, but the festival already dresses for winter (the lantern night with its fir
+  tree), so the user chose lights all winter instead:
+  - The plaza's little fir tree now stands all winter (not only on festival evenings), its lights
+    twinkling after dark. Its spot keeps off everyone's places by day too (errands, the visitor's sights,
+    the notice board's readers).
+  - Every home (the cottage, the village houses, the bakery, the farmhouse, the post office, the studio,
+    the lumberjack's cabin) hangs a string of coloured lights along its eaves, following the roof's
+    edge down a gable or round the thatch, twinkling once it's dark.
+  - Code: `assets/paintEaveLights.ts`, `render/EaveLights.tsx`; `winterTreeUp` (was `festivalTreeUp`).
+    Config `winterLights`.
+- **Verified:** tests (lights under every home's roof, never over it or in the air, twinkling; only on
+  homes; the tree's spot on six islands); a soak of 20 islands in every season with the tree up all
+  winter: nobody stuck; browser: a winter night (lights and the lit tree), a winter day (the tree, no
+  lights), a summer night (neither), a festival night; `npm run check` green.
 
 ### 2026-12-11 — Fix: the visitor stuck on the bench (soak)
 

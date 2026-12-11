@@ -401,6 +401,15 @@ export interface IslandConfig {
   };
   /** Remembering the visit in the browser (where you were, the time, your fish): saved this often. */
   readonly memory: { readonly saveEverySeconds: number };
+  /**
+   * String lights along the homes' eaves in winter: up once winter is this far in (0..1), lit once it
+   * is this dark (the lamps' evening light, 0..1), the colours stepping along every `twinkleSeconds`.
+   */
+  readonly winterLights: {
+    readonly fromWinter: number;
+    readonly fromDark: number;
+    readonly twinkleSeconds: number;
+  };
   /** Butterflies flitting between flowers (daytime only; drawn, not simulated). */
   readonly butterflies: {
     readonly count: number;
@@ -1304,6 +1313,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     evening: { arriveAt: 0.67, mooredAt: 0.7, leaveAt: 0.75, goneAt: 0.78 },
   },
   memory: { saveEverySeconds: 5 },
+  winterLights: { fromWinter: 0.6, fromDark: 0.25, twinkleSeconds: 0.7 },
   butterflies: {
     count: 4,
     minSpacingTiles: 8,

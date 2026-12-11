@@ -472,10 +472,14 @@ flowchart LR
   three amounts that follow `seasonAmount` (`fallenLevel`). Opaque, at `SEASON_GROUND_Z` under the
   soft shadows. (`render/SpriteBatch`: the instanced batch, shared with `WorldObjects`.) Festivals by season: the lanterns'
   and flags' colours (`FESTIVAL_PAIRS`) map to each season's in `seasonColours`; `render/FestivalDecor`
-  sets out flower baskets (spring) or carved pumpkins with glowing faces (autumn) beside the poles, or a
-  fir tree with twinkling lights (winter) at `GameState.festivalTree` (`core/systems/festivalTreeSpot.ts`,
-  chosen once, clear of everyone's places and the snowman; solid while it is up: `festivalTreeUp`,
-  `standingThings`) (`assets/paintFestivalSeasons.ts`).
+  sets out flower baskets (spring) or carved pumpkins with glowing faces (autumn) beside the poles
+  (`assets/paintFestivalSeasons.ts`). Winter lights: the fir tree stands on the plaza all winter, its
+  lights twinkling after dark, at `GameState.festivalTree` (`core/systems/festivalTreeSpot.ts`, chosen
+  once, clear of everyone's places by day and evening, the visitor's sights, the board's readers and the
+  snowman; solid while it is up: `winterTreeUp`, `standingThings`). The homes hang string lights along
+  their eaves (`assets/paintEaveLights.ts`: `<key>_eave_lights`, a bulb every few pixels just under the
+  roof found by `roofPixels`, two frames as the colours step along; `render/EaveLights`, mounted by
+  `WorldObjects`, untinted, shown once winter and the dark are far enough in). Config `winterLights`.
   Winter touches: the kid's snowman (`core/systems/snowman.ts`: `snowmanSpot`, placed by `placeSnowman`
   clear of every errand spot; the kid's `'snowman'` play mode builds it a session at a time; it melts
   after winter; `render/Snowman` draws its four stages). It is solid: playmates keep its spot clear,

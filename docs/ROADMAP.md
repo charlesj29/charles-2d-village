@@ -176,6 +176,8 @@ recoloured; festivals unchanged for now.
   journal (with a welcome back); thunder in summer storms; footprints in the winter snow; sparrows that
   come to your bench; umbrellas in the rain; the puppy greets the postman; a visitor off the boat who
   looks round the island and leaves on the evening boat.
+- ✅ Winter lights (2026-12-11): the plaza's fir tree stays up all winter and lights up after dark, and
+  the homes hang twinkling string lights along their eaves.
 
 ## Later ideas
 
