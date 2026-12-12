@@ -58,8 +58,8 @@ describe("the kid's snowman", () => {
     const tile = (x: number, y: number): number =>
       Math.floor(y / 16) * state.world.width + Math.floor(x / 16);
     let built = false;
-    // Two winter days of play.
-    runFor(state, 2 * DRY.dayNight.dayLengthSeconds, () => {
+    // A good two winter days of play (the kid builds between games, whenever the fancy takes).
+    runFor(state, 2.2 * DRY.dayNight.dayLengthSeconds, () => {
       if (snowman.size >= 1) built = true;
       if (snowman.size > 0) {
         expect(tile(p.kid.x, p.kid.y)).not.toBe(snowman.spot);

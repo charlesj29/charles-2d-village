@@ -15,6 +15,9 @@ import { createInitialContext } from './context';
 import { GENERATION_STEPS, runGenerationPipeline } from './pipeline';
 import { validContext } from './testUtils';
 
+/** The woods' trees, as scattered (the blossom lane's are planted along a path, after all this). */
+const WILD_TREES: typeof TREE_KINDS = TREE_KINDS.filter((kind) => kind !== 'tree_blossom');
+
 describe('pipeline steps', () => {
   it('never mutate the context they receive', () => {
     let context = createInitialContext(31, ISLAND_CONFIG);
@@ -109,7 +112,7 @@ describe('scatterTrees', () => {
   it('places trees only on free grass outside reserved areas', () => {
     const context = validContext(21);
     for (const object of context.objects) {
-      if (!TREE_KINDS.includes(object.kind)) continue;
+      if (!WILD_TREES.includes(object.kind)) continue;
       const index = toIndex(context.size, object.x, object.y);
       expect(context.terrain[index]).toBe(TileId.Grass);
       expect(context.reserved[index]).toBe(0);
@@ -236,9 +239,13 @@ describe('placeLedges', () => {
 
 describe('scatterDeadwood', () => {
   it('drops stumps and branches on free grass among trees, outside the cabin area', () => {
-    // (Without the brook, which comes later and may fell a tree or two beside them.)
-    const noBrook = { ...ISLAND_CONFIG, stream: { ...ISLAND_CONFIG.stream, enabled: false } };
-    const context = runGenerationPipeline(validContext(13).seed, noBrook);
+    // (Without the brook and the blossom lane, which come later and may fell a tree or two there.)
+    const asScattered = {
+      ...ISLAND_CONFIG,
+      stream: { ...ISLAND_CONFIG.stream, enabled: false },
+      village: { ...ISLAND_CONFIG.village, laneMostTrees: 0 },
+    };
+    const context = runGenerationPipeline(validContext(13).seed, asScattered);
     const { size } = context;
     const radius = ISLAND_CONFIG.deadwood.searchRadiusTiles;
     // The village's own decorative stumps are placed by placeVillage, not here.

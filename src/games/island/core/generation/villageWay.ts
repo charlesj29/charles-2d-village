@@ -18,21 +18,32 @@ import { clearsForGlade, isBrookPart } from './quietSpots';
 /** Off the path costs this much more: the way keeps to the paths, but for the odd step. */
 const OFF_PATH_COST = 8;
 
-/** The walk from the cottage's door to the village's entrance, the entrance first. */
-export function wayFromCottage(context: GenerationContext): TilePoint[] {
-  const { size, terrain, objects, cabin, village } = context;
-  if (!cabin || !village) return [];
+/** The walk between two tiles, along the paths, both ends included. */
+function walk(context: GenerationContext, from: TilePoint, to: TilePoint): TilePoint[] {
+  const { size, terrain, objects } = context;
   const blocked = computeBlockedMask(size, terrain, objects);
-  const door = getDoorFrontTile(cabin);
-  const { gate } = village;
   const route = findPath(
     size,
-    toIndex(size, gate.x, gate.y),
-    toIndex(size, door.x, door.y),
+    toIndex(size, from.x, from.y),
+    toIndex(size, to.x, to.y),
     (i) => (blocked[i] ? Infinity : terrain[i] === TileId.Path ? 1 : OFF_PATH_COST),
     1,
   );
   return (route ?? []).map((i) => ({ x: i % size.width, y: Math.floor(i / size.width) }));
+}
+
+/** The walk from the cottage's door to the village's entrance, the entrance first. */
+export function wayFromCottage(context: GenerationContext): TilePoint[] {
+  const { cabin, village } = context;
+  return cabin && village ? walk(context, village.gate, getDoorFrontTile(cabin)) : [];
+}
+
+/** On from the village's entrance to the well, the entrance first. */
+export function wayToWell(context: GenerationContext): TilePoint[] {
+  const well = context.objects.find((o) => o.kind === 'well');
+  if (!context.village || !well) return [];
+  const below = { x: well.x, y: well.y + OBJECT_REGISTRY.well.footprint.height };
+  return walk(context, context.village.gate, below);
 }
 
 /** Every path tile within `steps` of the village's entrance, walking the paths, nearest first. */

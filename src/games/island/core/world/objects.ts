@@ -107,6 +107,7 @@ export const OBJECT_KINDS = [
   'arch_left',
   'arch_top',
   'arch_right',
+  'tree_blossom',
 ] as const;
 
 export type ObjectKind = (typeof OBJECT_KINDS)[number];
@@ -305,6 +306,7 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
   // A wide forest tree: same trunk footprint, a crown that spreads well past it.
   tree_giant: solid('tree_giant', 'Great tree', 'tree', '#2a5f28', BIG_TREE_FOOTPRINT),
   tree_small: solid('tree_small', 'Small tree', 'tree', '#3d7f35'),
+  tree_blossom: solid('tree_blossom', 'Cherry tree', 'tree', '#d87c9c'),
   bush: solid('bush', 'Bush', 'bush', '#4c8f3e'),
   flower_red: decoration('flower_red', 'Red flowers', 'flower', '#d64545'),
   flower_yellow: decoration('flower_yellow', 'Yellow flowers', 'flower', '#f2d03b'),

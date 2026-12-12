@@ -18,6 +18,7 @@ import { paintUmbrellaSprites } from './paintUmbrella';
 import { paintCabinSprites } from './paintCabin';
 import { paintCampfireSprites } from './paintCampfire';
 import { paintWoodcutterSprites } from './paintWoodcutter';
+import { paintBlossomTreeSprites } from './paintBlossomTree';
 import { paintFlowerArchSprites } from './paintFlowerArch';
 import { paintFestivalSprites } from './paintFestival';
 import { paintGroundSprites, paintLightPoolSprites } from './paintGround';
@@ -94,6 +95,7 @@ export function paintIslandSprites(): SpriteSource[] {
     ...paintVillagePropSprites(),
     ...paintPlazaSprites(),
     ...paintFlowerArchSprites(),
+    ...paintBlossomTreeSprites(),
     ...paintFurnitureSprites(),
     ...paintStudioFurnitureSprites(),
     ...paintCabinSprites(),

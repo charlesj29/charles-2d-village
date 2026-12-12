@@ -46,7 +46,7 @@ describe('signs of the fox', () => {
     expect(state.timeOfDay).toBeLessThan(0.5);
     expect(prints.length).toBeGreaterThan(20);
     expect(prints.length).toBeLessThanOrEqual(SETTINGS.max);
-    for (const { x, y } of prints) expect(takesPrints(world, x, y - 1, TILE)).toBe(true);
+    for (const { x, y } of prints) expect(takesPrints(world, x, y, TILE)).toBe(true);
     const ages = prints.map((print) => printAge(state.foxTracks, print));
     expect(Math.max(...ages)).toBeLessThan(SETTINGS.fadeSeconds);
     expect([...ages].sort((a, b) => b - a)).toEqual(ages); // (oldest first)

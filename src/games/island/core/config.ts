@@ -148,6 +148,13 @@ export interface IslandConfig {
     readonly laundryLines: number;
     /** The flower arch stands over the path at most this many steps from the village's entrance. */
     readonly archReachTiles: number;
+    /**
+     * The blossom lane: cherry trees either side of the way into the village, over at most this much
+     * of it outside the entrance (and as much inside); none at all with room for fewer than the least.
+     */
+    readonly laneTiles: number;
+    readonly laneMostTrees: number;
+    readonly laneLeastTrees: number;
     /** A fenced chicken run with a hen house just outside the village (placed last, like the lines). */
     readonly chickenCoop: boolean;
     /** The chicken run keeps at least this many tiles from the cottage and the workspace. */
@@ -1069,6 +1076,8 @@ export interface IslandConfig {
     readonly leaves: number;
     readonly leafSpeedPx: number;
   };
+  /** Along the blossom lane: what each tree keeps in the air (petals in spring, leaves in autumn). */
+  readonly blossomFall: { readonly perTree: number; readonly seconds: number };
   /** Soft cloud shadows drifting over the island by day. */
   readonly clouds: {
     readonly count: number;
@@ -1335,6 +1344,9 @@ export const ISLAND_CONFIG: IslandConfig = {
     clearedObjectCost: 3,
     laundryLines: 2,
     archReachTiles: 18,
+    laneTiles: 26,
+    laneMostTrees: 12,
+    laneLeastTrees: 4,
     chickenCoop: true,
     chickenCoopHomesGapTiles: 7,
     pastureHomesGapTiles: 4,
@@ -1871,6 +1883,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     drySeconds: 40,
   },
   breeze: { swayPx: 3, base: 0.7, rainBoost: 0.5, nightCalm: 0.5, leaves: 10, leafSpeedPx: 20 },
+  blossomFall: { perTree: 2, seconds: 5 },
   clouds: { count: 5, speedPx: 4 },
   tour: { enabled: true, idleSeconds: 60, speedPx: 14, holdSeconds: 7, returnSeconds: 2.5 },
   ambience: {

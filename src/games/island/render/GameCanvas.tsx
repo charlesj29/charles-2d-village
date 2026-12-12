@@ -73,6 +73,7 @@ import { Geese } from './Geese';
 import { NightWater } from './NightWater';
 import { CloudShadows } from './CloudShadows';
 import { Rain } from './Rain';
+import { BlossomFall } from './BlossomFall';
 import { MorningMist } from './MorningMist';
 import { DriftingLeaves } from './DriftingLeaves';
 import { windStrength } from './breeze';
@@ -367,6 +368,9 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       )}
       {mapId === ISLAND_MAP && (
         <DriftingLeaves atlas={atlas} lighting={lighting} windStrength={wind} drift={drift} />
+      )}
+      {mapId === ISLAND_MAP && (
+        <BlossomFall world={world} atlas={atlas} lighting={lighting} drift={drift} />
       )}
       {mapId === ISLAND_MAP && (
         <MorningMist world={world} state={game} atlas={atlas} lighting={lighting} />

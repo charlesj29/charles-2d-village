@@ -98,14 +98,13 @@ function leavePrint(
   const apart = visit.bolting ? settings.boltingEveryPx : settings.everyPx;
   if (visit.lift > 0 || visit.stridePx - tracks.lastPrintPx < apart) return;
   tracks.lastPrintPx = visit.stridePx;
-  if (!snowLies || !takesPrints(world, visit.x, visit.y, tileSizePx)) return;
   const upOrDown = visit.facing === 'up' || visit.facing === 'down';
   const side = tracks.made % 2 === 0 ? 0 : PAWS_APART_PX;
-  tracks.prints.push({
-    x: Math.round(visit.x) + (upOrDown ? side : 0),
-    y: Math.round(visit.y) + (upOrDown ? 0 : side),
-    madeAt: tracks.filling,
-  });
+  const x = Math.round(visit.x) + (upOrDown ? side : 0);
+  const y = Math.round(visit.y) + (upOrDown ? 0 : side);
+  // (Snow under the paw itself: walking along a path's edge, only the side on the grass prints.)
+  if (!snowLies || !takesPrints(world, x, y, tileSizePx)) return;
+  tracks.prints.push({ x, y, madeAt: tracks.filling });
   tracks.made += 1;
   if (tracks.prints.length > settings.max) tracks.prints.shift();
 }

@@ -175,7 +175,6 @@
         ["tree_small",8,25],
         ["tree_small",9,29],
         ["tree_small",4,31],
-        ["stump",20,28],
         ["sign",11,31],
         ["stump",26,20],
         ["branch",23,21],
@@ -207,7 +206,10 @@
         ["brook",10,22],
         ["brook_spring",11,22],
         ["lighthouse",10,9],
-        ["notice_board",23,30]
+        ["notice_board",23,30],
+        ["tree_blossom",13,30],
+        ["tree_blossom",16,30],
+        ["tree_blossom",19,30]
       ]
     },
     {
@@ -483,17 +485,11 @@
         ["tree_pine",6,2],
         ["tree_pine",5,3],
         ["tree_pine",7,3],
-        ["tree_pine",6,4],
-        ["tree_pine",7,5],
-        ["tree_pine",11,17],
         ["tree_oak",13,17],
         ["tree_oak",15,17],
-        ["tree_pine",10,18],
         ["tree_giant",12,18],
         ["tree_oak",14,18],
-        ["tree_oak",11,19],
         ["tree_giant",13,19],
-        ["tree_pine",10,20],
         ["tree_oak",12,20],
         ["tree_oak",31,27],
         ["tree_pine",2,28],
@@ -590,7 +586,6 @@
         ["lamp_post",14,1],
         ["lamp_post",20,6],
         ["lamp_post",16,14],
-        ["stump",13,7],
         ["branch",5,4],
         ["branch",9,20],
         ["stump",14,21],
@@ -630,7 +625,12 @@
         ["stone_lantern",9,23],
         ["arch_left",9,3],
         ["arch_top",10,3],
-        ["arch_right",11,3]
+        ["arch_right",11,3],
+        ["tree_blossom",8,6],
+        ["tree_blossom",12,6],
+        ["tree_blossom",12,9],
+        ["tree_blossom",12,12],
+        ["tree_blossom",10,19]
       ]
     },
     {

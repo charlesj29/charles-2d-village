@@ -26,6 +26,7 @@ import { placeCampfireStump } from './steps/placeCampfireStump';
 import { placeSignposts } from './steps/placeSignposts';
 import { placeStudio } from './steps/placeStudio';
 import { placeVillage } from './steps/placeVillage';
+import { plantBlossomLane } from './steps/plantBlossomLane';
 import { scatterDeadwood } from './steps/scatterDeadwood';
 import { scatterFlowers } from './steps/scatterFlowers';
 import { scatterRocks } from './steps/scatterRocks';
@@ -68,6 +69,7 @@ export const GENERATION_STEPS: readonly GenerationStep[] = [
   placeWindmill,
   placeTeaHouse,
   placeFlowerArch,
+  plantBlossomLane,
   chooseSpawn,
 ];
 

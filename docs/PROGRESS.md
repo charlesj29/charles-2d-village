@@ -58,7 +58,7 @@
   collecting ✅ and a faster first load ✅ (2026-12-11), ice skating ✅, geese flying south ✅ and ice
   fishing ✅ (2026-12-12): all pushed 2026-12-12. The journal's Moments page ✅ (2026-12-12),
   pushed. A shy fox at night ✅ (2026-12-12), pushed. Signs of the fox ✅, cocoa by the rink ✅ and the spring
-  picnic ✅ (2026-12-12), not pushed. The flower arch ✅ (2026-12-12), not pushed.
+  picnic ✅ (2026-12-12), not pushed. The flower arch ✅ and the blossom lane ✅ (2026-12-12), not pushed.
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -124,6 +124,19 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-12 — The blossom lane (user request)
+
+- **Done:** item 2 of the same list. Cherry trees along the walk from the cottage up to the village, and on
+  towards the well: all pink in spring, green with a few cherries in summer, gold in autumn, white with
+  snow in winter. In spring a petal or two is always falling from each, in autumn a gold leaf.
+- **Better season change:** blossoming trees (the wild ones too) now turn leaf by leaf; pink fading into
+  green used to pass through grey.
+- **Fixed on the way:** a fox's paw print could land a pixel or two onto the bare path.
+- **Re-baked:** the home island (the same seed): eight cherry trees; only wild growth right by the path
+  made way. Over half of the islands have a lane (it needs room for at least four trees).
+- **Verified:** `npm run check`; 25 islands (nothing cut off, nothing built moved); in the browser in
+  each season and halfway from one to the next.
 
 ### 2026-12-12 — The flower arch (user request)
 

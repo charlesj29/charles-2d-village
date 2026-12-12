@@ -67,6 +67,7 @@ describe('the atlas through the seasons', () => {
       'tile_deep_sea.0',
       'tile_lake_shallow.0',
       'arch_top',
+      'tree_blossom.0',
     ]) {
       expect(isSeasonal(key), key).toBe(true);
     }
@@ -112,6 +113,28 @@ describe('the atlas through the seasons', () => {
     expect(half).not.toEqual(summer);
     painter.show(at('spring', 1));
     expect(pixelsOf('tile_grass.0')).toEqual(summer);
+    painter.show(at('summer'));
+  });
+
+  it('turns the blossoming trees leaf by leaf: never a colour that is in neither season', () => {
+    const TREES = ['tree_blossom.0', 'tree_blossom.1', 'tree_oak.0'];
+    for (const [season, blend] of [
+      ['spring', 0.5],
+      ['autumn', 0.5],
+    ] as const) {
+      painter.show(at(season));
+      const before = TREES.map((key) => pixelsOf(key));
+      painter.show(at(season, 1));
+      const after = TREES.map((key) => pixelsOf(key));
+      painter.show(at(season, blend));
+      TREES.forEach((key, t) => {
+        const now = pixelsOf(key);
+        expect(now, key).not.toEqual(before[t]);
+        expect(now, key).not.toEqual(after[t]);
+        const either = now.every((rgb, i) => rgb === before[t]?.[i] || rgb === after[t]?.[i]);
+        expect(either, key).toBe(true);
+      });
+    }
     painter.show(at('summer'));
   });
 
