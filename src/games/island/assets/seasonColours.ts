@@ -7,9 +7,9 @@
 // gives the season's, or null to leave it. Pure.
 import type { Season } from '../core/systems/seasons';
 import { FESTIVAL_PAIRS } from './paintFestival';
-import { BLOSSOM_CHERRY } from './paintBlossomTree';
-import { ARCH_FLOWERS } from './paintFlowerArch';
-import { PALETTE, type Ramp } from './palette';
+import { BLOSSOM_TREE_KEY } from './paintBlossomTree';
+import { PALETTE } from './palette';
+import { exactTurn, rampMap, rgbOf, turnsByExactColour } from './seasonTurns';
 
 type Hsl = readonly [h: number, s: number, l: number];
 type Rule = (colour: Hsl) => Hsl | null;
@@ -19,9 +19,6 @@ const GROUND = /^(tile_grass|edge_grass_|corner_grass_|tile_cliff_|grass_tuft|br
 /** The brook (and its spring and inlet): in winter, ice along its sides, the middle running on. */
 const BROOK = /^brook_/;
 const LEAFY = /^(tree_oak|tree_giant|tree_small|bush)/;
-/** The flower arch and the blossom lane's trees turn by exact colours. */
-const ARCH = /^arch_(left|top|right)$/;
-const BLOSSOM = /^tree_blossom/;
 const SAND = /^(tile_sand|edge_sand_|corner_sand_)/;
 /** The lake's shallow edge (and where it laps over its neighbours): frozen in winter. */
 const LAKE_EDGE = /^(tile_lake_shallow|edge_lake_shallow_|corner_lake_shallow_)/;
@@ -42,14 +39,6 @@ const LILY_PAD_GREEN: Hsl = [124, 0.35, 0.45];
 /** The grass's edges, whose soft shadow line falls on the path. */
 const GRASS_EDGE = /^(edge_grass_|corner_grass_)/;
 
-type RampHex = Readonly<Record<keyof Ramp, string>>;
-const rgbOf = (c: readonly number[]): number =>
-  ((c[0] ?? 0) << 16) | ((c[1] ?? 0) << 8) | (c[2] ?? 0);
-/** Each painted colour of a ramp, mapped to its counterpart (exact colours, nothing else). */
-function rampMap(from: Ramp, to: RampHex): ReadonlyMap<number, number> {
-  const keys = ['outline', 'dark', 'base', 'light', 'highlight'] as const;
-  return new Map(keys.map((k) => [rgbOf(from[k]), Number.parseInt(to[k].slice(1), 16)]));
-}
 /** Slush on the paths: a trodden grey, darker than the snow beside it so the way still shows. */
 const SLUSH = rampMap(PALETTE.path, {
   outline: '#7c6c54',
@@ -107,115 +96,6 @@ const BROOK_WINTER: ReadonlyMap<number, number> = new Map([
   [rgbOf(PALETTE.rock.highlight), 0xffffff],
 ]);
 
-type Turn = Exclude<Season, 'summer'>;
-/** The painted roses and hanging sprays of the arch, by season: wisteria, ivy berries, snow and berries. */
-const archMap = (
-  leaves: RampHex,
-  flowers: Readonly<Record<keyof typeof ARCH_FLOWERS, string>>,
-): ReadonlyMap<number, number> =>
-  new Map([
-    ...rampMap(PALETTE.leafy, leaves),
-    ...(Object.keys(ARCH_FLOWERS) as (keyof typeof ARCH_FLOWERS)[]).map((k): [number, number] => [
-      Number.parseInt(ARCH_FLOWERS[k].slice(1), 16),
-      Number.parseInt(flowers[k].slice(1), 16),
-    ]),
-  ]);
-const ARCH_TURNS: Readonly<Record<Turn, ReadonlyMap<number, number>>> = {
-  spring: archMap(
-    {
-      outline: '#2c5a30',
-      dark: '#4a9040',
-      base: '#68b450',
-      light: '#8ed068',
-      highlight: '#c0ec94',
-    },
-    {
-      rose: '#b48cf0',
-      roseLight: '#e0ccff',
-      roseDark: '#7c58c0',
-      spray: '#a880ec',
-      sprayLight: '#dcc4ff',
-      sprayDark: '#7450b8',
-    },
-  ),
-  autumn: archMap(
-    {
-      outline: '#5a1c14',
-      dark: '#98301c',
-      base: '#c84a28',
-      light: '#e87038',
-      highlight: '#f8a850',
-    },
-    {
-      rose: '#f0b038',
-      roseLight: '#ffe08a',
-      roseDark: '#b8701c',
-      spray: '#d85a2c',
-      sprayLight: '#f08a3c',
-      sprayDark: '#8c2c1a',
-    },
-  ),
-  winter: archMap(
-    {
-      outline: '#34564a',
-      dark: '#6c9486',
-      base: '#a8c4c4',
-      light: '#dce8f2',
-      highlight: '#ffffff',
-    },
-    {
-      rose: '#e8f0fa',
-      roseLight: '#ffffff',
-      roseDark: '#d8303c',
-      spray: '#c4dcee',
-      sprayLight: '#ffffff',
-      sprayDark: '#8cb0cc',
-    },
-  ),
-};
-/** The blossom lane's cherry trees: pink, gold, snowed over (all alike, so the lane is one). */
-const blossomMap = (leaves: RampHex, cherry: string): ReadonlyMap<number, number> =>
-  new Map([
-    ...rampMap(PALETTE.leafy, leaves),
-    [Number.parseInt(BLOSSOM_CHERRY.slice(1), 16), Number.parseInt(cherry.slice(1), 16)],
-  ]);
-const BLOSSOM_TURNS: Readonly<Record<Turn, ReadonlyMap<number, number>>> = {
-  spring: blossomMap(
-    {
-      outline: '#8c4460',
-      dark: '#d87c9c',
-      base: '#f2a4bc',
-      light: '#fcc8d6',
-      highlight: '#fff0f4',
-    },
-    '#ffffff',
-  ),
-  autumn: blossomMap(
-    {
-      outline: '#6e3c12',
-      dark: '#bc7420',
-      base: '#e0a02c',
-      light: '#f6c44c',
-      highlight: '#ffe898',
-    },
-    '#e8762c',
-  ),
-  winter: blossomMap(
-    {
-      outline: '#4c6478',
-      dark: '#8ca8bc',
-      base: '#c0d4e2',
-      light: '#e6f0f8',
-      highlight: '#ffffff',
-    },
-    '#ffffff',
-  ),
-};
-function exactTurn(key: string, season: Turn): ReadonlyMap<number, number> | null {
-  if (ARCH.test(key)) return ARCH_TURNS[season];
-  return BLOSSOM.test(key) ? BLOSSOM_TURNS[season] : null;
-}
-
 const clamp = (v: number, low = 0, high = 1): number => Math.max(low, Math.min(high, v));
 const isGreen = ([h, s]: Hsl): boolean => h >= 60 && h <= 175 && s > 0.12;
 const variantOf = (key: string): number => Number(/\.(\d+)$/.exec(key)?.[1] ?? 0);
@@ -233,7 +113,7 @@ const fresh: Rule = (c) => (isGreen(c) ? [c[0] - 6, clamp(c[1] * 1.04), clamp(c[
 
 /** Which trees blossom in spring (the lane's, most oaks and one small tree; the rest go green). */
 export function isBlossomTree(key: string): boolean {
-  if (BLOSSOM.test(key)) return true;
+  if (key.startsWith(BLOSSOM_TREE_KEY)) return true;
   return (key.startsWith('tree_oak') && variantOf(key) !== 1) || key.startsWith('tree_small.0');
 }
 
@@ -261,7 +141,7 @@ const AUTUMN_TONES: readonly AutumnTone[] = ['orange', 'red', 'gold'];
 
 /** The colour a tree's leaves turn in autumn, as the leaves it drops (null: not a leafy tree). */
 export function autumnLeafTone(key: string): AutumnTone | null {
-  if (BLOSSOM.test(key)) return 'gold';
+  if (key.startsWith(BLOSSOM_TREE_KEY)) return 'gold';
   if (key.startsWith('tree_giant')) return 'orange';
   if (!key.startsWith('tree_oak') && !key.startsWith('tree_small')) return null;
   return AUTUMN_TONES[variantOf(key) % AUTUMN_TONES.length] ?? 'orange';
@@ -443,8 +323,7 @@ export function isSeasonal(key: string): boolean {
   return (
     GROUND.test(key) ||
     LEAFY.test(key) ||
-    ARCH.test(key) ||
-    BLOSSOM.test(key) ||
+    turnsByExactColour(key) ||
     REEDS.test(key) ||
     LILY.test(key) ||
     SAND.test(key) ||
@@ -474,7 +353,7 @@ export function seasonColour(season: Season, key: string, rgb: number): number |
   if (season === 'summer') return null;
   if (key === MARKET_STALL) return MARKET_CRATES[season][rgb] ?? null;
   if (FESTIVAL_HANGING.test(key)) return FESTIVAL_MAPS[season].get(rgb) ?? null;
-  // (Only their leaves and flowers: the arch's wood and the trunks stay.)
+  // (Only their leaves and flowers: wood, trunks and pots stay.)
   const turn = exactTurn(key, season);
   if (turn) return turn.get(rgb) ?? null;
   const exact = season === 'winter' ? winterExact(key)?.get(rgb) : undefined;

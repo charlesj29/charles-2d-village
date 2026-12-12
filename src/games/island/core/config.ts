@@ -148,6 +148,9 @@ export interface IslandConfig {
     readonly laundryLines: number;
     /** The flower arch stands over the path at most this many steps from the village's entrance. */
     readonly archReachTiles: number;
+    /** Round the village square: at most this many flower beds and big flower pots. */
+    readonly squareBeds: number;
+    readonly squarePots: number;
     /**
      * The blossom lane: cherry trees either side of the way into the village, over at most this much
      * of it outside the entrance (and as much inside); none at all with room for fewer than the least.
@@ -1344,6 +1347,8 @@ export const ISLAND_CONFIG: IslandConfig = {
     clearedObjectCost: 3,
     laundryLines: 2,
     archReachTiles: 18,
+    squareBeds: 4,
+    squarePots: 4,
     laneTiles: 26,
     laneMostTrees: 12,
     laneLeastTrees: 4,

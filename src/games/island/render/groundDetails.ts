@@ -21,8 +21,9 @@ import {
   type SandDetail,
   type WaterSide,
 } from '../assets/paintShore';
+import { KERB_SIDES, squareKerbKey } from '../assets/paintSquare';
 import { TileId } from '../core/world/tiles';
-import type { SpriteCatalog, TerrainView } from './tileLayers';
+import type { SpriteCatalog, SquarePaving, TerrainView } from './tileLayers';
 
 const STEPS = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] } as const;
 /** Patches are decided per cell of this many tiles across. */
@@ -125,8 +126,16 @@ export function groundDetailsAt(
   y: number,
   sprites: SpriteCatalog,
   brook?: BrookTiles,
+  square?: SquarePaving,
 ): string[] {
   const id = terrainAt(view, x, y);
+  if (square?.has(toIndex(view, x, y))) {
+    // Cobbles don't wear; a kerb finishes them where a sandy path comes in.
+    return KERB_SIDES.filter((side) => {
+      const [nx, ny] = [x + STEPS[side][0], y + STEPS[side][1]];
+      return isPath(view, nx, ny) && !square.has(toIndex(view, nx, ny));
+    }).map(squareKerbKey);
+  }
   const variant = (key: string): string[] =>
     sprites.has(key) ? [sprites.variantAt(key, x, y)] : [];
   if (id === TileId.Path) {

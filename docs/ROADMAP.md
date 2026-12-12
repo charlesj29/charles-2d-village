@@ -96,6 +96,8 @@ report.
   skate marks), and on dry winter afternoons two villagers skate a loop on the rink.
 - ✅ Cocoa by the rink (2026-12-12): a steaming stand on the bank while the lake is frozen; the skaters
   stop for a cup when they come off the ice, and you can have one too.
+- ✅ A prettier village square (2026-12-12): rings of cobbles round the well, with stone flower beds and
+  big pots that flower afresh each season.
 - ✅ A blossom lane (2026-12-12): cherry trees along the walk up to the village, pink, green, gold and
   snowy with the seasons, petals drifting down in spring.
 - ✅ A flower arch (2026-12-12): over the path into the village, in flower for each season, with a

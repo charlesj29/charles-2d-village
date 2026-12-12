@@ -58,7 +58,8 @@
   collecting ✅ and a faster first load ✅ (2026-12-11), ice skating ✅, geese flying south ✅ and ice
   fishing ✅ (2026-12-12): all pushed 2026-12-12. The journal's Moments page ✅ (2026-12-12),
   pushed. A shy fox at night ✅ (2026-12-12), pushed. Signs of the fox ✅, cocoa by the rink ✅ and the spring
-  picnic ✅ (2026-12-12), not pushed. The flower arch ✅ and the blossom lane ✅ (2026-12-12), not pushed.
+  picnic ✅ (2026-12-12), not pushed. The flower arch ✅, the blossom lane ✅ and the village
+  square ✅ (2026-12-12), not pushed.
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -124,6 +125,21 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-12 — The village square (user request)
+
+- **Done:** item 5 of the same list. The bare patch round the well is a proper little square now: rings of
+  honey-coloured cobbles with rings of brick red, running under the benches and the market stall, a
+  kerb where each path comes in. Round its edge stand stone flower beds and big flower pots: tulips in
+  spring, mixed flowers in summer, chrysanthemums in autumn, berries in the snow in winter, when
+  snow also lies between the stones.
+- **Re-baked:** the home island (the same seed). Every island with a full-size plaza has a square, as
+  wide as the gardens round it allow; beds and pots only stand where they leave the market queue, the dance
+  floor, the doors and the paths free.
+- **Tidied:** the seasons' exact-colour tables moved to their own file (`assets/seasonTurns.ts`).
+- **Verified:** `npm run check`; a soak over 12 islands, two days each, against the same islands without it
+  (the same errands get done, nobody newly stuck, the same festival places); in the browser in each
+  season, at night and on a festival evening.
 
 ### 2026-12-12 — The blossom lane (user request)
 

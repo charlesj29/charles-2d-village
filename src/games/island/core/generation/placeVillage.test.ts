@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CARDINAL_DIRECTIONS, toIndex } from '@/shared/engine/grid';
 import { OBJECT_REGISTRY } from '../world/objects';
+import { squareTiles } from '../world/square';
 import { TileId } from '../world/tiles';
 import { villageHouses, villageTiles } from '../world/village';
 import { getDoorFrontTile } from '../world/world';
@@ -11,6 +12,16 @@ const SEEDS = [1, 7, 13, 99, 2024, 31, 5, 42];
 const contexts: GenerationContext[] = SEEDS.map(validContext);
 /** On the paving: the plaza's furnishings, the brook's footbridge (it carries the trail), the flower arch over it. */
 const ON_PAVING = new Set(['well', 'string_lights', 'footbridge', 'arch_top']);
+/** The square is paved under its furniture, and its flowers may stand on it. */
+const ROUND_THE_SQUARE = [
+  'bench',
+  'market_stall',
+  'lamp_post',
+  'barrel',
+  'crate',
+  'flower_bed',
+  'big_pot',
+];
 
 const kindAt = (context: GenerationContext, index: number): string | undefined =>
   context.objects[context.occupancy[index] ?? -1]?.kind;
@@ -79,10 +90,12 @@ describe('placeVillage', () => {
 
   it('keeps paths clear, apart from the plaza furnishings', () => {
     for (const context of contexts) {
+      const square = squareTiles({ ...context.size, ...context });
       context.terrain.forEach((id, i) => {
         if (id !== TileId.Path) return;
         const kind = kindAt(context, i);
-        if (kind) expect(ON_PAVING.has(kind), kind).toBe(true);
+        const allowed = square.has(i) ? [...ON_PAVING, ...ROUND_THE_SQUARE] : [...ON_PAVING];
+        if (kind) expect(allowed).toContain(kind);
       });
     }
   });

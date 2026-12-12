@@ -17,6 +17,9 @@ export interface SpriteCatalog {
   variantAt: (base: string, x: number, y: number) => string;
 }
 
+/** The village square's cobbles: the sprite for each paved tile, by tile index. */
+export type SquarePaving = ReadonlyMap<number, string>;
+
 const EDGES = [
   { name: 'n', dx: 0, dy: -1 },
   { name: 'e', dx: 1, dy: 0 },
@@ -79,6 +82,7 @@ export function tileLayersAt(
   x: number,
   y: number,
   sprites: SpriteCatalog,
+  square?: SquarePaving,
 ): string[] {
   const ownId = tileIdAt(view, x, y) ?? TileId.DeepSea;
   const own = surfaceOf(ownId);
@@ -87,7 +91,7 @@ export function tileLayersAt(
       ? cliffSpriteKey(view, x, y)
       : ownId === TileId.Wall
         ? wallSpriteKey(view, x, y)
-        : own.spriteKey;
+        : (square?.get(toIndex(view, x, y)) ?? own.spriteKey);
   const layers = [sprites.variantAt(baseKey, x, y)];
 
   const higherAt = (dx: number, dy: number): TileDefinition | null => {

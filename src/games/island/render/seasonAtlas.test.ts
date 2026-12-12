@@ -68,6 +68,9 @@ describe('the atlas through the seasons', () => {
       'tile_lake_shallow.0',
       'arch_top',
       'tree_blossom.0',
+      'flower_bed.0',
+      'big_pot.1',
+      'square_4_2',
     ]) {
       expect(isSeasonal(key), key).toBe(true);
     }
@@ -94,6 +97,18 @@ describe('the atlas through the seasons', () => {
       seen.add(pixelsOf('arch_top').join());
     }
     expect(seen.size).toBe(SEASONS.length);
+  });
+
+  it('the beds flower afresh each season; the cobbles only gather snow', () => {
+    const beds = new Set<string>();
+    const cobbles = new Set<string>();
+    for (const season of SEASONS) {
+      painter.show(at(season));
+      beds.add(pixelsOf('flower_bed.0').join());
+      cobbles.add(pixelsOf('square_4_2').join());
+    }
+    expect(beds.size).toBe(SEASONS.length);
+    expect(cobbles.size).toBe(2);
   });
 
   it('summer is the island exactly as painted, whatever came before', () => {

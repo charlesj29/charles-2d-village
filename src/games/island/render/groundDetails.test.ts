@@ -27,6 +27,20 @@ describe('groundDetailsAt', () => {
     expect(groundDetailsAt(t, 1, 0, catalog)).toEqual(['path_wear_s']);
   });
 
+  it('cobbles never wear; they get a kerb where a sandy path comes in', () => {
+    const t = view([',=,', '===', ',,,']);
+    const square = new Map([
+      [4, 'square_0_0'],
+      [5, 'square_1_0'],
+    ]);
+    expect(groundDetailsAt(t, 1, 1, catalog, undefined, square)).toEqual([
+      'square_kerb_n',
+      'square_kerb_w',
+    ]);
+    expect(groundDetailsAt(t, 2, 1, catalog, undefined, square)).toEqual([]);
+    expect(groundDetailsAt(t, 1, 0, catalog, undefined, square)).toEqual(['path_wear_s']);
+  });
+
   it('a lone path tile gets a worn spot', () => {
     expect(groundDetailsAt(view([',,,', ',=,', ',,,']), 1, 1, catalog)).toEqual(['path_wear_c']);
   });

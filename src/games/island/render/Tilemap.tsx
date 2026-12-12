@@ -2,10 +2,12 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, type JSX } from 'react';
 import { BufferAttribute, BufferGeometry } from 'three';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
+import { squareTileKey } from '../assets/paintSquare';
+import { squareTiles, villageSquare } from '../core/world/square';
 import type { World } from '../core/world/world';
 import { ISLAND_CONFIG } from '../core/config';
 import { spriteCatalogFor } from './spriteCatalog';
-import { tileLayersAt } from './tileLayers';
+import { tileLayersAt, type SquarePaving } from './tileLayers';
 import { groundDetailsAt, type BrookTiles } from './groundDetails';
 import { buildChunkGeometryData } from './tilemapGeometry';
 import { createPatchTexture, isGrassSprite } from './grassPatches';
@@ -31,10 +33,24 @@ function brookTilesOf(world: World): BrookTiles {
   );
 }
 
+/** The village square's cobbles, each tile's piece of the rings round the well. */
+function squarePavingOf(world: World): SquarePaving {
+  const square = villageSquare(world.objects);
+  const paving = new Map<number, string>();
+  if (!square) return paving;
+  for (const i of squareTiles(world)) {
+    const x = i % world.width;
+    const key = squareTileKey(x - square.well.x, Math.floor(i / world.width) - square.well.y);
+    if (key) paving.set(i, key);
+  }
+  return paving;
+}
+
 function buildChunkGeometries(props: TilemapProps): BufferGeometry[] {
   const { world, atlas, tileSizePx, chunkSizeTiles } = props;
   const catalog = spriteCatalogFor(atlas);
   const brook = brookTilesOf(world);
+  const square = squarePavingOf(world);
   const geometries: BufferGeometry[] = [];
   for (let top = 0; top < world.height; top += chunkSizeTiles) {
     for (let left = 0; left < world.width; left += chunkSizeTiles) {
@@ -48,8 +64,8 @@ function buildChunkGeometries(props: TilemapProps): BufferGeometry[] {
         region,
         tileSizePx,
         (x, y) => [
-          ...tileLayersAt(world, x, y, catalog),
-          ...groundDetailsAt(world, x, y, catalog, brook),
+          ...tileLayersAt(world, x, y, catalog, square),
+          ...groundDetailsAt(world, x, y, catalog, brook, square),
         ],
         atlas.frame,
         isGrassSprite,

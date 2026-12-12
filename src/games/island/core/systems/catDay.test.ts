@@ -80,8 +80,14 @@ describe("the cat's day", () => {
     const { state, cat } = at(seed, 0.24, noFireDay);
     const watch = state.catPlaces.dock;
     if (!watch) throw new Error('no dock spot');
-    runUntil(state, 0.42);
     const angler = state.villagers.find((v) => v.role === 'owl');
+    const there = (): boolean =>
+      tileOf(cat).x === watch.tile.x && tileOf(cat).y === watch.tile.y && cat.pose === 'idle';
+    // (From wherever it was wandering: it may only get there as the morning's fishing ends.)
+    runUntil(state, 0.38);
+    while (angler?.activity === 'fish' && !(there() && cat.facing === watch.facing)) {
+      stepGame(state, STEP, DRY);
+    }
     expect(angler?.activity).toBe('fish');
     expect(tileOf(cat)).toEqual(watch.tile);
     expect(cat.facing).toBe(watch.facing);

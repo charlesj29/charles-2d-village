@@ -108,6 +108,8 @@ export const OBJECT_KINDS = [
   'arch_top',
   'arch_right',
   'tree_blossom',
+  'flower_bed',
+  'big_pot',
 ] as const;
 
 export type ObjectKind = (typeof OBJECT_KINDS)[number];
@@ -322,6 +324,9 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
     interaction: says("It's empty."),
   },
   barrel: solid('barrel', 'Barrel', 'structure', '#9a6436'),
+  // Round the village square.
+  flower_bed: solid('flower_bed', 'Flower bed', 'structure', '#d878a0', { width: 2, height: 1 }),
+  big_pot: solid('big_pot', 'Big flower pot', 'structure', '#cc6c3c'),
   flower_pot: solid('flower_pot', 'Flower pot', 'structure', '#cc6c3c'),
   sign: { ...solid('sign', 'Signpost', 'structure', '#b8844c'), signpost: true },
   wood_pile: solid('wood_pile', 'Wood pile', 'structure', '#8a5a30'),

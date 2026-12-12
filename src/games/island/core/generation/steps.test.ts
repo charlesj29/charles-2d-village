@@ -8,6 +8,7 @@ import {
 } from '@/shared/engine/grid';
 import { ISLAND_CONFIG } from '../config';
 import { OBJECT_REGISTRY, TREE_KINDS } from '../world/objects';
+import { squareTiles } from '../world/square';
 import { isLakeTile, TileId } from '../world/tiles';
 import { villageTiles } from '../world/village';
 import { getDoorFrontTile, NO_OBJECT } from '../world/world';
@@ -178,8 +179,10 @@ describe('layPaths', () => {
 
   it('keeps trails free of objects (but the well, the string lights and the flower arch)', () => {
     const context = validContext(144);
+    // (The village square is furnished: see layVillageSquare.test.ts.)
+    const square = squareTiles({ ...context.size, ...context });
     context.terrain.forEach((id, i) => {
-      if (id !== TileId.Path) return;
+      if (id !== TileId.Path || square.has(i)) return;
       const kind = context.objects[context.occupancy[i] ?? NO_OBJECT]?.kind;
       // (The brook's footbridge carries the trail over it.)
       if (kind) expect(['well', 'string_lights', 'footbridge', 'arch_top']).toContain(kind);
