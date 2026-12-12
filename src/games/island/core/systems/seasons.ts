@@ -134,13 +134,23 @@ export function winterAmount(now: SeasonNow): number {
   return seasonAmount(now, 'winter');
 }
 
-/** The light outdoors made colder by winter (`winterLight`, in as far as winter is). */
+/** How much warmer red than blue a light is when it counts as the low sun's (dawn, gold, dusk). */
+const LOW_SUN = 0.2;
+/** Over snow a low sun glows rosy rather than yellow: this much of its missing blue comes back. */
+const ROSY = 0.35;
+
+/**
+ * The light outdoors made colder by winter (`winterLight`, in as far as winter is); but the low sun
+ * of dawn, the golden hour and dusk stays warm, and turns the snow a soft pink.
+ */
 export function winterTint(
   tint: readonly [number, number, number],
   wintry: number,
   winterLight: readonly [number, number, number],
 ): [number, number, number] {
   const k = Math.max(0, Math.min(1, wintry));
-  const towards = (i: 0 | 1 | 2): number => tint[i] * (1 + (winterLight[i] - 1) * k);
-  return [towards(0), towards(1), towards(2)];
+  const warmth = Math.max(0, tint[0] - tint[2]);
+  const cold = k * (1 - Math.min(1, warmth / LOW_SUN));
+  const towards = (i: 0 | 1 | 2): number => tint[i] * (1 + (winterLight[i] - 1) * cold);
+  return [towards(0), towards(1), towards(2) + warmth * ROSY * k];
 }

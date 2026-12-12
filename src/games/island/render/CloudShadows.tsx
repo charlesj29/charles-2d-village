@@ -39,7 +39,10 @@ export function CloudShadows({ world, state, atlas, lighting }: CloudShadowsProp
     () => CLOUD_SHADOW_KEYS.map((key) => createSpriteGeometry(atlas.frame(key))),
     [atlas],
   );
-  const material = useMemo(() => createShadowMaterial(atlas.texture, lighting), [atlas, lighting]);
+  const material = useMemo(
+    () => createShadowMaterial(atlas.texture, lighting, true),
+    [atlas, lighting],
+  );
   useEffect(() => () => geometries.forEach((g) => g.dispose()), [geometries]);
   useEffect(() => () => material.dispose(), [material]);
 

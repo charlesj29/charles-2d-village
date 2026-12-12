@@ -21,15 +21,18 @@ interface Keyframe extends Lighting {
 const NIGHT: Lighting = { tint: [0.4, 0.46, 0.78], lights: 1 };
 const DAWN: Lighting = { tint: [0.96, 0.76, 0.78], lights: 0.6 };
 const DAY: Lighting = { tint: [1, 1, 1], lights: 0 };
+/** The golden hour: the low sun of the late afternoon, warm on everything. */
+const GOLD: Lighting = { tint: [1, 0.92, 0.78], lights: 0 };
 const DUSK: Lighting = { tint: [1, 0.74, 0.56], lights: 0.7 };
 
-/** Long days and nights with short, warm dawns and dusks in between. */
+/** Long days and nights, with a short warm dawn and a golden late afternoon turning into dusk. */
 const KEYFRAMES: readonly Keyframe[] = [
   { time: 0, ...NIGHT },
   { time: 0.2, ...NIGHT },
   { time: 0.25, ...DAWN },
   { time: 0.31, ...DAY },
-  { time: 0.71, ...DAY },
+  { time: 0.6, ...DAY },
+  { time: 0.71, ...GOLD },
   { time: 0.77, ...DUSK },
   { time: 0.83, ...NIGHT },
   { time: 1, ...NIGHT },

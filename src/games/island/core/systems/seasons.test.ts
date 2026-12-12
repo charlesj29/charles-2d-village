@@ -135,4 +135,16 @@ describe('the seasons', () => {
     expect(half[0]).toBeCloseTo(0.475);
     expect(half[2]).toBeCloseTo(0.5);
   });
+
+  it('keeps a low sun warm over the snow, rosy instead of yellow', () => {
+    const cold = [0.9, 0.95, 1] as const;
+    const gold = [1, 0.92, 0.78] as const;
+    const onSnow = winterTint(gold, 1, cold);
+    expect(onSnow[0]).toBe(1);
+    expect(onSnow[2]).toBeGreaterThan(gold[2]);
+    expect(onSnow[2]).toBeLessThan(onSnow[1]);
+    expect(winterTint(gold, 0, cold)).toEqual([...gold]);
+    // (By night the light is blue: winter cools it as before.)
+    expect(winterTint([0.4, 0.46, 0.78], 1, cold)[0]).toBeCloseTo(0.36);
+  });
 });

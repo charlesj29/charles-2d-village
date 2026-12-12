@@ -4,7 +4,8 @@ import { Color, type Scene } from 'three';
 import { approach } from '@/shared/engine/math';
 import { ISLAND_CONFIG } from '../core/config';
 import { seasonOf, type GameState } from '../core/game/gameState';
-import { targetLighting } from '../core/systems/dayNight';
+import { shownTime, targetLighting } from '../core/systems/dayNight';
+import { shadowsAt, type ShadowLook } from '../core/systems/longShadows';
 import { winterAmount, winterTint } from '../core/systems/seasons';
 import { flashLight } from '../core/systems/thunder';
 import { rainyTint } from '../core/systems/weather';
@@ -14,6 +15,8 @@ import { weatherMotion } from './weatherMotion';
 
 /** Lightning is a cold white: a touch more blue. */
 const FLASH_BLUE = 1.15;
+/** Rooms are lit by lamps and windows: short shadows, always there. */
+const INDOOR_SHADOWS: ShadowLook = { length: 0, strength: 1 };
 
 interface DayNightLightingProps {
   readonly state: GameState;
@@ -28,10 +31,12 @@ function applyLight(
   scene: Scene,
   base: Color,
   tinted: Color,
-  [r = 1, g = 1, b = 1, lights = 0]: readonly number[],
+  [r = 1, g = 1, b = 1, lights = 0, length = 0, strength = 1]: readonly number[],
 ): void {
   lighting.uTint.value.setRGB(r, g, b);
   lighting.uLightsOn.value = lights;
+  lighting.uShadowLength.value = length;
+  lighting.uShadowStrength.value = strength;
   tinted.setRGB(base.r * r, base.g * g, base.b * b);
   scene.background = tinted;
 }
@@ -58,7 +63,14 @@ export function DayNightLighting({ state, lighting, background }: DayNightLighti
           winterAmount(seasonOf(state, ISLAND_CONFIG)),
           ISLAND_CONFIG.seasons.winterLight,
         );
-    const goal = [...tint, target.lights];
+    const { length, strength } = indoor
+      ? INDOOR_SHADOWS
+      : shadowsAt(
+          shownTime(mode, state.timeOfDay),
+          state.weather.intensity,
+          ISLAND_CONFIG.goldenHour,
+        );
+    const goal = [...tint, target.lights, length, strength];
     // Start at the right light; afterwards ease towards it.
     const now = (current.current ??= goal);
     const sharpness = ISLAND_CONFIG.dayNight.transitionSharpness;
@@ -76,12 +88,12 @@ export function DayNightLighting({ state, lighting, background }: DayNightLighti
       : flashLight(state.thunder.flashAge, ISLAND_CONFIG.thunder) *
         ISLAND_CONFIG.thunder.flashStrength *
         calm.flash;
-    const [r = 1, g = 1, b = 1, lights = 0] = now;
+    const [r = 1, g = 1, b = 1, ...rest] = now;
     applyLight(lighting, scene, base.current, tinted.current, [
       r + flash,
       g + flash,
       b + flash * FLASH_BLUE,
-      lights,
+      ...rest,
     ]);
   });
   return null;

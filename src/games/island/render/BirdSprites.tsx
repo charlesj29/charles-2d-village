@@ -140,7 +140,7 @@ function Seagulls({ state, atlas, lighting, awake }: SeagullsProps): JSX.Element
   );
   const material = useMemo(() => createSpriteMaterial(atlas.texture, lighting), [atlas, lighting]);
   const shadowMaterial = useMemo(
-    () => createShadowMaterial(atlas.texture, lighting),
+    () => createShadowMaterial(atlas.texture, lighting, true),
     [atlas, lighting],
   );
   useEffect(() => () => Object.values(geometries).forEach((g) => g.dispose()), [geometries]);

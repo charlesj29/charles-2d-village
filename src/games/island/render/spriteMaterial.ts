@@ -1,4 +1,5 @@
 import { FrontSide, LessDepth, ShaderMaterial, type Color, type Texture } from 'three';
+import { ISLAND_CONFIG } from '../core/config';
 import { DAYLIGHT, type LightingUniforms } from './lighting';
 
 // One shader for every sprite (terrain quads and instanced objects). Animated
@@ -81,15 +82,36 @@ export function setAnimationFrame(material: SpriteMaterial, frameIndex: number):
   material.uniforms.uFrame.value = frameIndex;
 }
 
+// A standing thing's shadow lies at its foot and, as the sun gets low, stretches to the right: its left
+// edge stays, its right edge moves out, by whole pixels so it keeps to the art's grid.
+const SHADOW_VERTEX_SHADER = /* glsl */ `
+  uniform float uShadowLength;
+  uniform float uStretch;
+  uniform float uMostPx;
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    vec4 local = vec4(position, 1.0);
+    float width = max(position.x, 0.0) * 2.0;
+    local.x += floor(min(width * uStretch, uMostPx) * uShadowLength + 0.5);
+    #ifdef USE_INSTANCING
+      local = instanceMatrix * local;
+    #endif
+    gl_Position = projectionMatrix * modelViewMatrix * local;
+  }
+`;
+
 // Shadows keep their painted alpha (blended), unlike every other sprite.
 const SHADOW_FRAGMENT_SHADER = /* glsl */ `
   uniform sampler2D map;
   uniform vec3 uTint;
+  uniform float uShadowStrength;
   varying vec2 vUv;
   void main() {
     vec4 color = texture2D(map, vUv);
-    if (color.a < 0.01) discard;
-    gl_FragColor = vec4(color.rgb * uTint, color.a);
+    float alpha = color.a * uShadowStrength;
+    if (alpha < 0.01) discard;
+    gl_FragColor = vec4(color.rgb * uTint, alpha);
   }
 `;
 
@@ -97,15 +119,24 @@ const SHADOW_FRAGMENT_SHADER = /* glsl */ `
  * Material for soft cast shadows. They blend over the ground, but write depth
  * and use a strict depth test: where two shadows overlap (same depth), the
  * second is rejected, so overlaps never get darker. Anything standing is
- * closer to the camera and hides the shadow underneath it.
+ * closer to the camera and hides the shadow underneath it. `afloat`: the shadow of something up in
+ * the air (a cloud, a bird in flight), which doesn't stretch in the evening.
  */
 export function createShadowMaterial(
   atlasTexture: Texture,
   lighting: LightingUniforms = DAYLIGHT,
+  afloat = false,
 ): SpriteMaterial {
+  const { stretch, mostPx } = ISLAND_CONFIG.goldenHour;
   return new ShaderMaterial({
-    uniforms: spriteUniforms(atlasTexture, lighting),
-    vertexShader: VERTEX_SHADER,
+    uniforms: {
+      ...spriteUniforms(atlasTexture, lighting),
+      uShadowLength: lighting.uShadowLength,
+      uShadowStrength: lighting.uShadowStrength,
+      uStretch: { value: afloat ? 0 : stretch },
+      uMostPx: { value: mostPx },
+    },
+    vertexShader: SHADOW_VERTEX_SHADER,
     fragmentShader: SHADOW_FRAGMENT_SHADER,
     side: FrontSide,
     transparent: true,

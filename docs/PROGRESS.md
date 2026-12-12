@@ -58,8 +58,8 @@
   collecting ✅ and a faster first load ✅ (2026-12-11), ice skating ✅, geese flying south ✅ and ice
   fishing ✅ (2026-12-12): all pushed 2026-12-12. The journal's Moments page ✅ (2026-12-12),
   pushed. A shy fox at night ✅ (2026-12-12), pushed. Signs of the fox ✅, cocoa by the rink ✅ and the spring
-  picnic ✅ (2026-12-12), not pushed. The flower arch ✅, the blossom lane ✅ and the village
-  square ✅ (2026-12-12), not pushed.
+  picnic ✅ (2026-12-12), not pushed. The flower arch ✅, the blossom lane ✅, the village
+  square ✅ and the golden hour ✅ (2026-12-12), not pushed.
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -125,6 +125,16 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-12 — The golden hour (user request)
+
+- **Done:** item 3 of the same list (the last of the four). From the middle of the afternoon the light turns
+  slowly golden, and the shadows of trees, houses, people and animals stretch to the east, longest as the sun
+  sets. With the last light they fade away, and come back short by moonlight. Under rain clouds they
+  stay short; clouds and birds in flight keep their shadows as they were.
+- **In winter** a low sun turns the snow a soft pink (yellow light on blue snow only looked dirty).
+- **Verified:** `npm run check`; in the browser from noon to night, in summer, spring and winter and in the
+  rain; no drop in the frame rate (one shader does it for every shadow).
 
 ### 2026-12-12 — The village square (user request)
 

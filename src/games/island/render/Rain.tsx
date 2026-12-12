@@ -90,7 +90,7 @@ export function Rain({ world, state, atlas, lighting, windStrength }: RainProps)
   );
   const material = useMemo(() => createSpriteMaterial(atlas.texture, lighting), [atlas, lighting]);
   const snowLight = useMemo(
-    () => ({ uTint: { value: new Color(1, 1, 1) }, uLightsOn: lighting.uLightsOn }),
+    () => ({ ...lighting, uTint: { value: new Color(1, 1, 1) } }),
     [lighting],
   );
   const snowMaterial = useMemo(

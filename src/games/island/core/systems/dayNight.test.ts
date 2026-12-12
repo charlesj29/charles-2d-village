@@ -37,6 +37,15 @@ describe('day/night cycle', () => {
     }
   });
 
+  it('turns golden through the late afternoon, the windows still dark', () => {
+    expect(lightingAt(0.59)).toEqual(lightingAt(NOON));
+    const golden = lightingAt(0.71);
+    expect(golden.tint[0]).toBe(1);
+    expect(golden.tint[2]).toBeLessThan(0.85);
+    expect(golden.tint[2]).toBeGreaterThan(lightingAt(0.77).tint[2]);
+    expect(golden.lights).toBe(0);
+  });
+
   it('follows the clock in Auto and holds noon or midnight otherwise', () => {
     expect(targetLighting('auto', 0.77)).toEqual(lightingAt(0.77));
     expect(targetLighting('day', 0.02)).toEqual(lightingAt(NOON));

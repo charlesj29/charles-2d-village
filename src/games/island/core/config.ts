@@ -831,6 +831,20 @@ export interface IslandConfig {
     /** How quickly the light follows a change of mode (higher = faster). */
     readonly transitionSharpness: number;
   };
+  /**
+   * The golden hour: late in the afternoon the light turns warm (see dayNight.ts) and the shadows
+   * stretch to the east, until the sun sets. Times are fractions of a day (0.75 = 6 PM).
+   */
+  readonly goldenHour: {
+    /** The shadows start to stretch; are at their longest; have faded away; are back by moonlight. */
+    readonly from: number;
+    readonly sunset: number;
+    readonly gone: number;
+    readonly moonlight: number;
+    /** How much longer a shadow gets, as a share of its width, but never more than this (px). */
+    readonly stretch: number;
+    readonly mostPx: number;
+  };
   readonly doors: {
     /** Each half of a door transition: fading to black, then back in. */
     readonly fadeSeconds: number;
@@ -1713,6 +1727,14 @@ export const ISLAND_CONFIG: IslandConfig = {
     dayLengthSeconds: 300,
     startTime: 0.33,
     transitionSharpness: 2.5,
+  },
+  goldenHour: {
+    from: 0.6,
+    sunset: 0.78,
+    gone: 0.815,
+    moonlight: 0.86,
+    stretch: 1,
+    mostPx: 30,
   },
   doors: { fadeSeconds: 0.3 },
   interaction: { reachPx: 8, animalReachPx: 26 },

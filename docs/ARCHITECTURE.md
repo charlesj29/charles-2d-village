@@ -851,7 +851,12 @@ flowchart LR
   puts one under each standing kind (offset down-right; light from the top-left) at
   `SHADOW_Z` (between terrain and decorations); `createShadowMaterial` blends them with a
   strict depth test, so overlapping shadows never get darker and anything standing hides
-  the shadow beneath it. The player has its own shadow mesh.
+  the shadow beneath it. The player has its own shadow mesh. Late in the afternoon they stretch to
+  the east (`core/systems/longShadows.ts` `shadowsAt`: length and strength; `goldenHour` in config):
+  `DayNightLighting` eases both into the shared `LightingUniforms`, and the shadow shader moves each
+  quad's right edge out by whole pixels, the left staying at the foot. `afloat` shadows (clouds, birds
+  in flight) don't stretch. The light itself: `GOLD` in `dayNight.ts`; `winterTint` keeps a low sun
+  warm and rosy over snow.
 - **Grass patches:** `createTilemapMaterial` shades grass quads (vertex flag `patchable`,
   set for `tile_grass*`/`edge_grass_*`/`corner_grass_*` and ledges, whose lip is grass) where a bilinear-sampled per-tile
   noise texture plus a 4×4 Bayer dither per art pixel passes a threshold: organic,

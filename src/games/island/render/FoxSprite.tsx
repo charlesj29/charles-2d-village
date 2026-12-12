@@ -77,7 +77,7 @@ export function FoxSprite({ state, atlas, lighting }: FoxSpriteProps): JSX.Eleme
   );
   const shadow = useMemo(() => createSpriteGeometry(atlas.frame(SHADOW_KEYS.small)), [atlas]);
   const coatLight = useMemo(
-    (): LightingUniforms => ({ uTint: { value: new Color() }, uLightsOn: lighting.uLightsOn }),
+    (): LightingUniforms => ({ ...lighting, uTint: { value: new Color() } }),
     [lighting],
   );
   const material = useMemo(
