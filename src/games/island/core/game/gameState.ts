@@ -65,6 +65,7 @@ import { createBirds, updateBird, type Bird } from '../systems/birds';
 import { createDuckFamily, duckWater, updateDuckFamily, type DuckFamily } from '../systems/ducks';
 import { followWalk, planTap, walkLeftPx, type AutoWalk } from '../systems/tapToWalk';
 import { cocoaErrand, cocoaGuests, cocoaIsHot, cocoaStand } from '../systems/cocoaStand';
+import { picnicErrand, picnicPlace, type Picnic } from '../systems/picnic';
 import { gossipFor, type GossipFacts } from '../systems/gossip';
 import { bestCatch } from '../systems/fishing';
 import { doorstepTool, type DoorstepTool } from '../systems/doorstepChore';
@@ -75,6 +76,7 @@ import { buildInteriorWorld, INTERIORS } from '../world/interiors';
 import { checkDoors, ISLAND_MAP, stepTransition } from './mapTravel';
 import { canFishThroughIce } from './iceFishing';
 import { cocoaPagesAt, cocoaStandNow, stepCocoaCup, takeCocoa, type Cocoa } from './cocoaCup';
+import { canJoinPicnic, joinPicnic, picnicToday, picnicUntil } from './picnicDay';
 import { finishTea, goToBed, makeTea, stepSleep, type CottageTea, type Sleep } from './cottageLife';
 import { stepIdleTour } from './idleTour';
 import { sitOn, standUp, stepClimb } from '../systems/seat';
@@ -231,6 +233,8 @@ export interface GameState {
   sleep: Sleep | null;
   /** A cup of tea at the cottage table, while you sit at it. */
   cottageTea: CottageTea | null;
+  /** Where the spring picnic is laid (null: no room near this village). */
+  readonly picnic: Picnic | null;
   /** The cocoa stand by the rink in winter, and the cup you took from it. */
   readonly cocoa: Cocoa;
   /** Sitting beside a villager who is sitting too: now and then they say something. */
@@ -576,6 +580,19 @@ export function createGameState(
       : null,
     cupSeconds: 0,
   };
+  // The spring picnic, off all that too, and the tables, doorsteps and puddles.
+  const picnic = places.well
+    ? picnicPlace(
+        world,
+        roam,
+        places.well.tile,
+        new Set([
+          ...keepOff,
+          ...(playmates?.playground ?? []),
+          ...doorSteps(world).map((t) => toIndex(world, t.x, t.y)),
+        ]),
+      )
+    : null;
   const maps = new Map<string, World>([[ISLAND_MAP, world]]);
   for (const definition of Object.values(INTERIORS)) {
     maps.set(definition.id, buildInteriorWorld(definition));
@@ -610,6 +627,7 @@ export function createGameState(
     routinePlaces: places,
     lakeIce,
     cocoa,
+    picnic,
     farm: createFarm(config.farm),
     pasture: { haySeconds: 0, gateOpen: false, tending: null },
     post,
@@ -1290,10 +1308,27 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     festivalEvening(state.day, config.festival) && !rain.raining ? config.festival : null;
   // New Year: the evening's gathering is on the lakeshore by the dock, not round the well.
   const lakeside = newYearTonight(state, config) ? state.newYearPlaces : null;
-  // No tea on a festival or New Year evening: it would run into it (the two would miss the start;
-  // the lake is a long walk).
+  const picnic = picnicToday(
+    state,
+    seasonOf(state, config),
+    rain.raining,
+    wetGround(state, config),
+    config,
+  );
+  const picnicFor = (v: Villager): Errand | null =>
+    picnic &&
+    picnicErrand(
+      picnic,
+      v,
+      time,
+      config.picnic.from,
+      picnicUntil(state.day, config),
+      config.villagerDay,
+    );
+  // No tea on the afternoon of a picnic, nor on a festival or New Year evening: it would run into it
+  // (the two would miss the start; the lake is a long walk).
   const tea =
-    festival || lakeside
+    festival || lakeside || picnic
       ? null
       : teaToday(state.day, state.villagers, state.teaSpots, state.teaHouse);
   const teaFor = (v: Villager): Errand | null => teaErrand(tea, v, time, rain.raining, config.tea);
@@ -1313,6 +1348,8 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
   const cocoaFor = (v: Villager): Errand | null =>
     cocoaErrand(cocoaOut, v, guests, time, rain.raining, config.cocoa);
   const outingFor = (v: Villager): Outing | null => {
+    const blanket = picnicFor(v);
+    if (blanket) return { activity: 'picnic', errand: blanket };
     const skate = skateFor(v);
     if (skate) return { activity: 'skate', errand: skate };
     const cup = cocoaFor(v);
@@ -1377,7 +1414,7 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
         : assignedErrand(state, villager),
       // (Tea comes before taking the bread home: the basket goes to tea too.)
       (stillShopping(state, villager, time, config) &&
-        !(teaFor(villager) && !queueing(villager))) ||
+        !((teaFor(villager) ?? picnicFor(villager)) && !queueing(villager))) ||
         // (Out on the ice: back to the bank first.)
         skatingNow(state, villager),
       teaFor(villager),
@@ -1391,6 +1428,9 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     // (The tea house is further off than a neighbour's doorstep: they step out to get there.)
     if (villager.activity === 'tea' && tea?.spot.furnished && !villager.atErrand) {
       villager.speedFactor = Math.max(villager.speedFactor, config.tea.housePace);
+    }
+    if (villager.activity === 'picnic' && !villager.atErrand) {
+      villager.speedFactor = Math.max(villager.speedFactor, config.picnic.pace);
     }
     if (villager.role === 'lumberjack' && LONG_WALKS.has(villager.activity) && !villager.atErrand) {
       villager.speedFactor = Math.max(villager.speedFactor, config.woodcutter.paceFactor);
@@ -1521,8 +1561,21 @@ function gossipFacts(state: GameState, villager: Villager, config: IslandConfig)
       villager.role !== 'visitor' && state.villagers.some((v) => v.role === 'visitor' && !v.hidden),
     fox: state.foxTracks.news?.morning === state.day ? state.foxTracks.news : null,
     pawPrints: state.foxTracks.prints.length > 0,
+    picnic: picnicAhead(state, config),
     cocoa: cocoaStandNow(state) !== null && cocoaIsHot(villageTime(state), config.cocoa),
   };
+}
+
+/** There is a picnic today, and it isn't over yet (nor is it still the night before). */
+function picnicAhead(state: GameState, config: IslandConfig): boolean {
+  const season = seasonOf(state, config);
+  const wet = wetGround(state, config);
+  const time = villageTime(state);
+  return (
+    dayPhase(time) !== 'night' &&
+    time < picnicUntil(state.day, config) &&
+    picnicToday(state, season, state.rainSense.raining, wet, config) !== null
+  );
 }
 
 /** In front of the notice board, facing it: where strolling villagers stop to read (none without one). */
@@ -1630,6 +1683,7 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
     },
     animals: onIsland(state) ? animalsAbout(state).filter((a) => isGrazer(a.kind)) : [],
     findAt: (tile) => (onIsland(state) ? findAt(state.shore, tile) : null),
+    picnicAt: (tile) => canJoinPicnic(state, tile, config),
     cocoaAt: (tile) => cocoaPagesAt(state, tile, villageTime(state), config),
     animalPages: (animal) => ANIMAL_LINES[animal.kind] ?? [],
     // Off the dock (in winter the shallows are ice: only open water), clear of the boat; frozen
@@ -1674,6 +1728,10 @@ function openDialog(state: GameState, config: IslandConfig): void {
       pages: pickUpPages(target.find.kind, pickUp(state.shore, target.find)),
       page: 0,
     };
+    return;
+  }
+  if (target.kind === 'picnic') {
+    joinPicnic(state, tileSizePx);
     return;
   }
   if (target.kind === 'cocoa') {
@@ -1795,7 +1853,9 @@ export function tapAt(
   );
   // A tap on something on the beach: walk onto it and pick it up.
   const onFind = onIsland(state) && findAt(state.shore, tile) !== null;
-  state.autoWalk = walk && onFind ? { ...walk, arrival: 'interact' } : walk;
+  // Or on the picnic blanket: over to it, and sit down with them.
+  const toPicnic = canJoinPicnic(state, tile, config);
+  state.autoWalk = walk && (onFind || toPicnic) ? { ...walk, arrival: 'interact' } : walk;
 }
 
 /** A page over the game (the Résumé) opened or closed; the game waits while it is open. */

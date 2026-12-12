@@ -93,6 +93,15 @@ function sideSitting(head: Rows, torso: Rows): string[] {
   return [EMPTY_ROW, ...head, ...torso, ...SIDE_SITTING_LEGS];
 }
 
+/** On the ground, from the front or the back: legs crossed before them, three rows lower. */
+const GROUND_LEGS: Rows = ['..oppppppppppo..', '.okkkooooookkko.'];
+/** ...and from the side (facing right): legs straight out. */
+const SIDE_GROUND_LEGS: Rows = ['..oppppppppokko.', '..ooooooooookko.'];
+
+function onGround(head: Rows, torso: Rows, legs: Rows): string[] {
+  return [EMPTY_ROW, EMPTY_ROW, EMPTY_ROW, ...head, ...torso, ...legs];
+}
+
 /** Paints over a frame whose upper body sits `down` rows lower than usual. */
 function overlay(rows: Rows, pixels: readonly OverlayPixel[], down: number): string[] {
   const grid = rows.map((row) => [...row]);
@@ -151,6 +160,7 @@ function symmetricStrip(
       { torso: torso.stand, legs: mirror(legs.step), bob: 0 },
     ]).map(withBlades),
     withBlades(overlay(compose(head, { ...stand, bob: 1 }), pixels, 1)),
+    overlay(onGround(head, torso.stand, GROUND_LEGS), pixels, 3),
   ];
 }
 
@@ -240,6 +250,7 @@ function sideStrip(parts: CharacterParts): string[][] {
     sideSitting(head, t.stand),
     ...skate.map((pose) => withBlades(compose(head, pose))),
     withBlades(compose(head, skatePose(SIDE_GLIDE, t.stand))),
+    onGround(head, t.stand, SIDE_GROUND_LEGS),
   ];
 }
 

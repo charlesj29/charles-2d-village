@@ -9,7 +9,7 @@ export const GOOD_MORNING = 'You slept well. Good morning! The birds are up alre
 export const NO_CHAIR = 'Somewhere to sit first, then tea.';
 
 /** Where you sit together. */
-export type SeatPlace = 'bench' | 'campfire' | 'spring' | 'tea';
+export type SeatPlace = 'bench' | 'campfire' | 'spring' | 'tea' | 'picnic';
 
 /** A villager sitting beside you says one of these now and then (in turn), by place and time. */
 export const SITTING_TOGETHER: Readonly<
@@ -40,6 +40,17 @@ export const SITTING_TOGETHER: Readonly<
   spring: {
     day: ['Ahh... this is the life.', 'Careful, it’s warmer at the back.'],
     night: ['A soak under the stars. Can’t beat it.', 'I always sleep like a log after this.'],
+  },
+  // On the blanket, the first warm afternoons of the year.
+  picnic: {
+    day: [
+      'There you are! We kept you a place. Have a sandwich.',
+      'All winter I think about this: grass, sun, and somebody else’s cake.',
+      'Hold still. There’s a petal on your hat.',
+      'Shall we do this every day? Let’s do this every day.',
+      'The ants can have the crusts. Fair is fair.',
+    ],
+    night: ['Getting dark already? We should do this again tomorrow.'],
   },
   // On the tea house terrace (across the table, or at the next one).
   tea: {

@@ -55,6 +55,7 @@ import { RabbitSprites } from './RabbitSprites';
 import { RoosterCrow } from './RoosterCrow';
 import { DuckSprites } from './DuckSprites';
 import { ChoreProps } from './ChoreProps';
+import { PicnicBlanket } from './PicnicBlanket';
 import { PlayerFishing } from './PlayerFishing';
 import { VillagerBubbles } from './VillagerBubbles';
 import { BreadSteam } from './BreadSteam';
@@ -237,6 +238,7 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       {/* (Always mounted: your prints wait outside while you're indoors.) */}
       <SnowFootprints state={game} atlas={atlas} lighting={lighting} />
       {mapId === ISLAND_MAP && <FoxTrail state={game} atlas={atlas} lighting={lighting} />}
+      {mapId === ISLAND_MAP && <PicnicBlanket state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <CocoaStand state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <CocoaCups state={game} atlas={atlas} lighting={lighting} />}
       <SkateMarks state={game} atlas={atlas} lighting={lighting} />

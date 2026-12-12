@@ -37,7 +37,7 @@ function Bubble({ villager, state, geometries, material }: BubbleProps): JSX.Ele
     const t = state.interpolation;
     const x = Math.round(villager.previousX + (villager.x - villager.previousX) * t);
     const y = Math.round(villager.previousY + (villager.y - villager.previousY) * t);
-    const lift = villager.sitting ? SEAT_LIFT_PX : 0;
+    const lift = villager.sitting && !villager.sitting.onGround ? SEAT_LIFT_PX : 0;
     const bottom = y - HEAD_ABOVE_FEET_PX - lift;
     mesh.position.set(
       x + BESIDE_HEAD_PX,

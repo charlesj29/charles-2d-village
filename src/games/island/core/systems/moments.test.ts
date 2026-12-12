@@ -21,6 +21,7 @@ const QUIET: MomentFacts = {
   lakeNear: false,
   geese: [],
   fox: [],
+  picnic: [],
   kite: [],
   skaters: [],
   visitor: [],
@@ -46,6 +47,7 @@ describe('moments in sight', () => {
     const places = [
       'geese',
       'fox',
+      'picnic',
       'kite',
       'skaters',
       'visitor',
@@ -53,7 +55,17 @@ describe('moments in sight', () => {
       'festival',
       'newYear',
     ];
-    const ids = ['geese', 'fox', 'kite', 'skating', 'visitor', 'campfire', 'festival', 'newYear'];
+    const ids = [
+      'geese',
+      'fox',
+      'picnic',
+      'kite',
+      'skating',
+      'visitor',
+      'campfire',
+      'festival',
+      'newYear',
+    ];
     places.forEach((place, i) => {
       expect(momentsInSight({ ...QUIET, [place]: [FAR] }, SEE_PX)).toEqual([]);
       expect(momentsInSight({ ...QUIET, [place]: [FAR, NEAR] }, SEE_PX)).toEqual([ids[i]]);

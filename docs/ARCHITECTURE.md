@@ -471,7 +471,14 @@ flowchart LR
   lake is frozen (one of `standingThings`, so solid; not a world object) and your own cup
   (`InteractTarget` `'cocoa'`; `planTap` takes such `stands`). `render/CocoaStand`, `render/CocoaCups`
   (steam: `render/steamWisps.ts`), art `assets/paintCocoa.ts`, words `content/cocoa.ts`. Config `cocoa`.
-  `updateRoutine` takes skating and cocoa as one `Outing` (activity and errand).
+  `updateRoutine` takes skating, cocoa and the picnic as one `Outing` (activity and errand).
+  Picnic: `core/systems/picnic.ts` finds the blanket's 3×3 tiles near the well (open grass, a tree close
+  by, off everyone's places) and says who sits where when (`picnicErrand`, activity `'picnic'`);
+  `core/game/picnicDay.ts` (`GameState.picnic`) decides the days (`picnicToday`), whether the blanket is
+  out (`picnicNow`: while anyone sits on it, you too) and your joining (`InteractTarget` `'picnic'`).
+  Sitting on the ground is `Sitting.onGround` (frame `PLAYER_FRAMES.sitGround`, no seat lift).
+  `render/PicnicBlanket`, art `assets/paintPicnic.ts`, words in `cottage.ts` (`SITTING_TOGETHER`),
+  `guidance.ts` and `gossip.ts`. Config `picnic`.
   Geese: `core/systems/geese.ts` (`GameState.geese`, `updateGeese`): in autumn, by day and dry, each
   stretch of the day (`geese.slotsPerDay`) may bring a flock, chosen by a hash of the island and the
   stretch (no shared rng); it sets off out of sight to the north and flies south over the player,

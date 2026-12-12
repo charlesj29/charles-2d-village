@@ -13,6 +13,7 @@ import { geesePlaces } from '../systems/geese';
 import { meteorShowerNow } from '../systems/meteorShower';
 import type { MomentFacts, Point } from '../systems/moments';
 import { newYearFireworks } from '../systems/newYear';
+import { isPicnicking } from '../systems/picnic';
 import { seasonLife, type SeasonNow } from '../systems/seasons';
 import { isLakeTile } from '../world/tiles';
 import type { World } from '../world/world';
@@ -76,6 +77,7 @@ export function momentFacts(
       kite && !kite.kid.hidden && kite.kite.height >= KITE_UP_FROM
         ? [{ x: kite.kid.x, y: kite.kid.y }]
         : [],
+    picnic: together(state.villagers.filter(isPicnicking)),
     skaters: state.villagers
       .filter((v) => !v.hidden && state.lakeIce.skaters.has(v.id))
       .map(pointOf),
@@ -111,9 +113,12 @@ function eveningNow(
 
 /** Where the villagers gathered for the evening are (it counts once a couple have settled in). */
 function gatheredAt(villagers: readonly Villager[]): Point[] {
-  const gathered = villagers.filter((v) => v.activity === 'gather' && v.atErrand && !v.hidden);
-  return gathered.length >= 2 ? gathered.map(pointOf) : [];
+  return together(villagers.filter((v) => v.activity === 'gather' && v.atErrand && !v.hidden));
 }
+
+/** Where they are, once there are at least two of them (one is no gathering). */
+const together = (villagers: readonly Villager[]): Point[] =>
+  villagers.length >= 2 ? villagers.map(pointOf) : [];
 
 const pointOf = (v: Villager): Point => ({ x: v.x, y: v.y });
 

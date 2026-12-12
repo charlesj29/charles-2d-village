@@ -63,6 +63,8 @@ export interface Sitting {
   readonly standY: number;
   /** In the hot spring. */
   readonly soaking: boolean;
+  /** Right on the ground (the picnic blanket), not up on a seat. */
+  readonly onGround?: boolean;
   /** On the lookout: the way up, how far along it (px), and then on top. */
   readonly climb?: Climb;
 }

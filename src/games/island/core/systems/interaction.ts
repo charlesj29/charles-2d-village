@@ -37,6 +37,8 @@ export type InteractTarget =
   | { readonly kind: 'find'; readonly find: ShoreFind; readonly pages: readonly string[] }
   /** The cocoa stand by the rink: take a cup. */
   | { readonly kind: 'cocoa'; readonly tile: TilePoint; readonly pages: readonly string[] }
+  /** The picnic blanket: sit down with them. */
+  | { readonly kind: 'picnic'; readonly pages: readonly string[] }
   /** Open water off the dock: cast a line into it. */
   | { readonly kind: 'water'; readonly tile: TilePoint; readonly pages: readonly string[] };
 
@@ -106,6 +108,8 @@ export interface InteractionSettings extends HitboxSize {
   readonly findAt?: (tile: TilePoint) => ShoreFind | null;
   /** What the cocoa stand says, if it is on this tile. */
   readonly cocoaAt?: (tile: TilePoint) => readonly string[] | null;
+  /** Whether you could sit down on the picnic blanket from this tile of it. */
+  readonly picnicAt?: (tile: TilePoint) => boolean;
 }
 
 /** The animal nearest the point, if its feet are within `reachPx` of it. */
@@ -150,6 +154,9 @@ export function findInteractTarget(
   if (find) return { kind: 'find', find, pages: [] };
   const cocoa = settings.cocoaAt?.({ x: tileX, y: tileY });
   if (cocoa) return { kind: 'cocoa', tile: { x: tileX, y: tileY }, pages: cocoa };
+  if (settings.picnicAt?.({ x: tileX, y: tileY }) || settings.picnicAt?.(feet)) {
+    return { kind: 'picnic', pages: [] };
+  }
   if (!isInBounds(world, tileX, tileY)) return null;
   const id = world.occupancy[toIndex(world, tileX, tileY)] ?? NO_OBJECT;
   const object = id === NO_OBJECT ? undefined : world.objects[id];

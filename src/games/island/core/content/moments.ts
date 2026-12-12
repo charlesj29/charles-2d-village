@@ -6,6 +6,7 @@ export const MOMENT_IDS = [
   'storm',
   'snowfall',
   'geese',
+  'picnic',
   'fireflies',
   'fox',
   'kite',
@@ -42,6 +43,11 @@ export const MOMENTS: Readonly<Record<MomentId, Moment>> = {
     title: 'Geese Flying South',
     line: 'A V of geese overhead, calling to each other as they go.',
     hint: 'Autumn days, now and then. Listen for them.',
+  },
+  picnic: {
+    title: 'Spring Picnic',
+    line: 'A blanket under the trees, cake, and petals in everything.',
+    hint: 'Dry spring afternoons, on the grass near the village.',
   },
   fireflies: {
     title: 'Fireflies',
@@ -103,7 +109,7 @@ export const MOMENTS_JOURNAL = {
   notYet: '???',
 } as const;
 
-/** How many you've seen: "3 of 13 moments". */
+/** How many you've seen: "3 of 14 moments". */
 export function momentsTally(seen: number): string {
   return `${String(seen)} of ${String(MOMENT_IDS.length)} moments`;
 }

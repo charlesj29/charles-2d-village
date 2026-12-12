@@ -477,6 +477,19 @@ export interface IslandConfig {
     readonly markFadeSeconds: number;
   };
   /**
+   * The spring picnic: once spring is this far in (`fromSpring`), on a dry afternoon, from `from` till
+   * `to` (the island clock), whoever is free sits on a blanket under the trees. It breaks up at
+   * `toBeforeCampfire` when there is a campfire that evening (a long walk). They go there at `pace`
+   * times their usual speed.
+   */
+  readonly picnic: {
+    readonly fromSpring: number;
+    readonly from: number;
+    readonly to: number;
+    readonly toBeforeCampfire: number;
+    readonly pace: number;
+  };
+  /**
    * The cocoa stand on the bank by the rink, out while the lake is frozen. Its pot is hot within
    * `hours` (the scene's time). The day's skaters come off the ice (`skating.to`) and stop there
    * till `until`; if that leaves a place, the postman comes by `from` then on. A cup of your own lasts `cupSeconds`.
@@ -1522,6 +1535,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     markEveryPx: 3,
     markFadeSeconds: 40,
   },
+  picnic: { fromSpring: 0.7, from: 0.53, to: 0.72, toBeforeCampfire: 0.69, pace: 1.5 },
   cocoa: { hours: [0.42, 0.94], from: 0.7, until: 0.84, cupSeconds: 45 },
   benchBirds: {
     firstAfterSeconds: 5,

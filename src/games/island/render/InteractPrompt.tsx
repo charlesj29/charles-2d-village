@@ -77,6 +77,11 @@ function promptAnchor(
     const height = atlas.frame(COCOA_KEYS.stand).height;
     return { x: (target.tile.x + 0.5) * tile, topY: (target.tile.y + 1) * tile - height };
   }
+  if (target.kind === 'picnic') {
+    // On the place they keep for you (over it, it would cover you, standing behind).
+    const yours = state.picnic?.yours ?? { x: 0, y: 0 };
+    return { x: (yours.x + 0.5) * tile, topY: (yours.y + 1) * tile };
+  }
   const { object } = target;
   const { footprint, door } = OBJECT_REGISTRY[object.kind];
   if (door) {

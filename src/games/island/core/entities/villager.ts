@@ -52,6 +52,8 @@ export type Activity =
   | 'skate'
   /** Off the ice: a cup of cocoa at the stand on the bank. */
   | 'cocoa'
+  /** On the blanket under the trees (a dry spring afternoon). */
+  | 'picnic'
   /** Down by the dock to meet the boat (the keeper, on a boat morning). */
   | 'boat'
   | 'sort'
@@ -76,6 +78,8 @@ export interface Errand {
   readonly goInside: boolean;
   /** Sit down right there on arrival, facing this way (on a stool of their own: tea). */
   readonly sitFacing?: Direction;
+  /** ...on the ground itself (the picnic blanket). */
+  readonly onGround?: boolean;
 }
 
 /** Somewhere the game takes villagers on an afternoon out, and what they do there. */

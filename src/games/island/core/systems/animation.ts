@@ -3,7 +3,7 @@ import type { Player } from '../entities/player';
 /**
  * Frame layout of each direction's sprite strip: three idle frames, then an
  * 8-frame walk cycle and an 8-frame run cycle (two steps each), then sitting,
- * then skating: a 4-frame stroke (a push with each foot) and a glide.
+ * then skating: a 4-frame stroke (a push with each foot) and a glide; last, sitting on the ground.
  */
 export const PLAYER_FRAMES = {
   stand: 0,
@@ -18,8 +18,10 @@ export const PLAYER_FRAMES = {
   skateStart: 20,
   skateCycleLength: 4,
   skateGlide: 24,
+  /** Sitting on the ground (the picnic blanket), legs out in front. */
+  sitGround: 25,
 } as const;
-export const PLAYER_FRAME_COUNT = PLAYER_FRAMES.skateGlide + 1;
+export const PLAYER_FRAME_COUNT = PLAYER_FRAMES.sitGround + 1;
 
 export interface AnimationSettings {
   /** Distance covered by one full walk cycle (two steps), so feet don't slide. */
@@ -78,7 +80,9 @@ function idleFrame(idleTime: number, settings: AnimationSettings): number {
  */
 export function playerFrameIndex(player: Player, settings: AnimationSettings): number {
   // (Up the lookout they walk, and on top they stand.)
-  if (player.sitting && !player.sitting.climb) return PLAYER_FRAMES.sit;
+  if (player.sitting && !player.sitting.climb) {
+    return player.sitting.onGround ? PLAYER_FRAMES.sitGround : PLAYER_FRAMES.sit;
+  }
   if (!player.moving) return idleFrame(player.idleTime, settings);
   const { skate } = player;
   if (skate) {

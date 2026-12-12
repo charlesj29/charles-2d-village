@@ -57,7 +57,8 @@
   the tea house ✅ and accessibility settings ✅ (2026-12-11), pushed. Postcards ✅, shell
   collecting ✅ and a faster first load ✅ (2026-12-11), ice skating ✅, geese flying south ✅ and ice
   fishing ✅ (2026-12-12): all pushed 2026-12-12. The journal's Moments page ✅ (2026-12-12),
-  pushed. A shy fox at night ✅ (2026-12-12), pushed. Signs of the fox ✅ and cocoa by the rink ✅ (2026-12-12), not pushed.
+  pushed. A shy fox at night ✅ (2026-12-12), pushed. Signs of the fox ✅, cocoa by the rink ✅ and the spring
+  picnic ✅ (2026-12-12), not pushed.
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -123,6 +124,19 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-12 — Spring picnic (user request)
+
+- **Done:** item 5 of the new list. On dry afternoons early and midway through spring the keeper, the night owl, the
+  baker and the lumberjack have a picnic on the grass near the village: the first to come brings the
+  basket, then there is a gingham blanket with cake and sandwiches, and the others join as they finish
+  work. Walk up (or tap the blanket) to sit down in the place they keep for you; they talk to you now
+  and then. They stay till dusk, or leave a little sooner when there is a campfire to walk to; rain
+  (or wet grass) calls it off. Villagers tell you about it. It is the journal's 14th moment.
+- **Verified:** `npm run check`; a soak over 11 islands, three spring days each (a place on every one,
+  all four sat down and were gone by dusk, and they still got to the evening's gathering on nearly every
+  one); tests for the place, the
+  seasons, the rain, sitting down and getting up, a tap; in the browser, clean console.
 
 ### 2026-12-12 — Cocoa by the rink (user request)
 

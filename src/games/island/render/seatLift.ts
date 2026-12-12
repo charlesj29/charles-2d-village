@@ -12,6 +12,7 @@ const SOAK_LIFT_PX = 7;
 
 export function seatLiftPx(body: Player): number {
   // (On the lookout they walk and stand.)
-  if (!body.sitting || body.sitting.climb) return 0;
+  // (On the ground there is no seat.)
+  if (!body.sitting || body.sitting.climb || body.sitting.onGround) return 0;
   return body.sitting.soaking ? SOAK_LIFT_PX : SIT_LIFT_PX;
 }

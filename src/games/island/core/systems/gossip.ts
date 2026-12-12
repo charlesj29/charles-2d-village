@@ -19,6 +19,8 @@ export interface GossipFacts {
   readonly pawPrints?: boolean;
   /** The cocoa stand is out by the rink, its pot hot. */
   readonly cocoa?: boolean;
+  /** There is a picnic this afternoon (not over yet). */
+  readonly picnic?: boolean;
 }
 
 /** Before the evening: the time to talk about what's on tonight. */
@@ -33,6 +35,7 @@ export function villageNews({
   fox,
   pawPrints,
   cocoa,
+  picnic,
 }: GossipFacts): string[] {
   const news: string[] = [];
   const daytime = BEFORE_EVENING.has(phase);
@@ -47,6 +50,7 @@ export function villageNews({
   if (visitor) news.push(GOSSIP.visitor);
   if (daytime && fox) news.push(fox.sniffedAt ? FOX_SNIFFED[fox.sniffedAt] : GOSSIP.foxAbout);
   if (daytime && fox && pawPrints) news.push(GOSSIP.foxPrints);
+  if (picnic) news.push(GOSSIP.picnic);
   if (cocoa) news.push(GOSSIP.cocoa);
   if (n.tomorrow === 'festival') news.push(GOSSIP.festivalTomorrow);
   if (n.seasonDay === 1) news.push(FIRST_DAY_GOSSIP[n.season]);

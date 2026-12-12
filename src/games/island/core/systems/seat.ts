@@ -149,8 +149,15 @@ export function stepClimb(body: Player, stepSeconds: number, speedPx: number): v
   body.facing = climb.seaward;
 }
 
-function settle(body: Player, x: number, y: number, soaking: boolean, facing: Direction): void {
-  body.sitting = { standX: body.x, standY: body.y, soaking };
+function settle(
+  body: Player,
+  x: number,
+  y: number,
+  soaking: boolean,
+  facing: Direction,
+  onGround = false,
+): void {
+  body.sitting = { standX: body.x, standY: body.y, soaking, ...(onGround ? { onGround } : {}) };
   body.x = x;
   body.y = y;
   body.previousX = body.x;
@@ -162,6 +169,11 @@ function settle(body: Player, x: number, y: number, soaking: boolean, facing: Di
 /** Sits down right where they stand, on a stool of their own. */
 export function sitHere(body: Player, facing: Direction): void {
   settle(body, body.x, body.y, false, facing);
+}
+
+/** Sits down on the ground (a picnic blanket), there. */
+export function sitOnGround(body: Player, x: number, y: number, facing: Direction): void {
+  settle(body, x, y, false, facing, true);
 }
 
 /** Stands up from a bench, back where they were before sitting down. */

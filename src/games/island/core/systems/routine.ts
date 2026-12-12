@@ -14,7 +14,7 @@ import { isWalkableTile, TileId } from '../world/tiles';
 import { villageTiles, wanderTiles } from '../world/village';
 import { getDoorFrontTile, type World, type WorldObject } from '../world/world';
 import { rainyActivity, type RainSettings } from './rainyDay';
-import { freeSpots, sitHere, sitOn, standUp } from './seat';
+import { freeSpots, sitHere, sitOn, sitOnGround, standUp } from './seat';
 import { pastureSpots, type PastureSpots } from './pastureChores';
 import { danceMoves, festivalPlaces, type FestivalPlaces } from './festival';
 import { marketSpots, type MarketSpots } from './market';
@@ -112,6 +112,7 @@ const ACTIVITIES: readonly Activity[] = [
   'tea',
   'skate',
   'cocoa',
+  'picnic',
   'boat',
   'sort',
   'deliver',
@@ -517,10 +518,11 @@ export function errandFor(
     case 'tea':
     case 'skate':
     case 'cocoa':
+    case 'picnic':
     case 'boat':
     case 'visit':
     case 'leave':
-      // (the line to see to, the table, the bank by the rink, the cocoa stand, the shore by the dock, the
+      // (the line to see to, the table, the bank by the rink, the cocoa stand, the blanket, the shore by the dock, the
       // visitor's next sight and the shore to wait on: handed in by the game)
       return null;
     case 'coopOpen':
@@ -641,7 +643,9 @@ function arrive(villager: Villager, errand: Errand, tileSizePx: number, crowd: C
   villager.facing = errand.facing;
   const others = crowd.player ? [crowd.player, ...crowd.villagers] : crowd.villagers;
   if (errand.bench) sitOn(villager, errand.bench, tileSizePx, others);
-  if (errand.sitFacing) sitHere(villager, errand.sitFacing);
+  if (errand.sitFacing && errand.onGround) {
+    sitOnGround(villager, villager.x, villager.y, errand.sitFacing);
+  } else if (errand.sitFacing) sitHere(villager, errand.sitFacing);
   if (errand.goInside) {
     villager.hidden = true;
     villager.indoorsAt = sameTile(errand.goal, villager.door) ? null : errand.goal;
@@ -710,7 +714,7 @@ export function updateRoutine(
   meet: Errand | null = null,
   /**
    * An afternoon out: skating on the frozen lake (down to the bank by the rink: the game then takes
-   * them round), or cocoa after it.
+   * them round), cocoa after it, or a picnic in spring.
    */
   outing: Outing | null = null,
 ): void {

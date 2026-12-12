@@ -96,6 +96,8 @@ report.
   skate marks), and on dry winter afternoons two villagers skate a loop on the rink.
 - ✅ Cocoa by the rink (2026-12-12): a steaming stand on the bank while the lake is frozen; the skaters
   stop for a cup when they come off the ice, and you can have one too.
+- ✅ Spring picnic (2026-12-12): on dry spring afternoons four villagers spread a blanket under the
+  trees; sit down with them. The journal's 14th moment.
 - ✅ Geese flying south (2026-12-12): now and then on an autumn day a V of geese crosses the sky
   over you, calling.
 - ✅ Ice fishing (2026-12-12): on the frozen lake, stop and face deep ice to fish through a hole;
