@@ -27,7 +27,21 @@ export interface FoxPlaces {
   readonly dens: readonly Den[];
   /** Village tiles it may stop on (open to view). */
   readonly stops: readonly number[];
+  /** Those right by something with an interesting smell, and what (villagers name it). */
+  readonly sniffs: ReadonlyMap<number, SniffedKind>;
 }
+
+/** Things in the village a fox likes to sniff round. */
+export const SNIFFED_KINDS = [
+  'house_bakery',
+  'market_stall',
+  'well',
+  'post_office',
+  'notice_board',
+] as const;
+export type SniffedKind = (typeof SNIFFED_KINDS)[number];
+/** It sniffs at something from the tiles right round it (tiles from its edge to theirs). */
+const SNIFF_REACH = 1;
 
 /** Somebody to keep clear of: going within `tiles` of them costs, right beside them is out. */
 export interface Scare {
@@ -81,7 +95,7 @@ export function foxPlaces(
   denTiles: { readonly min: number; readonly max: number },
   tileSizePx: number,
 ): FoxPlaces {
-  if (!world.village) return { dens: [], stops: [] };
+  if (!world.village) return { dens: [], stops: [], sniffs: new Map() };
   const village = villageTiles(world.village, world).map((tile) => pointOf(world, tile));
   const dens: Den[] = [];
   for (const { kind, x, y } of world.objects) {
@@ -103,7 +117,25 @@ export function foxPlaces(
     const { x, y } = pointOf(world, tile);
     return isOpen(world, x, y) && isOpen(world, x, y + 1);
   });
-  return { dens, stops };
+  const sniffs = new Map<number, SniffedKind>();
+  for (const tile of stops) {
+    const kind = sniffedFrom(world, pointOf(world, tile));
+    if (kind) sniffs.set(tile, kind);
+  }
+  return { dens, stops, sniffs };
+}
+
+/** What there is to sniff at right beside a tile, if anything. */
+function sniffedFrom(world: World, { x, y }: TilePoint): SniffedKind | null {
+  for (const object of world.objects) {
+    const kind = SNIFFED_KINDS.find((k) => k === object.kind);
+    if (!kind) continue;
+    const { width, height } = OBJECT_REGISTRY[kind].footprint;
+    const across = Math.max(object.x - x, x - (object.x + width - 1));
+    const along = Math.max(object.y - y, y - (object.y + height - 1));
+    if (Math.max(across, along) <= SNIFF_REACH) return kind;
+  }
+  return null;
 }
 
 /** The cheapest ways from a tile, round `blocked` tiles and well clear of everybody in `scares`. */

@@ -256,9 +256,13 @@ export interface IslandConfig {
   /**
    * The shy fox: on dry nights (`hours`, the scene's time) it may cross the village. The day is cut
    * into `slotsPerDay` stretches; each night one brings it by `chance`. It comes from behind a big
-   * tree `denTiles` outside the village, stops `stops` times for `pauseSeconds`, and goes again. It
+   * tree `denTiles` outside the village, stops `stops` times for `pauseSeconds` (first, by `sniffChance`,
+   * at one of the village's things: the bakery, the stall, the well), and goes again. It
    * stops to look at you within `noticeTiles` and bolts within `shyTiles`, or only `stillShyTiles` once
-   * you've kept still for `stillSeconds`; from villagers within `villagerShyTiles`.
+   * you've kept still for `stillSeconds`; from villagers within `villagerShyTiles`. Its
+   * `tracks` in the winter snow (as deep as `footprints.fromWinter`): a paw print every
+   * `everyPx` (`boltingEveryPx` running), at most `max`, filled in again after `fadeSeconds`,
+   * `snowingFadeFactor` times as fast while it snows.
    */
   readonly fox: {
     readonly hours: readonly [from: number, to: number];
@@ -267,6 +271,7 @@ export interface IslandConfig {
     readonly denTiles: Range;
     readonly stops: Range;
     readonly pauseSeconds: { readonly min: number; readonly max: number };
+    readonly sniffChance: number;
     readonly trotTilesPerSecond: number;
     readonly boltTilesPerSecond: number;
     readonly noticeTiles: number;
@@ -274,6 +279,13 @@ export interface IslandConfig {
     readonly stillShyTiles: number;
     readonly stillSeconds: number;
     readonly villagerShyTiles: number;
+    readonly tracks: {
+      readonly everyPx: number;
+      readonly boltingEveryPx: number;
+      readonly max: number;
+      readonly fadeSeconds: number;
+      readonly snowingFadeFactor: number;
+    };
   };
   /**
    * Geese flying south in autumn (once it is `fromAutumn` in), by day (`hours`, the scene's time)
@@ -1371,6 +1383,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     denTiles: { min: 2, max: 14 },
     stops: { min: 1, max: 3 },
     pauseSeconds: { min: 2.5, max: 5 },
+    sniffChance: 0.6,
     trotTilesPerSecond: 3,
     boltTilesPerSecond: 8.5,
     noticeTiles: 8,
@@ -1378,6 +1391,13 @@ export const ISLAND_CONFIG: IslandConfig = {
     stillShyTiles: 1.8,
     stillSeconds: 2,
     villagerShyTiles: 2.5,
+    tracks: {
+      everyPx: 8,
+      boltingEveryPx: 13,
+      max: 360,
+      fadeSeconds: 330,
+      snowingFadeFactor: 8,
+    },
   },
   geese: {
     fromAutumn: 0.5,

@@ -17,7 +17,7 @@ import { SLEEPING_CAT_FRAME_COUNT, SLEEPING_CAT_KEY } from './paintCat';
 import { BROOM_FRAME_COUNT, CHORE_KEYS } from './paintChoreProps';
 import { SEASON_TOOL_KEYS } from './paintSeasonTools';
 import { KITE_FRAME_COUNT, KITE_KEYS } from './paintKite';
-import { FOOTPRINT_FRAME_COUNT, FOOTPRINT_KEYS } from './paintFootprints';
+import { FOOTPRINT_FRAME_COUNT, FOOTPRINT_KEYS, PAW_PRINT_KEY } from './paintFootprints';
 import { SKATE_MARK_FRAME_COUNT, SKATE_MARK_KEYS } from './paintSkateMarks';
 import { EAVE_LIGHTS_FRAME_COUNT } from './paintEaveLights';
 import { FESTIVAL_KEYS } from './paintFestival';
@@ -108,7 +108,7 @@ describe('island sprites', () => {
     }
   });
 
-  it('animates only water, flowers, characters, the fire, animals, rabbits, the fox, ducks, butterflies, the cat, the broom, the washing, the sparkler, the owl, the frogs, the crab, the brook, the notice poster and footprints and skate marks, each with its frame count', () => {
+  it('animates only water, flowers, characters, the fire, animals, rabbits, the fox, ducks, butterflies, the cat, the broom, the washing, the sparkler, the owl, the frogs, the crab, the brook, the notice poster and footprints, paw prints and skate marks, each with its frame count', () => {
     for (const source of paintIslandSprites()) {
       const isWater = /^tile_(deep_sea|shallow_sea|lake_water|lake_shallow)\./.test(source.key);
       const isFlower = /^flower_(red|yellow|blue|white)$/.test(source.key);
@@ -162,9 +162,10 @@ describe('island sprites', () => {
                                           ? DRAGONFLY_FRAME_COUNT
                                           : source.key === KITE_KEYS.kite
                                             ? KITE_FRAME_COUNT
-                                            : (Object.values(FOOTPRINT_KEYS) as string[]).includes(
-                                                  source.key,
-                                                )
+                                            : [
+                                                  ...Object.values<string>(FOOTPRINT_KEYS),
+                                                  PAW_PRINT_KEY,
+                                                ].includes(source.key)
                                               ? FOOTPRINT_FRAME_COUNT
                                               : (
                                                     Object.values(SKATE_MARK_KEYS) as string[]

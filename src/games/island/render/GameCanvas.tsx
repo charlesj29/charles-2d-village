@@ -48,6 +48,7 @@ import { Laundry } from './Laundry';
 import { AnimalSprites } from './AnimalSprites';
 import { ChimneySmoke } from './ChimneySmoke';
 import { FoxSprite } from './FoxSprite';
+import { FoxTrail } from './FoxTrail';
 import { RabbitSprites } from './RabbitSprites';
 import { RoosterCrow } from './RoosterCrow';
 import { DuckSprites } from './DuckSprites';
@@ -233,6 +234,7 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       {mapId === ISLAND_MAP && <NewYearFireworks state={game} atlas={atlas} />}
       {/* (Always mounted: your prints wait outside while you're indoors.) */}
       <SnowFootprints state={game} atlas={atlas} lighting={lighting} />
+      {mapId === ISLAND_MAP && <FoxTrail state={game} atlas={atlas} lighting={lighting} />}
       <SkateMarks state={game} atlas={atlas} lighting={lighting} />
       {mapId === ISLAND_MAP && <TeaTable state={game} atlas={atlas} lighting={lighting} />}
       {mapId === 'cottage' && <CottageTea state={game} atlas={atlas} lighting={lighting} />}

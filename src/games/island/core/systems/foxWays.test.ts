@@ -45,9 +45,11 @@ describe("the fox's ways", () => {
   it('has somewhere to hide and to stop on every island', () => {
     for (let seed = 1; seed <= 10; seed++) {
       const world = generateValidWorld(seed);
-      const { dens, stops } = foxPlaces(world, ISLAND_CONFIG.fox.denTiles, TEST_TILE);
+      const { dens, stops, sniffs } = foxPlaces(world, ISLAND_CONFIG.fox.denTiles, TEST_TILE);
       expect(dens.length, `dens, seed ${String(seed)}`).toBeGreaterThan(0);
       expect(stops.length, `stops, seed ${String(seed)}`).toBeGreaterThan(20);
+      expect(sniffs.size, `sniffs, seed ${String(seed)}`).toBeGreaterThan(0);
+      for (const tile of sniffs.keys()) expect(stops).toContain(tile);
       const ways = foxWays(world, stops[0] ?? 0, NOBODY, []);
       const reached = dens.filter((den) => Number.isFinite(ways.cost[den.tile] ?? Infinity));
       expect(reached.length, `reachable dens, seed ${String(seed)}`).toBeGreaterThan(0);

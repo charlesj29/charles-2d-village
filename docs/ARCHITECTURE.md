@@ -451,7 +451,7 @@ flowchart LR
   `render/DriftingLeaves` sends petals, leaves, more autumn leaves or nothing; `ui/AmbientSound`
   hushes the rain sound; `ui/GameClock` shows a snow cloud. Footprints: deep in winter your steps
   (`Player.footfalls`) leave prints on the snowy grass (`render/footprints.ts`: `stepPrint`, `printFrame`,
-  `takesPrints`; art `assets/paintFootprints.ts`) that fill in again, faster while it snows;
+  `takesPrints` in `core/world/snowGround.ts`; art `assets/paintFootprints.ts`) that fill in again, faster while it snows;
   `render/SnowFootprints` keeps a pool (always mounted, shown only on the island). Config `footprints`.
   Ice skating: `core/game/lakeSkating.ts` (`LakeIce` on `GameState.lakeIce`): the lake freezes at
   `skating.fromWinter` and thaws only with nobody on it (`updateLakeIce`); `groundUnderfoot` is the
@@ -724,6 +724,11 @@ flowchart LR
   has kept still for `stillSeconds`) and heads home at daybreak or in rain. `render/FoxSprite` (art
   `assets/paintFox.ts`: side, front and back) keeps its legs in time with the ground, lifts it in a
   leap, lightens its coat against the night's blue, and draws its eyes undarkened, like the owl's.
+  `core/systems/foxTracks.ts` (`GameState.foxTracks`) keeps the signs it was here: paw prints on deep
+  winter's grass (config `fox.tracks`; one shared `filling` clock ages them all, faster while it
+  snows; `render/FoxTrail` redraws its three batches only when one is made or fades a stage), and
+  `news` for the next day's gossip (`GOSSIP.foxAbout`, `FOX_SNIFFED`, `GOSSIP.foxPrints`).
+  `FoxPlaces.sniffs` are the stops beside something villagers can name.
 - **Moments:** `core/systems/moments.ts` (pure): every `moments.checkEverySeconds` `watchMoments` asks
   for `MomentFacts` (built by `core/game/momentFacts.ts` from `GameState`, with the season, the shown
   time and whether you're outdoors handed in by `stepGame`, so no import cycle) and `momentsInSight`

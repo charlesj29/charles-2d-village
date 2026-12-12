@@ -57,7 +57,7 @@
   the tea house ✅ and accessibility settings ✅ (2026-12-11), pushed. Postcards ✅, shell
   collecting ✅ and a faster first load ✅ (2026-12-11), ice skating ✅, geese flying south ✅ and ice
   fishing ✅ (2026-12-12): all pushed 2026-12-12. The journal's Moments page ✅ (2026-12-12),
-  pushed. A shy fox at night ✅ (2026-12-12), not pushed.
+  pushed. A shy fox at night ✅ (2026-12-12), pushed. Signs of the fox ✅ (2026-12-12), not pushed.
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -123,6 +123,18 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-12 — Signs the fox was here (user request)
+
+- **Done:** item 1 of the new list. In deep winter the fox leaves a single line of small paw prints on
+  the snowy grass, from the tree it came out from, round the village and away. They last through the
+  next day unless new snow fills them in. By day villagers talk about it: that something crept about,
+  or what it was sniffing round (the bakery, the stall, the well, the post office, the notice board;
+  only where it really stopped), and the prints while they last. The fox now usually stops at one of
+  those things first.
+- **Verified:** `npm run check`; tests for the trail lasting till morning, new snow filling it, no
+  prints without snow, and the gossip only naming a real stop; in the browser the trail led to
+  the well the villagers named; clean console.
 
 ### 2026-12-12 — A shy fox at night (user request)
 

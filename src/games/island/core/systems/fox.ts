@@ -176,8 +176,10 @@ function setOut(
   const spots = places.stops.filter((tile) => clear(middleOf(world, tile, tileSizePx), 1));
   if (dens.length === 0 || spots.length === 0) return null;
   const from = rng.pick(dens);
-  const stops = Array.from({ length: rng.int(settings.stops.min, settings.stops.max) }, () =>
-    rng.pick(spots),
+  // (Most nights something in the village smells too good to pass by.)
+  const smells = spots.filter((tile) => places.sniffs.has(tile));
+  const stops = Array.from({ length: rng.int(settings.stops.min, settings.stops.max) }, (_, i) =>
+    rng.pick(i === 0 && smells.length > 0 && rng.chance(settings.sniffChance) ? smells : spots),
   );
   const visit: FoxVisit = {
     x: from.x,
@@ -301,8 +303,9 @@ function stepVisit(
   walk(visit, stepSeconds, settings, tileSizePx);
   if (visit.way.length > 0) return false;
   if (visit.homeward) return true;
+  const smell = night.places.sniffs.has(tileUnder(visit, night.world, tileSizePx));
   visit.pause = {
-    kind: visit.rng.pick(['sniff', 'sniff', 'sit', 'look'] as const),
+    kind: smell ? 'sniff' : visit.rng.pick(['sniff', 'sniff', 'sit', 'look'] as const),
     seconds: visit.rng.range(settings.pauseSeconds.min, settings.pauseSeconds.max),
   };
   return false;

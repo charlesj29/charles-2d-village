@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { ISLAND_CONFIG } from '../core/config';
 import { generateValidWorld } from '../core/generation/testUtils';
+import { takesPrints } from '../core/world/snowGround';
 import { TileId } from '../core/world/tiles';
-import { printFrame, stepPrint, takesPrints } from './footprints';
+import { printFrame, stepPrint } from './footprints';
 
 const TILE = ISLAND_CONFIG.map.tileSizePx;
 

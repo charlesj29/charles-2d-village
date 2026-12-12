@@ -6,7 +6,8 @@ import { FOOTPRINT_FRAME_COUNT, FOOTPRINT_KEYS } from '../assets/paintFootprints
 import { ISLAND_CONFIG } from '../core/config';
 import { onIsland, seasonOf, snowingSeason, type GameState } from '../core/game/gameState';
 import { winterAmount } from '../core/systems/seasons';
-import { printFrame, stepPrint, takesPrints, type Footprint } from './footprints';
+import { takesPrints } from '../core/world/snowGround';
+import { printFrame, stepPrint, type Footprint } from './footprints';
 import type { LightingUniforms } from './lighting';
 import { placeTopLeft } from './rodPose';
 import { createSpriteGeometry } from './spriteGeometry';

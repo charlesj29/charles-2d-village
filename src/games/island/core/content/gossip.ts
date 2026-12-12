@@ -1,5 +1,6 @@
 // What villagers pass on when you talk to them: the village's news of the day, in their own words
 // (the facts come from the notice board's, see systems/gossip.ts). Short, one page each.
+import type { SniffedKind } from '../systems/foxWays';
 import type { Season } from '../systems/seasons';
 
 export const GOSSIP = {
@@ -17,7 +18,20 @@ export const GOSSIP = {
   visitor:
     "There's a traveller off the boat today, with a great big backpack. Have you said hello?",
   goldenCarp: 'Word is you caught a golden carp! The whole village is talking about it.',
+  foxAbout: 'Something crept about in the dark last night. A fox, I think! Shy things, they are.',
+  foxPrints: 'Have you seen the little paw prints in the snow? Follow them, and see where they go!',
 } as const;
+
+/** The morning after a fox stopped for a sniff at one of the village's things. */
+export const FOX_SNIFFED: Readonly<Record<SniffedKind, string>> = {
+  house_bakery: 'Something was sniffing round the bakery last night. After the crumbs, I bet!',
+  market_stall: 'Something was sniffing round the market stall last night. A fox, if you ask me.',
+  well: 'Something was sniffing round the well last night. A thirsty fox, I should think.',
+  post_office:
+    'Something was sniffing round the post office last night. Not posting a letter, surely!',
+  notice_board:
+    'Something was sniffing round the notice board last night. Can foxes read, I wonder?',
+};
 
 /** On the first day of each season. */
 export const FIRST_DAY_GOSSIP: Readonly<Record<Season, string>> = {

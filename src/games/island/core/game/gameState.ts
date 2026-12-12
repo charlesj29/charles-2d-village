@@ -177,6 +177,7 @@ import { createWeather, updateWeather, type Weather } from '../systems/weather';
 import { createThunder, updateThunder, type Thunder } from '../systems/thunder';
 import { createGeese, updateGeese, type Geese } from '../systems/geese';
 import { createFox, updateFox, type Fox } from '../systems/fox';
+import { createFoxTracks, updateFoxTracks, type FoxTracks } from '../systems/foxTracks';
 import { foxPlaces, type FoxPlaces } from '../systems/foxWays';
 import { createMoments, watchMoments, type MomentFacts, type Moments } from '../systems/moments';
 import { momentFacts } from './momentFacts';
@@ -324,6 +325,8 @@ export interface GameState {
   /** The shy fox that crosses the village on some nights, and where it hides and stops. */
   readonly fox: Fox;
   readonly foxPlaces: FoxPlaces;
+  /** Its paw prints in the snow, and what the village makes of it in the morning. */
+  readonly foxTracks: FoxTracks;
   /** The special things you've been there to see (the journal's Moments page). */
   readonly moments: Moments;
   /** Seconds with no input; after a while the ambient tour starts (and runs until input). */
@@ -636,6 +639,7 @@ export function createGameState(
     geese: createGeese(),
     fox: createFox(),
     foxPlaces: foxPlaces(world, config.fox.denTiles, config.map.tileSizePx),
+    foxTracks: createFoxTracks(),
     moments: createMoments(),
     idleSeconds: 0,
     tour: null,
@@ -852,6 +856,22 @@ function stepFox(state: GameState, stepSeconds: number, config: IslandConfig): v
       ),
   };
   updateFox(state.fox, night, stepSeconds, config.fox, tileSizePx);
+  const ground = {
+    world,
+    places: state.foxPlaces,
+    day: state.day,
+    time: state.timeOfDay,
+    snowLies: winterAmount(seasonOf(state, config)) >= config.footprints.fromWinter,
+    snowfall: snowingSeason(state, config) ? state.weather.intensity : 0,
+  };
+  updateFoxTracks(
+    state.foxTracks,
+    state.fox.visit,
+    ground,
+    stepSeconds,
+    config.fox.tracks,
+    tileSizePx,
+  );
 }
 
 /** What is going on just now, for the journal's Moments. */
@@ -1457,6 +1477,8 @@ function gossipFacts(state: GameState, villager: Villager, config: IslandConfig)
     goldenCarp: villager.role !== 'owl' && bestCatch(state.fishing.caught) === 'goldenCarp',
     visitor:
       villager.role !== 'visitor' && state.villagers.some((v) => v.role === 'visitor' && !v.hidden),
+    fox: state.foxTracks.news?.morning === state.day ? state.foxTracks.news : null,
+    pawPrints: state.foxTracks.prints.length > 0,
   };
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ISLAND_CONFIG } from '../config';
-import { FIRST_DAY_GOSSIP, GOSSIP } from '../content/gossip';
+import { FIRST_DAY_GOSSIP, FOX_SNIFFED, GOSSIP } from '../content/gossip';
 import { NOTICE_PAGE_MAX } from '../content/notices';
 import { gossipFor, villageNews, type GossipFacts } from './gossip';
 import { noticesNow, type NoticeFacts, type Notices } from './noticeBoard';
@@ -31,6 +31,21 @@ const facts = (n: Notices, overrides: Partial<GossipFacts> = {}): GossipFacts =>
   phase: 'afternoon',
   goldenCarp: false,
   ...overrides,
+});
+
+describe('the fox in the gossip', () => {
+  const plain = notices({ day: 1 });
+  const fox = { morning: 1, sniffedAt: null };
+  it('comes up the day after it was about, with what it sniffed at and its prints', () => {
+    expect(villageNews(facts(plain))).not.toContain(GOSSIP.foxAbout);
+    expect(villageNews(facts(plain, { fox }))).toContain(GOSSIP.foxAbout);
+    const atTheWell = villageNews(facts(plain, { fox: { ...fox, sniffedAt: 'well' } }));
+    expect(atTheWell).toContain(FOX_SNIFFED.well);
+    expect(atTheWell).not.toContain(GOSSIP.foxAbout);
+    expect(atTheWell).not.toContain(GOSSIP.foxPrints);
+    expect(villageNews(facts(plain, { fox, pawPrints: true }))).toContain(GOSSIP.foxPrints);
+    expect(villageNews(facts(plain, { fox, phase: 'evening' }))).not.toContain(GOSSIP.foxAbout);
+  });
 });
 
 /** The first day (from the arrival) whose evening is `evening`. */

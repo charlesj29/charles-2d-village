@@ -1,9 +1,10 @@
 // Village gossip: what a villager passes on when you talk to them, from what's going on today
 // (the evening's gathering, the boat and who came on it, a meteor shower, a new season) and what you've been up to
-// (a golden carp gets round). Each villager picks their own piece, and another the next time.
+// (a golden carp gets round), and the fox that was about last night. Each villager picks their own piece, and another the next time.
 // Pure: the facts in, a line out (null when there's no news).
-import { FIRST_DAY_GOSSIP, GOSSIP } from '../content/gossip';
+import { FIRST_DAY_GOSSIP, FOX_SNIFFED, GOSSIP } from '../content/gossip';
 import type { DayPhase } from './dayNight';
+import type { FoxNews } from './foxTracks';
 import type { Notices } from './noticeBoard';
 
 export interface GossipFacts {
@@ -13,13 +14,23 @@ export interface GossipFacts {
   readonly goldenCarp: boolean;
   /** A visitor off the boat is out and about (they don't gossip about themselves). */
   readonly visitor?: boolean;
+  /** A fox was about last night (and what it sniffed at), and its paw prints are still there. */
+  readonly fox?: FoxNews | null;
+  readonly pawPrints?: boolean;
 }
 
 /** Before the evening: the time to talk about what's on tonight. */
 const BEFORE_EVENING: ReadonlySet<DayPhase> = new Set(['dawn', 'morning', 'afternoon']);
 
 /** Everything worth passing on right now, the most pressing first. */
-export function villageNews({ notices: n, phase, goldenCarp, visitor }: GossipFacts): string[] {
+export function villageNews({
+  notices: n,
+  phase,
+  goldenCarp,
+  visitor,
+  fox,
+  pawPrints,
+}: GossipFacts): string[] {
   const news: string[] = [];
   const daytime = BEFORE_EVENING.has(phase);
   if (daytime && n.tonight === 'festival') news.push(GOSSIP.festivalTonight);
@@ -31,6 +42,8 @@ export function villageNews({ notices: n, phase, goldenCarp, visitor }: GossipFa
   if (n.boat?.kind === 'coming') news.push(GOSSIP.boatComing);
   if (n.boat?.kind === 'in') news.push(GOSSIP.boatIn);
   if (visitor) news.push(GOSSIP.visitor);
+  if (daytime && fox) news.push(fox.sniffedAt ? FOX_SNIFFED[fox.sniffedAt] : GOSSIP.foxAbout);
+  if (daytime && fox && pawPrints) news.push(GOSSIP.foxPrints);
   if (n.tomorrow === 'festival') news.push(GOSSIP.festivalTomorrow);
   if (n.seasonDay === 1) news.push(FIRST_DAY_GOSSIP[n.season]);
   if (goldenCarp) news.push(GOSSIP.goldenCarp);
