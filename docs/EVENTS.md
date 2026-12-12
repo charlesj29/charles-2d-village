@@ -1,0 +1,191 @@
+# Island guide: what happens, and when to see it
+
+Everything there is to see on the island, with the time, the season and the place to look.
+
+## How time works
+
+- **The clock** is at the top right. One island day takes **5 real minutes**, so one island hour
+  is about 12 seconds. A first visit starts on day 1, a little before 8 AM.
+- **A season lasts 3 days** (15 real minutes): spring, summer, autumn, winter. A whole year is 12
+  days, or one real hour.
+- **The first season follows the real calendar:** December to February starts in winter, March to
+  May in spring, June to August in summer, September to November in autumn.
+- **On the 3rd day of a season the next one blends in.** From noon that day the island already
+  behaves like the next season (snow instead of rain, for example).
+- **The weather is random.** It is dry about two thirds of the time, and a shower lasts about a real
+  minute. Rain calls off most outdoor events.
+- **Your visit is remembered** on the home island: you come back to the same day and time. (Once
+  the real season changes, the island starts again at day 1 of the new one.)
+
+**Which day is it?** Read the notice board, just northwest of the village well. It tells you what is
+on tonight and tomorrow, and how long until the next season:
+
+| The board says            | Today is                  |
+| ------------------------- | ------------------------- |
+| "Winter comes in 3 days." | the 1st day of the season |
+| "Winter comes in 2 days." | the 2nd day               |
+| "Last day of autumn"      | the 3rd day               |
+
+## Every evening has a plan
+
+It is the same in every season, and starts at about 4:20 PM:
+
+| Day of the season | Evening                                                    |
+| ----------------- | ---------------------------------------------------------- |
+| 1st               | **Campfire** on the beach, with a guitar                   |
+| 2nd               | **Festival** on the plaza, with music, dancing, fireworks  |
+| 3rd               | A quiet evening **round the well** (New Year in its place) |
+
+## The 14 special moments
+
+These are the ones the journal (**J**) ticks off. You have to be close enough to see them. Places are
+for the home island, measured from the village well.
+
+| Moment                 | Season                             | Time                                       | Where                                        | Good to know                                                                           |
+| ---------------------- | ---------------------------------- | ------------------------------------------ | -------------------------------------------- | -------------------------------------------------------------------------------------- |
+| **Campfire Evening**   | Any, 1st day                       | 4:20 PM to about 9 PM                      | The beach, far south                         | Not in the rain. The fire itself burns every night until 6 AM.                         |
+| **Festival Night**     | Any, 2nd day                       | Music 4:20 to 9 PM, fireworks 7 to 8:40 PM | The plaza round the well                     | Not in the rain. Decorations go up at 2:25 PM and differ each season.                  |
+| **Spring Picnic**      | Spring, 1st and 2nd day            | 12:45 to 5:15 PM (4:30 PM on the 1st day)  | The grass just north of the well             | Needs dry grass, not only dry sky. You can sit down with them.                         |
+| **Summer Storm**       | Summer                             | Any time                                   | Anywhere outdoors                            | A bit more than half of the summer showers turn stormy.                                |
+| **Fireflies**          | Spring and summer                  | 8 PM to 4:50 AM                            | By the lake, in the west                     | They hide in the rain.                                                                 |
+| **A Kite in the Sky**  | Any                                | Noon to 5:45 PM                            | The kid's field, just outside the village    | Dry afternoons, when the kid is in the mood.                                           |
+| **A Visitor**          | Not winter, some boat days         | 7 AM to about 6 PM                         | Off the boat, then round the island's sights | See the table below for the days.                                                      |
+| **Geese Flying South** | Autumn                             | 8 AM to 4 PM                               | Over your head, anywhere outdoors            | Dry days. A flock may set off every 2 island hours, a bit less than half the time.     |
+| **Snowfall**           | Winter                             | Any time                                   | Anywhere outdoors                            | In winter every shower is snow.                                                        |
+| **Skating**            | Winter, 1st and 2nd day            | 1:55 to 6:15 PM                            | The lake, southwest                          | Two villagers, dry afternoons.                                                         |
+| **A Fox at Night**     | Any                                | 10 PM to 4:50 AM                           | In the village                               | Dry nights. It may come at 10 PM, midnight, 2 AM or 4 AM. Stand still, or it runs off. |
+| **Meteor Shower**      | Every 4th night                    | 8:25 PM to 4:50 AM                         | Up the lookout or the lighthouse, northwest  | Needs a clear sky.                                                                     |
+| **Northern Lights**    | Some winter nights                 | 8:10 PM to 4:50 AM                         | Up the lookout or the lighthouse, northwest  | Needs a clear sky.                                                                     |
+| **New Year**           | **Real** 31 December and 1 January | Fireworks 7 to 9:15 PM                     | The lakeshore by the dock, southwest         | Only on those two real dates, on the 3rd evening of an island season. Not in the rain. |
+
+### Which days for the boat, the visitor and the night sky
+
+These have their own rhythm, so their days depend on the season your visit **started** in.
+"Spring 2" means the 2nd day of spring. After 12 days it all repeats.
+
+| Started in           | Boat in the morning                              | Visitor on board             | Meteor shower                | Northern lights    |
+| -------------------- | ------------------------------------------------ | ---------------------------- | ---------------------------- | ------------------ |
+| **Winter** (Dec–Feb) | Spring 2, Summer 1, Summer 3, Autumn 2           | Spring 2, Summer 3           | Winter 3, Summer 1, Autumn 2 | Winter 1           |
+| **Spring** (Mar–May) | Spring 1, Spring 3, Summer 2, Autumn 1 and 3     | Spring 1, Summer 2, Autumn 3 | Spring 3, Autumn 1, Winter 2 | Autumn 3, Winter 2 |
+| **Summer** (Jun–Aug) | Summer 1, Summer 3, Autumn 2, Spring 2           | Summer 1, Autumn 2           | Summer 3, Winter 1, Spring 2 | Winter 1           |
+| **Autumn** (Sep–Nov) | Autumn 1, Autumn 3, Spring 1, Spring 3, Summer 2 | Autumn 1, Spring 3           | Autumn 3, Spring 1, Summer 2 | Autumn 3, Winter 2 |
+
+The boat is at the dock from about 7 to 9:35 AM. When it brought a visitor, it comes back for them
+from about 4 to 6:45 PM. It stays home all winter.
+
+## What each season brings
+
+**Spring**
+
+- Blossom lane: the cherry trees west of the village turn pink, and petals drift down.
+- The blossom fair (the festival, with baskets of flowers), and the spring picnic.
+- Tulips in the village square, flowers on the arch, butterflies by day, fireflies at night.
+
+**Summer**
+
+- Storms with lightning and thunder.
+- Dragonflies over the lake by day, fireflies and crickets at night, water lilies in flower.
+- Cherries on the blossom lane.
+
+**Autumn**
+
+- Geese overhead, golden trees, falling leaves, crickets at night.
+- The harvest festival, with carved pumpkins that glow at night. Pumpkins on the doorsteps.
+- Chrysanthemums in the village square.
+
+**Winter**
+
+- Snow on the ground, the roofs, the trees and the village's things. Footprints follow you.
+- The **lake freezes** from about 7 PM on the last day of autumn until early on the last day of winter.
+  Walk onto it to skate, or stop and face deep ice to fish through a hole.
+- The **cocoa stand** steams on the bank while the lake is frozen, from 10 AM to 10:30 PM.
+- The kid builds a snowman. It melts soon after winter ends.
+- A fir tree stands on the plaza, and lights twinkle along the roofs after dark.
+- The winter lantern night (the festival). Scarves and bobble hats, wreaths on the doors.
+- Fox paw prints cross the snow in the morning, if it came by.
+
+## An ordinary day
+
+| Time                | What to see                                                                               |
+| ------------------- | ----------------------------------------------------------------------------------------- |
+| 4 to 9:35 AM        | Morning mist over the lake and the meadows, thickest from 5:15 to 7 AM                    |
+| 4:50 to 7:10 AM     | Soft piano instead of the day's tune                                                      |
+| 5:15 AM             | The village wakes. Old Tom opens the hen house, the lumberjack chops wood                 |
+| 5:15 to 10:20 AM    | The night owl fishes off the dock, and the cat watches                                    |
+| 5:40 AM             | The postman starts his round. The puppy runs over to greet him                            |
+| 5:55 AM             | The rooster crows                                                                         |
+| 6:15 AM to 7:10 PM  | The market stall is open. The bakery bakes from 6:30 AM                                   |
+| 7:10 AM to noon     | The washing hangs out to dry (dry days)                                                   |
+| 10:20 AM to 2 PM    | Villagers queue at the stall and carry bread home                                         |
+| 10:50 AM to 2:55 PM | The cat naps in a sunny spot                                                              |
+| Noon and 6 PM       | The village bell rings                                                                    |
+| 1:10 to 5:15 PM     | The night owl soaks in the hot spring                                                     |
+| 2:25 to 6:45 PM     | **Golden hour**: warm light, and shadows stretching over the grass until sunset           |
+| 2:55 to 5:45 PM     | Tea at the tea house (not on a festival or picnic day)                                    |
+| 4:20 PM             | The evening begins: campfire, festival or the well                                        |
+| 5 PM to 4:50 AM     | The lighthouse is open. Go in and climb up for the view                                   |
+| From about 8 PM     | Night: stars and the moon on the water, lanterns in the villagers' hands, the owl calling |
+| 8:40 PM to 4:50 AM  | Quiet guitar instead of the day's tune                                                    |
+| 9:35 to 11:15 PM    | The village's windows go dark one by one                                                  |
+
+## When it rains
+
+- Villagers hurry home, and some put up an umbrella. Tea moves indoors.
+- Fish bite sooner, and the windmill's sails race.
+- Afterwards there are puddles (the kid splashes in them) and frogs by the lake. Not in winter.
+
+## Which fish bite when
+
+Cast from the end of the dock, or through the ice in winter. For the fish, night begins at 5 PM.
+
+| Fish                    | Season            | Time         |
+| ----------------------- | ----------------- | ------------ |
+| Perch                   | Any               | Day          |
+| Roach                   | Any               | Day or night |
+| Carp                    | Spring and summer | Day          |
+| Trout                   | Spring and autumn | Day or night |
+| Pike                    | Autumn and winter | Day or night |
+| Eel                     | Any               | Night        |
+| Catfish                 | Summer and autumn | Night        |
+| Arctic char             | Winter, ice only  | Day          |
+| Burbot                  | Winter, ice only  | Night        |
+| Golden carp (very rare) | Any               | Day or night |
+| An old boot             | Any               | Day or night |
+
+## There all the time
+
+| Feature                  | Where (home island)           | Best time                                                        |
+| ------------------------ | ----------------------------- | ---------------------------------------------------------------- |
+| **Village square**       | Round the well                | New flowers each season                                          |
+| **Flower arch**          | The west way into the village | New flowers each season. Its lantern glows at night              |
+| **Blossom lane**         | The walk up to the arch, west | Spring                                                           |
+| **Tea house**            | Just east of the well         | 2:55 to 5:45 PM, with company                                    |
+| **Notice board**         | Just northwest of the well    | Any time                                                         |
+| **Developer's Studio**   | South, past the cottage       | Any time. It holds the portfolio                                 |
+| **Cottage**              | South of the village          | Tea at the table any time. The bed works from 4:50 PM to 5:15 AM |
+| **Mailbox**              | By the cottage                | Once the postman has been: one letter a day                      |
+| **Dock**                 | The lake, southwest           | Fishing any time. Different fish by season, and by day or night  |
+| **Beach**                | All round the shore           | Five new shells or other finds wash up each day                  |
+| **Hot spring**           | Southwest                     | Any time. Steams most in the morning and in winter               |
+| **Windmill**             | Southeast, by the farm        | Fastest in a shower                                              |
+| **Brook and footbridge** | Northwest, on the trail       | Icy edges in winter                                              |
+| **Stargazing lookout**   | Far northwest                 | Clear nights                                                     |
+| **Lighthouse**           | Northwest, on the shore       | 5 PM to 4:50 AM                                                  |
+
+**Buttons:** journal (**J**: fish, beach finds, moments), postcard (**P**: take and save a picture),
+sound (**M**), another island (**R** or the dice), day and night, accessibility (calmer motion, bigger
+text), Résumé. Leave the island alone for a minute and the camera takes a slow tour.
+
+## Tips
+
+- **Keep the day and night button on automatic.** "Always day" and "always night" hold the island at
+  noon or midnight, and most events wait for the clock.
+- **Skip a night:** sleep in the cottage bed. You wake just before 6 AM the next day.
+- **Start fresh:** press **R**. A new island begins at day 1 of the current season.
+  Other islands may lack the arch, the blossom lane, the brook or the tea house.
+- **See another season quickly** (developers only): with `npm run dev` running, press **F4**.
+
+---
+
+_Keeping this up to date: the times come from `src/games/island/core/config.ts`, where a time is a
+fraction of a day (0.5 is noon; multiply by 24 for the hour)._

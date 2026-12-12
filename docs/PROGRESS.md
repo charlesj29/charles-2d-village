@@ -126,6 +126,13 @@
 
 ## Session log
 
+### 2026-12-12 — A guide to the events (user request)
+
+- **Done:** `docs/EVENTS.md`: every event and feature with its season, time and place (the 14 moments,
+  the evenings' plan, the days for the boat, the visitor and the night sky by starting season, each
+  season, an ordinary day, the fish). Times taken from `config.ts`; the day tables worked out with the
+  game's own functions. Linked from the README; CLAUDE.md says to keep it in step.
+
 ### 2026-12-12 — The golden hour (user request)
 
 - **Done:** item 3 of the same list (the last of the four). From the middle of the afternoon the light turns

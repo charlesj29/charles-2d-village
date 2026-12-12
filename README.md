@@ -71,6 +71,7 @@ the repo (readable: one character per tile, see `docs/ARCHITECTURE.md`).
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — layers, folder map, data flow, how-to guides
 - [docs/DECISIONS.md](docs/DECISIONS.md) — decision records
 - [docs/ROADMAP.md](docs/ROADMAP.md) — future ideas
+- [docs/EVENTS.md](docs/EVENTS.md) — what happens on the island, and when to see it
 - [PROJECT_BRIEF.md](PROJECT_BRIEF.md) — the original project specification
 
 ## Browser check (dev only)
