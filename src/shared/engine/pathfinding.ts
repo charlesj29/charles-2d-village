@@ -4,7 +4,7 @@ import { CARDINAL_DIRECTIONS, cellCount, forEachNeighbor, type GridSize } from '
 export type StepCost = (index: number) => number;
 
 /** Min-heap of cell indexes ordered by a priority array (typed arrays keep it allocation-free). */
-class IndexMinHeap {
+export class IndexMinHeap {
   private readonly items: number[] = [];
 
   constructor(private readonly priority: Float64Array) {}

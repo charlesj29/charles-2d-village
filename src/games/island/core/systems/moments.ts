@@ -24,6 +24,7 @@ export interface MomentFacts {
   readonly lakeNear: boolean;
   /** Where each of these is happening (empty: nowhere just now). */
   readonly geese: readonly Point[];
+  readonly fox: readonly Point[];
   readonly kite: readonly Point[];
   readonly skaters: readonly Point[];
   readonly visitor: readonly Point[];
@@ -67,6 +68,7 @@ export function momentsInSight(facts: MomentFacts, seePx: number): MomentId[] {
     snowfall: outdoors && facts.snowing,
     geese: near(facts.geese),
     fireflies: outdoors && facts.fireflies && facts.lakeNear,
+    fox: near(facts.fox),
     kite: near(facts.kite),
     skating: near(facts.skaters),
     visitor: near(facts.visitor),

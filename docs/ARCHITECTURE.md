@@ -713,11 +713,22 @@ flowchart LR
   (`tapAt`). `render/ShoreFinds.tsx` draws them at `GROUND_DECAL_Z` with a glint (not with reduce
   motion); `assets/paintShoreFinds.ts` paints them. The journal's Shore page:
   `core/systems/shoreJournal.ts`, pictures from `render/shorePictures.ts`.
+- **The shy fox:** `core/systems/fox.ts` (pure; `GameState.fox`, `updateFox`, called by `stepFox` after
+  everybody has moved). On dry nights (`fox.hours`) each stretch of the day (`fox.slotsPerDay`) may
+  bring it, chosen by a hash of the island and the stretch (its own dice, so nothing else changes).
+  `core/systems/foxWays.ts`: `foxPlaces` finds its dens (right behind an oak's or a great tree's
+  trunk near the village, where the crown hides it whole, so it never pops in or out) and the
+  village tiles it may stop on; `foxWays`/`wayTo` are the cheapest ways in eight directions, leaping
+  a fence (`leap`) and keeping clear of people (`Scare`) and of taken tiles. It stops to look within
+  `fox.noticeTiles`, bolts for the nearest den within `fox.shyTiles` (`stillShyTiles` once the player
+  has kept still for `stillSeconds`) and heads home at daybreak or in rain. `render/FoxSprite` (art
+  `assets/paintFox.ts`: side, front and back) keeps its legs in time with the ground, lifts it in a
+  leap, lightens its coat against the night's blue, and draws its eyes undarkened, like the owl's.
 - **Moments:** `core/systems/moments.ts` (pure): every `moments.checkEverySeconds` `watchMoments` asks
   for `MomentFacts` (built by `core/game/momentFacts.ts` from `GameState`, with the season, the shown
   time and whether you're outdoors handed in by `stepGame`, so no import cycle) and `momentsInSight`
   says what you can see: the weather out of doors (a storm's flash, a real snowfall), things within
-  `moments.seeTiles` (the geese, the kid's kite, skaters, the visitor, the gathered campfire or
+  `moments.seeTiles` (the geese, the fox, the kid's kite, skaters, the visitor, the gathered campfire or
   festival evening, the New Year fireworks), fireflies on a spring or summer night near the lake, and
   from up the lookout or the lighthouse a meteor shower or the northern lights. Seen again after
   `moments.apartSeconds` away counts again; a first sighting sets `latest`/`notes`, which

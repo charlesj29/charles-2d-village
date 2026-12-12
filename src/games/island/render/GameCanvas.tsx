@@ -47,6 +47,7 @@ import { InteractPrompt } from './InteractPrompt';
 import { Laundry } from './Laundry';
 import { AnimalSprites } from './AnimalSprites';
 import { ChimneySmoke } from './ChimneySmoke';
+import { FoxSprite } from './FoxSprite';
 import { RabbitSprites } from './RabbitSprites';
 import { RoosterCrow } from './RoosterCrow';
 import { DuckSprites } from './DuckSprites';
@@ -281,6 +282,7 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       )}
       {mapId === ISLAND_MAP && <RoosterCrow state={game} atlas={atlas} sceneTime={sceneTime} />}
       {mapId === ISLAND_MAP && <RabbitSprites state={game} atlas={atlas} lighting={lighting} />}
+      {mapId === ISLAND_MAP && <FoxSprite state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <DuckSprites state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <LakeLife state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <Puddles state={game} atlas={atlas} lighting={lighting} />}

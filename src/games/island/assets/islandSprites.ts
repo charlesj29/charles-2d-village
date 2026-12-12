@@ -55,6 +55,7 @@ import { paintPastureSprites } from './paintPasture';
 import { paintStargazingSprites } from './paintStargazing';
 import { paintPlayerSprites } from './paintPlayer';
 import { paintPlazaSprites } from './paintPlaza';
+import { paintFoxSprites } from './paintFox';
 import { paintRabbitSprites } from './paintRabbits';
 import { paintRunPropSprites } from './paintRunProps';
 import { paintPropSprites } from './paintProps';
@@ -98,6 +99,7 @@ export function paintIslandSprites(): SpriteSource[] {
     ...paintAnimalSprites(),
     ...paintGrazerSprites(),
     ...paintRabbitSprites(),
+    ...paintFoxSprites(),
     ...paintDuckSprites(),
     ...paintInsectSprites(),
     ...paintBirdSprites(),

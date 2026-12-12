@@ -1,4 +1,4 @@
-// The journal's Moments pictures: a storm cloud, a snowflake, the geese's V, fireflies, a kite, a
+// The journal's Moments pictures: a storm cloud, a snowflake, the geese's V, fireflies, a fox, a kite, a
 // skate, the visitor's sun hat, the campfire, a festival lantern, a shooting star, the northern
 // lights and a New Year firework. Each on the fish pictures' frame (20 by 11), in the middle, so the
 // page shows them all at the same pixel size. Only for the page (not in the atlas).
@@ -86,6 +86,22 @@ const ART: Readonly<Record<Exclude<MomentId, 'northernLights' | 'newYear'>, Art>
       'eeeeeeeeeeeeee',
     ],
     colours: { g: c('#9cb83a'), y: c('#f2f47a'), e: c('#4e8a3c') },
+  },
+  fox: {
+    rows: [
+      '.kk.......kk.',
+      '.kwk.....kwk.',
+      '.kwwkkkkkwwk.',
+      '.kwwwwwwwwwk.',
+      'kwwwwwwwwwwwk',
+      'kwwewwwwwewwk',
+      'kbbwwwwwwwbbk',
+      '.kbbbwwwbbbk.',
+      '..kbbbnbbbk..',
+      '...kkbbbkk...',
+      '.....kkk.....',
+    ],
+    colours: { k: c('#4a2418'), w: c('#ec8440'), b: c('#fff0dc'), e: c('#26140f'), n: c('#26140f') },
   },
   kite: {
     rows: [

@@ -98,6 +98,8 @@ report.
   over you, calling.
 - ✅ Ice fishing (2026-12-12): on the frozen lake, stop and face deep ice to fish through a hole;
   two new fish only come up there (arctic char by day, burbot at night).
+- ✅ A shy fox (2026-12-12): on some dry nights a fox slips through the sleeping village, leaping the
+  garden fences; it bolts if you come close, and puts up with you if you stand still.
 - ✅ Moments (2026-12-12): a third page in the journal ticks off the special things you've been
   there to see (a storm, snowfall, geese, fireflies, the kite, skaters, the visitor, the campfire and
   festival evenings, a meteor shower, the northern lights, New Year by the lake), with a note on

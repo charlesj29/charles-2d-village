@@ -254,6 +254,28 @@ export interface IslandConfig {
     readonly gullLoopSeconds: number;
   };
   /**
+   * The shy fox: on dry nights (`hours`, the scene's time) it may cross the village. The day is cut
+   * into `slotsPerDay` stretches; each night one brings it by `chance`. It comes from behind a big
+   * tree `denTiles` outside the village, stops `stops` times for `pauseSeconds`, and goes again. It
+   * stops to look at you within `noticeTiles` and bolts within `shyTiles`, or only `stillShyTiles` once
+   * you've kept still for `stillSeconds`; from villagers within `villagerShyTiles`.
+   */
+  readonly fox: {
+    readonly hours: readonly [from: number, to: number];
+    readonly slotsPerDay: number;
+    readonly chance: number;
+    readonly denTiles: Range;
+    readonly stops: Range;
+    readonly pauseSeconds: { readonly min: number; readonly max: number };
+    readonly trotTilesPerSecond: number;
+    readonly boltTilesPerSecond: number;
+    readonly noticeTiles: number;
+    readonly shyTiles: number;
+    readonly stillShyTiles: number;
+    readonly stillSeconds: number;
+    readonly villagerShyTiles: number;
+  };
+  /**
    * Geese flying south in autumn (once it is `fromAutumn` in), by day (`hours`, the scene's time)
    * and only when it's dry. The day is cut into `slotsPerDay` stretches; each brings a flock by
    * `chance` (one at a time). A flock of `flockSize` flies a V (`spacingBackPx` behind and
@@ -1341,6 +1363,21 @@ export const ISLAND_CONFIG: IslandConfig = {
     songSeconds: 2.5,
     gullLoopPx: 40,
     gullLoopSeconds: 26,
+  },
+  fox: {
+    hours: [0.9, 0.2],
+    slotsPerDay: 12,
+    chance: 0.35,
+    denTiles: { min: 2, max: 14 },
+    stops: { min: 1, max: 3 },
+    pauseSeconds: { min: 2.5, max: 5 },
+    trotTilesPerSecond: 3,
+    boltTilesPerSecond: 8.5,
+    noticeTiles: 8,
+    shyTiles: 4.5,
+    stillShyTiles: 1.8,
+    stillSeconds: 2,
+    villagerShyTiles: 2.5,
   },
   geese: {
     fromAutumn: 0.5,

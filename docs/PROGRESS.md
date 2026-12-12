@@ -56,7 +56,8 @@
   the puppy and the postman, a visitor off the boat), not pushed. Winter lights ✅, New Year by the lake ✅
   the tea house ✅ and accessibility settings ✅ (2026-12-11), pushed. Postcards ✅, shell
   collecting ✅ and a faster first load ✅ (2026-12-11), ice skating ✅, geese flying south ✅ and ice
-  fishing ✅ (2026-12-12): all pushed 2026-12-12. The journal's Moments page ✅ (2026-12-12), not pushed.
+  fishing ✅ (2026-12-12): all pushed 2026-12-12. The journal's Moments page ✅ (2026-12-12),
+  pushed. A shy fox at night ✅ (2026-12-12), not pushed.
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -122,6 +123,20 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-12 — A shy fox at night (user request)
+
+- **Done:** item 7 of the new list, a fox (clearer than a hedgehog at this size). About once a dry
+  night it slips out from behind a big tree near the village, trots in (leaping a garden fence in its
+  way), stops one to three times to sniff, sit or look about, and slips away behind another tree.
+  It stops and looks at you when it notices you and bolts for cover if you walk up to it; stand or
+  sit still for two seconds and it puts up with you much nearer. Villagers scare it too. It goes home
+  at daybreak or when it rains. Painted from the side, front and back, its eyes shining like the
+  owl's. Seeing it is the journal's 13th moment, A Fox at Night. It uses dice of its own.
+- **Verified:** `npm run check`; a soak over 12 islands and four nights each (never on anything solid, never
+  within a tile of anyone; 30 islands all have dens it can reach); tests for the visit, bolting, keeping
+  still, rain, and that nothing else on the island changes. In the browser: all three views, the
+  leap, the dens (hidden whole), the note in the journal; clean console.
 
 ### 2026-12-12 — Moments in the journal (user request)
 

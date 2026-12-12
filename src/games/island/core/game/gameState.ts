@@ -176,6 +176,8 @@ import { tourStops, type PixelPoint, type Tour, type TourReturn } from '../syste
 import { createWeather, updateWeather, type Weather } from '../systems/weather';
 import { createThunder, updateThunder, type Thunder } from '../systems/thunder';
 import { createGeese, updateGeese, type Geese } from '../systems/geese';
+import { createFox, updateFox, type Fox } from '../systems/fox';
+import { foxPlaces, type FoxPlaces } from '../systems/foxWays';
 import { createMoments, watchMoments, type MomentFacts, type Moments } from '../systems/moments';
 import { momentFacts } from './momentFacts';
 import { createBenchBirds, updateBenchBirds, type BenchBirds } from '../systems/benchBirds';
@@ -319,6 +321,9 @@ export interface GameState {
   readonly thunderRng: Rng;
   /** Geese flying south over the island in autumn. */
   readonly geese: Geese;
+  /** The shy fox that crosses the village on some nights, and where it hides and stops. */
+  readonly fox: Fox;
+  readonly foxPlaces: FoxPlaces;
   /** The special things you've been there to see (the journal's Moments page). */
   readonly moments: Moments;
   /** Seconds with no input; after a while the ambient tour starts (and runs until input). */
@@ -629,6 +634,8 @@ export function createGameState(
     thunder: createThunder(),
     thunderRng: createRng(weatherSeed ^ THUNDER_SEED_SALT),
     geese: createGeese(),
+    fox: createFox(),
+    foxPlaces: foxPlaces(world, config.fox.denTiles, config.map.tileSizePx),
     moments: createMoments(),
     idleSeconds: 0,
     tour: null,
@@ -807,6 +814,7 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
   sitTogether(state, stepSeconds, config);
   stepBenchBirds(state, stepSeconds, config);
   updateSky(state.sky, player, stepSeconds, config.stargazing);
+  stepFox(state, stepSeconds, config);
   updatePlayerAnimation(player, stepSeconds, config.player, tileSizePx);
   watchMoments(
     state.moments,
@@ -816,6 +824,34 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
     tileSizePx,
   );
   clearPresses(input);
+}
+
+/** The fox goes by where everybody is now (so after they have all moved). */
+function stepFox(state: GameState, stepSeconds: number, config: IslandConfig): void {
+  const world = state.maps.get(ISLAND_MAP) ?? state.world;
+  const tileSizePx = config.map.tileSizePx;
+  const night = {
+    world,
+    places: state.foxPlaces,
+    day: state.day,
+    time: state.timeOfDay,
+    shownTime: villageTime(state),
+    dry: state.weather.intensity <= 0,
+    player: onIsland(state) ? state.player : null,
+    villagers: villagersAbout(state),
+    taken: () =>
+      tilesUnder(
+        [
+          ...state.rabbits,
+          ...playmateSpots(state),
+          ...animalsAbout(state),
+          ...standingThings(state, config),
+        ],
+        world,
+        tileSizePx,
+      ),
+  };
+  updateFox(state.fox, night, stepSeconds, config.fox, tileSizePx);
 }
 
 /** What is going on just now, for the journal's Moments. */

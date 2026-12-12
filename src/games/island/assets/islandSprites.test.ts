@@ -6,6 +6,7 @@ import { createIslandAtlas, paintIslandSprites } from './islandSprites';
 import { TILE_PX } from './paint';
 import { PLAYER_FRAME_COUNT } from '../core/systems/animation';
 import { ANIMAL_FRAME_COUNT } from './paintAnimals';
+import { FOX_FRAME_COUNT } from './paintFox';
 import { RABBIT_FRAME_COUNT } from './paintRabbits';
 import { DUCK_FRAME_COUNT, DUCK_KEYS, DUCKLING_FRAME_COUNT } from './paintDucks';
 import { BUTTERFLY_FRAME_COUNT, DRAGONFLY_FRAME_COUNT } from './paintInsects';
@@ -107,7 +108,7 @@ describe('island sprites', () => {
     }
   });
 
-  it('animates only water, flowers, characters, the fire, animals, rabbits, ducks, butterflies, the cat, the broom, the washing, the sparkler, the owl, the frogs, the crab, the brook, the notice poster and footprints and skate marks, each with its frame count', () => {
+  it('animates only water, flowers, characters, the fire, animals, rabbits, the fox, ducks, butterflies, the cat, the broom, the washing, the sparkler, the owl, the frogs, the crab, the brook, the notice poster and footprints and skate marks, each with its frame count', () => {
     for (const source of paintIslandSprites()) {
       const isWater = /^tile_(deep_sea|shallow_sea|lake_water|lake_shallow)\./.test(source.key);
       const isFlower = /^flower_(red|yellow|blue|white)$/.test(source.key);
@@ -134,50 +135,52 @@ describe('island sprites', () => {
                     ? KID_FRAME_COUNT
                     : source.key.startsWith('dog_')
                       ? DOG_FRAME_COUNT
-                      : isBird
-                        ? BIRD_FRAME_COUNT
-                        : isButterfly
-                          ? BUTTERFLY_FRAME_COUNT
-                          : source.key === DUCK_KEYS.mother
-                            ? DUCK_FRAME_COUNT
-                            : source.key === DUCK_KEYS.duckling
-                              ? DUCKLING_FRAME_COUNT
-                              : source.key === SLEEPING_CAT_KEY
-                                ? SLEEPING_CAT_FRAME_COUNT
-                                : source.key === CHORE_KEYS.broom ||
-                                    source.key === SEASON_TOOL_KEYS.rake ||
-                                    source.key === SEASON_TOOL_KEYS.shovel ||
-                                    source.key === SEASON_TOOL_KEYS.can
-                                  ? BROOM_FRAME_COUNT
-                                  : source.key.startsWith(LAUNDRY_WASH_KEYS.full)
-                                    ? LAUNDRY_FRAME_COUNT
-                                    : source.key === FESTIVAL_KEYS.sparkler ||
-                                        source.key === FESTIVAL_SEASON_KEYS.treeLights ||
-                                        source.key === FESTIVAL_KEYS.rocket
-                                      ? 2
-                                      : source.key.startsWith('dragonfly_')
-                                        ? DRAGONFLY_FRAME_COUNT
-                                        : source.key === KITE_KEYS.kite
-                                          ? KITE_FRAME_COUNT
-                                          : (Object.values(FOOTPRINT_KEYS) as string[]).includes(
-                                                source.key,
-                                              )
-                                            ? FOOTPRINT_FRAME_COUNT
-                                            : (Object.values(SKATE_MARK_KEYS) as string[]).includes(
+                      : source.key.startsWith('fox_')
+                        ? FOX_FRAME_COUNT
+                        : isBird
+                          ? BIRD_FRAME_COUNT
+                          : isButterfly
+                            ? BUTTERFLY_FRAME_COUNT
+                            : source.key === DUCK_KEYS.mother
+                              ? DUCK_FRAME_COUNT
+                              : source.key === DUCK_KEYS.duckling
+                                ? DUCKLING_FRAME_COUNT
+                                : source.key === SLEEPING_CAT_KEY
+                                  ? SLEEPING_CAT_FRAME_COUNT
+                                  : source.key === CHORE_KEYS.broom ||
+                                      source.key === SEASON_TOOL_KEYS.rake ||
+                                      source.key === SEASON_TOOL_KEYS.shovel ||
+                                      source.key === SEASON_TOOL_KEYS.can
+                                    ? BROOM_FRAME_COUNT
+                                    : source.key.startsWith(LAUNDRY_WASH_KEYS.full)
+                                      ? LAUNDRY_FRAME_COUNT
+                                      : source.key === FESTIVAL_KEYS.sparkler ||
+                                          source.key === FESTIVAL_SEASON_KEYS.treeLights ||
+                                          source.key === FESTIVAL_KEYS.rocket
+                                        ? 2
+                                        : source.key.startsWith('dragonfly_')
+                                          ? DRAGONFLY_FRAME_COUNT
+                                          : source.key === KITE_KEYS.kite
+                                            ? KITE_FRAME_COUNT
+                                            : (Object.values(FOOTPRINT_KEYS) as string[]).includes(
                                                   source.key,
                                                 )
-                                              ? SKATE_MARK_FRAME_COUNT
-                                              : source.key === SNOWMAN_KEY
-                                                ? SNOWMAN_STAGES
-                                                : THREE_FRAME_KEYS.includes(source.key)
-                                                  ? 3
-                                                  : isBrookSprite(source.key)
-                                                    ? BROOK_FRAME_COUNT
-                                                    : source.key === NOTICE_POSTER_KEY
-                                                      ? NOTICE_POSTER_FRAMES.length
-                                                      : source.key.endsWith('_eave_lights')
-                                                        ? EAVE_LIGHTS_FRAME_COUNT
-                                                        : 1;
+                                              ? FOOTPRINT_FRAME_COUNT
+                                              : (
+                                                    Object.values(SKATE_MARK_KEYS) as string[]
+                                                  ).includes(source.key)
+                                                ? SKATE_MARK_FRAME_COUNT
+                                                : source.key === SNOWMAN_KEY
+                                                  ? SNOWMAN_STAGES
+                                                  : THREE_FRAME_KEYS.includes(source.key)
+                                                    ? 3
+                                                    : isBrookSprite(source.key)
+                                                      ? BROOK_FRAME_COUNT
+                                                      : source.key === NOTICE_POSTER_KEY
+                                                        ? NOTICE_POSTER_FRAMES.length
+                                                        : source.key.endsWith('_eave_lights')
+                                                          ? EAVE_LIGHTS_FRAME_COUNT
+                                                          : 1;
       expect(source.frames.length, source.key).toBe(expected);
     }
   });

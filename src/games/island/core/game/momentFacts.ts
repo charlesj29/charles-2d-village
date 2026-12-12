@@ -8,6 +8,7 @@ import { auroraAmount } from '../systems/aurora';
 import { campfireEvening, campfireLit } from '../systems/campfire';
 import { dayPhase, duringTimes } from '../systems/dayNight';
 import { festivalEvening } from '../systems/festival';
+import { foxInView } from '../systems/fox';
 import { geesePlaces } from '../systems/geese';
 import { meteorShowerNow } from '../systems/meteorShower';
 import type { MomentFacts, Point } from '../systems/moments';
@@ -58,6 +59,7 @@ export function momentFacts(
   const gathered = gatheredAt(state.villagers);
   const evening = eveningNow(state, context, raining, config);
   const { flight } = state.geese;
+  const fox = state.fox.visit;
   const kite = state.playmates;
   return {
     gameSeconds: (state.day + state.timeOfDay) * config.dayNight.dayLengthSeconds,
@@ -69,6 +71,7 @@ export function momentFacts(
     fireflies: seasonLife(context.season).fireflies && dayPhase(time) === 'night' && !raining,
     lakeNear:
       player !== null && lakeWithin(state.world, player, config.moments.seeTiles, tileSizePx),
+    fox: fox && foxInView(fox, tileSizePx) ? [{ x: fox.x, y: fox.y }] : [],
     kite:
       kite && !kite.kid.hidden && kite.kite.height >= KITE_UP_FROM
         ? [{ x: kite.kid.x, y: kite.kid.y }]
