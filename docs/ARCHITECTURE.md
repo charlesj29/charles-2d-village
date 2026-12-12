@@ -661,6 +661,11 @@ flowchart LR
   some summer showers storms: while it rains hard, flashes now and then (`DayNightLighting` adds the
   flash outdoors) and a rumble a moment later (`thunder.rumbles` counts them; `ui/AmbientSound` plays
   `thunder` from `shared/audio/weatherSounds.ts` on the rain layer). Config `thunder`.
+- **What's coming up:** the note under the clock. `core/systems/comingUp.ts` (pure, from the notice board's
+  facts and the schedules in config) picks what's on now, what the rain is holding up, or what starts next;
+  `core/game/comingUpNow.ts` adds which way it lies from the player (none indoors, or within `nearTiles`);
+  words in `core/content/comingUp.ts`; `ui/ComingUpNote` samples it. Nothing while the day/night button holds
+  the time.
 - **New Year by the lake:** `isNewYear` (`shared/engine/calendar.ts`: 31 December or 1 January) sets
   `GameState.newYear` in `IslandGame` (core never reads the clock). `core/systems/newYear.ts`:
   `newYearPlaces` (`GameState.newYearPlaces`: shore spots by the dock's foot facing the lake, kept only

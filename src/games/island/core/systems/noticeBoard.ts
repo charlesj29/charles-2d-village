@@ -130,7 +130,7 @@ function seasonOnDay(day: number, facts: NoticeFacts, settings: NoticeSettings):
 }
 
 /** Whether the boat sails on a day: on its days, but not in winter. */
-function boatSails(day: number, facts: NoticeFacts, settings: NoticeSettings): boolean {
+export function boatSails(day: number, facts: NoticeFacts, settings: NoticeSettings): boolean {
   return boatDay(day, settings.boat) && seasonOnDay(day, facts, settings) !== 'winter';
 }
 

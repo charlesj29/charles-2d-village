@@ -44,10 +44,10 @@
   image-rendering: pixelated;
 }
 
-/* Phones: below the gear and the clock, where there's room across. */
+/* Phones: below the gear, the clock and the notes under it, where there's room across. */
 @media (hover: none) and (pointer: coarse) {
   .moment-note {
-    top: 4.5rem;
+    top: 7.1rem;
     max-width: calc(100% - 1.5rem);
   }
 }

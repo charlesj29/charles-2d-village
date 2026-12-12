@@ -10,7 +10,7 @@ import type { GameState } from './gameState';
 import { ISLAND_MAP } from './mapTravel';
 
 /** The grass this wet after a shower is no place for a blanket. */
-const TOO_WET = 0.35;
+export const TOO_WET = 0.35;
 
 /** Today's picnic, if it's one of those afternoons: well into spring, dry, and the grass too. */
 export function picnicToday(

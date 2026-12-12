@@ -94,7 +94,8 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
 ## UI conventions
 
 - UI overlays live in `games/island/ui/` and read the shared `GameState` (sampled on a timer,
-  never per frame) or the zustand store (`state.ts`, UI flags only). Top right: the clock plaque (`ui/GameClock`, `debug.showClock`); F3 (dev server only) adds the FPS
+  never per frame) or the zustand store (`state.ts`, UI flags only). Top right: the clock plaque (`ui/GameClock`, `debug.showClock`), under it what's on or coming up
+  (`ui/ComingUpNote`, config `comingUp`; a new event goes into `core/systems/comingUp.ts` too); F3 (dev server only) adds the FPS
   under it (`debug.fpsOnly` off: also tile and camera); `debug.alwaysShowFps` shows it always.
 - Accessibility (`ui/AccessibilityMenu`): the store's `reduceMotion` and `textSize`. New flashing or
   fast-moving effects should calm down with `reduceMotion` (render reads it with

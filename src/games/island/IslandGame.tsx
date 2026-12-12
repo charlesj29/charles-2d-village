@@ -21,6 +21,7 @@ import { PostcardButton, PostcardView } from './ui/Postcard';
 import { DayNightToggle } from './ui/DayNightToggle';
 import { DebugOverlay } from './ui/DebugOverlay';
 import { GameClock } from './ui/GameClock';
+import { ComingUpNote } from './ui/ComingUpNote';
 import { DevSeedBadge } from './ui/DevSeedBadge';
 import { DialogBox } from './ui/DialogBox';
 import { IslandSwitcher } from './ui/IslandSwitcher';
@@ -115,9 +116,10 @@ export function IslandGame({ seed, onNewIsland, onHome }: IslandGameProps): JSX.
       <GameCanvas game={game} />
       {/* Right over the island, under the buttons. */}
       <SkyView game={game} />
-      {/* Top right: the clock, with the F3 readout under it. */}
+      {/* Top right: the clock, what's coming up, and the F3 readout under them. */}
       <div className={`island-top-right${calmClass}`}>
         {ISLAND_CONFIG.debug.showClock && <GameClock game={game} />}
+        {ISLAND_CONFIG.comingUp.enabled && <ComingUpNote game={game} />}
         <DebugOverlay game={game} />
       </div>
       <AmbientSound game={game} />

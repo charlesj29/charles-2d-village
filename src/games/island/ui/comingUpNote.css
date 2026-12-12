@@ -1,0 +1,61 @@
+/* Under the clock: what's on now or coming up, on a smaller plaque like the clock's. */
+.coming-up {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  padding: 0.25rem 0.6rem;
+  border: 2px solid #3a2416;
+  border-radius: 0.35rem;
+  background: #fff6e0;
+  box-shadow:
+    inset 0 0 0 1px #d9c39a,
+    0 2px 0 rgb(0 0 0 / 30%);
+  color: #3a2416;
+  font-family: var(--game-font);
+  font-size: 0.8rem;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.coming-up-when {
+  color: #8a5a32;
+  font-weight: 700;
+}
+
+/* On right now: the word stands out. */
+.coming-up.is-on .coming-up-when {
+  color: #b3392c;
+}
+
+/* Night-blue with the clock. */
+.coming-up.is-night {
+  border-color: #141726;
+  background: #2b3152;
+  box-shadow:
+    inset 0 0 0 1px #4a5482,
+    0 2px 0 rgb(0 0 0 / 35%);
+  color: #f3ead0;
+}
+
+.coming-up.is-night .coming-up-when {
+  color: #b9c3e6;
+}
+
+.coming-up.is-night.is-on .coming-up-when {
+  color: #ffd27a;
+}
+
+.coming-up-arrow {
+  flex: none;
+  width: 0.7rem;
+  height: 0.7rem;
+}
+
+/* Phones: smaller, with the clock. */
+@media (hover: none) and (pointer: coarse) {
+  .coming-up {
+    gap: 0.35rem;
+    padding: 0.15rem 0.45rem;
+    font-size: 0.7rem;
+  }
+}

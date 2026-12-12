@@ -1223,6 +1223,16 @@ export interface IslandConfig {
      */
     readonly clickToWalk: boolean;
   };
+  /**
+   * The note under the clock: what's on now or coming up next (`enabled`), and which way it lies
+   * until you're within `nearTiles` of it. `evening`: when the village gathers of an evening, and
+   * when it starts going home.
+   */
+  readonly comingUp: {
+    readonly enabled: boolean;
+    readonly nearTiles: number;
+    readonly evening: readonly [from: number, to: number];
+  };
   readonly debug: {
     /** How quickly the FPS readout follows frame-time changes (higher = jumpier). */
     readonly fpsSmoothingSharpness: number;
@@ -1972,6 +1982,7 @@ export const ISLAND_CONFIG: IslandConfig = {
   },
   touch: { controls: true, deadZonePx: 10, runPx: 64 },
   pointer: { clickToWalk: false },
+  comingUp: { enabled: true, nearTiles: 8, evening: [0.68, 0.88] },
   debug: {
     fpsSmoothingSharpness: 3,
     overlayRefreshMs: 250,

@@ -17,6 +17,9 @@ Everything there is to see on the island, with the time, the season and the plac
 - **Your visit is remembered** on the home island: you come back to the same day and time. (Once
   the real season changes, the island starts again at day 1 of the new one.)
 
+**What's on?** The note under the clock tells you: "Now" and what is on, or what comes next and when. Its
+arrow points the way. "When it clears" means the rain is holding it up.
+
 **Which day is it?** Read the notice board, just northwest of the village well. It tells you what is
 on tonight and tomorrow, and how long until the next season:
 
