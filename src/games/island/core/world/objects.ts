@@ -104,6 +104,9 @@ export const OBJECT_KINDS = [
   'tea_table',
   'tea_stool_left',
   'tea_stool_right',
+  'arch_left',
+  'arch_top',
+  'arch_right',
 ] as const;
 
 export type ObjectKind = (typeof OBJECT_KINDS)[number];
@@ -290,6 +293,13 @@ function decoration(
 }
 
 export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
+  // The flower arch over the path into the village: two solid sides, and a top you walk under.
+  arch_left: solid('arch_left', 'Flower arch', 'structure', '#d878a0'),
+  arch_top: {
+    ...decoration('arch_top', 'Flower arch', 'structure', '#d878a0'),
+    litAtNight: true,
+  },
+  arch_right: solid('arch_right', 'Flower arch', 'structure', '#d878a0'),
   tree_oak: solid('tree_oak', 'Oak tree', 'tree', '#2f6b2a', BIG_TREE_FOOTPRINT),
   tree_pine: solid('tree_pine', 'Pine tree', 'tree', '#1c4a2c', BIG_TREE_FOOTPRINT),
   // A wide forest tree: same trunk footprint, a crown that spreads well past it.

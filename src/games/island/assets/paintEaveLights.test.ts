@@ -41,8 +41,10 @@ describe('the eave lights', () => {
     if (a && b) expect([...a.data]).not.toEqual([...b.data]);
   });
 
-  it('go only on homes', () => {
-    const lit = [...sprites.keys()].filter((k) => k.endsWith('_eave_lights'));
+  it('go only on homes (and the flower arch, which paints its own)', () => {
+    const lit = [...sprites.keys()].filter(
+      (k) => k.endsWith('_eave_lights') && !k.startsWith('arch_'),
+    );
     expect(lit.sort()).toEqual(EAVE_LIGHT_BUILDINGS.map(eaveLightsKey).sort());
   });
 });

@@ -23,6 +23,9 @@ const WINDOW_OPACITY = 0.85;
 const LAMP_POOL_BELOW = -3;
 const WINDOW_POOL_BELOW = 7;
 
+/** What lights the ground under it: the lamp posts, and the lantern in the flower arch. */
+const LAMPS: ReadonlySet<string> = new Set(['lamp_post', 'arch_top']);
+
 interface LightPoolsProps {
   readonly world: World;
   readonly atlas: SpriteAtlas;
@@ -38,7 +41,7 @@ interface LightPoolsProps {
  */
 export function LightPools({ world, atlas, lighting, sceneTime }: LightPoolsProps): JSX.Element {
   const tile = ISLAND_CONFIG.map.tileSizePx;
-  const lamps = useMemo(() => world.objects.filter((o) => o.kind === 'lamp_post'), [world]);
+  const lamps = useMemo(() => world.objects.filter((o) => LAMPS.has(o.kind)), [world]);
   const lampSpots = useMemo(
     () => lamps.map((o) => ({ x: (o.x + 0.5) * tile, y: worldYFromMapPx((o.y + 1) * tile) })),
     [lamps, tile],

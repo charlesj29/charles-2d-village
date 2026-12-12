@@ -173,13 +173,13 @@ describe('layPaths', () => {
     expect(onTrail[toIndex(size, dockRoot.x, dockRoot.y)]).toBe(1);
   });
 
-  it('keeps trails free of objects (only the village plaza has its well and string lights)', () => {
+  it('keeps trails free of objects (but the well, the string lights and the flower arch)', () => {
     const context = validContext(144);
     context.terrain.forEach((id, i) => {
       if (id !== TileId.Path) return;
       const kind = context.objects[context.occupancy[i] ?? NO_OBJECT]?.kind;
       // (The brook's footbridge carries the trail over it.)
-      if (kind) expect(['well', 'string_lights', 'footbridge']).toContain(kind);
+      if (kind) expect(['well', 'string_lights', 'footbridge', 'arch_top']).toContain(kind);
     });
   });
 });

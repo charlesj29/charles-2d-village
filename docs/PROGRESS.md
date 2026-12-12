@@ -58,7 +58,7 @@
   collecting ✅ and a faster first load ✅ (2026-12-11), ice skating ✅, geese flying south ✅ and ice
   fishing ✅ (2026-12-12): all pushed 2026-12-12. The journal's Moments page ✅ (2026-12-12),
   pushed. A shy fox at night ✅ (2026-12-12), pushed. Signs of the fox ✅, cocoa by the rink ✅ and the spring
-  picnic ✅ (2026-12-12), not pushed.
+  picnic ✅ (2026-12-12), not pushed. The flower arch ✅ (2026-12-12), not pushed.
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -124,6 +124,17 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-12 — The flower arch (user request)
+
+- **Done:** item 1 of a list for a more beautiful village (the user picked 1, 2, 3 and 5, one commit
+  each, built directly, the art in the island's own style). A wooden arch over the path up to the
+  village, grown over with flowers: hanging wisteria in spring, roses in summer, red ivy in autumn,
+  snow and berries in winter with twinkling lights after dark. You walk under it; its little lantern
+  glows at night and lights the path.
+- **Re-baked:** the home island (the same seed): only the arch came, and one pine by the
+  path made way. About four islands in five have a path that suits it; the others have none.
+- **Verified:** `npm run check`; 30 islands; in the browser in each season, by day and at night.
 
 ### 2026-12-12 — Spring picnic (user request)
 

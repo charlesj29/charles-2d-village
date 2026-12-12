@@ -9,8 +9,8 @@ import { validContext } from './testUtils';
 
 const SEEDS = [1, 7, 13, 99, 2024, 31, 5, 42];
 const contexts: GenerationContext[] = SEEDS.map(validContext);
-/** On the paving: the plaza's furnishings, and the brook's footbridge (it carries the trail). */
-const ON_PAVING = new Set(['well', 'string_lights', 'footbridge']);
+/** On the paving: the plaza's furnishings, the brook's footbridge (it carries the trail), the flower arch over it. */
+const ON_PAVING = new Set(['well', 'string_lights', 'footbridge', 'arch_top']);
 
 const kindAt = (context: GenerationContext, index: number): string | undefined =>
   context.objects[context.occupancy[index] ?? -1]?.kind;

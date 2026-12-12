@@ -484,7 +484,6 @@
         ["tree_pine",5,3],
         ["tree_pine",7,3],
         ["tree_pine",6,4],
-        ["tree_pine",8,4],
         ["tree_pine",7,5],
         ["tree_pine",11,17],
         ["tree_oak",13,17],
@@ -628,7 +627,10 @@
         ["laundry_line",14,3],
         ["farmhouse",31,17],
         ["hot_spring",5,23],
-        ["stone_lantern",9,23]
+        ["stone_lantern",9,23],
+        ["arch_left",9,3],
+        ["arch_top",10,3],
+        ["arch_right",11,3]
       ]
     },
     {

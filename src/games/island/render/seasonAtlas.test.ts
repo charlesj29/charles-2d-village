@@ -66,6 +66,7 @@ describe('the atlas through the seasons', () => {
       'tile_path.0',
       'tile_deep_sea.0',
       'tile_lake_shallow.0',
+      'arch_top',
     ]) {
       expect(isSeasonal(key), key).toBe(true);
     }
@@ -80,6 +81,19 @@ describe('the atlas through the seasons', () => {
       for (const key of UNTOUCHED) expect(pixelsOf(key), key).toEqual(pixelsOf(key, painted));
     },
   );
+
+  it('the flower arch: wisteria, red ivy, snow; its wood and lantern stay', () => {
+    const wood = toRgb(PALETTE.fence.base);
+    const glass = toRgb(PALETTE.lampShade);
+    const seen = new Set<string>();
+    for (const season of SEASONS) {
+      painter.show(at(season));
+      expect(pixelsOf('arch_left')).toContain(wood);
+      expect(pixelsOf('arch_top')).toContain(glass);
+      seen.add(pixelsOf('arch_top').join());
+    }
+    expect(seen.size).toBe(SEASONS.length);
+  });
 
   it('summer is the island exactly as painted, whatever came before', () => {
     painter.show(at('winter'));

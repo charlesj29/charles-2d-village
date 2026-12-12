@@ -146,6 +146,8 @@ export interface IslandConfig {
     readonly clearedObjectCost: number;
     /** Washing lines hung beside the houses (placed last, so nothing else moves). */
     readonly laundryLines: number;
+    /** The flower arch stands over the path at most this many steps from the village's entrance. */
+    readonly archReachTiles: number;
     /** A fenced chicken run with a hen house just outside the village (placed last, like the lines). */
     readonly chickenCoop: boolean;
     /** The chicken run keeps at least this many tiles from the cottage and the workspace. */
@@ -1332,6 +1334,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     shapeAttempts: 12,
     clearedObjectCost: 3,
     laundryLines: 2,
+    archReachTiles: 18,
     chickenCoop: true,
     chickenCoopHomesGapTiles: 7,
     pastureHomesGapTiles: 4,

@@ -65,6 +65,8 @@ export const SHADOW_SPECS: Partial<Readonly<Record<ObjectKind, ShadowSpec>>> = {
   desk_laptop: { key: SHADOW_KEYS.large, offsetX: 2, offsetY: -1 },
   post_desk: { key: SHADOW_KEYS.large, offsetX: 2, offsetY: -1 },
   notice_board: { key: SHADOW_KEYS.large, offsetX: 2, offsetY: -1 },
+  arch_left: { key: SHADOW_KEYS.medium, offsetX: 2, offsetY: -2 },
+  arch_right: { key: SHADOW_KEYS.medium, offsetX: 2, offsetY: -2 },
   windmill: { key: SHADOW_KEYS.xlarge, offsetX: 4, offsetY: -4 },
   lighthouse: { key: SHADOW_KEYS.xlarge, offsetX: 4, offsetY: -4 },
 };

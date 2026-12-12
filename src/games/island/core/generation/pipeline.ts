@@ -11,6 +11,7 @@ import { layPaths } from './steps/layPaths';
 import { placeCabin } from './steps/placeCabin';
 import { placeCampfire } from './steps/placeCampfire';
 import { placeDock } from './steps/placeDock';
+import { placeFlowerArch } from './steps/placeFlowerArch';
 import { placeHotSpring } from './steps/placeHotSpring';
 import { placeLighthouse } from './steps/placeLighthouse';
 import { placeLedges } from './steps/placeLedges';
@@ -66,6 +67,7 @@ export const GENERATION_STEPS: readonly GenerationStep[] = [
   placeNoticeBoard,
   placeWindmill,
   placeTeaHouse,
+  placeFlowerArch,
   chooseSpawn,
 ];
 
