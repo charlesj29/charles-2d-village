@@ -55,6 +55,12 @@ function dayWith(test: (n: Notices) => boolean): number {
 }
 
 describe('village gossip', () => {
+  it('points you to the cocoa while the pot is hot', () => {
+    const plain = notices({ day: 1 });
+    expect(villageNews(facts(plain))).not.toContain(GOSSIP.cocoa);
+    expect(villageNews(facts(plain, { cocoa: true }))).toContain(GOSSIP.cocoa);
+  });
+
   it("talks about tonight's gathering by day, not once the evening has come", () => {
     const festival = notices({ day: dayWith((n) => n.tonight === 'festival') });
     expect(villageNews(facts(festival))).toContain(GOSSIP.festivalTonight);

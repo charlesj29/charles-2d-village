@@ -57,7 +57,7 @@
   the tea house ✅ and accessibility settings ✅ (2026-12-11), pushed. Postcards ✅, shell
   collecting ✅ and a faster first load ✅ (2026-12-11), ice skating ✅, geese flying south ✅ and ice
   fishing ✅ (2026-12-12): all pushed 2026-12-12. The journal's Moments page ✅ (2026-12-12),
-  pushed. A shy fox at night ✅ (2026-12-12), pushed. Signs of the fox ✅ (2026-12-12), not pushed.
+  pushed. A shy fox at night ✅ (2026-12-12), pushed. Signs of the fox ✅ and cocoa by the rink ✅ (2026-12-12), not pushed.
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -123,6 +123,18 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-12 — Cocoa by the rink (user request)
+
+- **Done:** item 3 of the new list. While the lake is frozen a little stand with a big copper pot of
+  cocoa waits on the bank near where the skaters come off; it steams from late morning into the
+  evening and its embers glow on the snow after dark. The day's skaters stop there for a cup, and
+  when only one is skating the postman comes by and watches over his. Help yourself: your cup steams
+  in your hand for a while (walk, skate or sit with it). Villagers mention it. The skating now ends
+  a little sooner (6:15 pm), so there is time for a cup before the evening.
+- **Verified:** `npm run check`; a soak over 11 islands, four winter days each (a stand on every one,
+  every guest had a cup, nobody ever on its tile); tests for your cup, a tap on it, night, summer,
+  the skaters and the postman; in the browser by day and at dusk, clean console.
 
 ### 2026-12-12 — Signs the fox was here (user request)
 

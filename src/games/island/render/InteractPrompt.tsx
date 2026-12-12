@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, type JSX } from 'react';
 import type { Mesh } from 'three';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { animalKey } from '../assets/animalFrames';
+import { COCOA_KEYS } from '../assets/paintCocoa';
 import { PROMPT_KEY } from '../assets/paintUi';
 import { ISLAND_CONFIG } from '../core/config';
 import { PLAYER_HEIGHT } from '../assets/playerPixels';
@@ -71,6 +72,10 @@ function promptAnchor(
       x: (find.x + 0.5) * tile,
       topY: atFeet ? headTop : (find.y + 0.5) * tile - FIND_RISE_PX,
     };
+  }
+  if (target.kind === 'cocoa') {
+    const height = atlas.frame(COCOA_KEYS.stand).height;
+    return { x: (target.tile.x + 0.5) * tile, topY: (target.tile.y + 1) * tile - height };
   }
   const { object } = target;
   const { footprint, door } = OBJECT_REGISTRY[object.kind];

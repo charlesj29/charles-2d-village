@@ -477,6 +477,17 @@ export interface IslandConfig {
     readonly markFadeSeconds: number;
   };
   /**
+   * The cocoa stand on the bank by the rink, out while the lake is frozen. Its pot is hot within
+   * `hours` (the scene's time). The day's skaters come off the ice (`skating.to`) and stop there
+   * till `until`; if that leaves a place, the postman comes by `from` then on. A cup of your own lasts `cupSeconds`.
+   */
+  readonly cocoa: {
+    readonly hours: readonly [from: number, to: number];
+    readonly from: number;
+    readonly until: number;
+    readonly cupSeconds: number;
+  };
+  /**
    * Sparrows come to you on a bench by day (dry): the first after you've sat `firstAfterSeconds`,
    * then another every `everySeconds`, `count` in all. They hop about every `hopSeconds`; now and then
    * (`seatChance` a hop) one hops up onto the seat beside you for `seatSeconds`. A flight in or off
@@ -1501,8 +1512,8 @@ export const ISLAND_CONFIG: IslandConfig = {
     pushStrokes: 1,
     glidePx: 30,
     villagers: 2,
-    from: 0.6,
-    to: 0.8,
+    from: 0.58,
+    to: 0.76,
     villagerTilesPerSecond: 2.6,
     clearancePx: 14,
     minRadiusTiles: 1.5,
@@ -1511,6 +1522,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     markEveryPx: 3,
     markFadeSeconds: 40,
   },
+  cocoa: { hours: [0.42, 0.94], from: 0.7, until: 0.84, cupSeconds: 45 },
   benchBirds: {
     firstAfterSeconds: 5,
     everySeconds: 3,

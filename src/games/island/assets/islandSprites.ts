@@ -9,6 +9,7 @@ import { paintChorePropSprites } from './paintChoreProps';
 import { paintSeasonToolSprites } from './paintSeasonTools';
 import { paintHandLanternSprites } from './paintHandLantern';
 import { paintKiteSprites } from './paintKite';
+import { paintCocoaSprites } from './paintCocoa';
 import { paintFootprintSprites } from './paintFootprints';
 import { paintSkateMarkSprites } from './paintSkateMarks';
 import { paintIceHoleSprites } from './paintIceHole';
@@ -138,6 +139,7 @@ export function paintIslandSprites(): SpriteSource[] {
     ...paintHandLanternSprites(),
     ...paintKiteSprites(),
     ...paintFootprintSprites(),
+    ...paintCocoaSprites(),
     ...paintSkateMarkSprites(),
     ...paintIceHoleSprites(),
     ...paintUmbrellaSprites(),

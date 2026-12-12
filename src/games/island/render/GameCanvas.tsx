@@ -33,6 +33,8 @@ import { NewYearFireworks } from './NewYearFireworks';
 import { WoodcutterProps } from './WoodcutterProps';
 import { TeaTable } from './TeaTable';
 import { Festival } from './Festival';
+import { CocoaCups } from './CocoaCups';
+import { CocoaStand } from './CocoaStand';
 import { CottageTea } from './CottageTea';
 import { LightPools } from './LightPools';
 import { Sunbeams } from './Sunbeams';
@@ -235,6 +237,8 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       {/* (Always mounted: your prints wait outside while you're indoors.) */}
       <SnowFootprints state={game} atlas={atlas} lighting={lighting} />
       {mapId === ISLAND_MAP && <FoxTrail state={game} atlas={atlas} lighting={lighting} />}
+      {mapId === ISLAND_MAP && <CocoaStand state={game} atlas={atlas} lighting={lighting} />}
+      {mapId === ISLAND_MAP && <CocoaCups state={game} atlas={atlas} lighting={lighting} />}
       <SkateMarks state={game} atlas={atlas} lighting={lighting} />
       {mapId === ISLAND_MAP && <TeaTable state={game} atlas={atlas} lighting={lighting} />}
       {mapId === 'cottage' && <CottageTea state={game} atlas={atlas} lighting={lighting} />}

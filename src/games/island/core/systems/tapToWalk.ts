@@ -130,6 +130,8 @@ function shortestRoute(
 type Thing =
   | { readonly kind: 'villager'; readonly tile: TilePoint }
   | { readonly kind: 'object'; readonly object: WorldObject }
+  /** Something put up for a season that you can use (the cocoa stand). */
+  | { readonly kind: 'stand'; readonly tile: TilePoint }
   | null;
 
 function thingAt(
@@ -152,7 +154,7 @@ function thingAt(
 /** People and small things you can talk to or read (not buildings). */
 function isSmallInteractive(thing: Thing): boolean {
   if (!thing) return false;
-  if (thing.kind === 'villager') return true;
+  if (thing.kind !== 'object') return true;
   const definition = OBJECT_REGISTRY[thing.object.kind];
   return !definition.door && Boolean(definition.interaction ?? definition.signpost);
 }
@@ -167,9 +169,12 @@ function tappedThing(
   villagers: readonly Villager[],
   tile: TilePoint,
   tileSizePx: number,
+  stands: readonly TilePoint[],
 ): Thing {
   const here = thingAt(world, villagers, tile, tileSizePx);
   if (isSmallInteractive(here)) return here;
+  const stand = stands.find((s) => s.x === tile.x && (s.y === tile.y || s.y === tile.y + 1));
+  if (stand) return { kind: 'stand', tile: stand };
   const below = thingAt(world, villagers, { x: tile.x, y: tile.y + 1 }, tileSizePx);
   if (isSmallInteractive(below)) return below;
   return here ?? risingOver(world, villagers, tile, tileSizePx);
@@ -199,13 +204,15 @@ export function planTap(
   villagers: readonly Villager[],
   tile: TilePoint,
   tileSizePx: number,
+  /** Where things stand that are put up for a season, to walk up to and use. */
+  stands: readonly TilePoint[] = [],
 ): AutoWalk | null {
   if (!isInBounds(world, tile.x, tile.y)) return null;
   const from = tileOf(player, tileSizePx);
   let goals: Goal[];
   let arrival: Arrival = 'stop';
-  const thing = tappedThing(world, villagers, tile, tileSizePx);
-  if (thing?.kind === 'villager') {
+  const thing = tappedThing(world, villagers, tile, tileSizePx, stands);
+  if (thing?.kind === 'villager' || thing?.kind === 'stand') {
     goals = standingSpots(world, [thing.tile], false);
     arrival = 'interact';
   } else if (thing?.kind === 'object') {

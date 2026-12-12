@@ -18,6 +18,7 @@ export const GOSSIP = {
   visitor:
     "There's a traveller off the boat today, with a great big backpack. Have you said hello?",
   goldenCarp: 'Word is you caught a golden carp! The whole village is talking about it.',
+  cocoa: 'Cold hands? There is hot cocoa by the rink. Go on, help yourself, everyone does!',
   foxAbout: 'Something crept about in the dark last night. A fox, I think! Shy things, they are.',
   foxPrints: 'Have you seen the little paw prints in the snow? Follow them, and see where they go!',
 } as const;

@@ -21,6 +21,7 @@ import {
   RANCHER_LOOK,
   VISITOR_LOOK,
   type Errand,
+  type Outing,
   type Villager,
 } from '../entities/villager';
 import { villageHouses, villagerSpawns, wanderTiles } from '../world/village';
@@ -63,6 +64,7 @@ import { bumpsIntoSmall, tilesUnder, type Spot } from '../systems/bodies';
 import { createBirds, updateBird, type Bird } from '../systems/birds';
 import { createDuckFamily, duckWater, updateDuckFamily, type DuckFamily } from '../systems/ducks';
 import { followWalk, planTap, walkLeftPx, type AutoWalk } from '../systems/tapToWalk';
+import { cocoaErrand, cocoaGuests, cocoaIsHot, cocoaStand } from '../systems/cocoaStand';
 import { gossipFor, type GossipFacts } from '../systems/gossip';
 import { bestCatch } from '../systems/fishing';
 import { doorstepTool, type DoorstepTool } from '../systems/doorstepChore';
@@ -72,6 +74,7 @@ import type { Transition } from '../systems/doors';
 import { buildInteriorWorld, INTERIORS } from '../world/interiors';
 import { checkDoors, ISLAND_MAP, stepTransition } from './mapTravel';
 import { canFishThroughIce } from './iceFishing';
+import { cocoaPagesAt, cocoaStandNow, stepCocoaCup, takeCocoa, type Cocoa } from './cocoaCup';
 import { finishTea, goToBed, makeTea, stepSleep, type CottageTea, type Sleep } from './cottageLife';
 import { stepIdleTour } from './idleTour';
 import { sitOn, standUp, stepClimb } from '../systems/seat';
@@ -228,6 +231,8 @@ export interface GameState {
   sleep: Sleep | null;
   /** A cup of tea at the cottage table, while you sit at it. */
   cottageTea: CottageTea | null;
+  /** The cocoa stand by the rink in winter, and the cup you took from it. */
+  readonly cocoa: Cocoa;
   /** Sitting beside a villager who is sitting too: now and then they say something. */
   readonly company: Company;
   /** Fishing off the dock: the line, if one is in, and this visit's catches (own rng). */
@@ -552,6 +557,25 @@ export function createGameState(
     ...(visiting ? visiting.sights.map((e) => e.goal) : []),
     ...(readingSpot(world, config)?.fronts ?? []),
   ]);
+  const lakeIce = createLakeIce(world, roam, config);
+  // The cocoa stand by the rink: out of everyone's way, and of the kid's games.
+  const keepOff = [
+    ...errandTiles,
+    ...(festivalTree ? [festivalTree] : []),
+    ...(visiting ? visiting.sights.map((e) => e.goal) : []),
+    ...(readingSpot(world, config)?.fronts ?? []),
+  ].map((t) => toIndex(world, t.x, t.y));
+  const cocoa = {
+    stand: lakeIce.rink
+      ? cocoaStand(
+          world,
+          roam,
+          lakeIce.rink.entry,
+          new Set([...keepOff, ...(playmates?.playground ?? [])]),
+        )
+      : null,
+    cupSeconds: 0,
+  };
   const maps = new Map<string, World>([[ISLAND_MAP, world]]);
   for (const definition of Object.values(INTERIORS)) {
     maps.set(definition.id, buildInteriorWorld(definition));
@@ -584,7 +608,8 @@ export function createGameState(
     newYear: false,
     heldTime: null,
     routinePlaces: places,
-    lakeIce: createLakeIce(world, roam, config),
+    lakeIce,
+    cocoa,
     farm: createFarm(config.farm),
     pasture: { haySeconds: 0, gateOpen: false, tending: null },
     post,
@@ -815,6 +840,7 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
     }
   }
   finishTea(state);
+  stepCocoaCup(state, stepSeconds);
   sitTogether(state, stepSeconds, config);
   stepBenchBirds(state, stepSeconds, config);
   updateSky(state.sky, player, stepSeconds, config.stargazing);
@@ -926,8 +952,8 @@ export function winterTreeUp(state: GameState, config: IslandConfig): boolean {
 }
 
 /**
- * Things that stand in everyone's way, as bodies: the kid's snowman (once there is one), and the
- * winter fir tree while it is up.
+ * Things that stand in everyone's way, as bodies: the kid's snowman (once there is one), the winter
+ * fir tree while it is up, and the cocoa stand while the lake is frozen.
  */
 function standingThings(state: GameState, config: IslandConfig): Spot[] {
   const tile = config.map.tileSizePx;
@@ -941,6 +967,8 @@ function standingThings(state: GameState, config: IslandConfig): Spot[] {
   if (state.festivalTree && winterTreeUp(state, config)) {
     things.push(at(state.festivalTree.x, state.festivalTree.y));
   }
+  const cocoa = cocoaStandNow(state);
+  if (cocoa) things.push(at(cocoa.tile.x, cocoa.tile.y));
   return things;
 }
 
@@ -1276,6 +1304,20 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
   const skaters = skatersToday(state.day, state.villagers, atTea, config.skating.villagers);
   const skateFor = (v: Villager): Errand | null =>
     skateErrand(state, v, time, rain.raining, skaters, config);
+  // Off the ice again, a cup of cocoa before the evening.
+  const cocoaOut = cocoaStandNow(state);
+  const party = festival !== null || lakeside !== null;
+  const guests = cocoaOut
+    ? cocoaGuests(cocoaOut, skaters, state.villagers, party, config.skating.to, config.cocoa)
+    : [];
+  const cocoaFor = (v: Villager): Errand | null =>
+    cocoaErrand(cocoaOut, v, guests, time, rain.raining, config.cocoa);
+  const outingFor = (v: Villager): Outing | null => {
+    const skate = skateFor(v);
+    if (skate) return { activity: 'skate', errand: skate };
+    const cup = cocoaFor(v);
+    return cup && { activity: 'cocoa', errand: cup };
+  };
   // (Nobody goes down to the boat in the rain.)
   const playerTile = crowd.player
     ? { x: Math.floor(crowd.player.x / tileSizePx), y: Math.floor(crowd.player.y / tileSizePx) }
@@ -1341,7 +1383,7 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
       teaFor(villager),
       festival,
       villager.role === 'keeper' ? boatIn : null,
-      skateFor(villager),
+      outingFor(villager),
     );
     if (villager.role === 'postman' && walksBriskly(villager) && !villager.atErrand) {
       villager.speedFactor = Math.max(villager.speedFactor, config.post.paceFactor);
@@ -1479,6 +1521,7 @@ function gossipFacts(state: GameState, villager: Villager, config: IslandConfig)
       villager.role !== 'visitor' && state.villagers.some((v) => v.role === 'visitor' && !v.hidden),
     fox: state.foxTracks.news?.morning === state.day ? state.foxTracks.news : null,
     pawPrints: state.foxTracks.prints.length > 0,
+    cocoa: cocoaStandNow(state) !== null && cocoaIsHot(villageTime(state), config.cocoa),
   };
 }
 
@@ -1587,6 +1630,7 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
     },
     animals: onIsland(state) ? animalsAbout(state).filter((a) => isGrazer(a.kind)) : [],
     findAt: (tile) => (onIsland(state) ? findAt(state.shore, tile) : null),
+    cocoaAt: (tile) => cocoaPagesAt(state, tile, villageTime(state), config),
     animalPages: (animal) => ANIMAL_LINES[animal.kind] ?? [],
     // Off the dock (in winter the shallows are ice: only open water), clear of the boat; frozen
     // over, through a hole in the ice.
@@ -1630,6 +1674,11 @@ function openDialog(state: GameState, config: IslandConfig): void {
       pages: pickUpPages(target.find.kind, pickUp(state.shore, target.find)),
       page: 0,
     };
+    return;
+  }
+  if (target.kind === 'cocoa') {
+    state.dialog = { pages: target.pages, page: 0 };
+    takeCocoa(state, villageTime(state), config);
     return;
   }
   if (target.kind === 'water') {
@@ -1735,7 +1784,15 @@ export function tapAt(
   const tile = { x: Math.floor(point.x / tileSizePx), y: Math.floor(point.y / tileSizePx) };
   const villagers = villagersOut(state);
   // (Onto the ice too, while the lake is frozen.)
-  const walk = planTap(groundUnderfoot(state), state.player, villagers, tile, tileSizePx);
+  const cocoa = onIsland(state) ? cocoaStandNow(state) : null;
+  const walk = planTap(
+    groundUnderfoot(state),
+    state.player,
+    villagers,
+    tile,
+    tileSizePx,
+    cocoa ? [cocoa.tile] : [],
+  );
   // A tap on something on the beach: walk onto it and pick it up.
   const onFind = onIsland(state) && findAt(state.shore, tile) !== null;
   state.autoWalk = walk && onFind ? { ...walk, arrival: 'interact' } : walk;

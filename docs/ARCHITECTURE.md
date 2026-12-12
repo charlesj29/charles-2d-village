@@ -465,6 +465,13 @@ flowchart LR
   (`assets/skateLegs.ts`: blades). `render/SkateMarks` (`render/skateMarkWays.ts`, art
   `assets/paintSkateMarks.ts`) leaves fading marks at `SEASON_GROUND_Z`; ducks and fish leaps hide while
   frozen; the footstep sound is a scrape (`'ice'`). Config `skating`.
+  Cocoa: `core/systems/cocoaStand.ts` finds the stand's tile near `rink.entry` (open ground all round,
+  off everyone's errand spots and the play field) and says who has a cup when (`cocoaGuests`,
+  `cocoaErrand`, activity `'cocoa'`); `core/game/cocoaCup.ts` (`GameState.cocoa`) is the stand while the
+  lake is frozen (one of `standingThings`, so solid; not a world object) and your own cup
+  (`InteractTarget` `'cocoa'`; `planTap` takes such `stands`). `render/CocoaStand`, `render/CocoaCups`
+  (steam: `render/steamWisps.ts`), art `assets/paintCocoa.ts`, words `content/cocoa.ts`. Config `cocoa`.
+  `updateRoutine` takes skating and cocoa as one `Outing` (activity and errand).
   Geese: `core/systems/geese.ts` (`GameState.geese`, `updateGeese`): in autumn, by day and dry, each
   stretch of the day (`geese.slotsPerDay`) may bring a flock, chosen by a hash of the island and the
   stretch (no shared rng); it sets off out of sight to the north and flies south over the player,

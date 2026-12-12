@@ -50,6 +50,8 @@ export type Activity =
   | 'tea'
   /** Skating on the frozen lake (a winter afternoon). */
   | 'skate'
+  /** Off the ice: a cup of cocoa at the stand on the bank. */
+  | 'cocoa'
   /** Down by the dock to meet the boat (the keeper, on a boat morning). */
   | 'boat'
   | 'sort'
@@ -74,6 +76,12 @@ export interface Errand {
   readonly goInside: boolean;
   /** Sit down right there on arrival, facing this way (on a stool of their own: tea). */
   readonly sitFacing?: Direction;
+}
+
+/** Somewhere the game takes villagers on an afternoon out, and what they do there. */
+export interface Outing {
+  readonly activity: Activity;
+  readonly errand: Errand;
 }
 
 /**

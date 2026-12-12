@@ -8,7 +8,7 @@ import { toIndex, type TilePoint } from '@/shared/engine/grid';
 import type { Rng } from '@/shared/engine/random';
 import type { IslandConfig } from '../config';
 import type { Direction } from '../entities/player';
-import type { Activity, Errand, Villager, VillagerRole } from '../entities/villager';
+import type { Activity, Errand, Outing, Villager, VillagerRole } from '../entities/villager';
 import { OBJECT_REGISTRY } from '../world/objects';
 import { isWalkableTile, TileId } from '../world/tiles';
 import { villageTiles, wanderTiles } from '../world/village';
@@ -111,6 +111,7 @@ const ACTIVITIES: readonly Activity[] = [
   'shop',
   'tea',
   'skate',
+  'cocoa',
   'boat',
   'sort',
   'deliver',
@@ -515,10 +516,11 @@ export function errandFor(
     case 'laundry':
     case 'tea':
     case 'skate':
+    case 'cocoa':
     case 'boat':
     case 'visit':
     case 'leave':
-      // (the line to see to, the table, the bank by the rink, the shore by the dock, the
+      // (the line to see to, the table, the bank by the rink, the cocoa stand, the shore by the dock, the
       // visitor's next sight and the shore to wait on: handed in by the game)
       return null;
     case 'coopOpen':
@@ -706,8 +708,11 @@ export function updateRoutine(
   festival: IslandConfig['festival'] | null = null,
   /** The boat is in: down to the shore by the dock to meet it. */
   meet: Errand | null = null,
-  /** Skating on the frozen lake: down to the bank by the rink (the game then takes them round). */
-  skate: Errand | null = null,
+  /**
+   * An afternoon out: skating on the frozen lake (down to the bank by the rink: the game then takes
+   * them round), or cocoa after it.
+   */
+  outing: Outing | null = null,
 ): void {
   const scheduled = activityAt(schedule[villager.role], time);
   const wanted = hold
@@ -718,8 +723,8 @@ export function updateRoutine(
         ? 'laundry'
         : tea
           ? 'tea'
-          : skate
-            ? 'skate'
+          : outing
+            ? outing.activity
             : rain.raining
               ? rainyActivity(villager.role, scheduled, places.stall !== null)
               : scheduled;
@@ -742,7 +747,7 @@ export function updateRoutine(
     timeLeftAt(schedule[villager.role], time) < (rain.comeBackFor ?? 0);
   const free = !villager.talking && !villager.chat && !doorstepTaken && !notWorthIt;
   // (The boat waits for nobody: the washing can wait for it.)
-  const chore = hold ? null : (meet ?? laundry ?? tea ?? skate);
+  const chore = hold ? null : (meet ?? laundry ?? tea ?? outing?.errand ?? null);
   if (wanted !== villager.activity && free) {
     // Home because of the rain (not because it is bedtime)?
     villager.rainedIn = wanted === 'home' && scheduled !== 'home';
