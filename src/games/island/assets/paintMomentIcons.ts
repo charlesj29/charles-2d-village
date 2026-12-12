@@ -1,5 +1,5 @@
 // The journal's Moments pictures: a storm cloud, a snowflake, the geese's V, a picnic basket, fireflies, a fox, a kite, a
-// skate, the visitor's sun hat, the campfire, a festival lantern, a shooting star, the northern
+// skate, the visitor's sun hat, the campfire, a festival lantern, a paper lantern on the water, a shooting star, the northern
 // lights and a New Year firework. Each on the fish pictures' frame (20 by 11), in the middle, so the
 // page shows them all at the same pixel size. Only for the page (not in the atlas).
 import {
@@ -196,6 +196,25 @@ const ART: Readonly<Record<Exclude<MomentId, 'northernLights' | 'newYear'>, Art>
     colours: {
       s: c('#5a4a3e'), o: c('#6a2a1a'), r: c('#d8483a'), y: c('#f0a040'), h: c('#ffe6a0'),
       t: c('#e8c040'),
+    },
+  },
+  lanterns: {
+    rows: [
+      '...kkkkkkk...',
+      '...kPLLLPk...',
+      '...kLLHLLk...',
+      '...kLHHHLk...',
+      '...kLLHLLk...',
+      '...kPLLLPk...',
+      '..bbbbbbbbb..',
+      'ww.ddddddd.ww',
+      '..wwyyyyyww..',
+      '.....yyy.....',
+      '...www.www...',
+    ],
+    colours: {
+      k: c('#6a3a22'), P: c('#f08a3c'), L: c('#ffbe5c'), H: c('#fff2b4'), b: c('#8a5a34'),
+      d: c('#4a2c1c'), w: c('#4a86d0'), y: c('#ffd27c'),
     },
   },
   meteorShower: {

@@ -10,6 +10,7 @@ import { festivalEvening } from './festival';
 import { meteorShowerNight } from './meteorShower';
 import { auroraNight } from './aurora';
 import { bitingNow, isNightForFish } from './fishing';
+import { lanternEvening } from './lakeLanterns';
 import { seasonNow, seasonShown, type Season } from './seasons';
 
 export type NoticeSettings = Pick<
@@ -22,6 +23,7 @@ export type NoticeSettings = Pick<
   | 'seasons'
   | 'meteorShower'
   | 'aurora'
+  | 'lakeLanterns'
 >;
 
 /** What the game knows right now. */
@@ -39,15 +41,17 @@ export interface NoticeFacts {
   readonly hasLookout: boolean;
   /** The calendar says New Year and there is a lakeshore to see it in from. */
   readonly newYear?: boolean;
+  /** The lake has a shore to set lanterns on the water from (on the evening for it). */
+  readonly hasLanterns?: boolean;
   /** The lake is frozen over: the fishing is through the ice. */
   readonly throughIce?: boolean;
 }
 
 /**
  * Where the village spends an evening: the festival, the campfire, or round the well (by the lake,
- * watching the fireworks, while the calendar says New Year).
+ * watching the fireworks, while the calendar says New Year; with lanterns on the last of summer).
  */
-export type Evening = 'festival' | 'campfire' | 'well' | 'newYear';
+export type Evening = 'festival' | 'campfire' | 'well' | 'newYear' | 'lanterns';
 
 export type BoatNews =
   /** Due at the dock today, mooring at `at` (island time). */
@@ -104,9 +108,11 @@ export interface Notices {
  */
 export type NoticeHeadline = 'festival' | 'campfire' | 'boat' | 'winter' | 'plain';
 
+const PARTIES: ReadonlySet<Evening> = new Set(['festival', 'newYear', 'lanterns']);
+
 export function noticeHeadline(notices: Notices): NoticeHeadline {
-  // (New Year by the lake gets the festival's poster: it's a party too.)
-  if (notices.tonight === 'festival' || notices.tonight === 'newYear') return 'festival';
+  // (New Year and the lanterns by the lake get the festival's poster: they're parties too.)
+  if (PARTIES.has(notices.tonight)) return 'festival';
   if (notices.tonight === 'campfire') return 'campfire';
   if (notices.boat?.kind === 'coming' || notices.boat?.kind === 'in') return 'boat';
   return notices.winter ? 'winter' : 'plain';
@@ -118,10 +124,18 @@ const LOOK_AHEAD_DAYS = 7;
 const NOT_NEWS: ReadonlySet<FishId> = new Set(['boot']);
 
 /** Where the village gathers on the evening of a day. */
-export function eveningOf(day: number, settings: NoticeSettings, newYear = false): Evening {
+export function eveningOf(
+  day: number,
+  settings: NoticeSettings,
+  facts: Pick<NoticeFacts, 'newYear' | 'hasLanterns'> & { readonly seasonStart?: Season } = {},
+): Evening {
   if (festivalEvening(day, settings.festival)) return 'festival';
   if (campfireEvening(day, settings.campfire)) return 'campfire';
-  return newYear ? 'newYear' : 'well';
+  if (facts.newYear === true) return 'newYear';
+  const { hasLanterns, seasonStart } = facts;
+  return hasLanterns === true && seasonStart && lanternEvening(day, seasonStart, settings)
+    ? 'lanterns'
+    : 'well';
 }
 
 /** The season shown on a day (by midday), as the boat and the weather see it. */
@@ -157,9 +171,8 @@ export function noticesNow(facts: NoticeFacts, settings: NoticeSettings): Notice
   const { day, time } = facts;
   const now = seasonNow(day, time, facts.seasonStart, settings.seasons);
   const length = Math.max(1, settings.seasons.lengthDays);
-  const newYear = facts.newYear === true;
-  const tonight = eveningOf(day, settings, newYear);
-  const tomorrow = eveningOf(day + 1, settings, newYear);
+  const tonight = eveningOf(day, settings, facts);
+  const tomorrow = eveningOf(day + 1, settings, facts);
   let festivalInDays: number | null = null;
   if (tonight !== 'festival' && tomorrow !== 'festival') {
     for (let ahead = 2; ahead <= LOOK_AHEAD_DAYS && festivalInDays === null; ahead++) {

@@ -14,6 +14,7 @@ export const MOMENT_IDS = [
   'visitor',
   'campfire',
   'festival',
+  'lanterns',
   'meteorShower',
   'northernLights',
   'newYear',
@@ -83,6 +84,11 @@ export const MOMENTS: Readonly<Record<MomentId, Moment>> = {
     title: 'Festival Night',
     line: 'Lanterns over the plaza, music, and everyone dancing.',
     hint: 'Every few evenings, on the plaza. The notice board says which.',
+  },
+  lanterns: {
+    title: 'Lanterns on the Lake',
+    line: 'Little paper lanterns drifting out over the dark water, to see the summer off.',
+    hint: 'The last evening of summer, on the lakeshore by the dock.',
   },
   meteorShower: {
     title: 'Meteor Shower',

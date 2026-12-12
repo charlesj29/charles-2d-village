@@ -31,6 +31,7 @@ export interface MomentFacts {
   readonly visitor: readonly Point[];
   readonly campfire: readonly Point[];
   readonly festival: readonly Point[];
+  readonly lanterns: readonly Point[];
   readonly newYear: readonly Point[];
   readonly meteorShower: boolean;
   readonly northernLights: boolean;
@@ -76,6 +77,7 @@ export function momentsInSight(facts: MomentFacts, seePx: number): MomentId[] {
     visitor: near(facts.visitor),
     campfire: near(facts.campfire),
     festival: near(facts.festival),
+    lanterns: near(facts.lanterns),
     newYear: near(facts.newYear),
     meteorShower: facts.skyView && facts.meteorShower,
     northernLights: facts.skyView && facts.northernLights,

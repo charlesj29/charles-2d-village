@@ -25,6 +25,7 @@ export type ComingUpSettings = Pick<
   | 'aurora'
   | 'picnic'
   | 'skating'
+  | 'lakeLanterns'
 >;
 
 /** What the board goes by, and what else the afternoons need. */
@@ -35,6 +36,9 @@ export interface ComingUpFacts extends NoticeFacts {
   /** The grass is still too wet to sit on. */
   readonly wetGrass: boolean;
 }
+
+/** Still worth a walk to the lake this long after the last lantern is set (part of a day). */
+const LANTERNS_LINGER = 0.06;
 
 export interface ComingUp {
   readonly id: HappeningId;
@@ -67,7 +71,7 @@ function happeningsOn(
   const amountAt = (time: number, season: Season): number =>
     seasonAmount(seasonNow(day, time, facts.seasonStart, settings.seasons), season);
 
-  const { boat, picnic, skating, campfire, festival, newYear, comingUp } = settings;
+  const { boat, picnic, skating, campfire, festival, newYear, lakeLanterns, comingUp } = settings;
   if (facts.hasBoat && boatSails(day, facts, settings)) {
     add('boat', boat.mooredAt, boat.leaveAt, false);
   }
@@ -78,15 +82,20 @@ function happeningsOn(
   if (facts.hasRink && amountAt(skating.from, 'winter') >= skating.fromWinter) {
     add('skating', skating.from, skating.to);
   }
-  const evening = eveningOf(day, settings, facts.newYear === true);
+  const evening = eveningOf(day, settings, facts);
   const starts: Readonly<Record<Evening, number>> = {
     festival: festival.music[0],
     campfire: campfire.litTimes[0],
     well: comingUp.evening[0],
     newYear: newYear.show[0],
+    lanterns: lakeLanterns.setting[0],
   };
-  const ends = evening === 'newYear' ? newYear.show[1] : comingUp.evening[1];
-  add(evening, starts[evening], ends);
+  const ends: Partial<Record<Evening, number>> = {
+    newYear: newYear.show[1],
+    // (They burn on after the last is set.)
+    lanterns: lakeLanterns.setting[1] + LANTERNS_LINGER,
+  };
+  add(evening, starts[evening], ends[evening] ?? comingUp.evening[1]);
   if (meteorShowerNight(day, settings.meteorShower)) add('meteors', ...settings.meteorShower.hours);
   if (auroraNight(day, facts.seasonStart, settings)) {
     add('northernLights', ...settings.aurora.hours);
@@ -95,7 +104,7 @@ function happeningsOn(
 }
 
 /**
- * What's on now (the latest to have started, if there are two); or what would be, but for the rain;
+ * What's on now (whichever is over soonest, if there are two); or what would be, but for the rain;
  * or else what starts next. Null only if nothing at all is planned.
  */
 export function comingUp(facts: ComingUpFacts, settings: ComingUpSettings): ComingUp | null {
@@ -115,7 +124,7 @@ export function comingUp(facts: ComingUpFacts, settings: ComingUpSettings): Comi
       if (now >= h.to || (h.id === 'picnic' && facts.wetGrass && !facts.raining)) continue;
       const state = h.dry && facts.raining ? 'waiting' : 'on';
       const other = found[state];
-      if (!other || h.from > other.from) found[state] = h;
+      if (!other || h.to < other.to) found[state] = h;
     }
   }
   for (const state of ['on', 'waiting', 'next'] as const) {

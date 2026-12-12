@@ -42,6 +42,7 @@ export function villageNews({
   if (daytime && n.tonight === 'festival') news.push(GOSSIP.festivalTonight);
   if (daytime && n.tonight === 'campfire') news.push(GOSSIP.campfireTonight);
   if (n.tonight === 'newYear' && phase !== 'night') news.push(GOSSIP.newYearTonight);
+  if (n.tonight === 'lanterns' && phase !== 'night') news.push(GOSSIP.lanternsTonight);
   if (daytime && n.rainCouldStopIt) news.push(GOSSIP.rainBeforeTonight);
   if (n.meteors && phase !== 'night') news.push(GOSSIP.meteorsTonight);
   if (n.aurora && phase !== 'night') news.push(GOSSIP.auroraTonight);

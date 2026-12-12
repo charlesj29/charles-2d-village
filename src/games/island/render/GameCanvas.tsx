@@ -29,6 +29,7 @@ import { BenchBirds } from './BenchBirds';
 import { SnowFootprints } from './SnowFootprints';
 import { SkateMarks } from './SkateMarks';
 import { ShoreFinds } from './ShoreFinds';
+import { LakeLanterns } from './LakeLanterns';
 import { NewYearFireworks } from './NewYearFireworks';
 import { WoodcutterProps } from './WoodcutterProps';
 import { TeaTable } from './TeaTable';
@@ -235,6 +236,7 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       {mapId === ISLAND_MAP && <BenchBirds state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <Geese state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <ShoreFinds state={game} atlas={atlas} lighting={lighting} />}
+      {mapId === ISLAND_MAP && <LakeLanterns state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <NewYearFireworks state={game} atlas={atlas} />}
       {/* (Always mounted: your prints wait outside while you're indoors.) */}
       <SnowFootprints state={game} atlas={atlas} lighting={lighting} />

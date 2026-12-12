@@ -129,6 +129,7 @@ import { festivalEvening, danceMoves, festivalPartners } from '../systems/festiv
 import { teaErrand, teaHouseTables, teaSpots, teaToday, type TeaSpot } from '../systems/tea';
 import { boatAt, boatDay, boatPlaces, boatVisit, type BoatPlaces } from '../systems/boat';
 import { festivalTreeSpot } from '../systems/festivalTreeSpot';
+import { createLakeLanterns, lanternWater, type LakeLanterns } from '../systems/lakeLanterns';
 import { newYearEvening, newYearPlaces, type NewYearPlaces } from '../systems/newYear';
 import { catCall, catPlaces, type CatPlaces } from '../systems/catDay';
 import type { Call } from '../systems/pastureChores';
@@ -143,6 +144,7 @@ import {
   type SeasonNow,
 } from '../systems/seasons';
 import { stopGliding } from '../systems/skating';
+import { lanternsTonight, stepLakeLanterns } from './lakeLanternNight';
 import {
   createLakeIce,
   groundUnderfoot,
@@ -261,6 +263,8 @@ export interface GameState {
   readonly festivalTree: TilePoint | null;
   /** Where the village sees the New Year in by the lake (null without a shore for it). */
   readonly newYearPlaces: NewYearPlaces | null;
+  /** The lanterns on the lake, on summer's last evening (null without a shore to set them from). */
+  readonly lakeLanterns: LakeLanterns | null;
   /** Where the boat comes to on its mornings (null without a dock it can moor by). */
   readonly boat: BoatPlaces | null;
   /** The lake's ice: frozen deep in winter, skated on; and the villagers out on it. */
@@ -593,6 +597,7 @@ export function createGameState(
         ]),
       )
     : null;
+  const lakeshore = newYearPlaces(world, roam, places);
   const maps = new Map<string, World>([[ISLAND_MAP, world]]);
   for (const definition of Object.values(INTERIORS)) {
     maps.set(definition.id, buildInteriorWorld(definition));
@@ -638,7 +643,8 @@ export function createGameState(
     teaHouse,
     boat,
     festivalTree,
-    newYearPlaces: newYearPlaces(world, roam, places),
+    newYearPlaces: lakeshore,
+    lakeLanterns: createLakeLanterns(lanternWater(world, lakeshore, config.lakeLanterns)),
     catPlaces: catPlaces(
       world,
       cat?.home ?? new Set(home),
@@ -1306,8 +1312,10 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
   const laundry = laundryErrand(state, config, time);
   const festival =
     festivalEvening(state.day, config.festival) && !rain.raining ? config.festival : null;
-  // New Year: the evening's gathering is on the lakeshore by the dock, not round the well.
-  const lakeside = newYearTonight(state, config) ? state.newYearPlaces : null;
+  // New Year, and the lanterns: the evening's gathering is on the lakeshore by the dock, not round
+  // the well.
+  const lakeside =
+    newYearTonight(state, config) || lanternsTonight(state, config) ? state.newYearPlaces : null;
   const picnic = picnicToday(
     state,
     seasonOf(state, config),
@@ -1325,7 +1333,7 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
       picnicUntil(state.day, config),
       config.villagerDay,
     );
-  // No tea on the afternoon of a picnic, nor on a festival or New Year evening: it would run into it
+  // No tea on the afternoon of a picnic, nor on a festival, New Year or lantern evening: it would run into it
   // (the two would miss the start; the lake is a long walk).
   const tea =
     festival || lakeside || picnic
@@ -1459,6 +1467,7 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     updatePlayerAnimation(villager, stepSeconds, config.player, tileSizePx);
     if (visitor) boardTheBoat(state, villager, config, time);
   }
+  stepLakeLanterns(state, time, stepSeconds, config);
   workOnTheWashing(state, config, time, stepSeconds);
   const tom = state.villagers.find((v) => v.role === 'rancher') ?? null;
   const birdsIn = state.animals.every((a) => !isPoultry(a.kind) || a.hidden);
@@ -1608,6 +1617,7 @@ export function noticeFacts(state: GameState, config: IslandConfig): NoticeFacts
     hasLighthouse: has('lighthouse'),
     hasLookout: island.objects.some((o) => o.kind.startsWith('lookout_')),
     newYear: newYearTonightPossible(state),
+    hasLanterns: state.lakeLanterns !== null,
     throughIce: state.lakeIce.frozen,
   };
 }

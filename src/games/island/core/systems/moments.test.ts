@@ -27,6 +27,7 @@ const QUIET: MomentFacts = {
   visitor: [],
   campfire: [],
   festival: [],
+  lanterns: [],
   newYear: [],
   meteorShower: false,
   northernLights: false,

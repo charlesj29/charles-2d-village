@@ -59,7 +59,8 @@
   fishing ✅ (2026-12-12): all pushed 2026-12-12. The journal's Moments page ✅ (2026-12-12),
   pushed. A shy fox at night ✅ (2026-12-12), pushed. Signs of the fox ✅, cocoa by the rink ✅ and the spring
   picnic ✅ (2026-12-12), not pushed. The flower arch ✅, the blossom lane ✅, the village
-  square ✅, the golden hour ✅ and what's coming up under the clock ✅ (2026-12-12), not pushed.
+  square ✅, the golden hour ✅, what's coming up under the clock ✅ and lanterns on the lake ✅
+  (2026-12-12), not pushed.
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -126,12 +127,25 @@
 
 ## Session log
 
+### 2026-12-12 — Lanterns on the lake (user request)
+
+- **Done:** on the last evening of summer the village gathers on the lakeshore by the dock, each with a paper
+  lantern in their hands. From 6:45 to about 9 PM they set them on the water one after another; the lanterns
+  drift out over the lake, glow with a light on the ripples, and burn out one by one between 10:30 PM and 1 AM. Rain
+  puts them out. It's on the notice board and its poster, in the gossip, in the note under the clock, and the
+  journal's 15th moment. New Year by the lake comes first if it falls on that evening.
+- **Changed with it:** no round-the-well evening and no tea on that day. With two things on at once, the note
+  under the clock shows the one over soonest (so the lanterns before the meteor shower).
+- **Tests:** `lakeLanterns.test.ts` (only that evening; room on every island with a shore; smooth drifting, always
+  on the lake; gone by morning; the rain; New Year; the words), and the tea, sprite and note tests follow.
+- **Checked in the browser:** dusk to 10:46 PM, at desktop and phone size; about 240 FPS, no console messages.
+
 ### 2026-12-12 — What's coming up (user request)
 
 - **Done:** a small note under the clock: "Now Festival on the plaza", "4:15 PM Campfire on the beach" or,
   in the rain, "When it clears Festival on the plaza", with an arrow the way it lies. It covers the boat,
   the picnic, the skaters, the evening's gathering, the meteor shower and the northern lights; with two at
-  once, the latest to start. On phones the journal's "New in your journal" note moved down under it.
+  once, the one over soonest. On phones the journal's "New in your journal" note moved down under it.
 - **Tests:** `comingUp.test.ts` (each season's days, the rain, what an island lacks, and a whole year in
   step with the notice board).
 

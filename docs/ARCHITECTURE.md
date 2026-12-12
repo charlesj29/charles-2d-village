@@ -678,6 +678,15 @@ flowchart LR
   dark (`render/newYearSky.ts`: `burstPlace`, `reflectionReachPx`, pure). The notice board's evening
   `'newYear'` (with the festival poster), a gossip line, and the festive tune by the shore
   (`ui/MusicToggle`). Config `newYear`.
+- **Lanterns on the lake:** summer's last evening (`lanternEvening`; New Year comes first), gathered at New
+  Year's shore spots (`stepVillagers`' `lakeside`, so no tea that day either). `core/systems/lakeLanterns.ts`
+  (pure): `lanternWater` finds the lanterns' places once per island (`GameState.lakeLanterns`, null without a
+  shore), `updateLakeLanterns` has whoever has set the fewest set the next, and `lanternPose` says where one is
+  for its age: out of the hands, along `waterPaths` and slowing to its place, then burning down. Rain puts them
+  out. `core/game/lakeLanternNight.ts` ties it to the game (`lanternsTonight`, `holdingLanterns`);
+  `render/LakeLanterns` draws those in the hands and those afloat, each with its own glow material so it fades
+  by itself (art `assets/paintLakeLantern.ts`; a steady flame with `reduceMotion`). Also the board's evening
+  `'lanterns'`, a gossip line, the note under the clock and a journal moment. Config `lakeLanterns`.
 - **Remembering the visit:** `core/game/visitMemory.ts` (pure: `rememberPlace`/`recallPlace`, where you
   were on the home island and its clock, the clock only within the same calendar season and the place
   only if still open ground; `rememberFish`/`recallFish`, `rememberShore`/`recallShore` and

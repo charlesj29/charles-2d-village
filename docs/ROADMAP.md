@@ -115,6 +115,8 @@ report.
   cross the winter snow till new snow fills them in, and the villagers talk about it next day.
 - ✅ What's coming up (2026-12-12): a note under the clock says what's on now or next and when, with an
   arrow the way it lies.
+- ✅ Lanterns on the lake (2026-12-12): on summer's last evening the villagers set paper lanterns on the
+  water by the dock, and they drift out and glow till they burn down.
 - ✅ Moments (2026-12-12): a third page in the journal ticks off the special things you've been
   there to see (a storm, snowfall, geese, fireflies, the kite, skaters, the visitor, the campfire and
   festival evenings, a meteor shower, the northern lights, New Year by the lake), with a note on

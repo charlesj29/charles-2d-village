@@ -10,6 +10,7 @@ import { dayPhase, duringTimes } from '../systems/dayNight';
 import { festivalEvening } from '../systems/festival';
 import { foxInView } from '../systems/fox';
 import { geesePlaces } from '../systems/geese';
+import { lanternPose } from '../systems/lakeLanterns';
 import { meteorShowerNow } from '../systems/meteorShower';
 import type { MomentFacts, Point } from '../systems/moments';
 import { newYearFireworks } from '../systems/newYear';
@@ -42,6 +43,8 @@ const LOOKING_UP_FROM = 0.5;
 const AURORA_FROM = 0.25;
 /** The kite this far up, at least. */
 const KITE_UP_FROM = 0.5;
+/** Lanterns on the lake: this many alight, at least. */
+const LANTERNS_ENOUGH = 3;
 /** A storm's flash this recent (seconds). */
 const FLASH_SECONDS = 1;
 
@@ -84,6 +87,8 @@ export function momentFacts(
     visitor: state.villagers.filter((v) => v.role === 'visitor' && !v.hidden).map(pointOf),
     campfire: evening === 'campfire' ? gathered : [],
     festival: evening === 'festival' ? gathered : [],
+    // (Once a few are out on the water.)
+    lanterns: lanternsOut(state, config),
     newYear:
       evening === 'newYear' ? (state.newYearPlaces?.sky ?? []).map(tileMiddle(tileSizePx)) : [],
     meteorShower: lookingUp && clear && meteorShowerNow(state.day, time, config.meteorShower),
@@ -109,6 +114,13 @@ function eveningNow(
     return 'campfire';
   }
   return null;
+}
+
+/** The lanterns alight on the lake, once there are enough to make a sight. */
+function lanternsOut(state: GameState, config: IslandConfig): Point[] {
+  const alight = (state.lakeLanterns?.afloat ?? []).filter((l) => l.age < l.burnSeconds);
+  if (alight.length < LANTERNS_ENOUGH) return [];
+  return alight.map((l) => lanternPose(l, l.age, config.lakeLanterns));
 }
 
 /** Where the villagers gathered for the evening are (it counts once a couple have settled in). */

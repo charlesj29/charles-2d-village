@@ -7,6 +7,7 @@ import { TileId } from '../world/tiles';
 import { getDoorFrontTile } from '../world/world';
 import { SITTING_TOGETHER } from '../content/cottage';
 import { sitOn } from './seat';
+import type { Season } from './seasons';
 import { teaToday } from './tea';
 
 const STEP = 1 / 30;
@@ -21,11 +22,13 @@ const SEEDS = [46, 1, 7, ISLAND_CONFIG.generation.authoringSeed];
 const DOORSTEP_SEEDS = [12, 29, 38];
 /** (Not on a festival evening (day 1): no tea then. These four days take each pair in turn.) */
 const TEA_DAYS = [0, 2, 3, 5];
+/** (Nor on summer's last day, when the lanterns go on the lake: day 2 is in an autumn visit.) */
+const seasonStartFor = (day: number): Season => (day === 2 ? 'autumn' : 'summer');
 
 function afternoon(seed: number, day: number, config: IslandConfig = DRY): GameState {
   const state = createGameState(generateValidWorld(seed), config);
   // The player waits indoors, so nobody has to walk round them.
-  Object.assign(state, { mapId: 'cottage', timeOfDay: 0.5, day });
+  Object.assign(state, { mapId: 'cottage', timeOfDay: 0.5, day, seasonStart: seasonStartFor(day) });
   return state;
 }
 
@@ -203,6 +206,17 @@ describe('afternoon tea at the tea house', () => {
     for (const v of [tea.host, tea.guest, ...tea.others.map((o) => o.villager)]) {
       expect(v.indoorsAt, v.role).toBeNull();
     }
+  });
+
+  it('there is none on the afternoon before the lanterns on the lake', () => {
+    const state = afternoon(46, 2);
+    Object.assign(state, { seasonStart: 'summer' });
+    let anyone = false;
+    for (let i = 0; i < (0.25 * 300) / STEP; i++) {
+      stepGame(state, STEP, DRY);
+      anyone ||= state.villagers.some((v) => v.activity === 'tea');
+    }
+    expect(anyone).toBe(false);
   });
 
   it('you can sit across from the one who dropped in, and they talk', () => {

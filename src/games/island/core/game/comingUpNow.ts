@@ -43,6 +43,7 @@ function placeOf(id: HappeningId, state: GameState): TilePoint | null {
     case 'campfire':
       return objects.find((o) => o.kind === 'campfire') ?? null;
     case 'newYear':
+    case 'lanterns':
       return state.newYearPlaces?.shore[0]?.tile ?? null;
     case 'boat':
       return places.dockWait?.tile ?? places.dock?.tile ?? null;

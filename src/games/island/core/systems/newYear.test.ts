@@ -131,7 +131,8 @@ describe('New Year by the lake', () => {
       mapId: 'cottage',
       day: WELL_DAY,
       timeOfDay: 0.6,
-      seasonStart: 'summer',
+      // (Summer's is the lanterns': see lakeLanterns.test.ts.)
+      seasonStart: 'autumn',
     });
     while (state.timeOfDay < 0.75) stepGame(state, 1 / 30, DRY);
     const well = new Set(

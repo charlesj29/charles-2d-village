@@ -15,12 +15,14 @@ const TONIGHT: Readonly<Record<Evening, string>> = {
   campfire: 'a campfire on the beach, everyone welcome from dusk',
   well: 'the village gathers round the well after supper',
   newYear: 'New Year by the lake! Fireworks over the water after sunset',
+  lanterns: 'lanterns on the lake! Come down to the shore as it gets dark',
 };
 const TOMORROW: Readonly<Record<Evening, string>> = {
   festival: 'the festival in the plaza',
   campfire: 'a campfire on the beach',
   well: 'an evening round the well',
   newYear: 'New Year by the lake',
+  lanterns: 'lanterns on the lake',
 };
 const GOLDEN_CARP = ' And a golden carp, they say!';
 

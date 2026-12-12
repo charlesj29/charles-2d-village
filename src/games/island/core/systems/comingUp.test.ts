@@ -41,15 +41,16 @@ describe("what's coming up", () => {
     expect(at(1, 0.7)).toMatchObject({ id: 'festival', state: 'on' });
     // Day 2: round the well, then the meteor shower, on past midnight.
     expect(at(2, 0.75)).toMatchObject({ id: 'well', state: 'on' });
-    expect(at(2, 0.86)).toMatchObject({ id: 'meteors', state: 'on' });
+    expect(at(2, 0.89)).toMatchObject({ id: 'meteors', state: 'on' });
     expect(at(3, 0.1)).toMatchObject({ id: 'meteors', state: 'on' });
     expect(at(3, 0.25)).toMatchObject({ id: 'campfire', state: 'next' });
   });
 
   it('has the picnic in spring and the skaters and northern lights in winter', () => {
     expect(at(0, 0.6, inSeason('spring'))).toMatchObject({ id: 'picnic', state: 'on' });
-    // (A campfire to walk to: the picnic ends sooner, and the fire is on.)
-    expect(at(0, 0.685, inSeason('spring'))).toMatchObject({ id: 'campfire', state: 'on' });
+    // The last of the picnic, with the campfire lit; then the campfire.
+    expect(at(0, 0.685, inSeason('spring'))).toMatchObject({ id: 'picnic', state: 'on' });
+    expect(at(0, 0.695, inSeason('spring'))).toMatchObject({ id: 'campfire', state: 'on' });
     expect(at(0, 0.4, inSeason('winter'))).toMatchObject({ id: 'skating', state: 'next' });
     expect(at(0, 0.6, inSeason('winter'))).toMatchObject({ id: 'skating', state: 'on' });
     expect(at(0, 0.9, inSeason('winter'))).toMatchObject({ id: 'northernLights', state: 'on' });
@@ -88,16 +89,26 @@ describe("what's coming up", () => {
     });
   });
 
+  it('has the lanterns on the last evening of summer, where there is a shore for them', () => {
+    expect(at(2, 0.7, { hasLanterns: true })).toMatchObject({ id: 'lanterns', state: 'next' });
+    expect(at(2, 0.8, { hasLanterns: true })).toMatchObject({ id: 'lanterns', state: 'on' });
+    expect(at(2, 0.8)).toMatchObject({ id: 'well', state: 'on' });
+    expect(at(2, 0.7, { ...inSeason('autumn'), hasLanterns: true }).id).toBe('well');
+  });
+
   it('always has something, agreeing with the notice board, in few enough words', () => {
     for (const seasonStart of SEASONS) {
       for (let quarter = 0; quarter < 12 * 96; quarter++) {
-        const now = facts(Math.floor(quarter / 96), (quarter % 96) / 96, { seasonStart });
+        const now = facts(Math.floor(quarter / 96), (quarter % 96) / 96, {
+          seasonStart,
+          hasLanterns: true,
+        });
         const up = comingUp(now, c);
         expect(up).not.toBeNull();
         if (!up) continue;
         expect(`${comingUpWhen(up)} ${HAPPENINGS[up.id]}`.length).toBeLessThanOrEqual(32);
         const board = noticesNow(now, c);
-        if (up.state === 'on' && ['festival', 'campfire', 'well'].includes(up.id)) {
+        if (up.state === 'on' && ['festival', 'campfire', 'well', 'lanterns'].includes(up.id)) {
           expect(board.tonight).toBe(up.id);
         }
         if (up.id === 'boat') {

@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { OBJECT_KINDS, OBJECT_REGISTRY } from '../core/world/objects';
 import { TILE_DEFINITIONS } from '../core/world/tiles';
 import { cliffPieceKey } from './paintCliff';
+import { LANTERN_PAPERS } from '../core/systems/lakeLanterns';
 import { createIslandAtlas, paintIslandSprites } from './islandSprites';
+import {
+  LAKE_LANTERN_FLICKER,
+  LAKE_LANTERN_KEYS,
+  LAKE_LANTERN_SHINE_FRAMES,
+} from './paintLakeLantern';
 import { TILE_PX } from './paint';
 import { PLAYER_FRAME_COUNT } from '../core/systems/animation';
 import { ANIMAL_FRAME_COUNT } from './paintAnimals';
@@ -108,7 +114,7 @@ describe('island sprites', () => {
     }
   });
 
-  it('animates only water, flowers, characters, the fire, animals, rabbits, the fox, ducks, butterflies, the cat, the broom, the washing, the sparkler, the owl, the frogs, the crab, the brook, the notice poster and footprints, paw prints and skate marks, each with its frame count', () => {
+  it('animates only water, flowers, characters, the fire, animals, rabbits, the fox, ducks, butterflies, the cat, the broom, the washing, the sparkler, the owl, the frogs, the crab, the brook, the notice poster, the lake lanterns and footprints, paw prints and skate marks, each with its frame count', () => {
     for (const source of paintIslandSprites()) {
       const isWater = /^tile_(deep_sea|shallow_sea|lake_water|lake_shallow)\./.test(source.key);
       const isFlower = /^flower_(red|yellow|blue|white)$/.test(source.key);
@@ -181,7 +187,11 @@ describe('island sprites', () => {
                                                         ? NOTICE_POSTER_FRAMES.length
                                                         : source.key.endsWith('_eave_lights')
                                                           ? EAVE_LIGHTS_FRAME_COUNT
-                                                          : 1;
+                                                          : source.key === LAKE_LANTERN_KEYS.lantern
+                                                            ? LANTERN_PAPERS * LAKE_LANTERN_FLICKER
+                                                            : source.key === LAKE_LANTERN_KEYS.shine
+                                                              ? LAKE_LANTERN_SHINE_FRAMES
+                                                              : 1;
       expect(source.frames.length, source.key).toBe(expected);
     }
   });

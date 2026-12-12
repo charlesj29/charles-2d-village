@@ -573,6 +573,28 @@ export interface IslandConfig {
     readonly music: readonly [from: number, to: number];
     readonly musicRangeTiles: number;
   };
+  /**
+   * Lanterns on the lake: on the evening of this `season` that would be round the well (its last), the
+   * village gathers on the lakeshore and sets paper lanterns on the water. They're out `hours` (in the
+   * hands from the first, all gone by the last), and set during `setting`, one every `everySeconds`,
+   * at most `perVillager` each and `most` in all. Each is lowered to the water over `lowerSeconds`,
+   * drifts to its place (within `reachTiles` of the shore) over `driftSeconds`, burns `burnSeconds`
+   * and goes out over `fadeSeconds`. `glowOpacity`: its light on the water, in full dark.
+   */
+  readonly lakeLanterns: {
+    readonly season: 'spring' | 'summer' | 'autumn' | 'winter';
+    readonly hours: readonly [from: number, to: number];
+    readonly setting: readonly [from: number, to: number];
+    readonly everySeconds: number;
+    readonly perVillager: number;
+    readonly most: number;
+    readonly reachTiles: number;
+    readonly lowerSeconds: number;
+    readonly driftSeconds: number;
+    readonly burnSeconds: { readonly min: number; readonly max: number };
+    readonly fadeSeconds: number;
+    readonly glowOpacity: number;
+  };
   readonly winterLights: {
     readonly fromWinter: number;
     readonly fromDark: number;
@@ -1604,6 +1626,20 @@ export const ISLAND_CONFIG: IslandConfig = {
     fireworkEverySeconds: 0.45,
     music: [0.7, 0.89],
     musicRangeTiles: 16,
+  },
+  lakeLanterns: {
+    season: 'summer',
+    hours: [0.74, 0.15],
+    setting: [0.78, 0.885],
+    everySeconds: 1.4,
+    perVillager: 6,
+    most: 22,
+    reachTiles: 13,
+    lowerSeconds: 0.9,
+    driftSeconds: 28,
+    burnSeconds: { min: 42, max: 54 },
+    fadeSeconds: 3,
+    glowOpacity: 0.95,
   },
   winterLights: { fromWinter: 0.6, fromDark: 0.25, twinkleSeconds: 0.7 },
   butterflies: {
