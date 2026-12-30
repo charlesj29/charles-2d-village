@@ -4,6 +4,7 @@ import { NOTICE_PAGE_MAX, noticePages, noticeTime } from '../content/notices';
 import { campfireEvening } from './campfire';
 import { festivalEvening } from './festival';
 import { SEASONS } from './seasons';
+import { glowingSeaNight } from './glowingSea';
 import { meteorShowerNight } from './meteorShower';
 import { auroraNight } from './aurora';
 import { eveningOf, noticeHeadline, noticesNow, type NoticeFacts } from './noticeBoard';
@@ -210,6 +211,15 @@ describe('the notice board pages', () => {
     expect(page).toContain('if the sky clears');
     expect(page).toContain('lighthouse');
     expect(page.length).toBeLessThan(NOTICE_PAGE_MAX);
+  });
+
+  it('tells when the sea glows, and only then', () => {
+    for (let day = 0; day < 12; day++) {
+      const pages = noticePages(noticesNow(facts({ day, seasonStart: 'spring' }), SETTINGS));
+      const page = pages.find((p) => p.startsWith('The sea glows tonight'));
+      expect(page !== undefined, String(day)).toBe(glowingSeaNight(day, 'spring', SETTINGS));
+      if (page) expect(page.length).toBeLessThan(NOTICE_PAGE_MAX);
+    }
   });
 
   it('tells of the northern lights on their winter nights, and never in summer', () => {

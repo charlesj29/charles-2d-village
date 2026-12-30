@@ -38,6 +38,8 @@ function pixelsOf(key: string, data: Uint8Array = image.data): number[] {
 }
 
 const UNTOUCHED = [
+  // (The sea's colours are the tilemap shader's.)
+  'tile_deep_sea.0',
   'player_down',
   'villager_0_down',
   'kid_front',
@@ -64,7 +66,6 @@ describe('the atlas through the seasons', () => {
       'tile_sand.0',
       'shadow_small',
       'tile_path.0',
-      'tile_deep_sea.0',
       'tile_lake_shallow.0',
       'arch_top',
       'tree_blossom.0',
@@ -208,14 +209,12 @@ describe('the atlas through the seasons', () => {
         Math.min(rgb >> 16, (rgb >> 8) & 255, rgb & 255)) /
       510;
     const mean = (values: number[]): number => values.reduce((a, b) => a + b, 0) / values.length;
-    const summerSea = mean(pixelsOf('tile_deep_sea.0').map(lightness));
     const summerPath = pixelsOf('tile_path.0');
     painter.show(at('winter'));
-    // ...in winter the ice holds still (every frame the first one), the sea is darker...
+    // ...in winter the ice holds still (every frame the first one)...
     for (let n = 1; n < water.frameCount; n++) {
       expect(frameOf('tile_lake_shallow.0', n)).toEqual(frameOf('tile_lake_shallow.0', 0));
     }
-    expect(mean(pixelsOf('tile_deep_sea.0').map(lightness))).toBeLessThan(summerSea);
     // ...and the path is slush: a pale grey, the most of it.
     const path = pixelsOf('tile_path.0');
     expect(path).not.toEqual(summerPath);

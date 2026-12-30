@@ -40,30 +40,31 @@ It is nearly the same in every season, and starts at about 4:20 PM:
 | 3rd               | A quiet evening **round the well** (New Year in its place) |
 | 3rd, in summer    | **Lanterns on the lake**, down by the dock                 |
 
-## The 17 special moments
+## The 18 special moments
 
 These are the ones the journal (**J**) ticks off. You have to be close enough to see them. Places are
 for the home island, measured from the village well.
 
-| Moment                      | Season                             | Time                                                                | Where                                              | Good to know                                                                                                             |
-| --------------------------- | ---------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| **Campfire Evening**        | Any, 1st day                       | 4:20 PM to about 9 PM                                               | The beach, far south                               | Not in the rain. The fire itself burns every night until 6 AM.                                                           |
-| **Festival Night**          | Any, 2nd day                       | Music 4:20 to 9 PM, fireworks 7 to 8:40 PM                          | The plaza round the well                           | Not in the rain. Decorations go up at 2:25 PM and differ each season.                                                    |
-| **Spring Picnic**           | Spring, 1st and 2nd day            | 12:45 to 5:15 PM (4:30 PM on the 1st day)                           | The grass just north of the well                   | Needs dry grass, not only dry sky. You can sit down with them.                                                           |
-| **Summer Storm**            | Summer                             | Any time                                                            | Anywhere outdoors                                  | A bit more than half of the summer showers turn stormy.                                                                  |
-| **Fireflies**               | Spring and summer                  | 8 PM to 4:50 AM                                                     | By the lake, in the west                           | They hide in the rain.                                                                                                   |
-| **A Kite in the Sky**       | Any                                | Noon to 5:45 PM                                                     | The kid's field, just outside the village          | Dry afternoons, when the kid is in the mood.                                                                             |
-| **A Visitor**               | Not winter, some boat days         | 7 AM to about 6 PM                                                  | Off the boat, then round the island's sights       | See the table below for the days.                                                                                        |
-| **The Travelling Merchant** | Not winter, one day each season    | About 10 AM to 3 PM                                                 | A stall in the village, just southeast of the well | See the table below for the days. Different goods each season. Open in the rain too, but then no villagers come to look. |
-| **Lanterns on the Lake**    | Summer, 3rd day                    | Set on the water 6:45 to about 9 PM, burning until 10:30 PM to 1 AM | The lakeshore by the dock, southwest               | Not in the rain. They glow best after 8 PM.                                                                              |
-| **Harvest Table**           | Autumn, one day                    | About 12:15 to 5:15 PM (4:30 PM before a campfire)                  | The grass just north of the well                   | See the table below for the day. Not in the rain. All six are seated from about 3 PM. You can sit down with them.        |
-| **Geese Flying South**      | Autumn                             | 8 AM to 4 PM                                                        | Over your head, anywhere outdoors                  | Dry days. A flock may set off every 2 island hours, a bit less than half the time.                                       |
-| **Snowfall**                | Winter                             | Any time                                                            | Anywhere outdoors                                  | In winter every shower is snow.                                                                                          |
-| **Skating**                 | Winter, 1st and 2nd day            | 1:55 to 6:15 PM                                                     | The lake, southwest                                | Two villagers, dry afternoons.                                                                                           |
-| **A Fox at Night**          | Any                                | 10 PM to 4:50 AM                                                    | In the village                                     | Dry nights. It may come at 10 PM, midnight, 2 AM or 4 AM. Stand still, or it runs off.                                   |
-| **Meteor Shower**           | Every 4th night                    | 8:25 PM to 4:50 AM                                                  | Up the lookout or the lighthouse, northwest        | Needs a clear sky.                                                                                                       |
-| **Northern Lights**         | Some winter nights                 | 8:10 PM to 4:50 AM                                                  | Up the lookout or the lighthouse, northwest        | Needs a clear sky.                                                                                                       |
-| **New Year**                | **Real** 31 December and 1 January | Fireworks 7 to 9:15 PM                                              | The lakeshore by the dock, southwest               | Only on those two real dates, on the 3rd evening of an island season. Not in the rain.                                   |
+| Moment                      | Season                             | Time                                                                | Where                                                        | Good to know                                                                                                             |
+| --------------------------- | ---------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| **Campfire Evening**        | Any, 1st day                       | 4:20 PM to about 9 PM                                               | The beach, far south                                         | Not in the rain. The fire itself burns every night until 6 AM.                                                           |
+| **Festival Night**          | Any, 2nd day                       | Music 4:20 to 9 PM, fireworks 7 to 8:40 PM                          | The plaza round the well                                     | Not in the rain. Decorations go up at 2:25 PM and differ each season.                                                    |
+| **Spring Picnic**           | Spring, 1st and 2nd day            | 12:45 to 5:15 PM (4:30 PM on the 1st day)                           | The grass just north of the well                             | Needs dry grass, not only dry sky. You can sit down with them.                                                           |
+| **Summer Storm**            | Summer                             | Any time                                                            | Anywhere outdoors                                            | A bit more than half of the summer showers turn stormy.                                                                  |
+| **Fireflies**               | Spring and summer                  | 8 PM to 4:50 AM                                                     | By the lake, in the west                                     | They hide in the rain.                                                                                                   |
+| **A Kite in the Sky**       | Any                                | Noon to 5:45 PM                                                     | The kid's field, just outside the village                    | Dry afternoons, when the kid is in the mood.                                                                             |
+| **A Visitor**               | Not winter, some boat days         | 7 AM to about 6 PM                                                  | Off the boat, then round the island's sights                 | See the table below for the days.                                                                                        |
+| **The Travelling Merchant** | Not winter, one day each season    | About 10 AM to 3 PM                                                 | A stall in the village, just southeast of the well           | See the table below for the days. Different goods each season. Open in the rain too, but then no villagers come to look. |
+| **Lanterns on the Lake**    | Summer, 3rd day                    | Set on the water 6:45 to about 9 PM, burning until 10:30 PM to 1 AM | The lakeshore by the dock, southwest                         | Not in the rain. They glow best after 8 PM.                                                                              |
+| **Glowing Waves**           | Summer, 1st and 2nd night          | 8:10 PM to 2:50 AM                                                  | All along the seashore; the campfire's beach is a fine place | Rain or shine.                                                                                                           |
+| **Harvest Table**           | Autumn, one day                    | About 12:15 to 5:15 PM (4:30 PM before a campfire)                  | The grass just north of the well                             | See the table below for the day. Not in the rain. All six are seated from about 3 PM. You can sit down with them.        |
+| **Geese Flying South**      | Autumn                             | 8 AM to 4 PM                                                        | Over your head, anywhere outdoors                            | Dry days. A flock may set off every 2 island hours, a bit less than half the time.                                       |
+| **Snowfall**                | Winter                             | Any time                                                            | Anywhere outdoors                                            | In winter every shower is snow.                                                                                          |
+| **Skating**                 | Winter, 1st and 2nd day            | 1:55 to 6:15 PM                                                     | The lake, southwest                                          | Two villagers, dry afternoons.                                                                                           |
+| **A Fox at Night**          | Any                                | 10 PM to 4:50 AM                                                    | In the village                                               | Dry nights. It may come at 10 PM, midnight, 2 AM or 4 AM. Stand still, or it runs off.                                   |
+| **Meteor Shower**           | Every 4th night                    | 8:25 PM to 4:50 AM                                                  | Up the lookout or the lighthouse, northwest                  | Needs a clear sky.                                                                                                       |
+| **Northern Lights**         | Some winter nights                 | 8:10 PM to 4:50 AM                                                  | Up the lookout or the lighthouse, northwest                  | Needs a clear sky.                                                                                                       |
+| **New Year**                | **Real** 31 December and 1 January | Fireworks 7 to 9:15 PM                                              | The lakeshore by the dock, southwest                         | Only on those two real dates, on the 3rd evening of an island season. Not in the rain.                                   |
 
 ### Which days for the boat, the visitor, the merchant, the harvest table and the night sky
 
@@ -101,6 +102,7 @@ two days ahead. No washing hangs out that day, and there is no tea at the tea ho
 - Storms with lightning and thunder.
 - Dragonflies over the lake by day, fireflies and crickets at night, water lilies in flower.
 - Cherries on the blossom lane.
+- Glowing waves: on the first two nights every wave along the shore breaks soft blue.
 - Lanterns on the lake: on the last evening the villagers set paper lanterns on the water, and they
   drift out and glow.
 
@@ -124,30 +126,31 @@ two days ahead. No washing hangs out that day, and there is no tea at the tea ho
 
 ## An ordinary day
 
-| Time                | What to see                                                                                                |
-| ------------------- | ---------------------------------------------------------------------------------------------------------- |
-| 4 to 9:35 AM        | Morning mist over the lake and the meadows, thickest from 5:15 to 7 AM                                     |
-| 4:50 to 7:10 AM     | Soft piano instead of the day's tune                                                                       |
-| 5:15 AM             | The village wakes. Old Tom opens the hen house, the lumberjack chops wood                                  |
-| 5:15 to 10:20 AM    | The night owl fishes off the dock, and the cat watches                                                     |
-| 5:40 AM             | The postman starts his round. The puppy runs over to greet him                                             |
-| 5:55 AM             | The rooster crows                                                                                          |
-| 4:20 to 8:40 AM     | The baker is at work in the bakery, long before the sun. Its windows are lit                               |
-| 8:25 AM to 7:10 PM  | The market stall is open. The baker minds it until 2:50 PM                                                 |
-| 7:10 AM to 6:45 PM  | The two kids and the puppy play in the field north of the village: fetch, tag, hide-and-seek (dry weather) |
-| 7:10 AM to noon     | The washing hangs out to dry (dry days)                                                                    |
-| 10:20 AM to 2 PM    | Villagers queue at the stall and carry bread home                                                          |
-| 10:50 AM to 2:55 PM | The cat naps in a sunny spot                                                                               |
-| Noon and 6 PM       | The village bell rings                                                                                     |
-| 2:50 to 4:20 PM     | The baker is back in the bakery (not on an afternoon out at tea or a picnic)                               |
-| 1:10 to 5:15 PM     | The night owl soaks in the hot spring                                                                      |
-| 2:25 to 6:45 PM     | **Golden hour**: warm light, and shadows stretching over the grass until sunset                            |
-| 2:55 to 5:45 PM     | Tea at the tea house (not on a festival, picnic, harvest or lantern day)                                   |
-| 4:20 PM             | The evening begins: campfire, festival, the well or the lake                                               |
-| 5 PM to 4:50 AM     | The lighthouse is open. Go in and climb up for the view                                                    |
-| From about 8 PM     | Night: stars and the moon on the water, lanterns in the villagers' hands, the owl calling                  |
-| 8:40 PM to 4:50 AM  | Quiet guitar instead of the day's tune                                                                     |
-| 9:35 to 11:15 PM    | The village's windows go dark one by one                                                                   |
+| Time                | What to see                                                                                                                              |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| 4 to 9:35 AM        | Morning mist over the lake and the meadows, thickest from 5:15 to 7 AM                                                                   |
+| 4:50 to 7:10 AM     | Soft piano instead of the day's tune                                                                                                     |
+| 5:15 AM             | The village wakes. Old Tom opens the hen house, the lumberjack chops wood                                                                |
+| 5:15 to 10:20 AM    | The night owl fishes off the dock, and the cat watches                                                                                   |
+| 5:40 AM             | The postman starts his round. The puppy runs over to greet him                                                                           |
+| 5:55 AM             | The rooster crows                                                                                                                        |
+| 4:20 to 8:40 AM     | The baker is at work in the bakery, long before the sun. Its windows are lit                                                             |
+| 8:25 AM to 7:10 PM  | The market stall is open. The baker minds it until 2:50 PM                                                                               |
+| 7:10 AM to 6:45 PM  | The two kids and the puppy play in the field north of the village: fetch, tag, hide-and-seek (dry weather)                               |
+| 7:10 AM to noon     | The washing hangs out to dry (dry days)                                                                                                  |
+| 10:20 AM to 2 PM    | Villagers queue at the stall and carry bread home                                                                                        |
+| 10:50 AM to 2:55 PM | The cat naps in a sunny spot                                                                                                             |
+| Noon and 6 PM       | The village bell rings                                                                                                                   |
+| 2:50 to 4:20 PM     | The baker is back in the bakery (not on an afternoon out at tea or a picnic)                                                             |
+| 1:10 to 5:15 PM     | The night owl soaks in the hot spring                                                                                                    |
+| 2:25 to 6:45 PM     | **Golden hour**: warm light, and shadows stretching over the grass until sunset                                                          |
+| 2:55 to 5:45 PM     | Tea at the tea house (not on a festival, picnic, harvest or lantern day)                                                                 |
+| 4:20 PM             | The evening begins: campfire, festival, the well or the lake                                                                             |
+| 5 PM to 4:50 AM     | The lighthouse is open. Go in and climb up for the view                                                                                  |
+| Any time            | The sea: waves roll in and break on the beach. The sun glints white on them by day, gold at sunrise and sunset; rain makes them choppier |
+| From about 8 PM     | Night: stars and the moon on the water, lanterns in the villagers' hands, the owl calling                                                |
+| 8:40 PM to 4:50 AM  | Quiet guitar instead of the day's tune                                                                                                   |
+| 9:35 to 11:15 PM    | The village's windows go dark one by one                                                                                                 |
 
 **On boat mornings** the kids and the puppy run down to the dock at about 7:10 AM, wave the boat in, and wave
 again when it sails at about 9:35 AM.

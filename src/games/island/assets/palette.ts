@@ -33,6 +33,17 @@ export const PALETTE = {
   path: ramp('#8a6a3c', '#bf9a5e', '#dcbc80', '#e9cf98', '#f4e2b4'),
   deepSea: ramp('#1d4f8c', '#2a64a8', '#3779c0', '#5294d4', '#9cc8ee'),
   shallowSea: ramp('#2f74b8', '#4a92d4', '#5eaae6', '#7cc2f0', '#cfeaff'),
+  /** The sea from the beach out: clear turquoise over the sand, then blue, then deep blue. */
+  seaDepths: [
+    c('#94e6dc'),
+    c('#76d8dc'),
+    c('#5cc4de'),
+    c('#48aeda'),
+    c('#3c98d0'),
+    c('#3482c2'),
+    c('#2e6fb1'),
+    c('#295f9f'),
+  ],
   lakeWater: ramp('#1c6080', '#2a7ea0', '#3894b8', '#54b0d0', '#b0e4f0'),
   lakeShallow: ramp('#2c84a4', '#4aa6c4', '#64bed8', '#80d2e6', '#d4f4fa'),
   foam: { bright: c('#ffffff'), soft: c('#d4eefc') },

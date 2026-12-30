@@ -37,7 +37,10 @@ describe("what's coming up", () => {
     expect(at(0, c.dayNight.startTime)).toMatchObject({ id: 'boat', state: 'on' });
     expect(at(0, 0.45)).toMatchObject({ id: 'campfire', state: 'next' });
     expect(at(0, 0.7)).toMatchObject({ id: 'campfire', state: 'on' });
-    expect(at(0, 0.95)).toMatchObject({ id: 'festival', state: 'next' });
+    // The waves glow into the small hours.
+    expect(at(0, 0.95)).toMatchObject({ id: 'glowingSea', state: 'on' });
+    expect(at(1, 0.05)).toMatchObject({ id: 'glowingSea', state: 'on' });
+    expect(at(1, 0.6)).toMatchObject({ id: 'festival', state: 'next' });
     expect(at(1, 0.7)).toMatchObject({ id: 'festival', state: 'on' });
     // Day 2: round the well, then the meteor shower, on past midnight.
     expect(at(2, 0.75)).toMatchObject({ id: 'well', state: 'on' });

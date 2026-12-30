@@ -55,6 +55,13 @@ describe('buildChunkGeometryData', () => {
     expect([...data.patchables].every((value) => value === 0)).toBe(true);
   });
 
+  it('says what each quad is to the sea, by its sprite and its tile', () => {
+    const isWater = (key: string, x: number): number => (key === 'water' && x === 3 ? 1 : 0);
+    const sea = buildChunkGeometryData(region, 16, layersAt, frameOf, undefined, isWater);
+    expect([...sea.seaParts]).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1]);
+    expect([...data.seaParts].every((value) => value === 0)).toBe(true);
+  });
+
   it('winds triangles counter-clockwise towards the camera', () => {
     const [a, b, c] = [...data.indices.slice(0, 3)].map((i) => [
       data.positions[i * 3] ?? 0,

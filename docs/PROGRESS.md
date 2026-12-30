@@ -63,6 +63,7 @@
   (2026-12-12), all pushed on 2026-12-30.
 - **A livelier village (agreed 2026-12-30, built directly):** walk into the bakery ✅, a travelling
   merchant ✅, a second kid ✅, villagers notice you ✅, the harvest table ✅ (not pushed).
+- **A more gorgeous island (agreed 2026-12-30, built directly):** a richer sea ✅ (not pushed).
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -128,6 +129,18 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-30 — A richer sea (user request)
+
+- **Done:** the sea goes from clear turquoise at the beach through blue to deep blue, in dithered bands that
+  follow the coast. Waves roll in and break white on the beach, longer swells roll further out, and the sun
+  glints on them (gold when it's low). Rain makes it choppier, winter colder. With reduce motion on it rolls slower.
+- **Glowing waves:** on the first two nights of summer, 8:10 PM to 2:50 AM, rain or shine. Also on the notice board,
+  in the note under the clock and the gossip, and the journal's 18th moment.
+- **How:** all in the tilemap shader (`render/seaShader.ts`, `seaDepth.ts`, `seaMood.ts`); no new meshes. Config
+  `render.sea` and `glowingSea`. The lake is as it was.
+- **Checked in the browser:** midday, sunset, glowing night, rain, winter and a generated island, at desktop size, and
+  day and glowing night at phone size; about 240 FPS, no console messages. Not on a real phone.
 
 ### 2026-12-30 — The harvest table (user request)
 

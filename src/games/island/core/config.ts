@@ -824,6 +824,16 @@ export interface IslandConfig {
     readonly hours: readonly [from: number, to: number];
     readonly fade: number;
   };
+  /**
+   * Glowing seas: on these days of the season (1 = its first) the waves along the shore glow a soft
+   * blue through the `hours` (past midnight), fading in and out over `fade` (a share of the day).
+   */
+  readonly glowingSea: {
+    readonly season: 'spring' | 'summer' | 'autumn' | 'winter';
+    readonly seasonDays: readonly number[];
+    readonly hours: readonly [from: number, to: number];
+    readonly fade: number;
+  };
   readonly stargazing: {
     /** Generation: at least this many tiles from the village, the houses and the other quiet places. */
     readonly minGapTiles: number;
@@ -1384,6 +1394,19 @@ export interface IslandConfig {
       readonly shade: number;
       readonly ditherSpread: number;
     };
+    /**
+     * The sea: how many tiles out it takes to get deep (bigger: a wider, paler shelf); the waves
+     * along the shore and the swells further out: how far apart (tiles) and how long until the next
+     * one is where this one was; `calmPace`: their speed with reduce motion on.
+     */
+    readonly sea: {
+      readonly deepensTiles: number;
+      readonly waveGapTiles: number;
+      readonly waveSeconds: number;
+      readonly swellGapTiles: number;
+      readonly swellSeconds: number;
+      readonly calmPace: number;
+    };
     /** How quickly the camera catches up with the player (higher = snappier). */
     readonly cameraFollowSharpness: number;
   };
@@ -1832,6 +1855,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     waterEverySeconds: 6,
   },
   aurora: { everyDays: 2, offsetDays: 0, hours: [0.84, 0.2], fade: 0.03 },
+  glowingSea: { season: 'summer', seasonDays: [1, 2], hours: [0.84, 0.12], fade: 0.025 },
   stargazing: {
     minGapTiles: 6,
     choices: 3,
@@ -2176,6 +2200,14 @@ export const ISLAND_CONFIG: IslandConfig = {
     brookFrameSeconds: 0.22,
     smokePuffSeconds: 3.6,
     grassPatches: { noise: noise(0.07, 2), threshold: 0.55, shade: 0.92, ditherSpread: 0.14 },
+    sea: {
+      deepensTiles: 6,
+      waveGapTiles: 2.2,
+      waveSeconds: 9,
+      swellGapTiles: 5,
+      swellSeconds: 16,
+      calmPace: 0.4,
+    },
     cameraFollowSharpness: 8,
   },
   validation: { minLandShare: 0.2, maxLandShare: 0.65, minReachableShare: 0.3 },

@@ -7,6 +7,7 @@ import { boatDay } from './boat';
 import { campfireEvening } from './campfire';
 import { dayPhase, duringTimes } from './dayNight';
 import { festivalEvening } from './festival';
+import { glowingSeaNight } from './glowingSea';
 import { harvestDay, harvestHours } from './harvest';
 import { meteorShowerNight } from './meteorShower';
 import { auroraNight } from './aurora';
@@ -25,6 +26,7 @@ export type NoticeSettings = Pick<
   | 'seasons'
   | 'meteorShower'
   | 'aurora'
+  | 'glowingSea'
   | 'lakeLanterns'
   | 'visitor'
   | 'merchant'
@@ -119,6 +121,8 @@ export interface Notices {
     readonly bestFrom: 'lookout' | 'lighthouse' | null;
     readonly ifClear: boolean;
   } | null;
+  /** The sea glows tonight (summer), rain or shine: from when. */
+  readonly glowingSea: { readonly from: number } | null;
 }
 
 /**
@@ -255,6 +259,9 @@ export function noticesNow(facts: NoticeFacts, settings: NoticeSettings): Notice
       : null,
     aurora: auroraNight(day, facts.seasonStart, settings)
       ? { from: settings.aurora.hours[0], bestFrom: watchFrom(facts), ifClear: facts.raining }
+      : null,
+    glowingSea: glowingSeaNight(day, facts.seasonStart, settings)
+      ? { from: settings.glowingSea.hours[0] }
       : null,
   };
 }

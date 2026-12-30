@@ -95,6 +95,10 @@ const MOMENT_WORDS: Readonly<Record<MomentId, readonly string[]>> = {
     'You saw our lanterns on the lake. I watched mine until I lost it among the stars.',
     'I made a wish on my lantern. Did you? No, no, don’t tell me.',
   ],
+  glowingSea: [
+    'You saw the waves glow? I put my feet in once, and my toes lit up!',
+    'Blue as a lamp, the whole shore. My gran said the sea was dreaming.',
+  ],
   meteorShower: [
     'You climbed up for the shooting stars? How many did you count?',
     'I hear you saw the shooting stars. I hope you kept a wish for me!',

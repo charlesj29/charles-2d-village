@@ -622,7 +622,8 @@ flowchart LR
   The northern lights (`core/systems/aurora.ts`: `auroraNight`, `auroraAmount`, pure; config
   `aurora`): every few winter nights, fading in and out over their hours; `ui/auroraPainter.ts`
   paints rippling curtains of rays (stepped alphas) in both sky views, hidden by rain; the board and
-  the gossip say so (`Notices.aurora`, `GOSSIP.auroraTonight`).
+  the gossip say so (`Notices.aurora`, `GOSSIP.auroraTonight`). Glowing seas (`core/systems/glowingSea.ts`,
+  config `glowingSea`) share its fading in and out (`nightHours.ts`).
 - **The lighthouse:** placed by `placeLighthouse` (see the pipeline); `core/world/lighthouse.ts`
   holds its measures (shared by `assets/paintLighthouse.ts`, the placement and the way in). Solid with a
   `door`, `litAtNight` (its lamp is lamp-shade colour, so the night overlay lights it with the glass),
@@ -913,6 +914,13 @@ flowchart LR
   set for `tile_grass*`/`edge_grass_*`/`corner_grass_*` and ledges, whose lip is grass) where a bilinear-sampled per-tile
   noise texture plus a 4×4 Bayer dither per art pixel passes a threshold: organic,
   pixel-dithered patches with no tile seams.
+- **The sea:** `tile_deep_sea` and `tile_shallow_sea` hold only ripples on one flat blue; the tilemap
+  shader (`render/seaShader.ts`) colours them. `seaDepth.ts` works out how far each half-tile is from the
+  shore (an exact distance transform, softened) and uploads it as a small float texture; quads are flagged
+  `seaPart` (water, or the beach's edge). Per art pixel the shader picks one of `PALETTE.seaDepths` (dithered
+  between), then adds waves (bands of equal depth moving inshore, broken up by noise, white on the
+  beach), longer swells further out, sun glints, winter's cold and the summer glow. `seaMood.ts` (pure) says how
+  much of each, once a frame. The seasons don't recolour the sea's tiles in the atlas.
 - **Colour:** the canvas is `flat` + `linear`, so painted colours reach the screen unchanged
   (grass patches multiply grass pixels by `grassPatches.shade`).
 - **Cleanup:** the atlas texture, chunk geometries, both sprite materials and the sprite

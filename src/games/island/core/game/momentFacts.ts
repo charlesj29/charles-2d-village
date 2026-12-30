@@ -10,6 +10,7 @@ import { dayPhase, duringTimes } from '../systems/dayNight';
 import { festivalEvening } from '../systems/festival';
 import { foxInView } from '../systems/fox';
 import { geesePlaces } from '../systems/geese';
+import { glowingSeaAmount } from '../systems/glowingSea';
 import { lanternPose } from '../systems/lakeLanterns';
 import { meteorShowerNow } from '../systems/meteorShower';
 import type { MomentFacts, Point } from '../systems/moments';
@@ -17,7 +18,7 @@ import { newYearFireworks } from '../systems/newYear';
 import { isAtHarvest } from '../systems/harvest';
 import { isPicnicking } from '../systems/picnic';
 import { seasonLife, type SeasonNow } from '../systems/seasons';
-import { isLakeTile } from '../world/tiles';
+import { isLakeTile, isSeaTile } from '../world/tiles';
 import type { World } from '../world/world';
 import type { GameState } from './gameState';
 
@@ -42,6 +43,8 @@ const SNOWFALL_FROM = 0.3;
 const LOOKING_UP_FROM = 0.5;
 /** Northern lights this bright, at least. */
 const AURORA_FROM = 0.25;
+/** The sea glowing this brightly, at least. */
+const GLOW_FROM = 0.5;
 /** The kite this far up, at least. */
 const KITE_UP_FROM = 0.5;
 /** Lanterns on the lake: this many alight, at least. */
@@ -75,7 +78,12 @@ export function momentFacts(
     geese: flight ? geesePlaces(flight, flight.elapsed, config.geese) : [],
     fireflies: seasonLife(context.season).fireflies && dayPhase(time) === 'night' && !raining,
     lakeNear:
-      player !== null && lakeWithin(state.world, player, config.moments.seeTiles, tileSizePx),
+      player !== null &&
+      tileWithin(state.world, player, config.moments.seeTiles, tileSizePx, isLakeTile),
+    glowingSea: glowingSeaAmount(state.day, time, state.seasonStart, config) >= GLOW_FROM,
+    seaNear:
+      player !== null &&
+      tileWithin(state.world, player, config.moments.seeTiles, tileSizePx, isSeaTile),
     fox: fox && foxInView(fox, tileSizePx) ? [{ x: fox.x, y: fox.y }] : [],
     kite:
       kite && !kite.kid.hidden && kite.kite.height >= KITE_UP_FROM
@@ -147,14 +155,20 @@ const tileMiddle =
     y: (tile.y + 0.5) * tileSizePx,
   });
 
-/** Some of the lake within this many tiles (where the fireflies are). */
-function lakeWithin(world: World, player: Point, tiles: number, tileSizePx: number): boolean {
+/** Is there such a tile within this many tiles (some of the lake, where the fireflies are; the sea)? */
+function tileWithin(
+  world: World,
+  player: Point,
+  tiles: number,
+  tileSizePx: number,
+  wanted: (tile: number) => boolean,
+): boolean {
   const px = Math.floor(player.x / tileSizePx);
   const py = Math.floor(player.y / tileSizePx);
   for (let y = Math.max(0, py - tiles); y <= Math.min(world.height - 1, py + tiles); y++) {
     for (let x = Math.max(0, px - tiles); x <= Math.min(world.width - 1, px + tiles); x++) {
       if ((x - px) ** 2 + (y - py) ** 2 > tiles * tiles) continue;
-      if (isLakeTile(world.terrain[toIndex(world, x, y)] ?? 0)) return true;
+      if (wanted(world.terrain[toIndex(world, x, y)] ?? 0)) return true;
     }
   }
   return false;

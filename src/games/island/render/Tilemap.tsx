@@ -4,6 +4,7 @@ import { BufferAttribute, BufferGeometry } from 'three';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { squareTileKey } from '../assets/paintSquare';
 import { squareTiles, villageSquare } from '../core/world/square';
+import { getTileDefinition, isSeaTile } from '../core/world/tiles';
 import type { World } from '../core/world/world';
 import { ISLAND_CONFIG } from '../core/config';
 import { spriteCatalogFor } from './spriteCatalog';
@@ -11,6 +12,9 @@ import { tileLayersAt, type SquarePaving } from './tileLayers';
 import { groundDetailsAt, type BrookTiles } from './groundDetails';
 import { buildChunkGeometryData } from './tilemapGeometry';
 import { createPatchTexture, isGrassSprite } from './grassPatches';
+import { createSeaDepthTexture } from './seaDepth';
+import type { SeaMood } from './seaMood';
+import { createSeaUniforms, SEA_PART, updateSea } from './seaShader';
 import { showAnimationFrameAt } from './spriteMaterial';
 import { createTilemapMaterial } from './tilemapMaterial';
 import type { LightingUniforms } from './lighting';
@@ -24,6 +28,8 @@ interface TilemapProps {
   /** Frames in every animated tile strip. */
   readonly waterFrameCount: number;
   readonly lighting: LightingUniforms;
+  /** How the sea looks just now (asked once per rendered frame). */
+  readonly seaMood: () => SeaMood;
 }
 
 /** The brook's tiles, so its banks grow reeds like the lake's. */
@@ -44,6 +50,14 @@ function squarePavingOf(world: World): SquarePaving {
     if (key) paving.set(i, key);
   }
   return paving;
+}
+
+/** What a sprite on this tile is to the sea: its water, the beach's foam along it, or nothing. */
+function seaPartAt(world: World, key: string, x: number, y: number): number {
+  const id = world.terrain[y * world.width + x] ?? 0;
+  if (!isSeaTile(id)) return SEA_PART.none;
+  if (key.startsWith(getTileDefinition(id).spriteKey)) return SEA_PART.water;
+  return /^(edge|corner)_sand_/.test(key) ? SEA_PART.edge : SEA_PART.none;
 }
 
 function buildChunkGeometries(props: TilemapProps): BufferGeometry[] {
@@ -69,12 +83,14 @@ function buildChunkGeometries(props: TilemapProps): BufferGeometry[] {
         ],
         atlas.frame,
         isGrassSprite,
+        (key, x, y) => seaPartAt(world, key, x, y),
       );
       const geometry = new BufferGeometry();
       geometry.setAttribute('position', new BufferAttribute(data.positions, 3));
       geometry.setAttribute('uv', new BufferAttribute(data.uvs, 2));
       geometry.setAttribute('animStride', new BufferAttribute(data.animStrides, 1));
       geometry.setAttribute('patchable', new BufferAttribute(data.patchables, 1));
+      geometry.setAttribute('seaPart', new BufferAttribute(data.seaParts, 1));
       geometry.setIndex(new BufferAttribute(data.indices, 1));
       geometry.computeBoundingSphere(); // lets Three.js skip chunks outside the view
       geometries.push(geometry);
@@ -85,10 +101,10 @@ function buildChunkGeometries(props: TilemapProps): BufferGeometry[] {
 
 /**
  * The terrain: one merged mesh per chunk, sharing one material and the atlas
- * texture. The material also shades soft, dithered grass patches.
+ * texture. The material also shades soft, dithered grass patches, and the sea.
  */
 export function Tilemap(props: TilemapProps): JSX.Element {
-  const { atlas, waterFrameSeconds, waterFrameCount } = props;
+  const { atlas, waterFrameSeconds, waterFrameCount, seaMood } = props;
   // Rebuilt only when the world or atlas changes (props are stable otherwise).
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const geometries = useMemo(() => buildChunkGeometries(props), [props.world, props.atlas]);
@@ -97,6 +113,7 @@ export function Tilemap(props: TilemapProps): JSX.Element {
     () => createPatchTexture(world.width, world.height, ISLAND_CONFIG.render.grassPatches.noise),
     [world],
   );
+  const depthTexture = useMemo(() => createSeaDepthTexture(world), [world]);
   const material = useMemo(
     () =>
       createTilemapMaterial(
@@ -104,17 +121,20 @@ export function Tilemap(props: TilemapProps): JSX.Element {
         patchTexture,
         { width: world.width * tileSizePx, height: world.height * tileSizePx },
         ISLAND_CONFIG.render.grassPatches,
+        createSeaUniforms(depthTexture, world, ISLAND_CONFIG.render.sea),
         props.lighting,
       ),
-    [atlas, patchTexture, world, tileSizePx, props.lighting],
+    [atlas, patchTexture, depthTexture, world, tileSizePx, props.lighting],
   );
 
   useEffect(() => () => geometries.forEach((geometry) => geometry.dispose()), [geometries]);
   useEffect(() => () => patchTexture.dispose(), [patchTexture]);
+  useEffect(() => () => depthTexture.dispose(), [depthTexture]);
   useEffect(() => () => material.dispose(), [material]);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, deltaSeconds) => {
     showAnimationFrameAt(material, clock.elapsedTime, waterFrameSeconds, waterFrameCount);
+    updateSea(material.uniforms, seaMood(), deltaSeconds);
   });
 
   return (

@@ -1,10 +1,11 @@
 // What's on now, or coming up next, for the little note under the clock: the evening's gathering, the
-// boat, the travelling merchant, the spring picnic, the harvest table, the skaters, a night of shooting stars or northern lights. Worked out
+// boat, the travelling merchant, the spring picnic, the harvest table, the skaters, a night of shooting stars, northern lights or a glowing sea. Worked out
 // from the same facts and schedules as the notice board (so they never disagree). Pure: which one
 // and when; the words are in content/comingUp.ts.
 import type { IslandConfig } from '../config';
 import { auroraNight } from './aurora';
 import { campfireEvening } from './campfire';
+import { glowingSeaNight } from './glowingSea';
 import { harvestDay, harvestHours } from './harvest';
 import { merchantDay } from './merchant';
 import { meteorShowerNight } from './meteorShower';
@@ -12,7 +13,15 @@ import { boatSails, eveningOf, type Evening, type NoticeFacts } from './noticeBo
 import { seasonAmount, seasonNow, type Season } from './seasons';
 
 export type HappeningId =
-  Evening | 'boat' | 'merchant' | 'picnic' | 'harvest' | 'skating' | 'meteors' | 'northernLights';
+  | Evening
+  | 'boat'
+  | 'merchant'
+  | 'picnic'
+  | 'harvest'
+  | 'skating'
+  | 'meteors'
+  | 'northernLights'
+  | 'glowingSea';
 
 export type ComingUpSettings = Pick<
   IslandConfig,
@@ -26,6 +35,7 @@ export type ComingUpSettings = Pick<
   | 'seasons'
   | 'meteorShower'
   | 'aurora'
+  | 'glowingSea'
   | 'picnic'
   | 'skating'
   | 'lakeLanterns'
@@ -112,6 +122,10 @@ function happeningsOn(
   if (meteorShowerNight(day, settings.meteorShower)) add('meteors', ...settings.meteorShower.hours);
   if (auroraNight(day, facts.seasonStart, settings)) {
     add('northernLights', ...settings.aurora.hours);
+  }
+  // (Rain or shine: the light is in the water.)
+  if (glowingSeaNight(day, facts.seasonStart, settings)) {
+    add('glowingSea', ...settings.glowingSea.hours, false);
   }
   return list;
 }

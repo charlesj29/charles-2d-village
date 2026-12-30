@@ -16,6 +16,7 @@ export const HAPPENINGS: Readonly<Record<HappeningId, string>> = {
   skating: 'Skating on the lake',
   meteors: 'Shooting stars',
   northernLights: 'Northern lights',
+  glowingSea: 'Glowing waves',
 };
 
 const NOW = 'Now';

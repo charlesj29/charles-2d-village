@@ -84,6 +84,7 @@ import { MorningMist } from './MorningMist';
 import { DriftingLeaves } from './DriftingLeaves';
 import { windStrength } from './breeze';
 import { shownTime } from '../core/systems/dayNight';
+import { seaMood } from './seaMood';
 import { StudioMarker } from './StudioMarker';
 import { TapToWalk } from './TapToWalk';
 import { createLightingUniforms } from './lighting';
@@ -183,6 +184,21 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
     () => game.weather.intensity >= ISLAND_CONFIG.rainyDay.shelterAt,
     [game],
   );
+  const sea = useCallback(
+    () =>
+      seaMood(
+        {
+          day: game.day,
+          time: sceneTime(),
+          seasonStart: game.seasonStart,
+          winter: wintry(),
+          rain: game.weather.intensity,
+          reduceMotion: useIslandUiStore.getState().reduceMotion,
+        },
+        ISLAND_CONFIG,
+      ),
+    [game, sceneTime, wintry],
+  );
   const followTarget = useCallback(() => {
     const { x, y } = interpolatedPlayerPosition(game);
     const lookAhead = game.player.sitting ? SIT_LOOK_AHEAD_PX : 0;
@@ -219,6 +235,7 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
         waterFrameSeconds={ISLAND_CONFIG.render.waterFrameSeconds}
         waterFrameCount={WATER_FRAME_COUNT}
         lighting={lighting}
+        seaMood={sea}
       />
       <WorldObjects
         key={`objects:${mapId}`}

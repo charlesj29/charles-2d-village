@@ -22,6 +22,9 @@ export interface MomentFacts {
   /** Fireflies out tonight (the season, dark and dry), and the lake they hang about near. */
   readonly fireflies: boolean;
   readonly lakeNear: boolean;
+  /** The sea glowing tonight, and near enough to see. */
+  readonly glowingSea: boolean;
+  readonly seaNear: boolean;
   /** Where each of these is happening (empty: nowhere just now). */
   readonly geese: readonly Point[];
   readonly fox: readonly Point[];
@@ -83,6 +86,7 @@ export function momentsInSight(facts: MomentFacts, seePx: number): MomentId[] {
     festival: near(facts.festival),
     lanterns: near(facts.lanterns),
     newYear: near(facts.newYear),
+    glowingSea: outdoors && facts.glowingSea && facts.seaNear,
     meteorShower: facts.skyView && facts.meteorShower,
     northernLights: facts.skyView && facts.northernLights,
   };

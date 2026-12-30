@@ -2,7 +2,8 @@
 // seasons recolour only the ground (grass tiles, their edges and details), the trees, bushes, grass
 // tufts and flowers, the market's crates (each season's produce), and in winter the soft shadows,
 // the beach sand, the paths (trodden slush), the lake frozen over (still ice, deeper in the middle;
-// you can skate on it once winter is far enough in), a colder sea and snow on the dock's planks. Everything else (people,
+// you can skate on it once winter is far enough in) and snow on the dock's planks (the sea's colder colours are
+// `seaShader.ts`'s). Everything else (people,
 // animals, buildings, water, paths, props) is never touched. Each rule takes a painted colour and
 // gives the season's, or null to leave it. Pure.
 import type { Season } from '../core/systems/seasons';
@@ -24,9 +25,6 @@ const SAND = /^(tile_sand|edge_sand_|corner_sand_)/;
 const LAKE_EDGE = /^(tile_lake_shallow|edge_lake_shallow_|corner_lake_shallow_)/;
 /** The middle of the lake: in winter, thick ice (clearer and deeper blue than the edge's). */
 const LAKE_MIDDLE = /^tile_lake_water/;
-/** The open water (sea, its shallows, the middle of the lake): a little darker and colder in winter. */
-const OPEN_WATER =
-  /^(tile_deep_sea|tile_shallow_sea|edge_shallow_sea_|corner_shallow_sea_|tile_lake_water)/;
 const PATH = /^tile_path/;
 /** The trodden line along the paths (`groundDetails`): the earth shows through the slush there. */
 const PATH_WEAR = /^path_wear_/;
@@ -202,10 +200,6 @@ function winterRule(key: string): Rule | null {
         ? [202, clamp(s * 0.35), clamp(0.8 + (l - 0.6) * 0.5, 0.7, 0.96)]
         : null;
   }
-  // The open water goes a little darker and colder (the foam stays white).
-  if (OPEN_WATER.test(key)) {
-    return ([h, s, l]) => (h >= 185 && h <= 230 && s > 0.2 ? [h + 4, s * 0.82, l - 0.05] : null);
-  }
   if (SAND.test(key)) return frostySand;
   return null;
 }
@@ -328,7 +322,7 @@ export function isSeasonal(key: string): boolean {
     LILY.test(key) ||
     SAND.test(key) ||
     LAKE_EDGE.test(key) ||
-    OPEN_WATER.test(key) ||
+    LAKE_MIDDLE.test(key) ||
     PATH.test(key) ||
     PATH_WEAR.test(key) ||
     DOCK.test(key) ||

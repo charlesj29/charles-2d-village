@@ -260,6 +260,24 @@ const ART: Readonly<Record<Exclude<MomentId, 'northernLights' | 'newYear'>, Art>
       d: c('#4a2c1c'), w: c('#4a86d0'), y: c('#ffd27c'),
     },
   },
+  glowingSea: {
+    rows: [
+      '......s........',
+      '...........s...',
+      '.....bbbb......',
+      '...bbhhhhb.....',
+      '..bhhggggbb....',
+      '.bhggg..gghb...',
+      '.bhgg....gg....',
+      'bhggdd.......bb',
+      'bhgdddddddddbhh',
+      'hggddddddddddgg',
+      'ddddddddddddddd',
+    ],
+    colours: {
+      s: c('#d8f8ff'), b: c('#4aa8e8'), h: c('#c8fbff'), g: c('#58d8f4'), d: c('#1c4a96'),
+    },
+  },
   meteorShower: {
     rows: [
       '.............tt',

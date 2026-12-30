@@ -3,6 +3,7 @@
 // notice board says so. Pure: the night comes from the day number and the season, the brightness
 // from the time (fading in after its evening hour and out before its morning one).
 import type { IslandConfig } from '../config';
+import { nightAmount } from './nightHours';
 import { seasonNow, seasonShown, type Season } from './seasons';
 
 export type AuroraSettings = Pick<IslandConfig, 'aurora' | 'seasons'>;
@@ -26,21 +27,6 @@ export function auroraAmount(
   seasonStart: Season,
   settings: AuroraSettings,
 ): number {
-  const [from, to] = settings.aurora.hours;
-  const t = time - Math.floor(time);
-  let night: number;
-  let since: number;
-  let left: number;
-  if (t >= from) {
-    night = day;
-    since = t - from;
-    left = 1 - t + to;
-  } else if (t < to) {
-    night = day - 1;
-    since = 1 - from + t;
-    left = to - t;
-  } else return 0;
-  if (!auroraNight(night, seasonStart, settings)) return 0;
-  const fade = Math.max(settings.aurora.fade, 1e-6);
-  return Math.min(1, Math.min(since, left) / fade);
+  const { hours, fade } = settings.aurora;
+  return nightAmount(day, time, hours, fade, (night) => auroraNight(night, seasonStart, settings));
 }

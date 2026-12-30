@@ -60,13 +60,6 @@ const EDGE_STYLES: Readonly<Record<string, EdgeStyle>> = {
     bladeChance: 0.3,
     blade: PALETTE.grass.dark,
   },
-  shallow_sea: {
-    depth: 3,
-    fill: PALETTE.shallowSea.base,
-    speckle: PALETTE.shallowSea.light,
-    dither: true,
-    wobble: 1,
-  },
   lake_shallow: {
     depth: 3,
     fill: PALETTE.lakeShallow.base,

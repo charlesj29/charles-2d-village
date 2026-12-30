@@ -15,6 +15,8 @@ export const GOSSIP = {
   meteorsTonight: "Shooting stars tonight, the board says. I'll be out looking up!",
   auroraTonight:
     'Northern lights tonight, they say! Green ribbons right across the sky. Wrap up warm.',
+  seaGlowsTonight:
+    'The sea glows on nights like this! Go down to the beach after dark and watch the waves.',
   boatComing: "The boat's due at the dock this morning. Always nice to see it come in.",
   boatIn: "The boat's in! Have you been down to the dock to see it?",
   visitor:

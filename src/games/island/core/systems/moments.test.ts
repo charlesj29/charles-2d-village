@@ -33,6 +33,8 @@ const QUIET: MomentFacts = {
   newYear: [],
   meteorShower: false,
   northernLights: false,
+  glowingSea: false,
+  seaNear: false,
 };
 
 describe('moments in sight', () => {
@@ -73,6 +75,13 @@ describe('moments in sight', () => {
       expect(momentsInSight({ ...QUIET, [place]: [FAR] }, SEE_PX)).toEqual([]);
       expect(momentsInSight({ ...QUIET, [place]: [FAR, NEAR] }, SEE_PX)).toEqual([ids[i]]);
     });
+  });
+
+  it('sees the waves glow only by the sea, out of doors', () => {
+    expect(momentsInSight({ ...QUIET, glowingSea: true }, SEE_PX)).toEqual([]);
+    const bySea = { ...QUIET, glowingSea: true, seaNear: true };
+    expect(momentsInSight(bySea, SEE_PX)).toEqual(['glowingSea']);
+    expect(momentsInSight({ ...bySea, player: null }, SEE_PX)).toEqual([]);
   });
 
   it('sees fireflies only by the lake', () => {

@@ -143,6 +143,11 @@ function auroraPage(n: Notices): string | null {
   return `Northern lights tonight${clear}! Look up after ${noticeTime(n.aurora.from)}, and wrap up warm.${where}`;
 }
 
+function glowingSeaPage(n: Notices): string | null {
+  if (!n.glowingSea) return null;
+  return `The sea glows tonight! Blue waves all along the shore, from ${noticeTime(n.glowingSea.from)}. Best from the beach.`;
+}
+
 /** The board's pages, in the order they are read. */
 export function noticePages(n: Notices): string[] {
   return [
@@ -151,6 +156,7 @@ export function noticePages(n: Notices): string[] {
     harvestPage(n),
     meteorPage(n),
     auroraPage(n),
+    glowingSeaPage(n),
     aheadPage(n),
     stallPage(n),
     boatPage(n),

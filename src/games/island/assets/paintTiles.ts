@@ -165,8 +165,9 @@ export function paintTileSprites(): SpriteSource[] {
     ...variants('tile_grass', GROUND_VARIANTS, (rng) => [grassTile(PALETTE.grass, rng)]),
     ...variants('tile_sand', GROUND_VARIANTS, (rng) => [sandTile(rng)]),
     ...variants('tile_path', GROUND_VARIANTS, (rng) => [pathTile(rng)]),
+    // (The sea's own colours go on by depth, in the tilemap shader: here only its ripples count, on one flat blue.)
     ...variants('tile_deep_sea', WATER_VARIANTS, (rng) => waterFrames(PALETTE.deepSea, rng)),
-    ...variants('tile_shallow_sea', WATER_VARIANTS, (rng) => waterFrames(PALETTE.shallowSea, rng)),
+    ...variants('tile_shallow_sea', WATER_VARIANTS, (rng) => waterFrames(PALETTE.deepSea, rng)),
     ...variants('tile_lake_water', WATER_VARIANTS, (rng) => waterFrames(PALETTE.lakeWater, rng)),
     ...variants('tile_lake_shallow', WATER_VARIANTS, (rng) =>
       waterFrames(PALETTE.lakeShallow, rng),
