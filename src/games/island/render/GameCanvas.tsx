@@ -88,6 +88,7 @@ import { seaMood } from './seaMood';
 import { StudioMarker } from './StudioMarker';
 import { TapToWalk } from './TapToWalk';
 import { createLightingUniforms } from './lighting';
+import { Meadows } from './Meadows';
 import { PlayerSprite } from './PlayerSprite';
 import { Tilemap } from './Tilemap';
 import { VillagerSprites } from './VillagerSprites';
@@ -248,6 +249,9 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
         sceneTime={sceneTime}
         winter={wintry}
       />
+      {mapId === ISLAND_MAP && (
+        <Meadows state={game} world={world} atlas={atlas} lighting={lighting} windStrength={wind} />
+      )}
       <PlayerSprite state={game} atlas={atlas} lighting={lighting} />
       {mapId === ISLAND_MAP && <VillagerSprites state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <ChoreProps state={game} atlas={atlas} lighting={lighting} />}

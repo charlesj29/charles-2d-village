@@ -72,6 +72,7 @@ import { paintRunPropSprites } from './paintRunProps';
 import { paintPropSprites } from './paintProps';
 import { paintShadowSprites } from './paintShadows';
 import { paintSeasonGroundSprites } from './paintSeasonGround';
+import { paintMeadowSprites } from './paintMeadow';
 import { paintSmokeSprites } from './paintSmoke';
 import { paintStructureSprites } from './paintStructures';
 import { paintStudioSprites } from './paintStudio';
@@ -145,6 +146,7 @@ export function paintIslandSprites(): SpriteSource[] {
     ...paintFestivalSeasonSprites(),
     ...paintSnowmanSprites(),
     ...paintSeasonGroundSprites(),
+    ...paintMeadowSprites(),
     ...paintMusicSprites(),
     ...paintWaterLightSprites(),
     ...paintCatSprites(),

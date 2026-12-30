@@ -921,6 +921,12 @@ flowchart LR
   between), then adds waves (bands of equal depth moving inshore, broken up by noise, white on the
   beach), longer swells further out, sun glints, winter's cold and the summer glow. `seaMood.ts` (pure) says how
   much of each, once a frame. The seasons don't recolour the sea's tiles in the atlas.
+- **Flower meadows:** worked out from the world when it's drawn, so the map file knows nothing of them.
+  `core/systems/meadows.ts` picks the tiles (open grass you can walk to, by noise, in drifts), keeping off
+  `core/game/eventGround.ts`: the ground the days need (**add a new event's place there**). `render/meadowPlants.ts`
+  places the plants; each keeps its spot all year and turns to the next season at its own moment
+  (`turnsAt`, `plantsOut`). One instanced mesh per sprite; `meadowMaterial.ts` rolls the wind over them and
+  parts them round your feet. Art: `assets/paintMeadow.ts` (a set per season, not recoloured).
 - **Colour:** the canvas is `flat` + `linear`, so painted colours reach the screen unchanged
   (grass patches multiply grass pixels by `grassPatches.shade`).
 - **Cleanup:** the atlas texture, chunk geometries, both sprite materials and the sprite

@@ -125,6 +125,7 @@ report.
   hide-and-seek, build the snowman together and run down to the dock to wave the boat in and out.
 - ✅ The harvest table (2026-12-30): one autumn afternoon the village carries a long table out onto the grass,
   everyone brings a dish, and there is a seat for you.
+- ✅ Flower meadows (2026-12-30): drifts of wildflowers and tall grass on the open lawns, different each season.
 - ✅ A richer sea (2026-12-30): from clear turquoise at the beach to deep blue far out, with waves rolling in,
   sun glints, and a soft blue glow on two summer nights.
 - ✅ Villagers notice you (2026-12-30): after hello they bring up your latest fish, find or journal moment, the

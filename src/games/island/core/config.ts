@@ -825,6 +825,23 @@ export interface IslandConfig {
     readonly fade: number;
   };
   /**
+   * Flower meadows on the open lawns: where they grow (`noise` over `threshold`, at their thickest
+   * `lushOver` above it; no drift smaller than `leastTiles`), how far they keep from buildings and
+   * from what else people put up (tiles), how many plants grow on a tile, thin at the edge and thick
+   * inside, how far they sway (px) and how near you must pass for them to lean out of your way (px).
+   */
+  readonly meadows: {
+    readonly noise: FractalNoiseOptions;
+    readonly threshold: number;
+    readonly lushOver: number;
+    readonly leastTiles: number;
+    readonly fromBuildings: number;
+    readonly fromStructures: number;
+    readonly perTile: { readonly edge: number; readonly lush: number };
+    readonly swayPx: number;
+    readonly brushPx: number;
+  };
+  /**
    * Glowing seas: on these days of the season (1 = its first) the waves along the shore glow a soft
    * blue through the `hours` (past midnight), fading in and out over `fade` (a share of the day).
    */
@@ -1855,6 +1872,17 @@ export const ISLAND_CONFIG: IslandConfig = {
     waterEverySeconds: 6,
   },
   aurora: { everyDays: 2, offsetDays: 0, hours: [0.84, 0.2], fade: 0.03 },
+  meadows: {
+    noise: noise(0.11, 2),
+    threshold: 0.52,
+    lushOver: 0.16,
+    leastTiles: 6,
+    fromBuildings: 2,
+    fromStructures: 1,
+    perTile: { edge: 1, lush: 3 },
+    swayPx: 2,
+    brushPx: 11,
+  },
   glowingSea: { season: 'summer', seasonDays: [1, 2], hours: [0.84, 0.12], fade: 0.025 },
   stargazing: {
     minGapTiles: 6,

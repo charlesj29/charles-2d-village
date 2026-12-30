@@ -63,7 +63,8 @@
   (2026-12-12), all pushed on 2026-12-30.
 - **A livelier village (agreed 2026-12-30, built directly):** walk into the bakery ✅, a travelling
   merchant ✅, a second kid ✅, villagers notice you ✅, the harvest table ✅ (not pushed).
-- **A more gorgeous island (agreed 2026-12-30, built directly):** a richer sea ✅ (not pushed).
+- **A more gorgeous island (agreed 2026-12-30, built directly):** a richer sea ✅,
+  flower meadows ✅ (not pushed).
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -129,6 +130,16 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-30 — Flower meadows (user request)
+
+- **Done:** drifts of wildflowers and tall grass on the open lawns: poppies and daisies in spring, lavender and
+  buttercups in summer, golden grass and asters in autumn, frosted stems and seed heads in winter. Between
+  seasons they turn plant by plant. The wind rolls over them, and they part where you walk.
+- **Where:** off the paths, doorsteps, the kids' field and every event's ground (`core/game/eventGround.ts`). You,
+  villagers and animals walk right through them. Every island has them; the map file is unchanged.
+- **Checked in the browser:** all four seasons, night, a season change and a generated island at desktop size, and
+  spring at phone size; about 240 FPS, no console messages. Not on a real phone.
 
 ### 2026-12-30 — A richer sea (user request)
 

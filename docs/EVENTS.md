@@ -96,12 +96,14 @@ two days ahead. No washing hangs out that day, and there is no tea at the tea ho
 - Blossom lane: the cherry trees west of the village turn pink, and petals drift down.
 - The blossom fair (the festival, with baskets of flowers), and the spring picnic.
 - Tulips in the village square, flowers on the arch, butterflies by day, fireflies at night.
+- Flower meadows on the open lawns: poppies and daisies.
 
 **Summer**
 
 - Storms with lightning and thunder.
 - Dragonflies over the lake by day, fireflies and crickets at night, water lilies in flower.
 - Cherries on the blossom lane.
+- The meadows turn to lavender and buttercups.
 - Glowing waves: on the first two nights every wave along the shore breaks soft blue.
 - Lanterns on the lake: on the last evening the villagers set paper lanterns on the water, and they
   drift out and glow.
@@ -112,10 +114,12 @@ two days ahead. No washing hangs out that day, and there is no tea at the tea ho
 - The harvest table: one long table on the grass, a dish from every house, and a seat for you.
 - The harvest festival, with carved pumpkins that glow at night. Pumpkins on the doorsteps.
 - Chrysanthemums in the village square.
+- Golden grass and rusty asters in the meadows.
 
 **Winter**
 
 - Snow on the ground, the roofs, the trees and the village's things. Footprints follow you.
+- Frosted stems and seed heads stand in the meadows.
 - The **lake freezes** from about 7 PM on the last day of autumn until early on the last day of winter.
   Walk onto it to skate, or stop and face deep ice to fish through a hole.
 - The **cocoa stand** steams on the bank while the lake is frozen, from 10 AM to 10:30 PM.
