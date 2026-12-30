@@ -1,10 +1,11 @@
 // Slow moments at the cottage: sleeping until morning in your own bed, and a cup of
 // tea at the table. Plain functions on the game state, run by the fixed step.
 import type { IslandConfig } from '../config';
-import { GOOD_MORNING, NOT_SLEEPY } from '../content/cottage';
+import { GOOD_MORNING, NOT_SLEEPY, SLEPT_IN } from '../content/cottage';
 import { OBJECT_REGISTRY } from '../world/objects';
 import type { WorldObject } from '../world/world';
 import { duringTimes } from '../systems/dayNight';
+import { sleptIn } from '../systems/noticing';
 import { sitOn } from '../systems/seat';
 import type { GameState } from './gameState';
 
@@ -12,6 +13,8 @@ import type { GameState } from './gameState';
 export interface Sleep {
   phase: 'out' | 'asleep' | 'in';
   elapsed: number;
+  /** To bed in the small hours: a long lie-in. */
+  readonly late: boolean;
 }
 
 /** A cup of tea at the table (while you sit at it). */
@@ -31,7 +34,8 @@ export function goToBed(state: GameState, settings: SleepSettings): void {
   }
   state.player.moving = false;
   state.autoWalk = null;
-  state.sleep = { phase: 'out', elapsed: 0 };
+  const late = duringTimes(state.timeOfDay, [settings.lateFrom, settings.sleepyUntil]);
+  state.sleep = { phase: 'out', elapsed: 0, late };
 }
 
 /** One step of the night: fade out, the clock moves on to the morning in the dark, fade in. */
@@ -43,7 +47,8 @@ export function stepSleep(state: GameState, stepSeconds: number, config: IslandC
   if (sleep.phase === 'out' && sleep.elapsed >= fade) {
     // Past midnight already, the morning is today's; before it, tomorrow's.
     if (state.timeOfDay >= config.sleep.wakeAt) state.day += 1;
-    state.timeOfDay = config.sleep.wakeAt;
+    state.timeOfDay = sleep.late ? config.sleep.sleepInUntil : config.sleep.wakeAt;
+    if (sleep.late) sleptIn(state.deeds, state.day + state.timeOfDay);
     state.player.facing = 'down';
     sleep.phase = 'asleep';
     sleep.elapsed = 0;
@@ -52,7 +57,7 @@ export function stepSleep(state: GameState, stepSeconds: number, config: IslandC
     sleep.elapsed = 0;
   } else if (sleep.phase === 'in' && sleep.elapsed >= fade) {
     state.sleep = null;
-    state.dialog = { pages: [GOOD_MORNING], page: 0 };
+    state.dialog = { pages: [sleep.late ? SLEPT_IN : GOOD_MORNING], page: 0 };
   }
 }
 

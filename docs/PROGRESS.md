@@ -62,7 +62,7 @@
   square ✅, the golden hour ✅, what's coming up under the clock ✅ and lanterns on the lake ✅
   (2026-12-12), all pushed on 2026-12-30.
 - **A livelier village (agreed 2026-12-30, built directly):** walk into the bakery ✅, a travelling
-  merchant ✅, a second kid ✅ (not pushed).
+  merchant ✅, a second kid ✅, villagers notice you ✅ (not pushed).
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -128,6 +128,18 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-30 — Villagers notice you (user request)
+
+- **Done:** right after hello, a villager may bring up what you've been doing: your latest fish, beach find or new
+  journal moment, the bun in your hand, that you slept in, or that you've been away for days. Each thing
+  comes from the first two or three villagers you talk to, each in their own words, and is old news after a day.
+- **Also:** to bed after 1 AM, you now sleep in until about 8 AM (the boat's visitor and the merchant still
+  come on such a morning: checked over eight days on two islands).
+- **Tests:** `systems/noticing.test.ts` (who says what, when, and the words) and `game/noticing.test.ts` (talking to
+  villagers, days away, the late night).
+- **Checked in the browser:** the line for coming back after days away, at desktop and phone size; no console
+  messages.
 
 ### 2026-12-30 — A second kid (user request)
 

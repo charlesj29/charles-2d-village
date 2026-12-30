@@ -266,7 +266,11 @@ flowchart LR
   `doorstepToolNow`; art `assets/paintSeasonTools.ts`): `ChoreProps` swaps the broom for the can, rake or
   shovel and leaves the day's heap by her door; `villagerGreeting` takes the tool. After hello,
   `core/systems/gossip.ts` (`villageNews`, `gossipFor`, pure; words in `content/gossip.ts`) adds a page
-  of the day's news from the notice board's facts. Strollers sometimes read the board
+  of the day's news from the notice board's facts. What you've been doing comes first:
+  `core/systems/noticing.ts` keeps your latest `Deed` of each kind (`GameState.deeds`: fish, find, moment,
+  bun, slept in, away; each noted where it happens) and `noticedDeed` picks the one a villager brings up, once
+  each and only from the first few (`mentionedBy`; words in `content/noticing.ts`, config `noticing`).
+  `PlaceMemory.savedAt` and `recallAbsence` tell how long you were away. Strollers sometimes read the board
   (`ReadingSpot` in `wander.ts`, from `readingSpot` in `gameState`; config `noticeBoard.read*`).
   Washing lines come from the last generation step, `hangLaundry` (after the
   flowers, so earlier placements never change).
@@ -445,7 +449,7 @@ flowchart LR
   `brookDistances` and `ambience.brook` set the `brook` layer (`shared/audio/brookSounds.ts`: a
   rushing bed and trickles).
 - **Slow moments:** `core/game/cottageLife.ts`: `goToBed` / `stepSleep` (`GameState.sleep`: fade out, the
-  clock jumps to `sleep.wakeAt`, fade in; `render/GameLoop` darkens the screen meanwhile) and `makeTea` /
+  clock jumps to `sleep.wakeAt`, or `sleepInUntil` after a very late night, fade in; `render/GameLoop` darkens the screen meanwhile) and `makeTea` /
   `finishTea` (`GameState.cottageTea`, drawn by `render/CottageTea`). Interactions `{ sleep: true }` (the
   bed) and `{ tea: true }` (the table). `core/systems/company.ts` (`GameState.company`): sitting beside a
   sitting villager, `updateCompany` says when they speak and `companyLine` what.

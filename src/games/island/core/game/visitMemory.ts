@@ -9,6 +9,7 @@ import { MOMENT_IDS, type MomentId } from '../content/moments';
 import { SHORE_FIND_IDS, type ShoreFindId } from '../content/shore';
 import { WELCOME_BACK } from '../content/welcome';
 import { SEASONS, type Season } from '../systems/seasons';
+import { cameBack } from '../systems/noticing';
 import { boxHitsBlocked } from '../systems/movement';
 import type { GameState } from './gameState';
 import { ISLAND_MAP } from './mapTravel';
@@ -25,6 +26,8 @@ export interface PlaceMemory {
   readonly seasonStart: Season;
   /** The visitor's calendar season when it was saved: the clock only carries on within it. */
   readonly calendar: Season;
+  /** When it was saved, on the visitor's own clock (ms). */
+  readonly savedAt?: number;
 }
 
 /** The fish journal: what you've caught, and the best the angler has heard about. */
@@ -82,6 +85,7 @@ export function rememberPlace(
   state: GameState,
   config: IslandConfig,
   calendar: Season,
+  savedAt?: number,
 ): PlaceMemory | null {
   const spot = islandSpot(state, config.map.tileSizePx);
   if (!spot) return null;
@@ -94,6 +98,7 @@ export function rememberPlace(
     timeOfDay: state.timeOfDay,
     seasonStart: state.seasonStart,
     calendar,
+    ...(savedAt === undefined ? {} : { savedAt }),
   };
 }
 
@@ -182,6 +187,21 @@ export function recallMoments(state: GameState, memory: unknown): void {
     if (isMoment(id) && isNumber(count) && count > 0) {
       state.moments.seen.set(id, Math.floor(count));
     }
+  }
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Away for some days since the place was saved (`now`: the visitor's clock, ms)? Then the villagers say so. */
+export function recallAbsence(
+  state: GameState,
+  memory: unknown,
+  now: number,
+  config: IslandConfig,
+): void {
+  if (!isRecord(memory) || !isNumber(memory.savedAt)) return;
+  if (now - memory.savedAt >= config.noticing.awayDays * DAY_MS) {
+    cameBack(state.deeds, state.day + state.timeOfDay);
   }
 }
 

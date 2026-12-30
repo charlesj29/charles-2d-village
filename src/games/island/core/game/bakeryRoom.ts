@@ -16,6 +16,7 @@ import {
 import { createVillager, type Villager } from '../entities/villager';
 import { bakerJob, stepBaker, stepBakerUnseen, type BakerShift } from '../systems/bakerShift';
 import { duringTimes } from '../systems/dayNight';
+import { tookBun } from '../systems/noticing';
 import type { Season } from '../systems/seasons';
 import { BAKERY_DOOR, BAKERY_MAP } from '../world/bakery';
 import { getDoorFrontTile, type World, type WorldObject } from '../world/world';
@@ -89,7 +90,9 @@ export function stepBakery(state: GameState, stepSeconds: number, config: Island
 
 /** A warm bun from the counter, unless you still have one. */
 export function takeBun(state: GameState, config: IslandConfig): void {
-  if (state.bakery.bunSeconds <= 0) state.bakery.bunSeconds = config.bakery.bunSeconds;
+  if (state.bakery.bunSeconds > 0) return;
+  state.bakery.bunSeconds = config.bakery.bunSeconds;
+  tookBun(state.deeds, state.day + state.timeOfDay);
 }
 
 /**

@@ -2,6 +2,7 @@
 import { ISLAND_CONFIG } from '../core/config';
 import type { GameState } from '../core/game/gameState';
 import {
+  recallAbsence,
   recallFish,
   recallMoments,
   recallPlace,
@@ -43,5 +44,8 @@ export function restoreVisit(game: GameState, isHome: boolean): void {
   recallMoments(game, readStored(MOMENTS_KEY));
   if (!isHome) return;
   const calendar = calendarSeason(new Date().getMonth());
-  if (recallPlace(game, readStored(PLACE_KEY), ISLAND_CONFIG, calendar)) welcomeBack(game);
+  const place = readStored(PLACE_KEY);
+  if (!recallPlace(game, place, ISLAND_CONFIG, calendar)) return;
+  recallAbsence(game, place, Date.now(), ISLAND_CONFIG);
+  welcomeBack(game);
 }

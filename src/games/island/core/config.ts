@@ -609,6 +609,17 @@ export interface IslandConfig {
     readonly noteSeconds: number;
   };
   /**
+   * Villagers bring up what you've been doing: news stays fresh for `newsDays`; a journal moment is
+   * talked about once you've been away from it for `momentOverSeconds` (game time); that you slept
+   * in until `sleptInUntil` that day; that you've been away after `awayDays` real days.
+   */
+  readonly noticing: {
+    readonly newsDays: number;
+    readonly momentOverSeconds: number;
+    readonly sleptInUntil: number;
+    readonly awayDays: number;
+  };
+  /**
    * String lights along the homes' eaves in winter: up once winter is this far in (0..1), lit once it
    * is this dark (the lamps' evening light, 0..1), the colours stepping along every `twinkleSeconds`.
    */
@@ -1023,6 +1034,9 @@ export interface IslandConfig {
     readonly sleepyFrom: number;
     readonly sleepyUntil: number;
     readonly wakeAt: number;
+    /** To bed this late (or later): you sleep in, until `sleepInUntil`. */
+    readonly lateFrom: number;
+    readonly sleepInUntil: number;
     readonly asleepSeconds: number;
   };
   /**
@@ -1703,6 +1717,7 @@ export const ISLAND_CONFIG: IslandConfig = {
   },
   memory: { saveEverySeconds: 5 },
   moments: { checkEverySeconds: 0.5, seeTiles: 10, apartSeconds: 120, noteSeconds: 4.5 },
+  noticing: { newsDays: 1, momentOverSeconds: 20, sleptInUntil: 0.6, awayDays: 3 },
   newYear: {
     show: [0.79, 0.885],
     fireworkEverySeconds: 0.45,
@@ -1978,7 +1993,14 @@ export const ISLAND_CONFIG: IslandConfig = {
     glintEverySeconds: 2.6,
     glintSeconds: 0.45,
   },
-  sleep: { sleepyFrom: 0.7, sleepyUntil: 0.22, wakeAt: 0.24, asleepSeconds: 1.6 },
+  sleep: {
+    sleepyFrom: 0.7,
+    sleepyUntil: 0.22,
+    wakeAt: 0.24,
+    lateFrom: 0.04,
+    sleepInUntil: 0.34,
+    asleepSeconds: 1.6,
+  },
   company: { firstAfterSeconds: 6, everySeconds: 45, nearTiles: 2.5 },
   festival: {
     everyDays: 3,

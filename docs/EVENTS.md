@@ -148,6 +148,20 @@ again when it sails at about 9:35 AM.
 **Hide-and-seek:** one of the kids counts with their back turned while the other slips behind a tree. After a
 look or two in the wrong place, the puppy sits down by the right tree and gives it away.
 
+## Villagers notice you
+
+Talk to a villager and, right after hello, they may bring up what you've been doing:
+
+| What you did                     | How long they talk about it             |
+| -------------------------------- | --------------------------------------- |
+| Your latest fish or beach find   | One island day                          |
+| A new moment in your journal     | One island day, once the moment is over |
+| A warm bun in your hand          | While you hold it                       |
+| Slept in after a very late night | Until 2:25 PM that day                  |
+| Away for 3 real days or more     | One island day after you come back      |
+
+Only the first two or three villagers you talk to mention each thing, each in their own words.
+
 ## When it rains
 
 - Villagers hurry home, and some put up an umbrella. Tea moves indoors.
@@ -202,7 +216,8 @@ text), Résumé. Leave the island alone for a minute and the camera takes a slow
 
 - **Keep the day and night button on automatic.** "Always day" and "always night" hold the island at
   noon or midnight, and most events wait for the clock.
-- **Skip a night:** sleep in the cottage bed. You wake just before 6 AM the next day.
+- **Skip a night:** sleep in the cottage bed. You wake just before 6 AM the next day. Go to bed after 1 AM
+  and you sleep in until about 8 AM.
 - **Start fresh:** press **R**. A new island begins at day 1 of the current season.
   Other islands may lack the arch, the blossom lane, the brook or the tea house.
 - **See another season quickly** (developers only): with `npm run dev` running, press **F4**.

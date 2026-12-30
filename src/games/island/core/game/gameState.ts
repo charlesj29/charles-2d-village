@@ -213,6 +213,15 @@ import { createGeese, updateGeese, type Geese } from '../systems/geese';
 import { createFox, updateFox, type Fox } from '../systems/fox';
 import { createFoxTracks, updateFoxTracks, type FoxTracks } from '../systems/foxTracks';
 import { foxPlaces, type FoxPlaces } from '../systems/foxWays';
+import {
+  createDeeds,
+  deedLine,
+  foundOnShore,
+  noticedDeed,
+  sawMoment,
+  type Deed,
+  type Deeds,
+} from '../systems/noticing';
 import { createMoments, watchMoments, type MomentFacts, type Moments } from '../systems/moments';
 import { momentFacts } from './momentFacts';
 import { createBenchBirds, updateBenchBirds, type BenchBirds } from '../systems/benchBirds';
@@ -373,6 +382,8 @@ export interface GameState {
   readonly foxTracks: FoxTracks;
   /** The special things you've been there to see (the journal's Moments page). */
   readonly moments: Moments;
+  /** What you've been up to lately, for the villagers to bring up. */
+  readonly deeds: Deeds;
   /** Seconds with no input; after a while the ambient tour starts (and runs until input). */
   idleSeconds: number;
   tour: Tour | null;
@@ -794,6 +805,7 @@ export function createGameState(
     foxPlaces: foxPlaces(world, config.fox.denTiles, config.map.tileSizePx),
     foxTracks: createFoxTracks(),
     moments: createMoments(),
+    deeds: createDeeds(),
     idleSeconds: 0,
     tour: null,
     tourReturn: null,
@@ -976,6 +988,7 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
   updateSky(state.sky, player, stepSeconds, config.stargazing);
   stepFox(state, stepSeconds, config);
   updatePlayerAnimation(player, stepSeconds, config.player, tileSizePx);
+  const { notes } = state.moments;
   watchMoments(
     state.moments,
     () => momentsNow(state, config),
@@ -983,7 +996,44 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
     config.moments,
     tileSizePx,
   );
+  const { latest } = state.moments;
+  if (latest && state.moments.notes > notes) sawMoment(state.deeds, latest, gameDays(state));
   clearPresses(input);
+}
+
+/** Game days since the visit's first day began. */
+const gameDays = (state: GameState): number => state.day + state.timeOfDay;
+
+/** What this villager has noticed about you and hasn't said yet, or null. */
+function noticedBy(state: GameState, villager: Villager, config: IslandConfig): Deed | null {
+  const { latest, lastSeen } = state.moments;
+  const seenAt = latest === null ? undefined : lastSeen.get(latest);
+  const nowSeconds = gameDays(state) * config.dayNight.dayLengthSeconds;
+  return noticedDeed(
+    state.deeds,
+    {
+      villagerId: villager.id,
+      role: villager.role,
+      now: gameDays(state),
+      timeOfDay: state.timeOfDay,
+      bunInHand: state.bakery.bunSeconds > 0,
+      momentGoingOn:
+        seenAt !== undefined && nowSeconds - seenAt < config.noticing.momentOverSeconds,
+      fishSaid: anglerNews(state, villager) !== null,
+    },
+    config.noticing,
+  );
+}
+
+/** After hello: what they've noticed about you, else the village's news. */
+function newsFrom(state: GameState, villager: Villager, config: IslandConfig): string | null {
+  const deed = noticedBy(state, villager, config);
+  const noticed = deed && deedLine(deed, villager.role);
+  if (noticed) return noticed;
+  // (The merchant has only just got here: no news of the village from them.)
+  return villager.role === 'merchant'
+    ? null
+    : gossipFor(gossipFacts(state, villager, config), villager.look, villager.timesTalked);
 }
 
 /** The fox goes by where everybody is now (so after they have all moved). */
@@ -1817,10 +1867,7 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
                 state.weather.intensity >= config.rainyDay.shelterAt,
                 doorstepToolNow(state, config),
               )),
-        // (The merchant has only just got here: no news of the village from them.)
-        villager.role === 'merchant'
-          ? null
-          : gossipFor(gossipFacts(state, villager, config), villager.look, villager.timesTalked),
+        newsFrom(state, villager, config),
       ),
     signPages: (sign) => signpostPages({ x: sign.x, y: sign.y }, state.landmarks),
     livePages: (object) => {
@@ -1905,6 +1952,7 @@ function openDialog(state: GameState, config: IslandConfig): void {
     return;
   }
   if (target.kind === 'find') {
+    foundOnShore(state.deeds, target.find.kind, gameDays(state));
     state.dialog = {
       pages: pickUpPages(target.find.kind, pickUp(state.shore, target.find)),
       page: 0,
@@ -1935,6 +1983,11 @@ function openDialog(state: GameState, config: IslandConfig): void {
     takeLetter(state.post);
   }
   if (target.kind === 'villager') {
+    const noticed = noticedBy(state, target.villager, config);
+    if (noticed) {
+      noticed.mentionedBy.push(target.villager.id);
+      target.villager.bubble = { kind: 'smile', seconds: config.social.waveSeconds };
+    }
     toldTheAngler(state, target.villager);
     startTalking(target.villager, state.player);
     target.villager.timesTalked += 1;

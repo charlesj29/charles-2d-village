@@ -5,6 +5,8 @@
 export const NOT_SLEEPY = "Not sleepy yet. It's a lovely day out there.";
 /** Waking up in the morning. */
 export const GOOD_MORNING = 'You slept well. Good morning! The birds are up already.';
+/** Waking up after a very late night. */
+export const SLEPT_IN = 'You slept in! Good morning. The rooster gave up on you hours ago.';
 /** The table with nowhere to sit. */
 export const NO_CHAIR = 'Somewhere to sit first, then tea.';
 

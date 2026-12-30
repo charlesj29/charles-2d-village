@@ -7,6 +7,7 @@ import type { IslandConfig } from '../config';
 import { BOAT_COMING, catchPages, type FishId } from '../content/fish';
 import type { Villager } from '../entities/villager';
 import { bestCatch, castLine, chooseCatch, stepFishing, type Fishing } from '../systems/fishing';
+import { caughtFish } from '../systems/noticing';
 import type { MovementIntent } from '../systems/controls';
 import type { Season } from '../systems/seasons';
 import { stopGliding } from '../systems/skating';
@@ -101,6 +102,7 @@ export function strike(state: GameState, when: CatchTime): void {
   const isNew = !fishing.caught.has(id);
   fishing.caught.set(id, (fishing.caught.get(id) ?? 0) + 1);
   fishing.landed = id;
+  caughtFish(state.deeds, id, state.day + state.timeOfDay);
   state.dialog = { pages: catchPages(id, isNew ? fishing.caught.size : null), page: 0 };
 }
 

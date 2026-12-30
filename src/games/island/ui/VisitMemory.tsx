@@ -23,7 +23,12 @@ export function VisitMemory({ game, isHome }: VisitMemoryProps): null {
       store(SHORE_KEY, rememberShore(game));
       store(MOMENTS_KEY, rememberMoments(game));
       if (!isHome) return;
-      const place = rememberPlace(game, ISLAND_CONFIG, calendarSeason(new Date().getMonth()));
+      const place = rememberPlace(
+        game,
+        ISLAND_CONFIG,
+        calendarSeason(new Date().getMonth()),
+        Date.now(),
+      );
       if (place) store(PLACE_KEY, place);
     };
     const onHidden = (): void => {

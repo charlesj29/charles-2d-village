@@ -86,7 +86,7 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
   `public/portfolio/` (WebP, other people's details blurred). `guidance.ts`: villager
   conversations and sign labels. `letters.ts`: the mailbox's letters (portfolio voice). `cottage.ts`: the bed's lines and what
   villagers say when you sit beside them. `fish.ts`: what bites at the dock or through the winter ice (season, day or night,
-  how often), the catch messages and the fish journal's words (`JOURNAL`). `gossip.ts`: the day's news villagers pass on after hello. `notices.ts`: the notice board's wording (the facts come from
+  how often), the catch messages and the fish journal's words (`JOURNAL`). `gossip.ts`: the day's news villagers pass on after hello. `noticing.ts`: what they say about what you've been doing. `notices.ts`: the notice board's wording (the facts come from
   `core/systems/noticeBoard.ts`). `welcome.ts`: the welcome back when the visit is remembered
   (`ui/visitStorage.ts` keeps it in localStorage). `postcard.ts`: the postcard's words. `cocoa.ts`: the cocoa stand's words. `bakery.ts`: the words inside the bakery (counter, chalkboard, the baker at work). `merchant.ts`: the travelling merchant's goods by season and hellos. `shore.ts`: the beach's finds (the journal's Shore page). `moments.ts`: the journal's Moments
   page (what counts is in `core/systems/moments.ts`).
