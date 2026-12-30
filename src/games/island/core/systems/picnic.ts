@@ -21,6 +21,12 @@ export interface Picnic {
 /** Who comes, in the order of their places (each once they are free). */
 export const PICNICKERS: readonly VillagerRole[] = ['keeper', 'owl', 'baker', 'lumberjack'];
 export const BLANKET_TILES = 3;
+/** All the ground a picnic takes up. */
+export const picnicTiles = ({ blanket }: Picnic): TilePoint[] =>
+  Array.from({ length: BLANKET_TILES ** 2 }, (_, i) => ({
+    x: blanket.x + (i % BLANKET_TILES),
+    y: blanket.y + Math.floor(i / BLANKET_TILES),
+  }));
 /** Nobody sets out this near the end (a fraction of the day): it would be over when they got there. */
 const LAST_CALL = 0.04;
 /** They finish these first (the stall, the bread, the firewood). */

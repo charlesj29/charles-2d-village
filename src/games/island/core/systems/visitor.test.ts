@@ -79,8 +79,9 @@ describe('a visitor off the boat', () => {
   );
 
   it('stays away on other days, and the boat makes no evening run then', () => {
-    // Day 2 is a boat day, but not a visitor's.
+    // Day 2 is a boat day, but not a visitor's (nor, here, the merchant's: see merchant.test.ts).
     const state = stateFor(46, 2, 0.25);
+    Object.assign(state.merchant, { plan: null });
     const visitor = visitorOf(state);
     let seen = false;
     let eveningBoat = false;

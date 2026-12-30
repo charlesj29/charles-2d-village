@@ -1,15 +1,17 @@
 // What's on now, or coming up next, for the little note under the clock: the evening's gathering, the
-// boat, the spring picnic, the skaters, a night of shooting stars or northern lights. Worked out
+// boat, the travelling merchant, the spring picnic, the skaters, a night of shooting stars or northern lights. Worked out
 // from the same facts and schedules as the notice board (so they never disagree). Pure: which one
 // and when; the words are in content/comingUp.ts.
 import type { IslandConfig } from '../config';
 import { auroraNight } from './aurora';
 import { campfireEvening } from './campfire';
+import { merchantDay } from './merchant';
 import { meteorShowerNight } from './meteorShower';
 import { boatSails, eveningOf, type Evening, type NoticeFacts } from './noticeBoard';
 import { seasonAmount, seasonNow, type Season } from './seasons';
 
-export type HappeningId = Evening | 'boat' | 'picnic' | 'skating' | 'meteors' | 'northernLights';
+export type HappeningId =
+  Evening | 'boat' | 'merchant' | 'picnic' | 'skating' | 'meteors' | 'northernLights';
 
 export type ComingUpSettings = Pick<
   IslandConfig,
@@ -26,6 +28,8 @@ export type ComingUpSettings = Pick<
   | 'picnic'
   | 'skating'
   | 'lakeLanterns'
+  | 'visitor'
+  | 'merchant'
 >;
 
 /** What the board goes by, and what else the afternoons need. */
@@ -74,6 +78,10 @@ function happeningsOn(
   const { boat, picnic, skating, campfire, festival, newYear, lakeLanterns, comingUp } = settings;
   if (facts.hasBoat && boatSails(day, facts, settings)) {
     add('boat', boat.mooredAt, boat.leaveAt, false);
+  }
+  // (Rain or shine: there's an awning.)
+  if (facts.hasMerchant && merchantDay(day, facts.seasonStart, settings)) {
+    add('merchant', ...settings.merchant.sells, false);
   }
   if (facts.hasPicnic && amountAt(picnic.from, 'spring') >= picnic.fromSpring) {
     const until = campfireEvening(day, campfire) ? picnic.toBeforeCampfire : picnic.to;

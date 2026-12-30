@@ -46,6 +46,26 @@ describe("what's coming up", () => {
     expect(at(3, 0.25)).toMatchObject({ id: 'campfire', state: 'next' });
   });
 
+  it('says when the merchant is in the village, on the same day as the notice board', () => {
+    const there = { hasMerchant: true };
+    const [opens, packs] = c.merchant.sells;
+    for (const seasonStart of SEASONS) {
+      for (let day = 0; day < 12; day++) {
+        const more = { ...there, ...inSeason(seasonStart), raining: true };
+        const up = at(day, opens + 0.01, more);
+        const board = noticesNow(facts(day, opens + 0.01, more), c).merchant;
+        expect(up.id === 'merchant', `${seasonStart}, day ${String(day)}`).toBe(
+          board?.kind === 'today',
+        );
+        // (Rain or shine.)
+        if (up.id === 'merchant') expect(up.state).toBe('on');
+        expect(at(day, packs + 0.001, more).id).not.toBe('merchant');
+      }
+    }
+    expect(at(2, 0.3, there).id).toBe('boat');
+    expect(at(2, 0.41, there)).toMatchObject({ id: 'merchant', state: 'next' });
+  });
+
   it('has the picnic in spring and the skaters and northern lights in winter', () => {
     expect(at(0, 0.6, inSeason('spring'))).toMatchObject({ id: 'picnic', state: 'on' });
     // The last of the picnic, with the campfire lit; then the campfire.

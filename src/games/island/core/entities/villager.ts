@@ -68,7 +68,11 @@ export type Activity =
   | 'shelter'
   /** The visitor's: going round the island's sights; back on the shore waiting for the boat. */
   | 'visit'
-  | 'leave';
+  | 'leave'
+  /** The travelling merchant's: setting up the stall on the plaza, and selling from it. */
+  | 'trade'
+  /** Having a look at what the merchant brought. */
+  | 'browse';
 
 /** Somewhere to be for an activity, and how to be there. */
 export interface Errand {
@@ -174,7 +178,9 @@ export type VillagerRole =
   | 'postman'
   | 'lumberjack'
   /** A traveller off the boat, for the day (see `systems/visitor.ts`). */
-  | 'visitor';
+  | 'visitor'
+  /** The travelling merchant, once a season (see `systems/merchant.ts`). */
+  | 'merchant';
 
 /** Old Tom's outfit (the fourth look; the village houses take turns among the first three). */
 export const RANCHER_LOOK = 3;
@@ -184,6 +190,8 @@ export const POSTMAN_LOOK = 4;
 export const LUMBERJACK_LOOK = 5;
 /** The visitor's (the seventh). */
 export const VISITOR_LOOK = 6;
+/** The travelling merchant's (the eighth). */
+export const MERCHANT_LOOK = 7;
 
 export function createVillager(
   id: number,

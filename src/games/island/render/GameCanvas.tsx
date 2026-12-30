@@ -36,6 +36,7 @@ import { TeaTable } from './TeaTable';
 import { Festival } from './Festival';
 import { CocoaCups } from './CocoaCups';
 import { CocoaStand } from './CocoaStand';
+import { MerchantPack, MerchantStall } from './MerchantStall';
 import { CottageTea } from './CottageTea';
 import { BakeryLife } from './BakeryLife';
 import { BunInHand } from './BunInHand';
@@ -247,6 +248,8 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       {mapId === ISLAND_MAP && <PicnicBlanket state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <CocoaStand state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <CocoaCups state={game} atlas={atlas} lighting={lighting} />}
+      {mapId === ISLAND_MAP && <MerchantStall state={game} atlas={atlas} lighting={lighting} />}
+      {mapId === ISLAND_MAP && <MerchantPack state={game} atlas={atlas} lighting={lighting} />}
       <SkateMarks state={game} atlas={atlas} lighting={lighting} />
       {mapId === ISLAND_MAP && <TeaTable state={game} atlas={atlas} lighting={lighting} />}
       {(mapId === 'cottage' || mapId === BAKERY_MAP) && (

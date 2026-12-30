@@ -81,6 +81,17 @@ function boatPage(n: Notices): string | null {
   }
 }
 
+function merchantPage(n: Notices): string | null {
+  const { merchant } = n;
+  if (!merchant) return null;
+  if (merchant.kind === 'today') {
+    const [from, to] = [noticeTime(merchant.from), noticeTime(merchant.to)];
+    return `Today only: a travelling merchant in the village, from ${from} till ${to}!`;
+  }
+  const when = merchant.inDays === 1 ? 'tomorrow' : `in ${String(merchant.inDays)} days`;
+  return `A travelling merchant comes with the boat ${when}. Look for the striped awning!`;
+}
+
 function fishPage(n: Notices): string | null {
   const now = n.bitingNow.filter((id) => id !== 'goldenCarp');
   const later = n.bitingLater.filter((id) => id !== 'goldenCarp');
@@ -124,6 +135,7 @@ function auroraPage(n: Notices): string | null {
 export function noticePages(n: Notices): string[] {
   return [
     tonightPage(n),
+    merchantPage(n),
     meteorPage(n),
     auroraPage(n),
     aheadPage(n),

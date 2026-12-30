@@ -1,3 +1,4 @@
+import { MERCHANT_SETUP_FRAMES, MERCHANT_SETUP_KEY } from './paintMerchant';
 import { describe, expect, it } from 'vitest';
 import { OBJECT_KINDS, OBJECT_REGISTRY } from '../core/world/objects';
 import { TILE_DEFINITIONS } from '../core/world/tiles';
@@ -132,6 +133,7 @@ describe('island sprites', () => {
         [lightsKey(BAKERY_KEYS.oven), OVEN_FRAME_COUNT],
         [BAKERY_KEYS.dough, DOUGH_FRAME_COUNT],
         [BAKERY_KEYS.bun, BUN_FRAME_COUNT],
+        [MERCHANT_SETUP_KEY, MERCHANT_SETUP_FRAMES],
       ]).get(source.key);
       if (inBakery) {
         expect(source.frames.length, source.key).toBe(inBakery);

@@ -4,6 +4,12 @@ import type { Mesh } from 'three';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { animalKey } from '../assets/animalFrames';
 import { COCOA_KEYS } from '../assets/paintCocoa';
+import {
+  MERCHANT_AWNING_FROM,
+  MERCHANT_FOOT_UP_PX,
+  MERCHANT_SETUP_KEY,
+  MERCHANT_TABLE_PX,
+} from '../assets/paintMerchant';
 import { PROMPT_KEY } from '../assets/paintUi';
 import { ISLAND_CONFIG } from '../core/config';
 import { PLAYER_HEIGHT } from '../assets/playerPixels';
@@ -76,6 +82,13 @@ function promptAnchor(
   if (target.kind === 'cocoa') {
     const height = atlas.frame(COCOA_KEYS.stand).height;
     return { x: (target.tile.x + 0.5) * tile, topY: (target.tile.y + 1) * tile - height };
+  }
+  if (target.kind === 'wares') {
+    // Over the middle of the stall (just the table and boxes while it goes up).
+    const stall = state.merchant.plan?.stall.tiles[0] ?? target.tile;
+    const { height } = atlas.frame(MERCHANT_SETUP_KEY);
+    const topPx = state.merchant.setUp >= MERCHANT_AWNING_FROM ? height : MERCHANT_TABLE_PX;
+    return { x: (stall.x + 1) * tile, topY: (stall.y + 1) * tile - MERCHANT_FOOT_UP_PX - topPx };
   }
   if (target.kind === 'picnic') {
     // On the place they keep for you (over it, it would cover you, standing behind).

@@ -61,8 +61,8 @@
   picnic ✅ (2026-12-12), not pushed. The flower arch ✅, the blossom lane ✅, the village
   square ✅, the golden hour ✅, what's coming up under the clock ✅ and lanterns on the lake ✅
   (2026-12-12), all pushed on 2026-12-30.
-- **A livelier village (agreed 2026-12-30, built directly):** walk into the bakery ✅ (not pushed). **Next:** a
-  travelling merchant (agreed).
+- **A livelier village (agreed 2026-12-30, built directly):** walk into the bakery ✅, a travelling
+  merchant ✅ (both not pushed).
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -128,6 +128,20 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-30 — A travelling merchant (user request)
+
+- **Done:** one boat day a season (never in winter) a merchant in a plum hat steps off the morning boat with a
+  tall pack, walks up to the village and unfolds a striped stall from it: boxes, boards, cloth, awning, goods.
+  Open from about 10 AM to 3 PM just southeast of the well, with different goods in spring, summer and autumn.
+  Villagers who are free come to look, two at a time, and chat across the counter; you can look over the
+  goods and talk to the merchant. Then it is all packed away and the evening boat takes the merchant home.
+- **Also:** on the notice board (two days ahead), in the note under the clock, in the village gossip, and the
+  journal's 16th moment. In the rain the stall stays open, but nobody comes to look.
+- **Tests:** `merchant.test.ts` (the days; the stall's place on many islands; the whole day from boat to boat;
+  the customers; the pack; rain; the words), and the coming-up note agrees with the notice board.
+- **Checked in the browser:** spring, summer and autumn, dry and in rain, setting up, open and packing, at
+  desktop and phone size; about 240 FPS, no console messages. Not on a real phone.
 
 ### 2026-12-30 — Walk into the bakery (user request)
 

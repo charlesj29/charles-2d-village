@@ -85,6 +85,10 @@ export function momentFacts(
       .filter((v) => !v.hidden && state.lakeIce.skaters.has(v.id))
       .map(pointOf),
     visitor: state.villagers.filter((v) => v.role === 'visitor' && !v.hidden).map(pointOf),
+    // (Once the stall is up.)
+    merchant: (state.merchant.setUp >= 1 ? (state.merchant.plan?.stall.tiles ?? []) : []).map(
+      tileMiddle(tileSizePx),
+    ),
     campfire: evening === 'campfire' ? gathered : [],
     festival: evening === 'festival' ? gathered : [],
     // (Once a few are out on the water.)

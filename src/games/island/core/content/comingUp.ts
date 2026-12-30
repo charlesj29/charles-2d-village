@@ -10,6 +10,7 @@ export const HAPPENINGS: Readonly<Record<HappeningId, string>> = {
   newYear: 'New Year fireworks',
   lanterns: 'Lanterns on the lake',
   boat: 'Boat at the dock',
+  merchant: 'Merchant in the village',
   picnic: 'Picnic under the trees',
   skating: 'Skating on the lake',
   meteors: 'Shooting stars',

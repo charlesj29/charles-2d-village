@@ -14,6 +14,8 @@ export interface GossipFacts {
   readonly goldenCarp: boolean;
   /** A visitor off the boat is out and about (they don't gossip about themselves). */
   readonly visitor?: boolean;
+  /** The travelling merchant's stall is open on the plaza. */
+  readonly merchant?: boolean;
   /** A fox was about last night (and what it sniffed at), and its paw prints are still there. */
   readonly fox?: FoxNews | null;
   readonly pawPrints?: boolean;
@@ -32,6 +34,7 @@ export function villageNews({
   phase,
   goldenCarp,
   visitor,
+  merchant,
   fox,
   pawPrints,
   cocoa,
@@ -46,7 +49,9 @@ export function villageNews({
   if (daytime && n.rainCouldStopIt) news.push(GOSSIP.rainBeforeTonight);
   if (n.meteors && phase !== 'night') news.push(GOSSIP.meteorsTonight);
   if (n.aurora && phase !== 'night') news.push(GOSSIP.auroraTonight);
-  if (n.boat?.kind === 'coming') news.push(GOSSIP.boatComing);
+  if (merchant) news.push(GOSSIP.merchantHere);
+  if (n.merchant?.kind === 'today' && n.boat?.kind === 'coming') news.push(GOSSIP.merchantComing);
+  else if (n.boat?.kind === 'coming') news.push(GOSSIP.boatComing);
   if (n.boat?.kind === 'in') news.push(GOSSIP.boatIn);
   if (visitor) news.push(GOSSIP.visitor);
   if (daytime && fox) news.push(fox.sniffedAt ? FOX_SNIFFED[fox.sniffedAt] : GOSSIP.foxAbout);

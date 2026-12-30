@@ -124,6 +124,8 @@ const ACTIVITIES: readonly Activity[] = [
   'shelter',
   'visit',
   'leave',
+  'trade',
+  'browse',
 ];
 const isActivity = (name: string): name is Activity => (ACTIVITIES as string[]).includes(name);
 
@@ -134,6 +136,7 @@ const ASSIGNED: ReadonlySet<Activity> = new Set<Activity>([
   'shop',
   'visit',
   'leave',
+  'trade',
 ]);
 
 /** Outfits are roles: the farmer keeps house, the angler is the night owl, the baker bakes. */
@@ -523,8 +526,10 @@ export function errandFor(
     case 'boat':
     case 'visit':
     case 'leave':
+    case 'trade':
+    case 'browse':
       // (the line to see to, the table, the bank by the rink, the cocoa stand, the blanket, the shore by the dock, the
-      // visitor's next sight and the shore to wait on: handed in by the game)
+      // visitor's next sight and the shore to wait on, the merchant's stall: handed in by the game)
       return null;
     case 'coopOpen':
     case 'coopClose':

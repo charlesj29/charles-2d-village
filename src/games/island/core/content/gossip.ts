@@ -19,6 +19,9 @@ export const GOSSIP = {
   boatIn: "The boat's in! Have you been down to the dock to see it?",
   visitor:
     "There's a traveller off the boat today, with a great big backpack. Have you said hello?",
+  merchantComing:
+    'The merchant is on the morning boat! There is always something new on that stall.',
+  merchantHere: 'Have you seen the striped awning? The merchant is only here for the day!',
   goldenCarp: 'Word is you caught a golden carp! The whole village is talking about it.',
   cocoa: 'Cold hands? There is hot cocoa by the rink. Go on, help yourself, everyone does!',
   picnic: "It's picnic weather! Come and find us under the trees this afternoon.",

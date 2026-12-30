@@ -560,6 +560,26 @@ export interface IslandConfig {
       readonly goneAt: number;
     };
   };
+  /**
+   * The travelling merchant, once a season (not in winter), off the boat: the stall in the village is
+   * open `sells` (times of day; it takes `setUpSeconds` to put up, and to take down again), within
+   * `reachTiles` of the well. The merchant and the customers walk at `pace` against a stroll. `guests`: who comes to look,
+   * and from when, as soon as they aren't busy: two at a time, `lookSeconds` each, on the way for
+   * at most `giveUpSeconds`; nobody sets out within `lastCall` (part of a day) of packing up.
+   */
+  readonly merchant: {
+    readonly sells: readonly [from: number, to: number];
+    readonly setUpSeconds: number;
+    readonly pace: number;
+    readonly reachTiles: number;
+    readonly guests: readonly {
+      readonly role: 'keeper' | 'owl' | 'postman' | 'lumberjack';
+      readonly from: number;
+    }[];
+    readonly lookSeconds: number;
+    readonly giveUpSeconds: number;
+    readonly lastCall: number;
+  };
   /** Remembering the visit in the browser (where you were, the time, your fish): saved this often. */
   readonly memory: { readonly saveEverySeconds: number };
   /**
@@ -951,7 +971,7 @@ export interface IslandConfig {
   };
   readonly villagerDay: Readonly<
     Record<
-      'baker' | 'keeper' | 'owl' | 'rancher' | 'postman' | 'lumberjack' | 'visitor',
+      'baker' | 'keeper' | 'owl' | 'rancher' | 'postman' | 'lumberjack' | 'visitor' | 'merchant',
       readonly (readonly [start: number, activity: string])[]
     >
   >;
@@ -1643,6 +1663,21 @@ export const ISLAND_CONFIG: IslandConfig = {
     giveUpSeconds: 40,
     evening: { arriveAt: 0.67, mooredAt: 0.7, leaveAt: 0.75, goneAt: 0.78 },
   },
+  merchant: {
+    sells: [0.42, 0.62],
+    setUpSeconds: 12,
+    pace: 1.6,
+    reachTiles: 14,
+    guests: [
+      { role: 'keeper', from: 0.415 },
+      { role: 'owl', from: 0.49 },
+      { role: 'postman', from: 0.55 },
+      { role: 'lumberjack', from: 0.5 },
+    ],
+    lookSeconds: 9,
+    giveUpSeconds: 30,
+    lastCall: 0.025,
+  },
   memory: { saveEverySeconds: 5 },
   moments: { checkEverySeconds: 0.5, seeTiles: 10, apartSeconds: 120, noteSeconds: 4.5 },
   newYear: {
@@ -1899,6 +1934,12 @@ export const ISLAND_CONFIG: IslandConfig = {
     visitor: [
       [0.3, 'visit'],
       [0.6, 'leave'],
+    ],
+    // The travelling merchant (on a merchant day; otherwise away): up to the village to put up the
+    // stall, and back down with it all for the boat's evening run.
+    merchant: [
+      [0.315, 'trade'],
+      [0.65, 'leave'],
     ],
   },
   post: { paceFactor: 1.9, postSeconds: 3, waitSeconds: 8, giveUpSeconds: 45 },

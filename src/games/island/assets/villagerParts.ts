@@ -15,6 +15,7 @@ import { EMPTY_ROW, type Rows } from './playerPixels';
 import { ANGLER, ANGLER_IN_RAIN } from './anglerParts';
 import { COLOURED, withoutBackpack } from './characterTorsos';
 import { LUMBERJACK, LUMBERJACK_IN_RAIN } from './lumberjackParts';
+import { MERCHANT } from './merchantParts';
 import { POSTMAN, POSTMAN_IN_RAIN } from './postmanParts';
 import { VISITOR } from './visitorParts';
 
@@ -314,6 +315,8 @@ export const VILLAGER_CHARACTERS: readonly VillagerCharacter[] = [
   LUMBERJACK,
   // The visitor off the boat (see visitorParts.ts).
   VISITOR,
+  // The travelling merchant (see merchantParts.ts).
+  MERCHANT,
 ];
 
 /**

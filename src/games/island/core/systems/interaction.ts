@@ -39,6 +39,8 @@ export type InteractTarget =
   | { readonly kind: 'find'; readonly find: ShoreFind; readonly pages: readonly string[] }
   /** The cocoa stand by the rink: take a cup. */
   | { readonly kind: 'cocoa'; readonly tile: TilePoint; readonly pages: readonly string[] }
+  /** The travelling merchant's stall: a look at what's on it. */
+  | { readonly kind: 'wares'; readonly tile: TilePoint; readonly pages: readonly string[] }
   /** The picnic blanket: sit down with them. */
   | { readonly kind: 'picnic'; readonly pages: readonly string[] }
   /** Open water off the dock: cast a line into it. */
@@ -113,6 +115,8 @@ export interface InteractionSettings extends HitboxSize {
   readonly findAt?: (tile: TilePoint) => ShoreFind | null;
   /** What the cocoa stand says, if it is on this tile. */
   readonly cocoaAt?: (tile: TilePoint) => readonly string[] | null;
+  /** What you see on the merchant's stall, if it stands on this tile. */
+  readonly waresAt?: (tile: TilePoint) => readonly string[] | null;
   /** Whether you could sit down on the picnic blanket from this tile of it. */
   readonly picnicAt?: (tile: TilePoint) => boolean;
 }
@@ -159,6 +163,8 @@ export function findInteractTarget(
   if (find) return { kind: 'find', find, pages: [] };
   const cocoa = settings.cocoaAt?.({ x: tileX, y: tileY });
   if (cocoa) return { kind: 'cocoa', tile: { x: tileX, y: tileY }, pages: cocoa };
+  const wares = settings.waresAt?.({ x: tileX, y: tileY });
+  if (wares) return { kind: 'wares', tile: { x: tileX, y: tileY }, pages: wares };
   if (settings.picnicAt?.({ x: tileX, y: tileY }) || settings.picnicAt?.(feet)) {
     return { kind: 'picnic', pages: [] };
   }

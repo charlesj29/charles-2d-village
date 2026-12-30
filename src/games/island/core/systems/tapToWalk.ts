@@ -131,7 +131,7 @@ function shortestRoute(
 type Thing =
   | { readonly kind: 'villager'; readonly tile: TilePoint }
   | { readonly kind: 'object'; readonly object: WorldObject }
-  /** Something put up for a season that you can use (the cocoa stand). */
+  /** Something put up for a season that you can use (the cocoa stand, the merchant's stall). */
   | { readonly kind: 'stand'; readonly tile: TilePoint }
   | null;
 
@@ -198,6 +198,25 @@ function risingOver(
   return null;
 }
 
+function withStands(world: World, stands: readonly TilePoint[]): World {
+  if (stands.length === 0) return world;
+  const blocked = world.blocked.slice();
+  for (const { x, y } of stands) blocked[toIndex(world, x, y)] = 1;
+  return { ...world, blocked };
+}
+
+/** The spots nobody stands on (behind the counter, say); all of them if there is somebody on each. */
+function withRoom(goals: Goal[], villagers: readonly Villager[], tileSizePx: number): Goal[] {
+  const free = goals.filter(
+    ({ tile }) =>
+      !villagers.some((v) => {
+        const at = tileOf(v, tileSizePx);
+        return at.x === tile.x && at.y === tile.y;
+      }),
+  );
+  return free.length > 0 ? free : goals;
+}
+
 /** Turns a tap on `tile` into a walk, or null if there's nowhere to go. */
 export function planTap(
   world: World,
@@ -212,20 +231,23 @@ export function planTap(
 ): AutoWalk | null {
   if (!isInBounds(world, tile.x, tile.y)) return null;
   const from = tileOf(player, tileSizePx);
+  // (What is put up for a season isn't in the world's own ground: round it, like everything else.)
+  const ground = withStands(world, stands);
   let goals: Goal[];
   let arrival: Arrival = 'stop';
   const thing = tappedThing(world, villagers, tile, tileSizePx, stands);
   if (thing?.kind === 'villager' || thing?.kind === 'stand') {
-    goals = standingSpots(world, [thing.tile], false);
+    goals = standingSpots(ground, [thing.tile], false);
+    if (thing.kind === 'stand') goals = withRoom(goals, villagers, tileSizePx);
     arrival = 'interact';
   } else if (thing?.kind === 'object') {
-    ({ goals, arrival } = objectGoals(world, thing.object, isLocked(thing.object)));
-  } else if (isOpen(world, tile.x, tile.y)) {
+    ({ goals, arrival } = objectGoals(ground, thing.object, isLocked(thing.object)));
+  } else if (isOpen(ground, tile.x, tile.y)) {
     goals = [{ tile, facing: null }];
   } else {
-    goals = standingSpots(world, [tile], false); // water, a wall: go as close as possible
+    goals = standingSpots(ground, [tile], false); // water, a wall: go as close as possible
   }
-  const best = shortestRoute(world, from, goals);
+  const best = shortestRoute(ground, from, goals);
   if (!best) return null;
   return {
     route: best.route,

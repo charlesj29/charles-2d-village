@@ -32,12 +32,13 @@ describe('festival evenings', () => {
       const keys = goals.map((g) => `${String(g.x)},${String(g.y)}`);
       expect(new Set(keys).size).toBe(keys.length);
       // Everyone who comes to the festival has one (the night owl's bench is his, if there is one;
-      // the visitor off the boat has gone home by then).
+      // the visitor and the merchant have gone home by then).
       const without = state.villagers.filter(
         (v) =>
           !v.festivalSpot &&
           !(v.role === 'owl' && state.routinePlaces.bench) &&
-          v.role !== 'visitor',
+          v.role !== 'visitor' &&
+          v.role !== 'merchant',
       );
       expect(without.map((v) => v.role)).toEqual([]);
     },

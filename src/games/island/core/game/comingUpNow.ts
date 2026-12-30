@@ -47,6 +47,8 @@ function placeOf(id: HappeningId, state: GameState): TilePoint | null {
       return state.newYearPlaces?.shore[0]?.tile ?? null;
     case 'boat':
       return places.dockWait?.tile ?? places.dock?.tile ?? null;
+    case 'merchant':
+      return state.merchant.plan?.stall.tiles[0] ?? null;
     case 'picnic':
       return state.picnic?.blanket ?? null;
     case 'skating':

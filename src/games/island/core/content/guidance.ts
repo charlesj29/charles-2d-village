@@ -41,6 +41,7 @@ export const ACTIVITY_GREETINGS: Readonly<Record<string, string>> = {
   lunch: 'Best bench on the island, and a cheese sandwich.',
   mail: 'Just seeing what is in the letterbox. Somebody has been writing!',
   coopClose: 'All in? One, two, three... good night, hens.',
+  browse: 'Just looking, just looking. Well... maybe one little thing.',
   visit: 'Hello! I came over on the boat this morning. What a lovely little island!',
   leave: 'Waiting for the boat home. I will be sorry to go!',
 };
@@ -94,7 +95,7 @@ export const TIME_GREETINGS: Readonly<Record<string, string>> = {
 
 /**
  * Each villager's conversations, by look (farmer, the angler, baker, Old Tom, the postman, the lumberjack, the
- * visitor off the boat). Talking again
+ * visitor off the boat, the travelling merchant). Talking again
  * moves on to the next one; each conversation is the pages of one message.
  */
 export const VILLAGER_TALKS: readonly (readonly (readonly string[])[])[] = [
@@ -194,6 +195,19 @@ export const VILLAGER_TALKS: readonly (readonly (readonly string[])[])[] = [
       'And a sit on the plaza bench, of course. Every good day out needs one.',
     ],
     ['The boat comes back for me this evening. Maybe I will come again next week!'],
+  ],
+  // The travelling merchant.
+  [
+    [
+      'One season, one island, one day. Then the wind takes me somewhere else.',
+      "I always pass Charles's Workspace on my rounds: the log lodge, {studio} of here. Worth a look!",
+    ],
+    [
+      'Everything you see here fits in the pack on my back. Do not ask me how.',
+      'The trick is to put the pumpkins in first.',
+    ],
+    ['Never in winter, no. The boat stays home, and so do my toes.'],
+    ['The hat? A gift from an island where the parrots choose the hats.'],
   ],
 ];
 

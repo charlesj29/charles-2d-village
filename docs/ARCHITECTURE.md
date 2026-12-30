@@ -350,6 +350,15 @@ flowchart LR
   back to the landing at `leave`). `GameState.visitorPlan`/`visitorTour`; `boardTheBoat` hides them once
   the evening boat is moored. Away days get a schedule of only `leave` (hidden at the landing).
   `boatNow` (also for `render/BoatAtDock`) is the boat with the evening run on visitor days.
+- **The travelling merchant:** the `merchant` role (look `MERCHANT_LOOK`, `assets/merchantParts.ts`).
+  `core/systems/merchant.ts`: `merchantDay` (one boat day a season, not winter, rather one without the
+  visitor; the boat then sails in the evening too), `merchantStall` (open ground near the well, off
+  everyone's errands, planned after the picnic so it never moves it) and `browseErrand` (whoever of
+  the `guests` is free goes to look, two at most; activity `'browse'`, the merchant's own is
+  `'trade'`). `core/game/merchantStall.ts` (`GameState.merchant`): the stall goes up in stages once the
+  merchant is behind the counter, and only then blocks its tiles and can be looked at (`InteractTarget`
+  `'wares'`). `render/MerchantStall` draws it and the pack on the merchant's back; art
+  `assets/paintMerchant.ts`, words `content/merchant.ts`. Config `merchant`, `villagerDay.merchant`.
 - **Bench birds:** `core/systems/benchPlace.ts` (`benchPlace`: the bench you sit on, the ground in
   front, the free seat spots) and `core/systems/benchBirds.ts` (`updateBenchBirds`: sparrows fly in
   after a while, hop, peck, sometimes hop up onto the seat, and fly off when you stand up).

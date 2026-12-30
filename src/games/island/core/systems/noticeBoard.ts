@@ -11,6 +11,7 @@ import { meteorShowerNight } from './meteorShower';
 import { auroraNight } from './aurora';
 import { bitingNow, isNightForFish } from './fishing';
 import { lanternEvening } from './lakeLanterns';
+import { merchantDay } from './merchant';
 import { seasonNow, seasonShown, type Season } from './seasons';
 
 export type NoticeSettings = Pick<
@@ -24,6 +25,8 @@ export type NoticeSettings = Pick<
   | 'meteorShower'
   | 'aurora'
   | 'lakeLanterns'
+  | 'visitor'
+  | 'merchant'
 >;
 
 /** What the game knows right now. */
@@ -45,6 +48,8 @@ export interface NoticeFacts {
   readonly hasLanterns?: boolean;
   /** The lake is frozen over: the fishing is through the ice. */
   readonly throughIce?: boolean;
+  /** There is room on the plaza for the travelling merchant's stall. */
+  readonly hasMerchant?: boolean;
 }
 
 /**
@@ -60,6 +65,11 @@ export type BoatNews =
   | { readonly kind: 'later'; readonly inDays: number }
   /** Nothing due within the week. */
   | { readonly kind: 'none' };
+
+/** The travelling merchant: on the plaza today (open `from` till `to`; over for the day yet?), or due soon. */
+export type MerchantNews =
+  | { readonly kind: 'today'; readonly from: number; readonly to: number }
+  | { readonly kind: 'soon'; readonly inDays: number };
 
 export interface Notices {
   readonly season: Season;
@@ -78,6 +88,8 @@ export interface Notices {
   /** The market stall's hours, if there is one. */
   readonly stall: { readonly opens: number; readonly closes: number } | null;
   readonly boat: BoatNews | null;
+  /** Null when there is nothing to say (gone again, or not due for days). */
+  readonly merchant: MerchantNews | null;
   /** What bites at the dock (or through the ice) now, and (not yet biting) after dark or by day. */
   readonly bitingNow: readonly FishId[];
   readonly bitingLater: readonly FishId[];
@@ -120,6 +132,8 @@ export function noticeHeadline(notices: Notices): NoticeHeadline {
 
 /** Looked this many days ahead for the next festival and the next boat. */
 const LOOK_AHEAD_DAYS = 7;
+/** The merchant is announced this many days before. */
+const MERCHANT_SOON_DAYS = 2;
 /** What turns up on a line but isn't worth a notice. */
 const NOT_NEWS: ReadonlySet<FishId> = new Set(['boot']);
 
@@ -159,6 +173,17 @@ function boatNews(facts: NoticeFacts, settings: NoticeSettings): BoatNews | null
     if (boatSails(facts.day + ahead, facts, settings)) return { kind: 'later', inDays: ahead };
   }
   return { kind: 'none' };
+}
+
+function merchantNews(facts: NoticeFacts, settings: NoticeSettings): MerchantNews | null {
+  if (facts.hasMerchant !== true) return null;
+  const [from, to] = settings.merchant.sells;
+  const comes = (day: number): boolean => merchantDay(day, facts.seasonStart, settings);
+  if (comes(facts.day) && facts.time < to) return { kind: 'today', from, to };
+  for (let ahead = 1; ahead <= MERCHANT_SOON_DAYS; ahead++) {
+    if (comes(facts.day + ahead)) return { kind: 'soon', inDays: ahead };
+  }
+  return null;
 }
 
 /** Where to watch the night sky from: the lookout, else the lighthouse. */
@@ -201,6 +226,7 @@ export function noticesNow(facts: NoticeFacts, settings: NoticeSettings): Notice
       ? { opens: settings.villageNight.stallOpens, closes: settings.villageNight.stallCloses }
       : null,
     boat: boatNews(facts, settings),
+    merchant: merchantNews(facts, settings),
     bitingNow: biting,
     bitingLater: later,
     night,
