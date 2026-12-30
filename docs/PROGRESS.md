@@ -60,7 +60,9 @@
   pushed. A shy fox at night ✅ (2026-12-12), pushed. Signs of the fox ✅, cocoa by the rink ✅ and the spring
   picnic ✅ (2026-12-12), not pushed. The flower arch ✅, the blossom lane ✅, the village
   square ✅, the golden hour ✅, what's coming up under the clock ✅ and lanterns on the lake ✅
-  (2026-12-12), not pushed.
+  (2026-12-12), all pushed on 2026-12-30.
+- **A livelier village (agreed 2026-12-30, built directly):** walk into the bakery ✅ (not pushed). **Next:** a
+  travelling merchant (agreed).
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -126,6 +128,21 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-30 — Walk into the bakery (user request)
+
+- **Done:** the baker's shop has an inside: a brick oven with live flames and a glow on the floor, a kneading
+  table, shelves of bread, a counter with cakes behind glass, a chalkboard with the season's special, and a
+  table for tea. The baker kneads, carries the dough to the oven and the bread to the shelves, and stands a
+  while at the counter; you can talk to them at each job. A warm bun from the counter goes with you, also
+  outdoors, smaller bite by bite. The door is open from 4:20 AM to 10:20 PM, with the windows lit; at
+  night it is locked and says so.
+- **Changed with it:** the baker is in the bakery before dawn and again mid-afternoon, and at the market
+  stall from 8:40 AM to 2:50 PM (it was 6:30 AM); the stall opens at 8:25 AM.
+- **Tests:** `bakeryRoom.test.ts` (the hours, by keys and by tap; the round of jobs, smooth and never into
+  furniture or you; coming and going by the door; talking; the bun; the chalkboard; tea).
+- **Checked in the browser:** before dawn, by day, in rain and late in the evening, at desktop size, and
+  early in the morning at phone size; about 240 FPS, no console messages.
 
 ### 2026-12-12 — Lanterns on the lake (user request)
 

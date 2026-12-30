@@ -79,7 +79,7 @@ src/
       #   dormer, stovepipe, gable, hayloft, brick chimney; paintDoorstepSeasons: wreaths and
       #   pumpkins, drawn by render/DoorstepSeasons), paintLights, paintUi,
       #   paintInterior (floor, walls, doormat), paintFurniture, paintStudio,
-      #   paintStudioFurniture; core/world/interiors.ts (rooms: cottage, studio)
+      #   paintStudioFurniture; core/world/interiors.ts (rooms: cottage, studio, bakery)
       ui/                   # ControlsHint (fades after first walk), DebugOverlay (F3, top-right),
                             #   DayNightToggle, MusicToggle, AccessibilityMenu (reduce
                             #   motion, text size; accessibilityStorage remembers them),
@@ -787,9 +787,18 @@ flowchart LR
   `ui/ScreenFade` fades the screen. Indoors, lighting turns warm at night and the camera
   zooms to fit the room. By day `render/Sunbeams` lays a soft beam (mist material) under each
   window (`render/windowTiles.ts`: the upper wall's window variant; not one whose glass a hung piece
-  paints over), dimmed by rain; after dark a night pane (`WINDOW_NIGHT_KEY`) covers the glass. The cottage
+  paints over, or tall furniture covers), dimmed by rain; after dark a night pane (`WINDOW_NIGHT_KEY`) covers the glass. The cottage
   has a kitchen corner (`kitchen_stove`, a `wall_shelf` on the wall above) and a `rug_round`
   (`assets/paintKitchen.ts`).
+- **The bakery:** the room and the baker's four stations are in `core/world/bakery.ts`. On the island
+  the baker is just indoors (activity `'oven'`, or home); in the room a second body (`GameState.bakery`,
+  `core/game/bakeryRoom.ts`) does the round while the island one is hidden at their own door:
+  `core/systems/bakerShift.ts` walks it with `updateVillager` while you watch, and only keeps time
+  while you don't. `peopleHere` (in `gameState.ts`) gives whoever is where the player is, for bumping,
+  talking and taps. The door keeps hours (config `bakery.open`; `doorLocked` for keys and taps; its
+  windows are lit then too). The counter's `{ bun: true }` gives a bun (`bunSeconds`), which you can carry
+  outdoors. Drawn by `render/BakeryLife` and `render/BunInHand`; art `assets/paintBakery.ts`,
+  `paintBakeryShop.ts`, `bakeryBreads.ts`; words `content/bakery.ts`.
 - `GameState` is created by `IslandGame` (one per world) and passed to both `GameCanvas`
   (which drives it) and the UI overlays (which read it).
 - Dev only: `window.__islandRenderer` exposes the WebGL renderer for performance and cleanup

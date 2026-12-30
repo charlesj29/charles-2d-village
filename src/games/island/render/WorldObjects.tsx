@@ -1,6 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, type JSX } from 'react';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
+import { BAKERY_KEYS } from '../assets/paintBakery';
 import { lightsKey } from '../assets/paintLights';
 import { roofSnowKey } from '../assets/paintRoofSnow';
 import { FIRE_FRAME_COUNT } from '../assets/paintFurniture';
@@ -30,7 +31,11 @@ import {
 } from './spriteMaterial';
 
 /** Sprites animated on the fire's clock (faster than the flowers' sway). */
-const FIRE_SPRITE_KEYS: ReadonlySet<string> = new Set(['fireplace', 'fireplace_small']);
+const FIRE_SPRITE_KEYS: ReadonlySet<string> = new Set([
+  'fireplace',
+  'fireplace_small',
+  BAKERY_KEYS.oven,
+]);
 
 /** The sleeping cat breathes slowly (its strip is one long, calm loop). */
 const CAT_FRAME_SECONDS = 0.38;

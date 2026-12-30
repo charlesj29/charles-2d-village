@@ -121,11 +121,13 @@ from about 4 to 6:45 PM. It stays home all winter.
 | 5:15 to 10:20 AM    | The night owl fishes off the dock, and the cat watches                                    |
 | 5:40 AM             | The postman starts his round. The puppy runs over to greet him                            |
 | 5:55 AM             | The rooster crows                                                                         |
-| 6:15 AM to 7:10 PM  | The market stall is open. The bakery bakes from 6:30 AM                                   |
+| 4:20 to 8:40 AM     | The baker is at work in the bakery, long before the sun. Its windows are lit              |
+| 8:25 AM to 7:10 PM  | The market stall is open. The baker minds it until 2:50 PM                                |
 | 7:10 AM to noon     | The washing hangs out to dry (dry days)                                                   |
 | 10:20 AM to 2 PM    | Villagers queue at the stall and carry bread home                                         |
 | 10:50 AM to 2:55 PM | The cat naps in a sunny spot                                                              |
 | Noon and 6 PM       | The village bell rings                                                                    |
+| 2:50 to 4:20 PM     | The baker is back in the bakery (not on an afternoon out at tea or a picnic)              |
 | 1:10 to 5:15 PM     | The night owl soaks in the hot spring                                                     |
 | 2:25 to 6:45 PM     | **Golden hour**: warm light, and shadows stretching over the grass until sunset           |
 | 2:55 to 5:45 PM     | Tea at the tea house (not on a festival, picnic or lantern day)                           |
@@ -161,23 +163,24 @@ Cast from the end of the dock, or through the ice in winter. For the fish, night
 
 ## There all the time
 
-| Feature                  | Where (home island)           | Best time                                                        |
-| ------------------------ | ----------------------------- | ---------------------------------------------------------------- |
-| **Village square**       | Round the well                | New flowers each season                                          |
-| **Flower arch**          | The west way into the village | New flowers each season. Its lantern glows at night              |
-| **Blossom lane**         | The walk up to the arch, west | Spring                                                           |
-| **Tea house**            | Just east of the well         | 2:55 to 5:45 PM, with company                                    |
-| **Notice board**         | Just northwest of the well    | Any time                                                         |
-| **Developer's Studio**   | South, past the cottage       | Any time. It holds the portfolio                                 |
-| **Cottage**              | South of the village          | Tea at the table any time. The bed works from 4:50 PM to 5:15 AM |
-| **Mailbox**              | By the cottage                | Once the postman has been: one letter a day                      |
-| **Dock**                 | The lake, southwest           | Fishing any time. Different fish by season, and by day or night  |
-| **Beach**                | All round the shore           | Five new shells or other finds wash up each day                  |
-| **Hot spring**           | Southwest                     | Any time. Steams most in the morning and in winter               |
-| **Windmill**             | Southeast, by the farm        | Fastest in a shower                                              |
-| **Brook and footbridge** | Northwest, on the trail       | Icy edges in winter                                              |
-| **Stargazing lookout**   | Far northwest                 | Clear nights                                                     |
-| **Lighthouse**           | Northwest, on the shore       | 5 PM to 4:50 AM                                                  |
+| Feature                  | Where (home island)             | Best time                                                          |
+| ------------------------ | ------------------------------- | ------------------------------------------------------------------ |
+| **Village square**       | Round the well                  | New flowers each season                                            |
+| **Flower arch**          | The west way into the village   | New flowers each season. Its lantern glows at night                |
+| **Blossom lane**         | The walk up to the arch, west   | Spring                                                             |
+| **Tea house**            | Just east of the well           | 2:55 to 5:45 PM, with company                                      |
+| **Bakery**               | The house southwest of the well | Open 4:20 AM to 10:20 PM. The baker is in early, and mid-afternoon |
+| **Notice board**         | Just northwest of the well      | Any time                                                           |
+| **Developer's Studio**   | South, past the cottage         | Any time. It holds the portfolio                                   |
+| **Cottage**              | South of the village            | Tea at the table any time. The bed works from 4:50 PM to 5:15 AM   |
+| **Mailbox**              | By the cottage                  | Once the postman has been: one letter a day                        |
+| **Dock**                 | The lake, southwest             | Fishing any time. Different fish by season, and by day or night    |
+| **Beach**                | All round the shore             | Five new shells or other finds wash up each day                    |
+| **Hot spring**           | Southwest                       | Any time. Steams most in the morning and in winter                 |
+| **Windmill**             | Southeast, by the farm          | Fastest in a shower                                                |
+| **Brook and footbridge** | Northwest, on the trail         | Icy edges in winter                                                |
+| **Stargazing lookout**   | Far northwest                   | Clear nights                                                       |
+| **Lighthouse**           | Northwest, on the shore         | 5 PM to 4:50 AM                                                    |
 
 **Buttons:** journal (**J**: fish, beach finds, moments), postcard (**P**: take and save a picture),
 sound (**M**), another island (**R** or the dice), day and night, accessibility (calmer motion, bigger

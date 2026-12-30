@@ -52,11 +52,17 @@ function Bubble({ villager, state, geometries, material }: BubbleProps): JSX.Ele
 
 interface VillagerBubblesProps {
   readonly state: GameState;
+  /** Whose (default: everyone's on the island). */
+  readonly villagers?: readonly Villager[];
   readonly atlas: SpriteAtlas;
 }
 
-/** The speech bubbles over villagers' heads: chatting, humming, waving (island only). */
-export function VillagerBubbles({ state, atlas }: VillagerBubblesProps): JSX.Element {
+/** The speech bubbles over villagers' heads: chatting, humming, waving. */
+export function VillagerBubbles({
+  state,
+  villagers = state.villagers,
+  atlas,
+}: VillagerBubblesProps): JSX.Element {
   const geometries = useMemo(
     () =>
       new Map(
@@ -70,7 +76,7 @@ export function VillagerBubbles({ state, atlas }: VillagerBubblesProps): JSX.Ele
   useEffect(() => () => material.dispose(), [material]);
   return (
     <group>
-      {state.villagers.map((villager) => (
+      {villagers.map((villager) => (
         <Bubble
           key={villager.id}
           villager={villager}

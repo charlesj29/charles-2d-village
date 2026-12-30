@@ -116,8 +116,12 @@ export interface Listener {
   readonly y: number;
 }
 
-/** A small fireplace sounds a little quieter than the cottage's big one. */
-const FIRE_LOUDNESS: Readonly<Record<string, number>> = { fireplace: 1, fireplace_small: 0.7 };
+/** A small fireplace sounds a little quieter than the cottage's big one (or the bakery's oven). */
+const FIRE_LOUDNESS: Readonly<Record<string, number>> = {
+  fireplace: 1,
+  fireplace_small: 0.7,
+  brick_oven: 1,
+};
 /** Across a room, a fire is still this loud. */
 const FIRE_FLOOR = 0.3;
 /** Fading out over this many tiles beyond `fireNearTiles`. */

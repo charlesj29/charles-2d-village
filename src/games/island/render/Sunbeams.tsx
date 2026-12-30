@@ -49,23 +49,25 @@ export function Sunbeams({ world, state, atlas, lighting }: SunbeamsProps): JSX.
     const catalog = spriteCatalogFor(atlas);
     const windowKey = `${WALL_PIECES.upper}.0`;
     // (Not a window hidden behind something hung on the wall below it whose picture reaches up
-    // over the glass: the studio's timeline board.)
+    // over the glass: the studio's timeline board. Nor behind furniture tall enough to cover it all:
+    // the bakery's shelves.)
     const pixels = atlas.texture.image as { data: Uint8Array; width: number };
     const hidden = (x: number, y: number): boolean =>
       world.objects.some((o) => {
         const { footprint, wallMounted } = OBJECT_REGISTRY[o.kind];
-        if (!wallMounted || x < o.x || x >= o.x + footprint.width) return false;
+        if (x < o.x || x >= o.x + footprint.width) return false;
         // Is its picture (standing on its footprint's bottom, centred on it) painted over the glass?
         const frame = atlas.frame(objectSpriteKey(world, o, atlas));
         const left = (o.x + footprint.width / 2) * tile - frame.width / 2;
         const top = (o.y + footprint.height) * tile - frame.height;
-        return GLASS_SAMPLES.some(([gx, gy]) => {
+        const covered = GLASS_SAMPLES.filter(([gx, gy]) => {
           const col = Math.floor(x * tile + gx - left);
           const row = Math.floor(y * tile + gy - top);
           if (col < 0 || row < 0 || col >= frame.width || row >= frame.height) return false;
           const alpha = pixels.data[((frame.y + row) * pixels.width + frame.x + col) * 4 + 3];
           return (alpha ?? 0) > 0;
-        });
+        }).length;
+        return wallMounted ? covered > 0 : covered === GLASS_SAMPLES.length;
       });
     return windowTiles(
       world,

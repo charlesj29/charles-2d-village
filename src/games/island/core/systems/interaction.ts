@@ -30,6 +30,8 @@ export type InteractTarget =
       readonly sleep?: boolean;
       /** The table: a cup of tea. */
       readonly tea?: boolean;
+      /** The bakery's counter: a warm bun. */
+      readonly bun?: boolean;
     }
   | { readonly kind: 'villager'; readonly villager: Villager; readonly pages: readonly string[] }
   | { readonly kind: 'animal'; readonly animal: Animal; readonly pages: readonly string[] }
@@ -95,7 +97,10 @@ export interface InteractionSettings extends HitboxSize {
   readonly villagerPages: (villager: Villager) => readonly string[];
   /** What a signpost says (it points to this island's landmarks). */
   readonly signPages: (sign: WorldObject) => readonly string[];
-  /** What a thing says right now, if it changes through the day (the hen house); null: as usual. */
+  /**
+   * What a thing says right now, if it changes through the day (the hen house); null: as usual;
+   * no pages: nothing just now (a door you can walk straight in at).
+   */
   readonly livePages?: (object: WorldObject) => readonly string[] | null;
   /** Animals you can look at (the pasture's, over its fence), and what you see. */
   readonly animals?: readonly Animal[];
@@ -170,6 +175,8 @@ export function findInteractTarget(
   const atDoor = !door || (tileX === object.x + door.x && tileY === object.y + door.y);
   if (!interaction || !atDoor) return null;
   const live = settings.livePages?.(object);
+  if (live?.length === 0) return null;
+  if ('bun' in interaction) return { kind: 'object', object, pages: live ?? [], bun: true };
   if (live) return { kind: 'object', object, pages: live };
   if ('sit' in interaction) return { kind: 'object', object, pages: [], sit: true };
   if ('sleep' in interaction) return { kind: 'object', object, pages: [], sleep: true };

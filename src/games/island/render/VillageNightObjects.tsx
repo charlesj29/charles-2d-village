@@ -5,10 +5,11 @@ import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { MARKET_STALL_CLOSED_KEY } from '../assets/paintPlaza';
 import { roofSnowKey } from '../assets/paintRoofSnow';
 import { ISLAND_CONFIG } from '../core/config';
+import { bakeryOpen } from '../core/game/bakeryRoom';
 import type { SpriteInstance } from './objectSprites';
 import { createSpriteGeometry } from './spriteGeometry';
 import type { MistMaterial, SpriteMaterial } from './spriteMaterial';
-import { isHouseAsleep, isStallOpen, MARKET_STALL_KEY } from './villageNight';
+import { BAKERY_LIGHTS_KEY, isHouseAsleep, isStallOpen, MARKET_STALL_KEY } from './villageNight';
 
 type Batch = readonly [key: string, instances: readonly SpriteInstance[]];
 
@@ -24,7 +25,8 @@ interface HouseLightsProps {
 
 /**
  * The village houses' windows: lit in the evening like every window, then dark
- * one house after another late at night (left to right), until dawn. One mesh
+ * one house after another late at night (left to right), until dawn; the bakery's are lit while its
+ * door is open (the baker is up long before the sun). One mesh
  * per house, so each can go to bed on its own.
  */
 export function HouseLights({
@@ -49,9 +51,13 @@ export function HouseLights({
 
   useFrame(() => {
     const t = sceneTime();
-    houses.forEach((_, order) => {
+    houses.forEach(({ key }, order) => {
       const mesh = meshes.current[order];
-      if (mesh) mesh.visible = !isHouseAsleep(t, order, houses.length, ISLAND_CONFIG.villageNight);
+      if (!mesh) return;
+      mesh.visible =
+        key === BAKERY_LIGHTS_KEY
+          ? bakeryOpen(t, ISLAND_CONFIG.bakery)
+          : !isHouseAsleep(t, order, houses.length, ISLAND_CONFIG.villageNight);
     });
   });
 

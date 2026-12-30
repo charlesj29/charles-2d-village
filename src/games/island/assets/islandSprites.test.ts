@@ -12,6 +12,8 @@ import {
 import { TILE_PX } from './paint';
 import { PLAYER_FRAME_COUNT } from '../core/systems/animation';
 import { ANIMAL_FRAME_COUNT } from './paintAnimals';
+import { BAKERY_KEYS, BUN_FRAME_COUNT, DOUGH_FRAME_COUNT, OVEN_FRAME_COUNT } from './paintBakery';
+import { lightsKey } from './paintLights';
 import { FOX_FRAME_COUNT } from './paintFox';
 import { RABBIT_FRAME_COUNT } from './paintRabbits';
 import { DUCK_FRAME_COUNT, DUCK_KEYS, DUCKLING_FRAME_COUNT } from './paintDucks';
@@ -114,7 +116,7 @@ describe('island sprites', () => {
     }
   });
 
-  it('animates only water, flowers, characters, the fire, animals, rabbits, the fox, ducks, butterflies, the cat, the broom, the washing, the sparkler, the owl, the frogs, the crab, the brook, the notice poster, the lake lanterns and footprints, paw prints and skate marks, each with its frame count', () => {
+  it("animates only water, flowers, characters, the fire, animals, rabbits, the fox, ducks, butterflies, the cat, the broom, the washing, the sparkler, the owl, the frogs, the crab, the brook, the notice poster, the bakery's oven, dough and bun, the lake lanterns and footprints, paw prints and skate marks, each with its frame count", () => {
     for (const source of paintIslandSprites()) {
       const isWater = /^tile_(deep_sea|shallow_sea|lake_water|lake_shallow)\./.test(source.key);
       const isFlower = /^flower_(red|yellow|blue|white)$/.test(source.key);
@@ -125,6 +127,16 @@ describe('island sprites', () => {
       const isButterfly = source.key.startsWith('butterfly_');
       const isBird = source.key.startsWith('bird_');
       const isKid = source.key.startsWith('kid_');
+      const inBakery = new Map<string, number>([
+        [BAKERY_KEYS.oven, OVEN_FRAME_COUNT],
+        [lightsKey(BAKERY_KEYS.oven), OVEN_FRAME_COUNT],
+        [BAKERY_KEYS.dough, DOUGH_FRAME_COUNT],
+        [BAKERY_KEYS.bun, BUN_FRAME_COUNT],
+      ]).get(source.key);
+      if (inBakery) {
+        expect(source.frames.length, source.key).toBe(inBakery);
+        continue;
+      }
       const expected = isWater
         ? WATER_FRAME_COUNT
         : isFlower

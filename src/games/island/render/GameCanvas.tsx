@@ -37,6 +37,9 @@ import { Festival } from './Festival';
 import { CocoaCups } from './CocoaCups';
 import { CocoaStand } from './CocoaStand';
 import { CottageTea } from './CottageTea';
+import { BakeryLife } from './BakeryLife';
+import { BunInHand } from './BunInHand';
+import { BAKERY_MAP } from '../core/world/bakery';
 import { LightPools } from './LightPools';
 import { Sunbeams } from './Sunbeams';
 import { SeasonColours } from './SeasonColours';
@@ -246,7 +249,13 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       {mapId === ISLAND_MAP && <CocoaCups state={game} atlas={atlas} lighting={lighting} />}
       <SkateMarks state={game} atlas={atlas} lighting={lighting} />
       {mapId === ISLAND_MAP && <TeaTable state={game} atlas={atlas} lighting={lighting} />}
-      {mapId === 'cottage' && <CottageTea state={game} atlas={atlas} lighting={lighting} />}
+      {(mapId === 'cottage' || mapId === BAKERY_MAP) && (
+        <CottageTea state={game} atlas={atlas} lighting={lighting} />
+      )}
+      {mapId === BAKERY_MAP && (
+        <BakeryLife world={world} state={game} atlas={atlas} lighting={lighting} />
+      )}
+      <BunInHand state={game} atlas={atlas} lighting={lighting} />
       <SeasonColours state={game} atlas={atlas} indoors={world.indoor === true} />
       {world.indoor && <Sunbeams world={world} state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && (

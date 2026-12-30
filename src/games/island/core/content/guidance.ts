@@ -139,7 +139,7 @@ export const VILLAGER_TALKS: readonly (readonly (readonly string[])[])[] = [
       'Come and sit with us when the sun goes down. There is always a seat for you!',
     ],
     [
-      'Come back for a cinnamon roll sometime.',
+      'Come in and take a warm bun! My door is open from before the sun until late.',
       "The flour comes from Old Tom's windmill, ground fresh from his own grain.",
     ],
   ],

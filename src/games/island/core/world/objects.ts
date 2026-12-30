@@ -54,6 +54,15 @@ export const OBJECT_KINDS = [
   'kitchen_stove',
   'wall_shelf',
   'rug_round',
+  'brick_oven',
+  'oven_hearth',
+  'dough_table',
+  'flour_sacks',
+  'bread_shelf',
+  'baguette_basket',
+  'bakery_counter',
+  'menu_board',
+  'copper_pans',
   'laundry_line',
   'chicken_coop',
   'fence_gate',
@@ -182,8 +191,10 @@ export type Interaction =
   | { readonly panel: PanelId; readonly pagePerTile?: boolean }
   /** The bed: sleep until morning (in the evening and at night). */
   | { readonly sleep: true }
-  /** The cottage table: sit down to a cup of tea. */
+  /** A table: sit down to a cup of tea. */
   | { readonly tea: true }
+  /** The bakery's counter: take a warm bun. */
+  | { readonly bun: true }
   | {
       readonly sit: true;
       readonly soak?: true;
@@ -486,6 +497,45 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
     ...decoration('rug_round', 'Round rug', 'ground', '#c8a064'),
     footprint: { width: 3, height: 2 },
   },
+  // The bakery (core/world/bakery.ts). (The board and the counter say what's fresh: content/bakery.ts.)
+  brick_oven: {
+    ...solid('brick_oven', 'Bread oven', 'structure', '#b8603f', { width: 4, height: 1 }),
+    litAtNight: true,
+    interaction: says('The big bread oven. It has not gone cold in thirty years, they say.'),
+  },
+  oven_hearth: {
+    ...decoration('oven_hearth', 'Hearth', 'ground', '#c8663a'),
+    footprint: { width: 4, height: 1 },
+  },
+  dough_table: {
+    ...solid('dough_table', 'Kneading table', 'structure', '#c48c4c', { width: 3, height: 1 }),
+    interaction: says('Dough, resting under a dusting of flour. No poking!'),
+  },
+  flour_sacks: {
+    ...solid('flour_sacks', 'Sacks of flour', 'structure', '#ecd6b0', { width: 2, height: 1 }),
+    interaction: says("Flour from Old Tom's windmill, still smelling of the fields."),
+  },
+  bread_shelf: {
+    ...solid('bread_shelf', 'Bread shelves', 'structure', '#a87038', { width: 3, height: 1 }),
+    interaction: says('Round loaves, tin loaves, croissants, cherry pies. Which one first?'),
+  },
+  baguette_basket: {
+    ...solid('baguette_basket', 'Basket of baguettes', 'structure', '#dcb86a'),
+    interaction: says('Baguettes, so fresh they still crackle.'),
+  },
+  bakery_counter: {
+    ...solid('bakery_counter', 'Counter', 'structure', '#c48c4c', { width: 4, height: 1 }),
+    interaction: { bun: true },
+  },
+  menu_board: {
+    ...solid('menu_board', 'Chalkboard', 'structure', '#33463e', { width: 2, height: 1 }),
+    wallMounted: true,
+    interaction: says("Today's bread, in chalk."),
+  },
+  copper_pans: {
+    ...solid('copper_pans', 'Copper pans', 'structure', '#c8663a', { width: 2, height: 1 }),
+    wallMounted: true,
+  },
   // The Developer's Studio: each portfolio piece opens a part of the portfolio.
   desk_laptop: studioPiece('desk_laptop', 'Desk with laptop', '#9a6436', 2),
   phone_wall: studioPiece('phone_wall', 'Phones on a shelf', '#3a3a48', 6, true, true),
@@ -560,12 +610,16 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
   stump_seat_up: stumpSeat('stump_seat_up', 'up'),
   stump_seat_left: stumpSeat('stump_seat_left', 'left'),
   stump_seat_right: stumpSeat('stump_seat_right', 'right'),
-  house_bakery: house(
-    'house_bakery',
-    "Baker's shop",
-    '#e8c060',
-    'Closed for today. Fresh bread tomorrow!',
-  ),
+  // (You can walk in, but not at night: see core/game/bakeryDoor.ts.)
+  house_bakery: {
+    ...house(
+      'house_bakery',
+      "Baker's shop",
+      '#e8c060',
+      'Closed for the night. The baker is up again before the sun: come back early!',
+    ),
+    interior: 'bakery',
+  },
   // The brook (see carveStream.ts): one tile of running water, its sprite picked by the way it
   // runs; where it runs into the lake (over the lake's first tile, which blocks already); the
   // spring it rises from (a pool ringed with boulders); the plank bridge where a trail crosses it.

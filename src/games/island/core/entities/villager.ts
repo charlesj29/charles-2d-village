@@ -13,6 +13,8 @@ import {
 export type Activity =
   | 'wander'
   | 'bake'
+  /** The baker in the bakery, at the oven (see `systems/bakery.ts` for what you see in there). */
+  | 'oven'
   | 'water'
   | 'sweep'
   | 'fish'

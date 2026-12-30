@@ -4,6 +4,7 @@
 // becomes a `World` the game walks exactly like the island.
 import { cellCount, toIndex, type TilePoint } from '@/shared/engine/grid';
 import type { Direction } from '../entities/player';
+import { BAKERY } from './bakery';
 import { computeBlockedMask } from './collision';
 import { OBJECT_REGISTRY, type ObjectKind } from './objects';
 import { tileIdForMapChar } from './tiles';
@@ -109,6 +110,7 @@ const STUDIO: InteriorDefinition = {
 export const INTERIORS: Readonly<Record<string, InteriorDefinition>> = {
   cottage: COTTAGE,
   studio: STUDIO,
+  bakery: BAKERY,
 };
 
 /** Builds a walkable world from an interior's rows and furniture. */

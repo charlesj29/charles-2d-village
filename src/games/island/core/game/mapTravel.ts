@@ -4,12 +4,20 @@ import type { IslandConfig } from '../config';
 import type { MovementIntent } from '../systems/controls';
 import { doorAhead, onDoormat, placePlayer, startTransition } from '../systems/doors';
 import { OBJECT_REGISTRY } from '../world/objects';
-import { getDoorFrontTile } from '../world/world';
-import type { GameState } from './gameState';
+import { getDoorFrontTile, type WorldObject } from '../world/world';
+import { bakeryOpen } from './bakeryRoom';
+import { villageTime, type GameState } from './gameState';
 
 export const ISLAND_MAP = 'island';
 /** The Developer's Studio's interior id (its marker shows until the first visit). */
 export const STUDIO_MAP = 'studio';
+
+/** Locked just now, though you can walk in at other times (the bakery, at night). */
+export const doorLocked = (
+  state: GameState,
+  building: WorldObject,
+  config: IslandConfig,
+): boolean => building.kind === 'house_bakery' && !bakeryOpen(villageTime(state), config.bakery);
 
 /**
  * Starts a transition when the player walks up into an enterable door, or
@@ -35,7 +43,7 @@ export function checkDoors(
   const building = doorAhead(world, player, config.player, config.interaction.reachPx, tileSizePx);
   const interiorId = building ? OBJECT_REGISTRY[building.kind].interior : undefined;
   const room = interiorId ? state.maps.get(interiorId) : undefined;
-  if (!building || !interiorId || !room) return false;
+  if (!building || !interiorId || !room || doorLocked(state, building, config)) return false;
   state.returnPoint = getDoorFrontTile(building);
   const { x, y } = room.spawn;
   state.transition = startTransition({ mapId: interiorId, tile: { x, y }, facing: 'up' });

@@ -33,6 +33,9 @@ export function isHouseAsleep(
   return t >= bedtime || t < settings.wakeAt;
 }
 
+/** The bakery's windows: lit for as long as its door is open, whoever has gone to bed. */
+export const BAKERY_LIGHTS_KEY = lightsKey(OBJECT_REGISTRY.house_bakery.spriteKey);
+
 export function isStallOpen(time: number, settings: NightSettings): boolean {
   return within(dayFraction(time), [settings.stallOpens, settings.stallCloses]);
 }

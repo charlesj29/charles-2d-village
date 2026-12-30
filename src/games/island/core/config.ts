@@ -506,6 +506,21 @@ export interface IslandConfig {
    * `hours` (the scene's time). The day's skaters come off the ice (`skating.to`) and stop there
    * till `until`; if that leaves a place, the postman comes by `from` then on. A cup of your own lasts `cupSeconds`.
    */
+  /**
+   * The bakery you can walk into: the door is `open` between these times of day (its windows are lit
+   * then too, after dark); how long the baker stays at each job (seconds) and how quick the kneading
+   * is (against a breath); how long a bun from the counter lasts; the oven's glow on the floor by day
+   * and by night (0..1) and how much it flickers.
+   */
+  readonly bakery: {
+    readonly open: readonly [from: number, to: number];
+    readonly workSeconds: Readonly<Record<'knead' | 'oven' | 'shelf' | 'counter', number>>;
+    readonly kneadPace: number;
+    readonly bunSeconds: number;
+    readonly glowByDay: number;
+    readonly glowAtNight: number;
+    readonly glowFlicker: number;
+  };
   readonly cocoa: {
     readonly hours: readonly [from: number, to: number];
     readonly from: number;
@@ -1602,6 +1617,15 @@ export const ISLAND_CONFIG: IslandConfig = {
     markFadeSeconds: 40,
   },
   picnic: { fromSpring: 0.7, from: 0.53, to: 0.72, toBeforeCampfire: 0.69, pace: 1.5 },
+  bakery: {
+    open: [0.18, 0.93],
+    workSeconds: { knead: 10, oven: 4, shelf: 5, counter: 11 },
+    kneadPace: 2,
+    bunSeconds: 40,
+    glowByDay: 0.45,
+    glowAtNight: 0.95,
+    glowFlicker: 0.12,
+  },
   cocoa: { hours: [0.42, 0.94], from: 0.7, until: 0.84, cupSeconds: 45 },
   benchBirds: {
     firstAfterSeconds: 5,
@@ -1808,9 +1832,10 @@ export const ISLAND_CONFIG: IslandConfig = {
   lakeLife: { fishJumpEverySeconds: 8, fishJumpSeconds: 0.9, fishJumpHeightPx: 12 },
   villagerDay: {
     baker: [
-      [0.22, 'wander'],
-      [0.27, 'bake'],
-      [0.62, 'wander'],
+      // (In the bakery, before the sun is up and again in the afternoon; the stall in between.)
+      [0.18, 'oven'],
+      [0.36, 'bake'],
+      [0.62, 'oven'],
       [0.68, 'gather'],
       [0.9, 'home'],
     ],
@@ -1931,7 +1956,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     lightsOutFrom: 0.9,
     lightsOutTo: 0.97,
     wakeAt: 0.22,
-    stallOpens: 0.26,
+    stallOpens: 0.35,
     stallCloses: 0.8,
     breakfast: [0.26, 0.34],
     dinner: [0.72, 0.8],

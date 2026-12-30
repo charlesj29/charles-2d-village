@@ -89,15 +89,16 @@ function footprintTiles(object: WorldObject): TilePoint[] {
 }
 
 /** Where to go for a tapped object, and what to do there. */
-function objectGoals(world: World, object: WorldObject): { goals: Goal[]; arrival: Arrival } {
+function objectGoals(
+  world: World,
+  object: WorldObject,
+  locked: boolean,
+): { goals: Goal[]; arrival: Arrival } {
   const definition = OBJECT_REGISTRY[object.kind];
   if (definition.door) {
     const front = { x: object.x + definition.door.x, y: object.y + definition.door.y + 1 };
-    const arrival: Arrival = definition.interior
-      ? 'enter'
-      : definition.interaction
-        ? 'interact'
-        : 'stop';
+    const arrival: Arrival =
+      definition.interior && !locked ? 'enter' : definition.interaction ? 'interact' : 'stop';
     return { goals: [{ tile: front, facing: 'up' }], arrival };
   }
   const talks = Boolean(definition.interaction ?? definition.signpost);
@@ -206,6 +207,8 @@ export function planTap(
   tileSizePx: number,
   /** Where things stand that are put up for a season, to walk up to and use. */
   stands: readonly TilePoint[] = [],
+  /** A door you can't walk in at just now (the bakery's, at night): up to it, to read why. */
+  isLocked: (building: WorldObject) => boolean = () => false,
 ): AutoWalk | null {
   if (!isInBounds(world, tile.x, tile.y)) return null;
   const from = tileOf(player, tileSizePx);
@@ -216,7 +219,7 @@ export function planTap(
     goals = standingSpots(world, [thing.tile], false);
     arrival = 'interact';
   } else if (thing?.kind === 'object') {
-    ({ goals, arrival } = objectGoals(world, thing.object));
+    ({ goals, arrival } = objectGoals(world, thing.object, isLocked(thing.object)));
   } else if (isOpen(world, tile.x, tile.y)) {
     goals = [{ tile, facing: null }];
   } else {

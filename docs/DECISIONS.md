@@ -651,7 +651,8 @@ alternatives → consequences.
 ## D57 — Interiors: the game is a set of maps
 
 - **Context:** the portfolio needs buildings you can enter (the studio in M7). M6 starts with the
-  cottage; the user chose a locked message for the village houses.
+  cottage; the user chose a locked message for the village houses (the bakery opened its door on
+  2026-12-30, on the user's request).
 - **Decision:** an interior is a plain `World` (`indoor: true`, `cabin: null`) built from a small
   definition in `core/world/interiors.ts` (tile rows, furniture placed as objects, an entry tile).
   `GameState` keeps all maps (`maps`, `mapId`, a mutable `world`) and a `transition`

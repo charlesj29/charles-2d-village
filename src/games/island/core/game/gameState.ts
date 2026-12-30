@@ -72,8 +72,19 @@ import { doorstepTool, type DoorstepTool } from '../systems/doorstepChore';
 import { kiteWeather } from '../systems/kite';
 import { startTalking, updateVillager, type Crowd, type ReadingSpot } from '../systems/wander';
 import type { Transition } from '../systems/doors';
+import { BAKERY_MAP } from '../world/bakery';
 import { buildInteriorWorld, INTERIORS } from '../world/interiors';
-import { checkDoors, ISLAND_MAP, stepTransition } from './mapTravel';
+import {
+  bakerGreeting,
+  bakeryPages,
+  bakeryPeople,
+  createBakeryRoom,
+  islandTileOf,
+  stepBakery,
+  takeBun,
+  type BakeryRoom,
+} from './bakeryRoom';
+import { checkDoors, doorLocked, ISLAND_MAP, stepTransition } from './mapTravel';
 import { canFishThroughIce } from './iceFishing';
 import { cocoaPagesAt, cocoaStandNow, stepCocoaCup, takeCocoa, type Cocoa } from './cocoaCup';
 import { canJoinPicnic, joinPicnic, picnicToday, picnicUntil } from './picnicDay';
@@ -239,6 +250,8 @@ export interface GameState {
   readonly picnic: Picnic | null;
   /** The cocoa stand by the rink in winter, and the cup you took from it. */
   readonly cocoa: Cocoa;
+  /** Inside the bakery: the baker at work, and the bun you took. */
+  readonly bakery: BakeryRoom;
   /** Sitting beside a villager who is sitting too: now and then they say something. */
   readonly company: Company;
   /** Fishing off the dock: the line, if one is in, and this visit's catches (own rng). */
@@ -415,9 +428,11 @@ function doorSteps(world: World): TilePoint[] {
   return world.objects.flatMap((o) => (OBJECT_REGISTRY[o.kind].door ? [getDoorFrontTile(o)] : []));
 }
 
-/** The villagers out and about (not indoors for the night), if the player is out there too. */
-function villagersOut(state: GameState): Villager[] {
-  return onIsland(state) ? state.villagers.filter((villager) => !villager.hidden) : [];
+/** The people where the player is: the villagers out and about, or the baker in the bakery. */
+function peopleHere(state: GameState): Villager[] {
+  return onIsland(state)
+    ? state.villagers.filter((villager) => !villager.hidden)
+    : bakeryPeople(state);
 }
 
 /** The season now, and how far the next has blended in. */
@@ -632,6 +647,7 @@ export function createGameState(
     routinePlaces: places,
     lakeIce,
     cocoa,
+    bakery: createBakeryRoom(world, maps.get(BAKERY_MAP), villagers, config),
     picnic,
     farm: createFarm(config.farm),
     pasture: { haySeconds: 0, gateOpen: false, tending: null },
@@ -743,6 +759,7 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
   );
   stepIdleTour(state, stepSeconds, config);
   stepVillagers(state, stepSeconds, config);
+  stepBakery(state, stepSeconds, config);
   stepAnimals(state, stepSeconds, config);
   stepRabbits(state, stepSeconds, config);
   stepDucks(state, stepSeconds, config);
@@ -830,7 +847,7 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
     }
     if (intent.facing) player.facing = intent.facing;
     movePlayerOver(state, intent, walkLeft, stepSeconds, config);
-    const villagersHere = villagersOut(state);
+    const villagersHere = peopleHere(state);
     const smallHere = onIsland(state)
       ? [
           ...state.rabbits,
@@ -1647,11 +1664,12 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
       villagerTalk(
         villager.look,
         villager.timesTalked,
-        { x: Math.floor(villager.x / tile), y: Math.floor(villager.y / tile) },
+        islandTileOf(state, villager, tile),
         state.landmarks.studio,
         hasLetterForYou(state, villager)
           ? LETTER_WAITING
           : (anglerGreeting(state, villager) ??
+              bakerGreeting(state, villager, villageTime(state), config) ??
               villagerGreeting(
                 villager.activity,
                 dayPhase(villageTime(state)),
@@ -1688,6 +1706,14 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
       if (object.kind === 'mailbox' && state.post) {
         return waitingLetter(state.post, object, state.landmarks.studio);
       }
+      const inBakery = bakeryPages(
+        state,
+        object,
+        villageTime(state),
+        seasonShown(seasonOf(state, config)),
+        config,
+      );
+      if (inBakery) return inBakery;
       const line = state.laundry.find((l) => l.object === object);
       return line ? [LAUNDRY_LINES[line.stage]] : null;
     },
@@ -1759,6 +1785,7 @@ function openDialog(state: GameState, config: IslandConfig): void {
   }
   state.dialog = { pages: target.pages, page: 0 };
   state.player.moving = false;
+  if (target.kind === 'object' && target.bun) takeBun(state, config);
   if (target.kind === 'object' && target.object.kind === 'mailbox' && state.post) {
     takeLetter(state.post);
   }
@@ -1803,6 +1830,7 @@ function closeDialog(state: GameState): void {
   state.dialog = null;
   state.fishing.landed = null;
   for (const villager of state.villagers) villager.talking = false;
+  if (state.bakery.shift) state.bakery.shift.baker.talking = false;
 }
 
 /** The UI closed the portfolio panel: play goes on, and the key that closed it must not reopen it. */
@@ -1850,7 +1878,7 @@ export function tapAt(
   }
   const tileSizePx = config.map.tileSizePx;
   const tile = { x: Math.floor(point.x / tileSizePx), y: Math.floor(point.y / tileSizePx) };
-  const villagers = villagersOut(state);
+  const villagers = peopleHere(state);
   // (Onto the ice too, while the lake is frozen.)
   const cocoa = onIsland(state) ? cocoaStandNow(state) : null;
   const walk = planTap(
@@ -1860,6 +1888,7 @@ export function tapAt(
     tile,
     tileSizePx,
     cocoa ? [cocoa.tile] : [],
+    (building) => doorLocked(state, building, config),
   );
   // A tap on something on the beach: walk onto it and pick it up.
   const onFind = onIsland(state) && findAt(state.shore, tile) !== null;

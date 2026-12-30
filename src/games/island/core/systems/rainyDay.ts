@@ -24,8 +24,8 @@ export function rainyActivity(
   if (scheduled === 'home' || scheduled === 'gather') return 'home';
   switch (role) {
     case 'baker':
-      // Selling, or minding the stall: dry under the awning either way.
-      if (scheduled === 'bake') return scheduled;
+      // Indoors at the oven, or selling, or minding the stall: dry under the awning either way.
+      if (scheduled === 'bake' || scheduled === 'oven') return scheduled;
       return hasStall ? 'shelter' : 'home';
     case 'owl':
       return scheduled === 'read' ? 'home' : scheduled;
@@ -71,6 +71,7 @@ export function wearsRaincoat(villager: Villager, raining: boolean): boolean {
     !villager.hidden &&
     villager.activity !== 'shelter' &&
     villager.activity !== 'home' &&
+    villager.activity !== 'oven' &&
     // At the stall they stand under its awning.
     !(villager.activity === 'bake' && villager.atErrand) &&
     // In the hot spring, rain is just part of the soak.

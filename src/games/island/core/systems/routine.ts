@@ -86,6 +86,7 @@ export interface Spot {
 const ACTIVITIES: readonly Activity[] = [
   'wander',
   'bake',
+  'oven',
   'water',
   'sweep',
   'fish',
@@ -579,6 +580,7 @@ export function errandFor(
         ? errandAt(places.stall)
         : { goal: villager.door, facing: 'up', bench: null, goInside: true };
     case 'home':
+    case 'oven':
       return { goal: villager.door, facing: 'up', bench: null, goInside: true };
     case 'wander':
       return null;
@@ -771,6 +773,7 @@ export function updateRoutine(
   // Hurrying out of the rain to the door or the awning; a stroll otherwise.
   const sheltering =
     villager.activity === 'home' ||
+    villager.activity === 'oven' ||
     villager.activity === 'shelter' ||
     villager.activity === 'laundry';
   villager.speedFactor = rain.raining && sheltering && !villager.atErrand ? rain.hurryFactor : 1;

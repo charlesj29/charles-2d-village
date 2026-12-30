@@ -63,19 +63,20 @@ describe('the village day', () => {
     const state = villageAt(0.3, seed);
     wait(state, 90);
     for (const villager of state.villagers) {
-      expect(villager.hidden).toBe(false);
+      // (The baker is in the bakery till mid-morning: see bakeryRoom.test.ts.)
+      expect(villager.hidden).toBe(villager.role === 'baker');
       // (The postman goes from door to door: see post.test.ts. The visitor is away: visitor.test.ts.)
       if (villager.role === 'visitor') continue;
       if (!villager.errand || villager.role === 'postman') continue;
       expect(villager.atErrand, `${villager.role} doing ${villager.activity}`).toBe(true);
       expect(Math.floor(villager.x / TILE)).toBe(villager.errand.goal.x);
     }
-    expect(byRole(state, 'baker').activity).toBe('bake');
+    expect(byRole(state, 'baker').activity).toBe('oven');
     expect(byRole(state, 'owl').activity).toBe('fish');
   });
 
   it.each([
-    [0.3, { keeper: 'water', baker: 'bake', owl: 'fish', rancher: 'feed' }],
+    [0.3, { keeper: 'water', baker: 'oven', owl: 'fish', rancher: 'feed' }],
     [0.42, { keeper: 'sweep', baker: 'bake', owl: 'fish', rancher: 'hay' }],
     [0.52, { keeper: 'wander', baker: 'bake', owl: 'home', rancher: 'brush' }],
     [0.58, { keeper: 'wander', baker: 'bake', owl: 'soak', rancher: 'eggRun' }],
@@ -243,7 +244,7 @@ describe('the village day', () => {
     wait(state, 60);
     const baker = byRole(state, 'baker');
     expect(baker.hidden).toBe(true);
-    state.timeOfDay = 0.3;
+    state.timeOfDay = 0.37;
     wait(state, 1);
     expect(baker.hidden).toBe(false);
     expect(Math.floor(baker.y / TILE)).toBeLessThanOrEqual(baker.door.y + 1);
