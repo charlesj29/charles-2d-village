@@ -56,9 +56,11 @@ import {
 import {
   createPlaymates,
   placeSnowman,
+  settlePlay,
   updatePlaymates,
   type Playmates,
 } from '../systems/playmates';
+import type { BoatInSight } from '../systems/playShore';
 import { birdAreas } from '../systems/birdAreas';
 import { villagePuddles, wetness } from '../systems/puddles';
 import { bumpsIntoSmall, tilesUnder, type Spot } from '../systems/bodies';
@@ -592,7 +594,11 @@ export function createGameState(
   ];
   const errandTiles = [...dayTiles, ...places.gather.map((s) => s.tile)];
   // The kid's snowman keeps clear of every errand spot (nobody walks through it).
-  if (playmates) placeSnowman(playmates, errandTiles);
+  // (Nor do the children hide, or wait for the boat, on one.)
+  if (playmates) {
+    placeSnowman(playmates, errandTiles);
+    settlePlay(playmates, boat, errandTiles, config.playmates);
+  }
   // The visitor off the boat: away until a visitor day brings them (no tea, no festival place).
   // (Their sights' viewing spots keep off everyone's places by day and the board's readers.)
   const visiting = visitorPlan(world, places, roam, boat, [
@@ -861,6 +867,7 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
       snowingSeason(state, config),
       kiteWeather(villageTime(state), state.weather.intensity <= 0, config.playmates.kite.hours),
       postmanStopped(state),
+      morningBoat(state, config),
     );
     // The puppy made it over to the postman: he smiles back.
     if (state.playmates.greetedPostman) {
@@ -1062,11 +1069,20 @@ function postmanStopped(state: GameState): Villager | null {
   return onRound && postman.atErrand ? postman : null;
 }
 
-/** The kid (when out) and the puppy: where their feet are. */
+/** The boat on its morning run (map pixels), for the children to run down to. */
+function morningBoat(state: GameState, config: IslandConfig): BoatInSight | null {
+  if (villageTime(state) >= config.boat.goneAt) return null;
+  const boat = boatNow(state, config);
+  const tile = config.map.tileSizePx;
+  return boat && { x: (boat.x + 0.5) * tile, y: (boat.y + 0.5) * tile, sailing: !boat.moored };
+}
+
+/** The children (when out) and the puppy: where their feet are. */
 function playmateSpots(state: GameState): Spot[] {
   const p = state.playmates;
   if (!p) return [];
-  return p.kid.hidden ? [p.dog] : [p.kid, p.dog];
+  const children = [p.kid, ...(p.friend ? [p.friend] : [])];
+  return [...children.filter((child) => !child.hidden), p.dog];
 }
 
 /** Is the fir tree up on the plaza now? All winter (its lights shine after dark). */

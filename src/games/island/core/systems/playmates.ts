@@ -1,4 +1,4 @@
-// A village kid and a puppy. By day they play in a field just outside the village: fetch (the kid
+// A village kid, their friend and a puppy. By day they play in a field just outside the village: fetch (the kid
 // throws the ball, the puppy dashes after it and brings it back, the kid
 // cheers), chase (the kid runs about, the puppy at their heels) and a rest
 // (the puppy sits wagging). When the player comes near, the puppy trots over,
@@ -6,9 +6,11 @@
 // the kid indoors, the puppy curled up asleep by the door. In winter the kid builds a snowman
 // between games (see snowman.ts); on dry afternoons they fly a kite now and then (kite.ts), the
 // kid strolling about the field with it, the puppy alongside. In the rain the kid
-// goes indoors too and the puppy waits by the door, out of the rain. Pure: the fixed
-// step moves them; randomness comes from the rng passed in.
+// goes indoors too and the puppy waits by the door, out of the rain. The friend joins in with all of
+// it (`playFriend.ts`), and with two there are tag and hide-and-seek (`playGames.ts`); on boat
+// mornings they all run down to the dock (`playShore.ts`). Pure: the fixed step moves them; randomness comes from the rng passed in.
 import type { Rng } from '@/shared/engine/random';
+import type { TilePoint } from '@/shared/engine/grid';
 import type { IslandConfig } from '../config';
 import type { BubbleKind } from '../entities/villager';
 import type { Player } from '../entities/player';
@@ -20,6 +22,7 @@ import {
   facingTowards,
   routeTo,
   stepAlong,
+  stepHome,
   tileDistance,
   tileOf,
   type Ground,
@@ -30,13 +33,53 @@ import { playField } from './playField';
 import { pickPuddles } from './puddles';
 import { buildSnowman, meltSnowman, snowmanSpot, type Snowman } from './snowman';
 import { createKite, riseKite, type Kite } from './kite';
+import type { BoatPlaces } from './boat';
+import { updateFriend } from './playFriend';
+import {
+  hidingPlaces,
+  startHide,
+  startTag,
+  updateHide,
+  updateTag,
+  type HideGame,
+  type TagGame,
+} from './playGames';
+import {
+  shoreSpots,
+  startBoatRun,
+  updateBoatRun,
+  type BoatInSight,
+  type ShoreSpots,
+} from './playShore';
+import {
+  dogChases,
+  dogTo,
+  goIndoors,
+  backToField,
+  pickField,
+  routePast,
+  say,
+  type Child,
+  type ChildMate,
+  type Friend,
+} from './playTeam';
 
 type PlaySettings = IslandConfig['playmates'];
 
 export type KidPose = 'stand' | 'throw' | 'cheer';
 export type DogPose = 'sit' | 'wag' | 'sniff' | 'sleep';
 export type PlayMode =
-  'rest' | 'fetch' | 'chase' | 'greet' | 'home' | 'splash' | 'snowman' | 'kite';
+  | 'rest'
+  | 'fetch'
+  | 'chase'
+  | 'greet'
+  | 'home'
+  | 'splash'
+  | 'snowman'
+  | 'kite'
+  | 'tag'
+  | 'hide'
+  | 'boat';
 type FetchPhase = 'aim' | 'run' | 'bring' | 'cheer';
 
 export interface Ball {
@@ -55,7 +98,9 @@ export interface Ball {
 }
 
 export interface Playmates {
-  readonly kid: Mate & { pose: KidPose; hidden: boolean };
+  readonly kid: ChildMate;
+  /** The kid's friend (null: nobody else's house to come from). */
+  readonly friend: Friend | null;
   readonly dog: Mate & { pose: DogPose };
   readonly ball: Ball;
   mode: PlayMode;
@@ -70,7 +115,7 @@ export interface Playmates {
   postmanCooldown: number;
   /** The puppy has just reached the postman, wagging: the game lets him smile back (then clears it). */
   greetedPostman: boolean;
-  bubble: { readonly who: 'kid' | 'dog'; readonly kind: BubbleKind; seconds: number } | null;
+  bubble: { readonly who: Child | 'dog'; readonly kind: BubbleKind; seconds: number } | null;
   /** The kid's front door (tile), and where the puppy sleeps beside it. */
   readonly door: number;
   readonly bed: number;
@@ -92,7 +137,16 @@ export interface Playmates {
   /** The kite (up only while they fly it), and whether it's kite weather just now. */
   readonly kite: Kite;
   kiteWeather: boolean;
-  readonly ground: Ground;
+  /** The games for two: who is "it"; who hides where (null: not playing it). */
+  tag: TagGame;
+  hide: HideGame | null;
+  nextSeeker: Child;
+  /** Trees near the field to hide behind, and where they watch the boat come in (`settlePlay`). */
+  hideouts: readonly number[];
+  shore: ShoreSpots | null;
+  /** They have been down to this morning's boat. */
+  metBoat: boolean;
+  readonly ground: Ground & { readonly occupied: Set<number> };
 }
 
 /** How high a thrown ball arcs (map pixels) and how fast it flies (map pixels per second). */
@@ -102,9 +156,11 @@ const AIM_SECONDS = 0.7;
 const CHEER_SECONDS = 1.3;
 const SNIFF_SECONDS = 1.2;
 const WAG_SECONDS = 1.8;
-const HEART_SECONDS = 1.6;
 /** While chasing, the puppy looks again for the kid this often (seconds). */
 const FOLLOW_EVERY_SECONDS = 0.5;
+/** Waiting this long for a playmate, they step aside; this long, and it's squeezing past them. */
+const MAKE_WAY_SECONDS = 0.3;
+const SQUEEZE_SECONDS = 1;
 /** The kid runs a little in a chase. */
 const CHASE_PACE = 1.4;
 /** A greeting is given up if the player walks this far off (tiles; the postman, a little further). */
@@ -115,6 +171,7 @@ const FOLLOW_ON_TILES = 2.2;
 const THROW_TRIES = 16;
 /** Building the snowman, the kid pats it this often (seconds). */
 const SNOWMAN_PAT_SECONDS = 0.4;
+const HELPED_FACTOR = 1.5;
 /** Puddles this full tempt the kid out to splash; a jump lasts this long. */
 const SPLASH_WET = 0.3;
 const SPLASH_JUMP_SECONDS = 0.35;
@@ -136,8 +193,9 @@ function mateAt(x: number, y: number, speedPx: number): Mate {
     route: [],
     speedPx,
     moving: false,
-    avoid: null,
+    avoid: [],
     waitTime: 0,
+    squeezing: 0,
   };
 }
 
@@ -151,11 +209,11 @@ export function createPlaymates(
   if (!settings.enabled || !world.village) return null;
   // The village doors: passed through, never sat on (whoever lives there comes and goes).
   const doorTiles = villagerSpawns(world).map((p) => p.y * world.width + p.x);
-  const ground: Ground = {
+  const ground = {
     world,
     walkable,
     tileSizePx,
-    occupied: new Set(),
+    occupied: new Set<number>(),
     keepClear: new Set(doorTiles),
   };
   const well = world.objects.find((object) => object.kind === 'well');
@@ -166,6 +224,8 @@ export function createPlaymates(
   const doors = doorTiles.filter((tile) => walkable.has(tile));
   const door = centre ? doors.sort((a, b) => near(a, centre) - near(b, centre))[0] : doors[0];
   if (door === undefined) return null;
+  // (Their friend in the next nearest.)
+  const friendDoor = settings.friend ? doors.find((tile) => tile !== door) : undefined;
   const playground = playField(world, walkable, door, settings);
   if (playground.length === 0) return null;
   const doorCentre = centreOf(door, ground);
@@ -178,6 +238,14 @@ export function createPlaymates(
   const startCentre = centreOf(start, ground);
   const pup = besideTile(start, startCentre, ground);
   const pupCentre = pup === null ? bedCentre : centreOf(pup, ground);
+  // The friend a step off, on another side from the puppy.
+  const besides = playground.filter(
+    (t) => t !== pup && Math.abs(tileDistance(t, start, ground) - Math.SQRT2) < 0.1,
+  );
+  const friendCentre = centreOf(
+    besides[0] ?? playground.find((t) => t !== start && t !== pup) ?? start,
+    ground,
+  );
   const puddles = pickPuddles(world, playground, fieldPuddles, PUDDLE_SALT);
   return {
     kid: {
@@ -189,6 +257,16 @@ export function createPlaymates(
       ...mateAt(pupCentre.x, pupCentre.y, settings.dogSpeedTilesPerSecond * tileSizePx),
       pose: 'sit',
     },
+    friend:
+      friendDoor === undefined
+        ? null
+        : {
+            ...mateAt(friendCentre.x, friendCentre.y, settings.kidSpeedTilesPerSecond * tileSizePx),
+            pose: 'stand',
+            hidden: false,
+            door: friendDoor,
+            doing: null,
+          },
     ball: { x: startCentre.x, y: startCentre.y, holder: 'kid', flight: null },
     mode: 'rest',
     phase: 'aim',
@@ -210,16 +288,14 @@ export function createPlaymates(
     snowman: null,
     kite: createKite(),
     kiteWeather: false,
+    tag: { it: 'kid', pause: 0, aim: 0 },
+    hide: null,
+    nextSeeker: 'kid',
+    hideouts: [],
+    shore: null,
+    metBoat: false,
     ground,
   };
-}
-
-/** A tile of their field to run to or throw to (never where the snowman stands, or will). */
-function pickField(p: Playmates, rng: Rng): number {
-  const snowman = p.snowman && (p.winter || p.snowman.size > 0) ? p.snowman.spot : null;
-  const tile = rng.pick(p.playground);
-  if (tile !== snowman) return tile;
-  return p.playground.find((t) => t !== snowman) ?? tile;
 }
 
 /** Where the kid will build the snowman: in the field, clear of the villagers' errand spots. */
@@ -230,24 +306,23 @@ export function placeSnowman(
   p.snowman = snowmanSpot(p.playground, p.puddles, p.door, p.ground, keepClear);
 }
 
-function say(p: Playmates, who: 'kid' | 'dog', kind: BubbleKind): void {
-  p.bubble = { who, kind, seconds: HEART_SECONDS };
+/**
+ * Once everybody's places are known: the trees to hide behind, and where to watch the boat from,
+ * clear of them.
+ */
+export function settlePlay(
+  p: Playmates,
+  boat: BoatPlaces | null,
+  errands: readonly TilePoint[],
+  settings: PlaySettings,
+): void {
+  const { world } = p.ground;
+  p.shore = shoreSpots(p.ground, boat, errands);
+  const keepOff = new Set(errands.map((t) => t.y * world.width + t.x));
+  p.hideouts = hidingPlaces(p.ground, p.playground, keepOff, settings);
 }
 
-/** The puppy goes to sit beside the kid (true once there). */
-function dogToKid(p: Playmates, stepSeconds: number): boolean {
-  const kidTile = tileOf(p.kid, p.ground);
-  const dogTile = tileOf(p.dog, p.ground);
-  if (p.dog.route.length === 0 && tileDistance(dogTile, kidTile, p.ground) > 1.01) {
-    const spot = besideTile(kidTile, p.dog, p.ground);
-    if (spot !== null) routeTo(p.dog, spot, p.ground);
-  }
-  const there =
-    stepAlong(p.dog, stepSeconds, p.ground) &&
-    tileDistance(tileOf(p.dog, p.ground), kidTile, p.ground) <= 1.01;
-  if (there) p.dog.facing = facingTowards(p.dog, p.kid);
-  return there;
-}
+const dogToKid = (p: Playmates, stepSeconds: number): boolean => dogTo(p, p.kid, stepSeconds);
 
 function startMode(p: Playmates, mode: PlayMode, rng: Rng, settings: PlaySettings): void {
   p.mode = mode;
@@ -265,6 +340,8 @@ function startMode(p: Playmates, mode: PlayMode, rng: Rng, settings: PlaySetting
     p.throwsLeft = rng.int(settings.throwsPerGame.min, settings.throwsPerGame.max);
   }
   if (mode === 'greet') p.timer = 0;
+  if (mode === 'tag') startTag(p, rng, settings);
+  if (mode === 'boat' && p.friend) startBoatRun(p, p.friend, settings);
   if (mode === 'snowman' && p.snowman) {
     p.timer = settings.snowmanSessionSeconds;
     routeTo(p.kid, p.snowman.stand, p.ground);
@@ -294,6 +371,7 @@ function throwTarget(p: Playmates, rng: Rng, settings: PlaySettings): number | n
   const from = tileOf(p.kid, p.ground);
   for (let i = 0; i < THROW_TRIES; i++) {
     const tile = pickField(p, rng);
+    if (p.dog.avoid.includes(tile)) continue;
     const d = tileDistance(from, tile, p.ground);
     if (d >= settings.throwTiles.min && d <= settings.throwTiles.max) return tile;
   }
@@ -372,19 +450,15 @@ function updateRest(p: Playmates, rng: Rng, stepSeconds: number, settings: PlayS
   const kidTile = tileOf(p.kid, p.ground);
   // Out of the house in the morning: off to play first.
   if (!p.playground.includes(kidTile) && p.kid.route.length === 0) {
-    const field = pickField(p, rng);
-    // If the puppy is the only thing in the way, squeeze past rather than wait for ever.
-    if (!routeTo(p.kid, field, p.ground)) {
-      const avoid = p.kid.avoid;
-      p.kid.avoid = null;
-      routeTo(p.kid, field, p.ground);
-      p.kid.avoid = avoid;
-    }
+    // (If a playmate is the only thing in the way, squeezing past rather than waiting for ever.)
+    routePast(p.kid, pickField(p, rng), p.ground);
   }
   stepAlong(p.kid, stepSeconds, p.ground);
   // While the kid walks, the puppy waits (trotting alongside it kept stepping into the kid's way);
   // once the kid is there, it comes to sit beside them.
   if (p.kid.route.length > 0) {
+    // (Back from the dock or the trees they all go together, so nobody sits in the way out.)
+    if (!p.playground.includes(kidTile)) backToField(p, p.dog, rng);
     stepAlong(p.dog, stepSeconds, p.ground);
     return;
   }
@@ -398,12 +472,17 @@ function updateRest(p: Playmates, rng: Rng, stepSeconds: number, settings: PlayS
     p.winter && p.snowman !== null && p.snowman.size < 1 && rng.chance(settings.snowmanChance);
   // (The kite's chance only drawn in kite weather, so other days play out as they always have.)
   const kitey = !splashy && !snowy && p.kiteWeather && rng.chance(settings.kite.chance);
-  startMode(
-    p,
-    splashy ? 'splash' : snowy ? 'snowman' : kitey ? 'kite' : rng.chance(0.65) ? 'fetch' : 'chase',
-    rng,
-    settings,
-  );
+  if (splashy || snowy || kitey) {
+    startMode(p, splashy ? 'splash' : snowy ? 'snowman' : 'kite', rng, settings);
+    return;
+  }
+  const { friend } = p;
+  if (friend && rng.chance(settings.hideChance) && startHide(p, friend, rng, settings)) {
+    p.mode = 'hide';
+    return;
+  }
+  const two = friend !== null && rng.chance(settings.tagChance);
+  startMode(p, two ? 'tag' : rng.chance(0.65) ? 'fetch' : 'chase', rng, settings);
 }
 
 /**
@@ -452,7 +531,11 @@ function updateSnowman(p: Playmates, rng: Rng, stepSeconds: number, settings: Pl
     done();
     return;
   }
-  if (!stepAlong(p.kid, stepSeconds, p.ground)) return;
+  if (!stepAlong(p.kid, stepSeconds, p.ground)) {
+    // (The puppy may have to step out of the way.)
+    stepAlong(p.dog, stepSeconds, p.ground);
+    return;
+  }
   if (tileOf(p.kid, p.ground) !== snowman.stand) {
     // Couldn't get there (someone in the way): build another time.
     done();
@@ -477,7 +560,9 @@ function updateSnowman(p: Playmates, rng: Rng, stepSeconds: number, settings: Pl
     return;
   }
   p.kid.pose = Math.floor(p.timer / SNOWMAN_PAT_SECONDS) % 2 === 0 ? 'throw' : 'stand';
-  if (buildSnowman(snowman, stepSeconds, settings)) {
+  // (Two of them get on faster.)
+  const helped = friendOn(p, snowman.spot + 1);
+  if (buildSnowman(snowman, stepSeconds * (helped ? HELPED_FACTOR : 1), settings)) {
     say(p, 'kid', 'smile');
     done();
   } else if (p.timer <= 0) done();
@@ -488,11 +573,9 @@ function updateChase(p: Playmates, rng: Rng, stepSeconds: number, settings: Play
   // The puppy keeps re-aiming for the kid's heels.
   const before = p.timer;
   p.timer -= stepSeconds;
-  if (Math.floor(before / FOLLOW_EVERY_SECONDS) !== Math.floor(p.timer / FOLLOW_EVERY_SECONDS)) {
-    const spot = besideTile(tileOf(p.kid, p.ground), p.dog, p.ground);
-    if (spot !== null) routeTo(p.dog, spot, p.ground);
-  }
-  stepAlong(p.dog, stepSeconds, p.ground);
+  const again =
+    Math.floor(before / FOLLOW_EVERY_SECONDS) !== Math.floor(p.timer / FOLLOW_EVERY_SECONDS);
+  dogChases(p, p.kid, again, stepSeconds);
   if (p.timer <= 0) {
     p.kid.route = [];
     startMode(p, rng.chance(0.5) ? 'fetch' : 'rest', rng, settings);
@@ -558,7 +641,10 @@ function updateSplash(p: Playmates, rng: Rng, stepSeconds: number, settings: Pla
     done();
     return;
   }
-  if (!stepAlong(p.kid, stepSeconds, p.ground)) return;
+  if (!stepAlong(p.kid, stepSeconds, p.ground)) {
+    stepAlong(p.dog, stepSeconds, p.ground);
+    return;
+  }
   if (tileOf(p.kid, p.ground) !== p.splashAt && p.kid.route.length === 0) {
     // Couldn't get into the puddle (someone's there): splash another time.
     done();
@@ -572,21 +658,64 @@ function updateSplash(p: Playmates, rng: Rng, stepSeconds: number, settings: Pla
 
 function updateHome(p: Playmates, stepSeconds: number, night: boolean): void {
   const { kid, dog } = p;
-  if (!kid.hidden) {
-    if (kid.route.length === 0 && tileOf(kid, p.ground) !== p.door) routeTo(kid, p.door, p.ground);
-    if (stepAlong(kid, stepSeconds, p.ground) && tileOf(kid, p.ground) === p.door)
-      kid.hidden = true;
-  }
+  goIndoors(kid, p.door, p.ground, stepSeconds);
   if (dog.pose === 'sleep') return;
-  if (dog.route.length === 0 && tileOf(dog, p.ground) !== p.bed) routeTo(dog, p.bed, p.ground);
-  if (stepAlong(dog, stepSeconds, p.ground) && tileOf(dog, p.ground) === p.bed) {
+  if (dog.route.length === 0 && tileOf(dog, p.ground) !== p.bed) {
+    routeTo(dog, p.bed, p.ground, true);
+  }
+  if (stepHome(dog, stepSeconds, p.ground) && tileOf(dog, p.ground) === p.bed) {
     // Asleep for the night, or sitting by the door waiting for the rain to stop.
     dog.pose = night ? 'sleep' : 'sit';
     dog.facing = night ? 'left' : 'down';
   }
 }
 
-/** One fixed step of the kid's and the puppy's day. */
+const friendOn = (p: Playmates, tile: number): boolean =>
+  p.friend !== null && !p.friend.hidden && tileOf(p.friend, p.ground) === tile;
+
+/** Each keeps off the tiles the others stand on, and are stepping onto. */
+function keepApart(p: Playmates): void {
+  const out: Mate[] = [
+    ...(p.kid.hidden ? [] : [p.kid]),
+    ...(p.friend && !p.friend.hidden ? [p.friend] : []),
+    p.dog,
+  ];
+  if (p.kid.hidden) p.kid.avoid = [];
+  if (p.friend?.hidden) p.friend.avoid = [];
+  for (const mate of out) {
+    mate.avoid = out.flatMap((other, i) => {
+      if (other === mate) return [];
+      const next = other.route[0];
+      // (Two after the same tile: whoever comes first in the list goes first.)
+      const first = i < out.indexOf(mate) && next !== undefined;
+      return first ? [tileOf(other, p.ground), next] : [tileOf(other, p.ground)];
+    });
+  }
+  for (const mate of out) makeWay(p, mate, out);
+}
+
+/**
+ * Someone waiting for a playmate who just stands there: the friend or the puppy steps aside, out of
+ * their way; with nowhere to step to, they squeeze past (nobody is boxed in for long).
+ */
+function makeWay(p: Playmates, waiting: Mate, out: readonly Mate[]): void {
+  const next = waiting.route[0];
+  if (next === undefined || waiting.waitTime < MAKE_WAY_SECONDS) return;
+  const inTheWay = out.find(
+    (m) => m !== waiting && m.route.length === 0 && tileOf(m, p.ground) === next,
+  );
+  if (!inTheWay) return;
+  const aside =
+    inTheWay === p.kid
+      ? null
+      : besideTile(next, inTheWay, p.ground, [...inTheWay.avoid, ...waiting.route]);
+  if (aside !== null) routeTo(inTheWay, aside, p.ground);
+  else if (waiting.waitTime >= SQUEEZE_SECONDS) {
+    waiting.avoid = waiting.avoid.filter((tile) => tile !== next);
+  }
+}
+
+/** One fixed step of the children's and the puppy's day. */
 export function updatePlaymates(
   p: Playmates,
   player: Player | null,
@@ -603,6 +732,8 @@ export function updatePlaymates(
   kiteWeather = false,
   /** The postman, while he stops on his round (the puppy runs over to say hello). */
   postman: Spot | null = null,
+  /** The boat, on its morning run (they run down to meet it). */
+  boat: BoatInSight | null = null,
 ): void {
   p.wet = wet;
   p.winter = winter;
@@ -610,7 +741,8 @@ export function updatePlaymates(
   // Not flying it (any more): the kite comes down.
   if (p.mode !== 'kite') riseKite(p.kite, false, stepSeconds, settings.kite.riseSeconds);
   if (p.snowman) meltSnowman(p.snowman, winter, stepSeconds, settings);
-  for (const mate of [p.kid, p.dog]) {
+  if (!boat) p.metBoat = false;
+  for (const mate of [p.kid, p.dog, ...(p.friend ? [p.friend] : [])]) {
     mate.previousX = mate.x;
     mate.previousY = mate.y;
   }
@@ -620,11 +752,11 @@ export function updatePlaymates(
     p.ground.occupied.add(tileUnder(spot, p.ground.world, p.ground.tileSizePx));
   }
   // (Someone else on the snowman's spot? Then the kid waits to start it.)
-  p.snowmanSpotTaken = p.snowman !== null && p.ground.occupied.has(p.snowman.spot);
+  p.snowmanSpotTaken =
+    p.snowman !== null && (p.ground.occupied.has(p.snowman.spot) || friendOn(p, p.snowman.spot));
   // (The snowman stands in their way too, once there is one; in winter its spot is kept clear.)
   if (p.snowman && (winter || p.snowman.size > 0)) p.ground.occupied.add(p.snowman.spot);
-  p.kid.avoid = p.kid.hidden ? null : tileOf(p.dog, p.ground);
-  p.dog.avoid = p.kid.hidden ? null : tileOf(p.kid, p.ground);
+  keepApart(p);
   if (p.bubble) {
     p.bubble.seconds -= stepSeconds;
     if (p.bubble.seconds <= 0) p.bubble = null;
@@ -638,6 +770,7 @@ export function updatePlaymates(
     p.kid.pose = 'stand';
     p.ball.holder = 'kid';
     p.ball.flight = null;
+    p.hide = null;
     p.kid.route = [];
     p.dog.route = [];
     p.kid.speedPx = settings.kidSpeedTilesPerSecond * p.ground.tileSizePx;
@@ -652,8 +785,21 @@ export function updatePlaymates(
   const calm =
     p.mode === 'rest' ||
     p.mode === 'chase' ||
+    p.mode === 'tag' ||
     (p.mode === 'fetch' && p.ball.holder === 'kid' && p.phase === 'aim');
-  if (
+  // (Setting off while the boat is still a good while there; not in the middle of a throw.)
+  const offToBoat =
+    calm &&
+    boat !== null &&
+    p.friend !== null &&
+    p.shore !== null &&
+    !p.metBoat &&
+    dayFraction(time) < settings.meetBoatUntil;
+  if (offToBoat) {
+    p.kid.route = [];
+    p.dog.route = [];
+    startMode(p, 'boat', rng, settings);
+  } else if (
     calm &&
     player &&
     p.greetCooldown <= 0 &&
@@ -706,5 +852,20 @@ export function updatePlaymates(
     case 'kite':
       updateKite(p, rng, stepSeconds, settings);
       break;
+    case 'tag':
+      if (!p.friend || updateTag(p, p.friend, rng, stepSeconds, settings)) {
+        p.kid.route = [];
+        startMode(p, 'rest', rng, settings);
+      }
+      break;
+    case 'hide':
+      if (!p.friend || updateHide(p, p.friend, stepSeconds)) startMode(p, 'rest', rng, settings);
+      break;
+    case 'boat':
+      if (!p.friend || updateBoatRun(p, p.friend, boat, stepSeconds)) {
+        startMode(p, 'rest', rng, settings);
+      }
+      break;
   }
+  updateFriend(p, rng, stepSeconds, settings);
 }

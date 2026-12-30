@@ -1,4 +1,4 @@
-// How the kid and the puppy get about: tile to tile along a found path, at
+// How the children and the puppy get about: tile to tile along a found path, at
 // their own pace, facing the way they go, round anybody standing in the way
 // (they wait a moment for someone stepping in front, then go round). Pure.
 import { toIndex, toPoint, type TilePoint } from '@/shared/engine/grid';
@@ -7,7 +7,7 @@ import type { World } from '../world/world';
 
 export type MateFacing = 'left' | 'right' | 'up' | 'down';
 
-/** Something that walks the village: the kid or the puppy. */
+/** Something that walks the village: one of the children or the puppy. */
 export interface Mate {
   /** Map pixels: the middle of the feet. */
   x: number;
@@ -20,10 +20,12 @@ export interface Mate {
   /** Walking pace (map pixels per second). */
   speedPx: number;
   moving: boolean;
-  /** The other playmate's tile, kept clear too (null: none). */
-  avoid: number | null;
+  /** The other playmates' tiles, kept clear too (and the ones they are stepping onto). */
+  avoid: readonly number[];
   /** Seconds spent waiting for someone to step out of the way. */
   waitTime: number;
+  /** Seconds left of stepping past somebody who sits in the only way home (the cat, say). */
+  squeezing: number;
 }
 
 /** Where the playmates may walk: open, walkable ground. */
@@ -32,9 +34,10 @@ export interface Ground {
   readonly walkable: ReadonlySet<number>;
   readonly tileSizePx: number;
   /** The tiles other people and animals stand on now (refilled every step). */
-  readonly occupied: Set<number>;
-  /** Tiles to pass through but never stop on: the village doors (their people come and go). */
-  readonly keepClear: ReadonlySet<number>;
+  readonly occupied: ReadonlySet<number>;
+  /** Tiles to pass through but never stop on: the village doors (their people come and go), and
+   * everybody's places by the dock. */
+  readonly keepClear: Set<number>;
 }
 
 export function tileOf(mate: Pick<Mate, 'x' | 'y'>, ground: Ground): number {
@@ -53,8 +56,14 @@ export function tileDistance(a: number, b: number, ground: Ground): number {
   return Math.hypot(pa.x - pb.x, pa.y - pb.y);
 }
 
-/** Sets off for a tile (false if there's no way there). Already there counts as a way. */
-export function routeTo(mate: Mate, goal: number, ground: Ground): boolean {
+/** A way through somebody counts as this many tiles more. */
+const THROUGH_COST = 40;
+
+/**
+ * Sets off for a tile (false if there's no way there). Already there counts as a way. `through`:
+ * rather past somebody in the only way than not at all.
+ */
+export function routeTo(mate: Mate, goal: number, ground: Ground, through = false): boolean {
   const start = tileOf(mate, ground);
   if (start === goal) {
     mate.route = [];
@@ -63,16 +72,17 @@ export function routeTo(mate: Mate, goal: number, ground: Ground): boolean {
   const cost = (index: number): number => {
     if (index === start || index === goal)
       return ground.walkable.has(index) || index === start ? 1 : Infinity;
-    return ground.walkable.has(index) && !isTaken(mate, index, ground) ? 1 : Infinity;
+    if (!ground.walkable.has(index)) return Infinity;
+    return !isTaken(mate, index, ground) ? 1 : through ? THROUGH_COST : Infinity;
   };
   const path = findPath(ground.world, start, goal, cost);
   mate.route = path ? path.slice(1) : [];
   return path !== null;
 }
 
-/** Somebody (or the other playmate) stands on this tile. */
+/** Somebody (or another playmate) stands on this tile. */
 const isTaken = (mate: Mate, tile: number, ground: Ground): boolean =>
-  ground.occupied.has(tile) || tile === mate.avoid;
+  ground.occupied.has(tile) || mate.avoid.includes(tile);
 
 /** Wait this long for someone to step aside, then go round; give up on a taken goal after this. */
 const REROUTE_SECONDS = 0.6;
@@ -137,6 +147,20 @@ export function stepAlong(mate: Mate, stepSeconds: number, ground: Ground): bool
   return false;
 }
 
+/** Waiting this long on the way home, they step past; for about as long as that takes. */
+const SQUEEZE_AFTER_SECONDS = 1.2;
+const SQUEEZE_SECONDS = 1;
+const NOBODY: ReadonlySet<number> = new Set();
+
+/** One fixed step home: past somebody sitting in the only way, if they don't move. */
+export function stepHome(mate: Mate, stepSeconds: number, ground: Ground): boolean {
+  if (mate.waitTime >= SQUEEZE_AFTER_SECONDS) mate.squeezing = SQUEEZE_SECONDS;
+  mate.squeezing = Math.max(0, mate.squeezing - stepSeconds);
+  if (mate.squeezing <= 0) return stepAlong(mate, stepSeconds, ground);
+  mate.avoid = [];
+  return stepAlong(mate, stepSeconds, { ...ground, occupied: NOBODY });
+}
+
 const SIDES: readonly TilePoint[] = [
   { x: -1, y: 0 },
   { x: 1, y: 0 },
@@ -149,6 +173,8 @@ export function besideTile(
   tile: number,
   from: { x: number; y: number },
   ground: Ground,
+  /** Where the other playmates are. */
+  avoid: readonly number[] = [],
 ): number | null {
   const p = toPoint(ground.world, tile);
   let best: number | null = null;
@@ -161,6 +187,7 @@ export function besideTile(
     if (!ground.walkable.has(index) || ground.occupied.has(index) || ground.keepClear.has(index)) {
       continue;
     }
+    if (avoid.includes(index)) continue;
     const c = centreOf(index, ground);
     const distance = Math.hypot(c.x - from.x, c.y - from.y);
     if (distance < bestDistance) {

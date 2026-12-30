@@ -322,8 +322,8 @@ export interface IslandConfig {
     readonly callEverySeconds: number;
   };
   /**
-   * A village kid and a puppy who play in a field just outside the village by day (fetch, chase,
-   * a rest) and go home at
+   * A village kid, their friend and a puppy who play in a field just outside the village by day
+   * (fetch, chase, tag, hide-and-seek, a rest) and go home at
    * dusk; the puppy trots over to say hello when you come near.
    */
   readonly playmates: {
@@ -370,6 +370,21 @@ export interface IslandConfig {
       readonly holdSeconds: Range;
       readonly riseSeconds: number;
     };
+    /** A second child, from another house, who joins in with everything. */
+    readonly friend: boolean;
+    /**
+     * The games for two: how likely a break goes to a game of tag, and how long one lasts (seconds);
+     * how likely to hide-and-seek (looked at first), how long they count, how far from the field the
+     * hiding places may be (tiles), and when they give up at the latest (seconds).
+     */
+    readonly tagChance: number;
+    readonly tagSeconds: number;
+    readonly hideChance: number;
+    readonly hideCountSeconds: number;
+    readonly hideReachTiles: number;
+    readonly hideMostSeconds: number;
+    /** On boat mornings they run down to the dock, unless it's later than this (time of day). */
+    readonly meetBoatUntil: number;
     /** Their field: how far outside the village edge (tiles), and how big (radius, tiles). */
     readonly fieldTiles: Range;
     readonly playRadiusTiles: number;
@@ -1564,6 +1579,14 @@ export const ISLAND_CONFIG: IslandConfig = {
       holdSeconds: { min: 3, max: 7 },
       riseSeconds: 2.5,
     },
+    friend: true,
+    tagChance: 0.4,
+    tagSeconds: 24,
+    hideChance: 0.35,
+    hideCountSeconds: 6,
+    hideReachTiles: 6,
+    hideMostSeconds: 50,
+    meetBoatUntil: 0.36,
     fieldTiles: { min: 2, max: 6 },
     playRadiusTiles: 4,
   },

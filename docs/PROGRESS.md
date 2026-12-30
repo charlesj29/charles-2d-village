@@ -62,7 +62,7 @@
   square ✅, the golden hour ✅, what's coming up under the clock ✅ and lanterns on the lake ✅
   (2026-12-12), all pushed on 2026-12-30.
 - **A livelier village (agreed 2026-12-30, built directly):** walk into the bakery ✅, a travelling
-  merchant ✅ (both not pushed).
+  merchant ✅, a second kid ✅ (not pushed).
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -128,6 +128,20 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-30 — A second kid (user request)
+
+- **Done:** the kid has a friend from another house: short dark hair, a striped shirt and shorts, and in winter a
+  green coat and an orange hat. They rest, chase, splash and fly the kite together, build the snowman from
+  both sides (a bit faster), and each hold a sparkler at the festival. New games: tag (they swap when
+  caught) and hide-and-seek (one counts with their back turned; the puppy gives the hider away). On boat
+  mornings all three run down to the dock and wave.
+- **Fixed on the way:** in the rain the kid could stand outside for the whole shower, because the cat
+  sheltered on their doorstep, the only way in. They now step past it.
+- **Tests:** `playFriend.test.ts` (home and out again, near the kid, nobody walks through anybody, puddles and
+  the snowman, tag, hide-and-seek, the boat, home past the cat); a soak over four days on eight islands.
+- **Checked in the browser:** summer, spring and winter, dry and rain, desktop and phone size; about 240 FPS, no
+  console messages.
 
 ### 2026-12-30 — A travelling merchant (user request)
 

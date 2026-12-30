@@ -121,6 +121,8 @@ report.
   warm bun from the counter and a table for tea; open from before dawn until late.
 - ✅ A travelling merchant (2026-12-30): one boat day a season (not winter) a merchant walks up with a tall
   pack, and a striped stall unfolds from it, with the season's goods; villagers come to look and chat.
+- ✅ A second kid (2026-12-30): a friend from another house joins in with everything; the two play tag and
+  hide-and-seek, build the snowman together and run down to the dock to wave the boat in and out.
 - ✅ Moments (2026-12-12): a third page in the journal ticks off the special things you've been
   there to see (a storm, snowfall, geese, fireflies, the kite, skaters, the visitor, the campfire and
   festival evenings, a meteor shower, the northern lights, New Year by the lake), with a note on

@@ -350,6 +350,15 @@ flowchart LR
   back to the landing at `leave`). `GameState.visitorPlan`/`visitorTour`; `boardTheBoat` hides them once
   the evening boat is moored. Away days get a schedule of only `leave` (hidden at the landing).
   `boatNow` (also for `render/BoatAtDock`) is the boat with the evening run on visitor days.
+- **The kid's friend:** `Playmates.friend` (null without a second house, or config `playmates.friend` off).
+  `core/systems/playTeam.ts` has what the games share, `playFriend.ts` joins in with the kid's modes,
+  `playGames.ts` moves both children in `'tag'` and `'hide'` (hiding places: walkable ground right behind
+  the trees near the field), `playShore.ts` in `'boat'` (the run to the dock; its spots keep off
+  everybody's places there). `settlePlay` finds the places once the errand spots are known. Playmates keep
+  off each other's tiles (`Mate.avoid`); one who just stands in another's way steps aside (`makeWay`), and
+  on the way home they step past whoever sits in the only way in (`stepHome`: the cat likes the kid's
+  doorstep in the rain). Drawn by `render/KidSprite` (both children); art `assets/kidFriendParts.ts`
+  (a `KidLook` for `paintKid`).
 - **The travelling merchant:** the `merchant` role (look `MERCHANT_LOOK`, `assets/merchantParts.ts`).
   `core/systems/merchant.ts`: `merchantDay` (one boat day a season, not winter, rather one without the
   visitor; the boat then sails in the evening too), `merchantStall` (open ground near the well, off

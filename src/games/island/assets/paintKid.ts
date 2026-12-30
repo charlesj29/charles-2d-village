@@ -1,8 +1,10 @@
-// The village kid, drawn like the villagers: one pixel per letter, chunky dark outlines, a skin
-// shade, two-pixel-wide limbs. A brown bob (with a fringe), a yellow dress with a white collar and
+// The village kids, drawn like the villagers: one pixel per letter, chunky dark outlines, a skin
+// shade, two-pixel-wide limbs. The kid: a brown bob (with a fringe), a yellow dress with a white collar and
 // a red sash bow at the back, white socks and red shoes. Three views (front, back, side facing
 // left) of five frames: stand, two walk steps, throw (an arm up) and cheer (both arms up). In
 // winter: a red coat, a blue knitted bobble hat and a yellow scarf (`WINTER_HAT`, `scarfed`).
+// The friend (`kidFriendParts.ts`): short dark hair, a striped shirt and shorts; a green coat and an
+// orange hat in winter.
 // A row of headroom above the head leaves space for the bobble.
 //   . transparent  o outline  h/H hair/shade  s/S skin/shade  p cheeks  d/D dress/shade
 //   w collar and socks  r sash  k shoes  (winter: f/F scarf  E/e hat  M/m cuff  u/U bobble)
@@ -18,6 +20,20 @@ import { PLAYER_PALETTE } from './playerPixels';
 /** Frame order, as before (see `paintPlaymates.ts`). */
 const FRAMES = { stand: 0, walk0: 1, walk1: 2, throw: 3, cheer: 4 } as const;
 export type KidPaintView = 'front' | 'back' | 'side';
+
+/** How one of the kids is drawn: letter rows without the outer edge, and the letters' colours. */
+export interface KidLook {
+  readonly heads: Readonly<Record<KidPaintView, readonly string[]>>;
+  readonly bodies: Readonly<
+    Record<KidPaintView, { readonly down: readonly string[]; readonly up: readonly string[] }>
+  >;
+  readonly legs: Readonly<
+    Record<'front' | 'side', Readonly<Record<'stand' | 'walk0' | 'walk1', readonly string[]>>>
+  >;
+  readonly colours: Readonly<Record<string, string>>;
+  /** The letters that change colour in winter clothes. */
+  readonly winter: Readonly<Record<string, string>>;
+}
 
 const WIDTH = 14;
 const HEIGHT = 20;
@@ -160,18 +176,23 @@ function scarfed(body: readonly string[], view: KidPaintView): string[] {
   const tailX = view === 'front' ? 8 : view === 'side' ? 5 : null;
   return body.map((row, y) => {
     if (y === 0) return '...oFffffFo...';
-    if (y > 2 || tailX === null || row[tailX] !== 'd') return row;
+    if (y > 2 || tailX === null || !'dl'.includes(row[tailX] ?? '.')) return row;
     return row.slice(0, tailX) + (y === 1 ? 'f' : 'F') + row.slice(tailX + 1);
   });
 }
 
 /** The kid's letters for a view and frame (rows of `WIDTH`, `HEIGHT` of them, outlined). */
-export function kidRows(view: KidPaintView, frame: number, winter = false): string[] {
+export function kidRows(
+  view: KidPaintView,
+  frame: number,
+  winter = false,
+  look: KidLook = KID_LOOK,
+): string[] {
   const armsUp = frame === FRAMES.throw || frame === FRAMES.cheer;
-  const plainBody = BODIES[view][armsUp ? 'up' : 'down'];
+  const plainBody = look.bodies[view][armsUp ? 'up' : 'down'];
   const body = winter ? scarfed(plainBody, view) : plainBody;
-  const legs = LEGS[view === 'side' ? 'side' : 'front'][legsOf(frame)];
-  const head = ['.'.repeat(WIDTH), ...HEADS[view]];
+  const legs = look.legs[view === 'side' ? 'side' : 'front'][legsOf(frame)];
+  const head = ['.'.repeat(WIDTH), ...look.heads[view]];
   const hatted = winter ? [...WINTER_HAT, ...head.slice(WINTER_HAT.length)] : head;
   const grid = [...hatted, ...body, ...legs, '.'.repeat(WIDTH)].map((row) => [...row]);
   const arms =
@@ -222,11 +243,25 @@ const WINTER: Readonly<Record<string, string>> = {
   F: '#d49a28',
 };
 
-export function paintKid(view: KidPaintView, frame: number, winter = false): PixelCanvas {
+/** The kid of the house nearest the well. */
+export const KID_LOOK: KidLook = {
+  heads: HEADS,
+  bodies: BODIES,
+  legs: LEGS,
+  colours: COLOURS,
+  winter: WINTER,
+};
+
+export function paintKid(
+  view: KidPaintView,
+  frame: number,
+  winter = false,
+  look: KidLook = KID_LOOK,
+): PixelCanvas {
   const canvas = createPixelCanvas(WIDTH, HEIGHT);
-  kidRows(view, frame, winter).forEach((row, y) => {
+  kidRows(view, frame, winter, look).forEach((row, y) => {
     [...row].forEach((letter, x) => {
-      const hex = (winter ? WINTER[letter] : undefined) ?? COLOURS[letter];
+      const hex = (winter ? look.winter[letter] : undefined) ?? look.colours[letter];
       if (hex) setPixel(canvas, x, y, hexToRgba(hex));
     });
   });

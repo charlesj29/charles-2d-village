@@ -51,7 +51,8 @@ describe('the kid flies a kite', () => {
       if (p.mode === 'kite' && p.kite.height >= 1) {
         flown = true;
         if (p.kid.moving) strolled = true;
-        else {
+        // (Not while waiting a moment for a playmate in the way.)
+        else if (p.kid.route.length === 0) {
           expect(p.kid.pose).toBe('throw');
           expect(p.kid.facing).toBe(p.kite.side);
         }

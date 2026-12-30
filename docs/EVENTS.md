@@ -110,42 +110,50 @@ piece. It is packed away again at about 3 PM. The notice board tells of it two d
 - The **lake freezes** from about 7 PM on the last day of autumn until early on the last day of winter.
   Walk onto it to skate, or stop and face deep ice to fish through a hole.
 - The **cocoa stand** steams on the bank while the lake is frozen, from 10 AM to 10:30 PM.
-- The kid builds a snowman. It melts soon after winter ends.
+- The kids build a snowman together. It melts soon after winter ends.
 - A fir tree stands on the plaza, and lights twinkle along the roofs after dark.
 - The winter lantern night (the festival). Scarves and bobble hats, wreaths on the doors.
 - Fox paw prints cross the snow in the morning, if it came by.
 
 ## An ordinary day
 
-| Time                | What to see                                                                               |
-| ------------------- | ----------------------------------------------------------------------------------------- |
-| 4 to 9:35 AM        | Morning mist over the lake and the meadows, thickest from 5:15 to 7 AM                    |
-| 4:50 to 7:10 AM     | Soft piano instead of the day's tune                                                      |
-| 5:15 AM             | The village wakes. Old Tom opens the hen house, the lumberjack chops wood                 |
-| 5:15 to 10:20 AM    | The night owl fishes off the dock, and the cat watches                                    |
-| 5:40 AM             | The postman starts his round. The puppy runs over to greet him                            |
-| 5:55 AM             | The rooster crows                                                                         |
-| 4:20 to 8:40 AM     | The baker is at work in the bakery, long before the sun. Its windows are lit              |
-| 8:25 AM to 7:10 PM  | The market stall is open. The baker minds it until 2:50 PM                                |
-| 7:10 AM to noon     | The washing hangs out to dry (dry days)                                                   |
-| 10:20 AM to 2 PM    | Villagers queue at the stall and carry bread home                                         |
-| 10:50 AM to 2:55 PM | The cat naps in a sunny spot                                                              |
-| Noon and 6 PM       | The village bell rings                                                                    |
-| 2:50 to 4:20 PM     | The baker is back in the bakery (not on an afternoon out at tea or a picnic)              |
-| 1:10 to 5:15 PM     | The night owl soaks in the hot spring                                                     |
-| 2:25 to 6:45 PM     | **Golden hour**: warm light, and shadows stretching over the grass until sunset           |
-| 2:55 to 5:45 PM     | Tea at the tea house (not on a festival, picnic or lantern day)                           |
-| 4:20 PM             | The evening begins: campfire, festival, the well or the lake                              |
-| 5 PM to 4:50 AM     | The lighthouse is open. Go in and climb up for the view                                   |
-| From about 8 PM     | Night: stars and the moon on the water, lanterns in the villagers' hands, the owl calling |
-| 8:40 PM to 4:50 AM  | Quiet guitar instead of the day's tune                                                    |
-| 9:35 to 11:15 PM    | The village's windows go dark one by one                                                  |
+| Time                | What to see                                                                                                |
+| ------------------- | ---------------------------------------------------------------------------------------------------------- |
+| 4 to 9:35 AM        | Morning mist over the lake and the meadows, thickest from 5:15 to 7 AM                                     |
+| 4:50 to 7:10 AM     | Soft piano instead of the day's tune                                                                       |
+| 5:15 AM             | The village wakes. Old Tom opens the hen house, the lumberjack chops wood                                  |
+| 5:15 to 10:20 AM    | The night owl fishes off the dock, and the cat watches                                                     |
+| 5:40 AM             | The postman starts his round. The puppy runs over to greet him                                             |
+| 5:55 AM             | The rooster crows                                                                                          |
+| 4:20 to 8:40 AM     | The baker is at work in the bakery, long before the sun. Its windows are lit                               |
+| 8:25 AM to 7:10 PM  | The market stall is open. The baker minds it until 2:50 PM                                                 |
+| 7:10 AM to 6:45 PM  | The two kids and the puppy play in the field north of the village: fetch, tag, hide-and-seek (dry weather) |
+| 7:10 AM to noon     | The washing hangs out to dry (dry days)                                                                    |
+| 10:20 AM to 2 PM    | Villagers queue at the stall and carry bread home                                                          |
+| 10:50 AM to 2:55 PM | The cat naps in a sunny spot                                                                               |
+| Noon and 6 PM       | The village bell rings                                                                                     |
+| 2:50 to 4:20 PM     | The baker is back in the bakery (not on an afternoon out at tea or a picnic)                               |
+| 1:10 to 5:15 PM     | The night owl soaks in the hot spring                                                                      |
+| 2:25 to 6:45 PM     | **Golden hour**: warm light, and shadows stretching over the grass until sunset                            |
+| 2:55 to 5:45 PM     | Tea at the tea house (not on a festival, picnic or lantern day)                                            |
+| 4:20 PM             | The evening begins: campfire, festival, the well or the lake                                               |
+| 5 PM to 4:50 AM     | The lighthouse is open. Go in and climb up for the view                                                    |
+| From about 8 PM     | Night: stars and the moon on the water, lanterns in the villagers' hands, the owl calling                  |
+| 8:40 PM to 4:50 AM  | Quiet guitar instead of the day's tune                                                                     |
+| 9:35 to 11:15 PM    | The village's windows go dark one by one                                                                   |
+
+**On boat mornings** the kids and the puppy run down to the dock at about 7:10 AM, wave the boat in, and wave
+again when it sails at about 9:35 AM.
+
+**Hide-and-seek:** one of the kids counts with their back turned while the other slips behind a tree. After a
+look or two in the wrong place, the puppy sits down by the right tree and gives it away.
 
 ## When it rains
 
 - Villagers hurry home, and some put up an umbrella. Tea moves indoors.
 - Fish bite sooner, and the windmill's sails race.
-- Afterwards there are puddles (the kid splashes in them) and frogs by the lake. Not in winter.
+- The kids go home, each to their own house, and the puppy waits by the door.
+- Afterwards there are puddles (the kids splash in them) and frogs by the lake. Not in winter.
 
 ## Which fish bite when
 

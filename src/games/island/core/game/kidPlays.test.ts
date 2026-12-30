@@ -2,8 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { ISLAND_CONFIG } from '../config';
 import { generateValidWorld } from '../generation/testUtils';
 import { villagerSpawns } from '../world/village';
+import type { PlayMode } from '../systems/playmates';
 import { createGameState, stepGame } from './gameState';
 
+/**
+ * Off on purpose: at home, behind a tree or looking there, down at the boat, or waiting while the
+ * puppy says hello to somebody.
+ */
+const AWAY_GAMES: ReadonlySet<PlayMode> = new Set<PlayMode>(['home', 'hide', 'boat', 'greet']);
 /** Out of doors, the kid may stand still outside the field this long at most (seconds). */
 const MAX_STUCK_SECONDS = 3;
 
@@ -23,7 +29,8 @@ describe('the kid goes out to play', () => {
       let dogInDoorway = 0;
       for (let i = 0; i < 60 * 240; i++) {
         stepGame(state, 1 / 60, ISLAND_CONFIG);
-        const away = !p.kid.hidden && p.mode !== 'home' && !p.playground.includes(tileOf(p.kid));
+        const away =
+          !p.kid.hidden && !AWAY_GAMES.has(p.mode) && !p.playground.includes(tileOf(p.kid));
         stuck = away && !p.kid.moving ? stuck + 1 : 0;
         worst = Math.max(worst, stuck);
         if (!p.dog.moving && p.dog.pose !== 'sleep' && doors.has(tileOf(p.dog))) dogInDoorway++;

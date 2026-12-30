@@ -19,6 +19,7 @@ function feet(state: GameState): { x: number; y: number }[] {
     ...state.rabbits,
     ...state.animals.filter((a) => !a.hidden),
     ...(p && !p.kid.hidden ? [p.kid] : []),
+    ...(p?.friend && !p.friend.hidden ? [p.friend] : []),
     ...(p ? [p.dog] : []),
   ];
 }

@@ -33,9 +33,10 @@ const RISE = { seconds: 0.5, px: 50 } as const;
 const ROCKET_FLICKER_SECONDS = 0.08;
 /** Where bursts open, round the well (map pixels): this far to each side, this high above it. */
 const SKY = { side: 90, low: 40, high: 150 } as const;
-/** The sparkler is held up in the kid's hand (from their feet), and flickers this fast. */
+/** The sparkler is held up in a child's hand (from their feet), and flickers this fast. */
 const SPARKLER_HAND = { x: 4, y: -20 } as const;
 const SPARKLER_FLICKER_SECONDS = 0.12;
+const CHILDREN = ['kid', 'friend'] as const;
 
 /** Small whole-number hash: a burst's place and colour. */
 const hash = (n: number): number => {
@@ -53,7 +54,7 @@ interface FestivalProps {
 
 /**
  * A festival evening's lanterns and flags strung across the plaza, fireworks over it at the end
- * of the evening, and the kid's sparkler. Lanterns, sparks and fireworks give off their own light.
+ * of the evening, and the children's sparklers. Lanterns, sparks and fireworks give off their own light.
  */
 export function Festival({ world, state, atlas, lighting }: FestivalProps): JSX.Element {
   const settings = ISLAND_CONFIG.festival;
@@ -112,7 +113,7 @@ export function Festival({ world, state, atlas, lighting }: FestivalProps): JSX.
   const hangings = useRef<(Mesh | null)[]>([]);
   const bursts = useRef<(Mesh | null)[]>([]);
   const rockets = useRef<(Mesh | null)[]>([]);
-  const sparkler = useRef<Mesh>(null);
+  const sparklers = useRef<(Mesh | null)[]>([]);
 
   // The strings never move: placed once.
   useEffect(() => {
@@ -164,25 +165,22 @@ export function Festival({ world, state, atlas, lighting }: FestivalProps): JSX.
       if (geometry && mesh.geometry !== geometry) mesh.geometry = geometry;
       mesh.position.set(x, worldYFromMapPx(y), FIREWORK_Z);
     });
-    // The kid's sparkler, once the evening comes.
-    const kid = state.playmates?.kid;
+    // The children's sparklers, once the evening comes.
     const sparkling =
-      festival &&
-      dry &&
-      kid !== undefined &&
-      !kid.hidden &&
-      duringTimes(time, [settings.decorated[0], settings.sparklerUntil]);
-    if (sparkler.current) {
-      sparkler.current.visible = sparkling;
-      if (sparkling && kid) {
-        showAnimationFrameAt(sparkMaterial, t, SPARKLER_FLICKER_SECONDS, 2);
-        sparkler.current.position.set(
-          Math.round(kid.x) + SPARKLER_HAND.x,
-          worldYFromMapPx(Math.round(kid.y) + SPARKLER_HAND.y),
-          FIREWORK_Z,
-        );
-      }
-    }
+      festival && dry && duringTimes(time, [settings.decorated[0], settings.sparklerUntil]);
+    if (sparkling) showAnimationFrameAt(sparkMaterial, t, SPARKLER_FLICKER_SECONDS, 2);
+    CHILDREN.forEach((who, i) => {
+      const mesh = sparklers.current[i];
+      if (!mesh) return;
+      const child = state.playmates?.[who];
+      mesh.visible = sparkling && child !== undefined && child !== null && !child.hidden;
+      if (!mesh.visible || !child) return;
+      mesh.position.set(
+        Math.round(child.x) + SPARKLER_HAND.x,
+        worldYFromMapPx(Math.round(child.y) + SPARKLER_HAND.y),
+        FIREWORK_Z,
+      );
+    });
   });
 
   return (
@@ -241,12 +239,17 @@ export function Festival({ world, state, atlas, lighting }: FestivalProps): JSX.
           />
         </group>
       ))}
-      <mesh
-        ref={sparkler}
-        geometry={geometries.sparkler}
-        material={sparkMaterial}
-        visible={false}
-      />
+      {CHILDREN.map((who, i) => (
+        <mesh
+          key={who}
+          ref={(mesh) => {
+            sparklers.current[i] = mesh;
+          }}
+          geometry={geometries.sparkler}
+          material={sparkMaterial}
+          visible={false}
+        />
+      ))}
     </group>
   );
 }

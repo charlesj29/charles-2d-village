@@ -3,20 +3,19 @@ import { useEffect, useMemo, useRef, type JSX } from 'react';
 import type { BufferGeometry, Mesh } from 'three';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { BUBBLE_KINDS, bubbleKey } from '../assets/paintBubbles';
-import { BALL_KEY, KID_FRAMES, kidKey, kidWinterKey, type KidView } from '../assets/paintPlaymates';
+import { BALL_KEY } from '../assets/paintPlaymates';
 import { DOG_FRAMES, dogKey, type DogView } from '../assets/paintPuppy';
-import { SPLASH_KEYS } from '../assets/paintLakeLife';
 import { SHADOW_KEYS } from '../assets/paintShadows';
-import { ISLAND_CONFIG } from '../core/config';
 import type { BubbleKind } from '../core/entities/villager';
-import { snowingSeason, type GameState } from '../core/game/gameState';
+import type { GameState } from '../core/game/gameState';
+import type { Mate } from '../core/systems/playmateMotion';
 import { BALL_ARC_PX, type Playmates } from '../core/systems/playmates';
+import { KidSprite } from './KidSprite';
 import type { LightingUniforms } from './lighting';
 import { createSpriteGeometry, setSpriteGeometryFrame } from './spriteGeometry';
 import { createShadowMaterial, createSpriteMaterial, setAnimationFrame } from './spriteMaterial';
 import { SHADOW_Z, standingSpriteZ, worldYFromMapPx } from './worldSpace';
 
-const WALK_FRAME_SECONDS = 0.16;
 const TROT_FRAME_SECONDS = 0.12;
 const WAG_FRAME_SECONDS = 0.15;
 /** Feet sit this far above the sprites' bottom edge (the outline row). */
@@ -27,23 +26,7 @@ const MOUTH = { side: 7, up: 5, upFront: 4 } as const;
 /** Speech bubbles float above the head; bubbles draw over everything else. */
 const BUBBLE_ABOVE = { kid: 24, dog: 18 } as const;
 const BUBBLE_Z = 40;
-/** Splashing in a puddle: how high each hop goes, and how fast the splash flickers. */
-const SPLASH_HOP_PX = 2;
-const SPLASH_FRAME_SECONDS = 0.18;
 const IN_FRONT = 0.002;
-
-function kidView(p: Playmates): KidView {
-  return p.kid.facing === 'up' ? 'back' : p.kid.facing === 'down' ? 'front' : 'side';
-}
-
-function kidFrame(p: Playmates, seconds: number): number {
-  if (p.kid.moving) return KID_FRAMES.walk[Math.floor(seconds / WALK_FRAME_SECONDS) % 2] ?? 0;
-  return p.kid.pose === 'throw'
-    ? KID_FRAMES.throw
-    : p.kid.pose === 'cheer'
-      ? KID_FRAMES.cheer
-      : KID_FRAMES.stand;
-}
 
 /** The puppy's view: back going up, front coming down, else the side (asleep: always the side). */
 function dogViewOf(p: Playmates): DogView {
@@ -68,22 +51,19 @@ interface PlaymateSpritesProps {
   readonly lighting: LightingUniforms;
 }
 
-/** The village kid, their puppy, the ball and their little bubbles (island only). */
+/** The village kid, their friend, the puppy, the ball and their little bubbles (island only). */
 export function PlaymateSprites({
   state,
   atlas,
   lighting,
 }: PlaymateSpritesProps): JSX.Element | null {
   const p = state.playmates;
-  const kidFrameSize = atlas.frame(kidKey('front'));
   const dogFrameSize = atlas.frame(dogKey('side'));
   const ballFrame = atlas.frame(BALL_KEY);
   const geometries = useMemo(
     () => ({
-      kid: createSpriteGeometry(atlas.frame(kidKey('front'))),
       dog: createSpriteGeometry(atlas.frame(dogKey('side'))),
       ball: createSpriteGeometry(atlas.frame(BALL_KEY)),
-      splashes: SPLASH_KEYS.slice(0, 2).map((key) => createSpriteGeometry(atlas.frame(key))),
       shadow: createSpriteGeometry(atlas.frame(SHADOW_KEYS.small)),
       tinyShadow: createSpriteGeometry(atlas.frame(SHADOW_KEYS.tiny)),
       bubbles: new Map<BubbleKind, BufferGeometry>(
@@ -94,7 +74,6 @@ export function PlaymateSprites({
   );
   const materials = useMemo(
     () => ({
-      kid: createSpriteMaterial(atlas.texture, lighting),
       dog: createSpriteMaterial(atlas.texture, lighting),
       still: createSpriteMaterial(atlas.texture, lighting),
       bubble: createSpriteMaterial(atlas.texture),
@@ -104,71 +83,32 @@ export function PlaymateSprites({
   );
   useEffect(
     () => () => {
-      const { bubbles, splashes, ...rest } = geometries;
+      const { bubbles, ...rest } = geometries;
       Object.values(rest).forEach((g) => g.dispose());
       bubbles.forEach((g) => g.dispose());
-      splashes.forEach((g) => g.dispose());
     },
     [geometries],
   );
   useEffect(() => () => Object.values(materials).forEach((m) => m.dispose()), [materials]);
-  const kid = useRef<Mesh>(null);
   const dog = useRef<Mesh>(null);
   const ball = useRef<Mesh>(null);
-  const kidShadow = useRef<Mesh>(null);
   const dogShadow = useRef<Mesh>(null);
   const ballShadow = useRef<Mesh>(null);
   const bubble = useRef<Mesh>(null);
-  const splash = useRef<Mesh>(null);
-  const splashFrameSize = atlas.frame(SPLASH_KEYS[0]);
-  const shownKidKey = useRef(kidKey('front'));
   const dogSide = useRef<'left' | 'right'>('left');
   const shownDogView = useRef<DogView>('side');
 
   useFrame(({ clock }) => {
-    if (!p || !kid.current || !dog.current || !ball.current) return;
-    if (!kidShadow.current || !dogShadow.current || !ballShadow.current || !bubble.current) return;
+    if (!p || !dog.current || !ball.current) return;
+    if (!dogShadow.current || !ballShadow.current || !bubble.current) return;
     const seconds = clock.elapsedTime;
     const t = state.interpolation;
-    const at = (m: Playmates['kid'] | Playmates['dog']): [number, number] => [
+    const at = (m: Mate): [number, number] => [
       Math.round(m.previousX + (m.x - m.previousX) * t),
       Math.round(m.previousY + (m.y - m.previousY) * t),
     ];
 
-    // The kid: front, back or side (mirrored to the right).
     const [kx, ky] = at(p.kid);
-    kid.current.visible = !p.kid.hidden;
-    kidShadow.current.visible = !p.kid.hidden;
-    const view = kidView(p);
-    // (In winter, wrapped up warm.)
-    const key = snowingSeason(state, ISLAND_CONFIG) ? kidWinterKey(view) : kidKey(view);
-    if (key !== shownKidKey.current) {
-      setSpriteGeometryFrame(geometries.kid, atlas.frame(key));
-      shownKidKey.current = key;
-    }
-    setAnimationFrame(materials.kid, kidFrame(p, seconds));
-    kid.current.scale.x = p.kid.facing === 'right' ? -1 : 1;
-    // Jumping in a puddle: a little hop, and a splash at the feet.
-    const jumping = p.mode === 'splash' && p.kid.pose === 'cheer' && !p.kid.moving;
-    kid.current.position.set(
-      kx,
-      worldYFromMapPx(ky + FOOT_INSET_PX - (jumping ? SPLASH_HOP_PX : 0)) + kidFrameSize.height / 2,
-      standingSpriteZ(ky),
-    );
-    if (splash.current) {
-      splash.current.visible = jumping;
-      const crown = geometries.splashes[Math.floor(seconds / SPLASH_FRAME_SECONDS) % 2];
-      if (jumping && crown) {
-        if (splash.current.geometry !== crown) splash.current.geometry = crown;
-        splash.current.position.set(
-          kx,
-          worldYFromMapPx(ky + 2) + splashFrameSize.height / 2,
-          standingSpriteZ(ky) + IN_FRONT,
-        );
-      }
-    }
-    kidShadow.current.position.set(kx + 1, worldYFromMapPx(ky), SHADOW_Z);
-
     // The puppy: seen from the side, keeping its last sideways look when going up or down.
     const [dx, dy] = at(p.dog);
     if (p.dog.facing === 'left' || p.dog.facing === 'right') dogSide.current = p.dog.facing;
@@ -221,12 +161,12 @@ export function PlaymateSprites({
 
     // A heart over whoever is happy.
     const speech = p.bubble;
-    bubble.current.visible = speech !== null && !(speech.who === 'kid' && p.kid.hidden);
+    bubble.current.visible = speech !== null && !(speech.who !== 'dog' && p[speech.who]?.hidden);
     if (speech) {
       const geometry = geometries.bubbles.get(speech.kind);
       if (geometry && bubble.current.geometry !== geometry) bubble.current.geometry = geometry;
-      const [sx, sy] = speech.who === 'kid' ? [kx, ky] : [dx, dy];
-      const above = speech.who === 'kid' ? BUBBLE_ABOVE.kid : BUBBLE_ABOVE.dog;
+      const [sx, sy] = at(p[speech.who] ?? p.dog);
+      const above = speech.who === 'dog' ? BUBBLE_ABOVE.dog : BUBBLE_ABOVE.kid;
       bubble.current.position.set(sx + 6, worldYFromMapPx(sy - above), BUBBLE_Z);
     }
   });
@@ -234,18 +174,12 @@ export function PlaymateSprites({
   if (!p) return null;
   return (
     <group>
-      <mesh ref={kidShadow} geometry={geometries.shadow} material={materials.shadow} />
+      <KidSprite state={state} atlas={atlas} lighting={lighting} child="kid" />
+      <KidSprite state={state} atlas={atlas} lighting={lighting} child="friend" />
       <mesh ref={dogShadow} geometry={geometries.shadow} material={materials.shadow} />
       <mesh ref={ballShadow} geometry={geometries.tinyShadow} material={materials.shadow} />
-      <mesh ref={kid} geometry={geometries.kid} material={materials.kid} />
       <mesh ref={dog} geometry={geometries.dog} material={materials.dog} />
       <mesh ref={ball} geometry={geometries.ball} material={materials.still} />
-      <mesh
-        ref={splash}
-        geometry={geometries.splashes[0]}
-        material={materials.still}
-        visible={false}
-      />
       <mesh
         ref={bubble}
         geometry={geometries.bubbles.get('heart')}
