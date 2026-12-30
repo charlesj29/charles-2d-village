@@ -14,6 +14,7 @@ import { lanternPose } from '../systems/lakeLanterns';
 import { meteorShowerNow } from '../systems/meteorShower';
 import type { MomentFacts, Point } from '../systems/moments';
 import { newYearFireworks } from '../systems/newYear';
+import { isAtHarvest } from '../systems/harvest';
 import { isPicnicking } from '../systems/picnic';
 import { seasonLife, type SeasonNow } from '../systems/seasons';
 import { isLakeTile } from '../world/tiles';
@@ -81,6 +82,7 @@ export function momentFacts(
         ? [{ x: kite.kid.x, y: kite.kid.y }]
         : [],
     picnic: together(state.villagers.filter(isPicnicking)),
+    harvest: together(state.villagers.filter(isAtHarvest)),
     skaters: state.villagers
       .filter((v) => !v.hidden && state.lakeIce.skaters.has(v.id))
       .map(pointOf),

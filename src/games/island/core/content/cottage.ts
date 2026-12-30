@@ -11,7 +11,7 @@ export const SLEPT_IN = 'You slept in! Good morning. The rooster gave up on you 
 export const NO_CHAIR = 'Somewhere to sit first, then tea.';
 
 /** Where you sit together. */
-export type SeatPlace = 'bench' | 'campfire' | 'spring' | 'tea' | 'picnic';
+export type SeatPlace = 'bench' | 'campfire' | 'spring' | 'tea' | 'picnic' | 'harvest';
 
 /** A villager sitting beside you says one of these now and then (in turn), by place and time. */
 export const SITTING_TOGETHER: Readonly<
@@ -53,6 +53,17 @@ export const SITTING_TOGETHER: Readonly<
       'The ants can have the crusts. Fair is fair.',
     ],
     night: ['Getting dark already? We should do this again tomorrow.'],
+  },
+  // At the long table, one autumn afternoon.
+  harvest: {
+    day: [
+      'Sit, sit! Pass the bread down when you have had yours.',
+      'Old Tom grew that pumpkin. He talks to it. Don’t tell him I told you.',
+      'All year for one afternoon like this. Worth it every time.',
+      'Try the pie while it’s warm. Then try it again, to be sure.',
+      'Everybody brought something. That’s the whole trick.',
+    ],
+    night: ['Getting dark already. One more slice before we fold the table?'],
   },
   // On the tea house terrace (across the table, or at the next one).
   tea: {

@@ -56,6 +56,8 @@ export type Activity =
   | 'cocoa'
   /** On the blanket under the trees (a dry spring afternoon). */
   | 'picnic'
+  /** At the long harvest table (an autumn afternoon): putting it up, then sitting down to it. */
+  | 'harvest'
   /** Down by the dock to meet the boat (the keeper, on a boat morning). */
   | 'boat'
   | 'sort'

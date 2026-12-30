@@ -23,6 +23,7 @@ const QUIET: MomentFacts = {
   fox: [],
   picnic: [],
   kite: [],
+  harvest: [],
   skaters: [],
   visitor: [],
   merchant: [],

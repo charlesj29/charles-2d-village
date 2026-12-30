@@ -7,6 +7,7 @@ import { boatDay } from './boat';
 import { campfireEvening } from './campfire';
 import { dayPhase, duringTimes } from './dayNight';
 import { festivalEvening } from './festival';
+import { harvestDay, harvestHours } from './harvest';
 import { meteorShowerNight } from './meteorShower';
 import { auroraNight } from './aurora';
 import { bitingNow, isNightForFish } from './fishing';
@@ -27,6 +28,7 @@ export type NoticeSettings = Pick<
   | 'lakeLanterns'
   | 'visitor'
   | 'merchant'
+  | 'harvest'
 >;
 
 /** What the game knows right now. */
@@ -50,6 +52,8 @@ export interface NoticeFacts {
   readonly throughIce?: boolean;
   /** There is room on the plaza for the travelling merchant's stall. */
   readonly hasMerchant?: boolean;
+  /** There is room on the grass for the harvest table. */
+  readonly hasHarvest?: boolean;
 }
 
 /**
@@ -66,8 +70,8 @@ export type BoatNews =
   /** Nothing due within the week. */
   | { readonly kind: 'none' };
 
-/** The travelling merchant: on the plaza today (open `from` till `to`; over for the day yet?), or due soon. */
-export type MerchantNews =
+/** What comes once a season (the travelling merchant, the harvest table): today (open `from` till `to`; over for the day yet?), or due soon. */
+export type DayNews =
   | { readonly kind: 'today'; readonly from: number; readonly to: number }
   | { readonly kind: 'soon'; readonly inDays: number };
 
@@ -83,13 +87,16 @@ export interface Notices {
   readonly tomorrow: Evening;
   /** Days until the next festival evening after tomorrow (null if one is tonight or tomorrow). */
   readonly festivalInDays: number | null;
+  readonly raining: boolean;
   /** Tonight's gathering may be called off (it's raining now). */
   readonly rainCouldStopIt: boolean;
   /** The market stall's hours, if there is one. */
   readonly stall: { readonly opens: number; readonly closes: number } | null;
   readonly boat: BoatNews | null;
   /** Null when there is nothing to say (gone again, or not due for days). */
-  readonly merchant: MerchantNews | null;
+  readonly merchant: DayNews | null;
+  /** The harvest table, on the same terms. */
+  readonly harvest: DayNews | null;
   /** What bites at the dock (or through the ice) now, and (not yet biting) after dark or by day. */
   readonly bitingNow: readonly FishId[];
   readonly bitingLater: readonly FishId[];
@@ -132,8 +139,8 @@ export function noticeHeadline(notices: Notices): NoticeHeadline {
 
 /** Looked this many days ahead for the next festival and the next boat. */
 const LOOK_AHEAD_DAYS = 7;
-/** The merchant is announced this many days before. */
-const MERCHANT_SOON_DAYS = 2;
+/** The merchant and the harvest table are announced this many days before. */
+const SOON_DAYS = 2;
 /** What turns up on a line but isn't worth a notice. */
 const NOT_NEWS: ReadonlySet<FishId> = new Set(['boot']);
 
@@ -175,13 +182,14 @@ function boatNews(facts: NoticeFacts, settings: NoticeSettings): BoatNews | null
   return { kind: 'none' };
 }
 
-function merchantNews(facts: NoticeFacts, settings: NoticeSettings): MerchantNews | null {
-  if (facts.hasMerchant !== true) return null;
-  const [from, to] = settings.merchant.sells;
-  const comes = (day: number): boolean => merchantDay(day, facts.seasonStart, settings);
-  if (comes(facts.day) && facts.time < to) return { kind: 'today', from, to };
-  for (let ahead = 1; ahead <= MERCHANT_SOON_DAYS; ahead++) {
-    if (comes(facts.day + ahead)) return { kind: 'soon', inDays: ahead };
+function dayNews(
+  facts: NoticeFacts,
+  [from, to]: readonly [from: number, to: number],
+  isDay: (day: number) => boolean,
+): DayNews | null {
+  if (isDay(facts.day) && facts.time < to) return { kind: 'today', from, to };
+  for (let ahead = 1; ahead <= SOON_DAYS; ahead++) {
+    if (isDay(facts.day + ahead)) return { kind: 'soon', inDays: ahead };
   }
   return null;
 }
@@ -221,12 +229,20 @@ export function noticesNow(facts: NoticeFacts, settings: NoticeSettings): Notice
     tonight,
     tomorrow,
     festivalInDays,
+    raining: facts.raining,
     rainCouldStopIt: facts.raining && tonight !== 'well',
     stall: facts.hasStall
       ? { opens: settings.villageNight.stallOpens, closes: settings.villageNight.stallCloses }
       : null,
     boat: boatNews(facts, settings),
-    merchant: merchantNews(facts, settings),
+    merchant: facts.hasMerchant
+      ? dayNews(facts, settings.merchant.sells, (d) => merchantDay(d, facts.seasonStart, settings))
+      : null,
+    harvest: facts.hasHarvest
+      ? dayNews(facts, harvestHours(facts.day, settings), (d) =>
+          harvestDay(d, facts.seasonStart, settings),
+        )
+      : null,
     bitingNow: biting,
     bitingLater: later,
     night,

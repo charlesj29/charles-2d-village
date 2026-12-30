@@ -24,6 +24,8 @@ export const GOSSIP = {
   merchantHere: 'Have you seen the striped awning? The merchant is only here for the day!',
   goldenCarp: 'Word is you caught a golden carp! The whole village is talking about it.',
   cocoa: 'Cold hands? There is hot cocoa by the rink. Go on, help yourself, everyone does!',
+  harvestToday: "It's harvest table day! Come and sit with us, and bring an appetite.",
+  harvestTomorrow: "Tomorrow we carry the long table out. I'm still deciding what to bring!",
   picnic: "It's picnic weather! Come and find us under the trees this afternoon.",
   foxAbout: 'Something crept about in the dark last night. A fox, I think! Shy things, they are.',
   foxPrints: 'Have you seen the little paw prints in the snow? Follow them, and see where they go!',

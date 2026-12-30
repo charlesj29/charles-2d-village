@@ -504,6 +504,13 @@ flowchart LR
   Sitting on the ground is `Sitting.onGround` (frame `PLAYER_FRAMES.sitGround`, no seat lift).
   `render/PicnicBlanket`, art `assets/paintPicnic.ts`, words in `cottage.ts` (`SITTING_TOGETHER`),
   `guidance.ts` and `gossip.ts`. Config `picnic`.
+  Harvest table: `core/systems/harvest.ts` says which day (`harvestDay`: never the merchant's) and till when
+  (`harvestHours`), and finds the 5×3 tiles (`harvestPlace`: bench, table, bench; seats, yours, the two ends).
+  `core/game/harvestDay.ts` (`GameState.harvest`) puts it up while helpers stand at its ends (`stepHarvest`,
+  `setUp` 0..1), sends everyone (`harvestErrand`, activity `'harvest'`, an `Outing`), and keeps whose dishes are
+  on it. It is one of `standingThings` (the benches solid for all but the villagers) and `planTap`'s `table`;
+  you join with `InteractTarget` `'harvest'`. `render/HarvestTable` draws it, the boards and the dishes (in
+  arms or on it), art `assets/paintHarvest.ts`. Config `harvest`.
   Geese: `core/systems/geese.ts` (`GameState.geese`, `updateGeese`): in autumn, by day and dry, each
   stretch of the day (`geese.slotsPerDay`) may bring a flock, chosen by a hash of the island and the
   stretch (no shared rng); it sets off out of sight to the north and flies south over the player,

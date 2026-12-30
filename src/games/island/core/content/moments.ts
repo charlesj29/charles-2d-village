@@ -10,6 +10,7 @@ export const MOMENT_IDS = [
   'fireflies',
   'fox',
   'kite',
+  'harvest',
   'skating',
   'visitor',
   'merchant',
@@ -65,6 +66,11 @@ export const MOMENTS: Readonly<Record<MomentId, Moment>> = {
     title: 'A Kite in the Sky',
     line: "The kid's kite, dancing high on the breeze.",
     hint: 'Dry afternoons, when the kid is in the mood.',
+  },
+  harvest: {
+    title: 'Harvest Table',
+    line: 'One long table, a dish from every house, and a pumpkin the size of a footstool.',
+    hint: 'One dry autumn afternoon, on the grass near the well.',
   },
   skating: {
     title: 'Skating on the Lake',

@@ -40,7 +40,7 @@ It is nearly the same in every season, and starts at about 4:20 PM:
 | 3rd               | A quiet evening **round the well** (New Year in its place) |
 | 3rd, in summer    | **Lanterns on the lake**, down by the dock                 |
 
-## The 16 special moments
+## The 17 special moments
 
 These are the ones the journal (**J**) ticks off. You have to be close enough to see them. Places are
 for the home island, measured from the village well.
@@ -56,6 +56,7 @@ for the home island, measured from the village well.
 | **A Visitor**               | Not winter, some boat days         | 7 AM to about 6 PM                                                  | Off the boat, then round the island's sights       | See the table below for the days.                                                                                        |
 | **The Travelling Merchant** | Not winter, one day each season    | About 10 AM to 3 PM                                                 | A stall in the village, just southeast of the well | See the table below for the days. Different goods each season. Open in the rain too, but then no villagers come to look. |
 | **Lanterns on the Lake**    | Summer, 3rd day                    | Set on the water 6:45 to about 9 PM, burning until 10:30 PM to 1 AM | The lakeshore by the dock, southwest               | Not in the rain. They glow best after 8 PM.                                                                              |
+| **Harvest Table**           | Autumn, one day                    | About 12:15 to 5:15 PM (4:30 PM before a campfire)                  | The grass just north of the well                   | See the table below for the day. Not in the rain. All six are seated from about 3 PM. You can sit down with them.        |
 | **Geese Flying South**      | Autumn                             | 8 AM to 4 PM                                                        | Over your head, anywhere outdoors                  | Dry days. A flock may set off every 2 island hours, a bit less than half the time.                                       |
 | **Snowfall**                | Winter                             | Any time                                                            | Anywhere outdoors                                  | In winter every shower is snow.                                                                                          |
 | **Skating**                 | Winter, 1st and 2nd day            | 1:55 to 6:15 PM                                                     | The lake, southwest                                | Two villagers, dry afternoons.                                                                                           |
@@ -64,23 +65,28 @@ for the home island, measured from the village well.
 | **Northern Lights**         | Some winter nights                 | 8:10 PM to 4:50 AM                                                  | Up the lookout or the lighthouse, northwest        | Needs a clear sky.                                                                                                       |
 | **New Year**                | **Real** 31 December and 1 January | Fireworks 7 to 9:15 PM                                              | The lakeshore by the dock, southwest               | Only on those two real dates, on the 3rd evening of an island season. Not in the rain.                                   |
 
-### Which days for the boat, the visitor, the merchant and the night sky
+### Which days for the boat, the visitor, the merchant, the harvest table and the night sky
 
 These have their own rhythm, so their days depend on the season your visit **started** in.
 "Spring 2" means the 2nd day of spring. After 12 days it all repeats.
 
-| Started in           | Boat in the morning                              | Visitor on board             | Merchant on board            | Meteor shower                | Northern lights    |
-| -------------------- | ------------------------------------------------ | ---------------------------- | ---------------------------- | ---------------------------- | ------------------ |
-| **Winter** (Dec–Feb) | Spring 2, Summer 1, Summer 3, Autumn 2           | Spring 2, Summer 3           | Spring 2, Summer 1, Autumn 2 | Winter 3, Summer 1, Autumn 2 | Winter 1           |
-| **Spring** (Mar–May) | Spring 1, Spring 3, Summer 2, Autumn 1 and 3     | Spring 1, Summer 2, Autumn 3 | Spring 3, Summer 2, Autumn 1 | Spring 3, Autumn 1, Winter 2 | Autumn 3, Winter 2 |
-| **Summer** (Jun–Aug) | Summer 1, Summer 3, Autumn 2, Spring 2           | Summer 1, Autumn 2           | Summer 3, Autumn 2, Spring 2 | Summer 3, Winter 1, Spring 2 | Winter 1           |
-| **Autumn** (Sep–Nov) | Autumn 1, Autumn 3, Spring 1, Spring 3, Summer 2 | Autumn 1, Spring 3           | Autumn 1, Spring 1, Summer 2 | Autumn 3, Spring 1, Summer 2 | Autumn 3, Winter 2 |
+| Started in           | Boat in the morning                              | Visitor on board             | Merchant on board            | Harvest table | Meteor shower                | Northern lights    |
+| -------------------- | ------------------------------------------------ | ---------------------------- | ---------------------------- | ------------- | ---------------------------- | ------------------ |
+| **Winter** (Dec–Feb) | Spring 2, Summer 1, Summer 3, Autumn 2           | Spring 2, Summer 3           | Spring 2, Summer 1, Autumn 2 | Autumn 1      | Winter 3, Summer 1, Autumn 2 | Winter 1           |
+| **Spring** (Mar–May) | Spring 1, Spring 3, Summer 2, Autumn 1 and 3     | Spring 1, Summer 2, Autumn 3 | Spring 3, Summer 2, Autumn 1 | Autumn 2      | Spring 3, Autumn 1, Winter 2 | Autumn 3, Winter 2 |
+| **Summer** (Jun–Aug) | Summer 1, Summer 3, Autumn 2, Spring 2           | Summer 1, Autumn 2           | Summer 3, Autumn 2, Spring 2 | Autumn 1      | Summer 3, Winter 1, Spring 2 | Winter 1           |
+| **Autumn** (Sep–Nov) | Autumn 1, Autumn 3, Spring 1, Spring 3, Summer 2 | Autumn 1, Spring 3           | Autumn 1, Spring 1, Summer 2 | Autumn 2      | Autumn 3, Spring 1, Summer 2 | Autumn 3, Winter 2 |
 
 The boat is at the dock from about 7 to 9:35 AM. When it brought a visitor or the merchant, it
 comes back for them from about 4 to 6:45 PM. It stays home all winter.
 
 The merchant walks up from the dock with a tall pack at about 7:35 AM, and the stall goes up piece by
 piece. It is packed away again at about 3 PM. The notice board tells of it two days ahead.
+
+**On the harvest day**, two villagers carry the boards out at about 12:15 PM and put the table up: trestles, boards,
+then the cloth. Everyone comes with something: a pie, a baked fish, bread, cider, cheese, and Old Tom's big
+pumpkin. There is a place for you in the middle. At the end it is folded up again. The notice board tells of it
+two days ahead. No washing hangs out that day, and there is no tea at the tea house.
 
 ## What each season brings
 
@@ -101,6 +107,7 @@ piece. It is packed away again at about 3 PM. The notice board tells of it two d
 **Autumn**
 
 - Geese overhead, golden trees, falling leaves, crickets at night.
+- The harvest table: one long table on the grass, a dish from every house, and a seat for you.
 - The harvest festival, with carved pumpkins that glow at night. Pumpkins on the doorsteps.
 - Chrysanthemums in the village square.
 
@@ -135,7 +142,7 @@ piece. It is packed away again at about 3 PM. The notice board tells of it two d
 | 2:50 to 4:20 PM     | The baker is back in the bakery (not on an afternoon out at tea or a picnic)                               |
 | 1:10 to 5:15 PM     | The night owl soaks in the hot spring                                                                      |
 | 2:25 to 6:45 PM     | **Golden hour**: warm light, and shadows stretching over the grass until sunset                            |
-| 2:55 to 5:45 PM     | Tea at the tea house (not on a festival, picnic or lantern day)                                            |
+| 2:55 to 5:45 PM     | Tea at the tea house (not on a festival, picnic, harvest or lantern day)                                   |
 | 4:20 PM             | The evening begins: campfire, festival, the well or the lake                                               |
 | 5 PM to 4:50 AM     | The lighthouse is open. Go in and climb up for the view                                                    |
 | From about 8 PM     | Night: stars and the moon on the water, lanterns in the villagers' hands, the owl calling                  |

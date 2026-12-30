@@ -95,6 +95,11 @@ function promptAnchor(
     const yours = state.picnic?.yours ?? { x: 0, y: 0 };
     return { x: (yours.x + 0.5) * tile, topY: (yours.y + 1) * tile };
   }
+  if (target.kind === 'harvest') {
+    // Over the place they keep for you, at the middle of the table.
+    const yours = state.harvest.place?.yours ?? { x: 0, y: 0 };
+    return { x: (yours.x + 0.5) * tile, topY: (yours.y + 0.5) * tile };
+  }
   const { object } = target;
   const { footprint, door } = OBJECT_REGISTRY[object.kind];
   if (door) {

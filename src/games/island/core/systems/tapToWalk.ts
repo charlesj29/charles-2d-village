@@ -228,15 +228,22 @@ export function planTap(
   stands: readonly TilePoint[] = [],
   /** A door you can't walk in at just now (the bakery's, at night): up to it, to read why. */
   isLocked: (building: WorldObject) => boolean = () => false,
+  /** One big thing put up for a day, to walk up to from any side (the harvest table and its benches). */
+  table: readonly TilePoint[] = [],
 ): AutoWalk | null {
   if (!isInBounds(world, tile.x, tile.y)) return null;
   const from = tileOf(player, tileSizePx);
   // (What is put up for a season isn't in the world's own ground: round it, like everything else.)
-  const ground = withStands(world, stands);
+  const ground = withStands(world, [...stands, ...table]);
   let goals: Goal[];
   let arrival: Arrival = 'stop';
   const thing = tappedThing(world, villagers, tile, tileSizePx, stands);
-  if (thing?.kind === 'villager' || thing?.kind === 'stand') {
+  // (What's on it, and whoever sits behind it, rise a tile above it.)
+  const onTable = table.some((t) => t.x === tile.x && (t.y === tile.y || t.y === tile.y + 1));
+  if (onTable && thing?.kind !== 'villager') {
+    goals = withRoom(standingSpots(ground, table, false), villagers, tileSizePx);
+    arrival = 'interact';
+  } else if (thing?.kind === 'villager' || thing?.kind === 'stand') {
     goals = standingSpots(ground, [thing.tile], false);
     if (thing.kind === 'stand') goals = withRoom(goals, villagers, tileSizePx);
     arrival = 'interact';

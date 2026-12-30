@@ -43,6 +43,8 @@ export type InteractTarget =
   | { readonly kind: 'wares'; readonly tile: TilePoint; readonly pages: readonly string[] }
   /** The picnic blanket: sit down with them. */
   | { readonly kind: 'picnic'; readonly pages: readonly string[] }
+  /** The harvest table: sit down with them. */
+  | { readonly kind: 'harvest'; readonly pages: readonly string[] }
   /** Open water off the dock: cast a line into it. */
   | { readonly kind: 'water'; readonly tile: TilePoint; readonly pages: readonly string[] };
 
@@ -119,6 +121,8 @@ export interface InteractionSettings extends HitboxSize {
   readonly waresAt?: (tile: TilePoint) => readonly string[] | null;
   /** Whether you could sit down on the picnic blanket from this tile of it. */
   readonly picnicAt?: (tile: TilePoint) => boolean;
+  /** Whether you could sit down to the harvest table at this tile of it. */
+  readonly harvestAt?: (tile: TilePoint) => boolean;
 }
 
 /** The animal nearest the point, if its feet are within `reachPx` of it. */
@@ -168,6 +172,7 @@ export function findInteractTarget(
   if (settings.picnicAt?.({ x: tileX, y: tileY }) || settings.picnicAt?.(feet)) {
     return { kind: 'picnic', pages: [] };
   }
+  if (settings.harvestAt?.({ x: tileX, y: tileY })) return { kind: 'harvest', pages: [] };
   if (!isInBounds(world, tileX, tileY)) return null;
   const id = world.occupancy[toIndex(world, tileX, tileY)] ?? NO_OBJECT;
   const object = id === NO_OBJECT ? undefined : world.objects[id];

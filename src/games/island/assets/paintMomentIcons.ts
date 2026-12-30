@@ -1,5 +1,5 @@
-// The journal's Moments pictures: a storm cloud, a snowflake, the geese's V, a picnic basket, fireflies, a fox, a kite, a
-// skate, the visitor's sun hat, the campfire, a festival lantern, a paper lantern on the water, a shooting star, the northern
+// The journal's Moments pictures: a storm cloud, a snowflake, the geese's V, a picnic basket, fireflies, a fox, a kite, the
+// harvest table's pumpkin, a skate, the visitor's sun hat, the campfire, a festival lantern, a paper lantern on the water, a shooting star, the northern
 // lights and a New Year firework. Each on the fish pictures' frame (20 by 11), in the middle, so the
 // page shows them all at the same pixel size. Only for the page (not in the atlas).
 import {
@@ -134,6 +134,29 @@ const ART: Readonly<Record<Exclude<MomentId, 'northernLights' | 'newYear'>, Art>
       '......t....',
     ],
     colours: { o: c('#6a3028'), r: c('#e0503c'), y: c('#f6c442'), t: c('#6a5a4a'), b: c('#4a86d0') },
+  },
+  harvest: {
+    rows: [
+      '......oo.....',
+      '.....oGo.....',
+      '..oooogoooo..',
+      '.oaaoalaoaao.',
+      'oalaoalaaoaAo',
+      'oalaoalaaoaAo',
+      'olaaoalaaoaAo',
+      'oaaaoaaaaoaAo',
+      'oaaAoaaaAoAAo',
+      '.oAAoaaAAoAo.',
+      '..ooooooooo..',
+    ],
+    colours: {
+      o: c('#5a2c14'),
+      a: c('#f0923a'),
+      A: c('#c9661f'),
+      l: c('#ffbe6a'),
+      g: c('#7fae48'),
+      G: c('#4f7c30'),
+    },
   },
   skating: {
     rows: [

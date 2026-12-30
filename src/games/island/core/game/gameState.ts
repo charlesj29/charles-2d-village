@@ -69,6 +69,7 @@ import { createDuckFamily, duckWater, updateDuckFamily, type DuckFamily } from '
 import { followWalk, planTap, walkLeftPx, type AutoWalk } from '../systems/tapToWalk';
 import { cocoaErrand, cocoaGuests, cocoaIsHot, cocoaStand } from '../systems/cocoaStand';
 import { browseErrand, createLookers, merchantStall, type MerchantPlan } from '../systems/merchant';
+import { harvestPlace, harvestTiles } from '../systems/harvest';
 import { picnicErrand, picnicPlace, picnicTiles, type Picnic } from '../systems/picnic';
 import { gossipFor, type GossipFacts } from '../systems/gossip';
 import { bestCatch } from '../systems/fishing';
@@ -103,6 +104,16 @@ import {
   waresPagesAt,
   type Merchant,
 } from './merchantStall';
+import {
+  canJoinHarvest,
+  createHarvest,
+  harvestErrand,
+  harvestThings,
+  harvestToday,
+  joinHarvest,
+  stepHarvest,
+  type Harvest,
+} from './harvestDay';
 import { canJoinPicnic, joinPicnic, picnicToday, picnicUntil } from './picnicDay';
 import { finishTea, goToBed, makeTea, stepSleep, type CottageTea, type Sleep } from './cottageLife';
 import { stepIdleTour } from './idleTour';
@@ -273,6 +284,8 @@ export interface GameState {
   cottageTea: CottageTea | null;
   /** Where the spring picnic is laid (null: no room near this village). */
   readonly picnic: Picnic | null;
+  /** The autumn harvest table: where it goes, how far it is up, and what is on it. */
+  readonly harvest: Harvest;
   /** The cocoa stand by the rink in winter, and the cup you took from it. */
   readonly cocoa: Cocoa;
   /** Inside the bakery: the baker at work, and the bun you took. */
@@ -663,17 +676,15 @@ export function createGameState(
     cupSeconds: 0,
   };
   // The spring picnic, off all that too, and the tables, doorsteps and puddles.
-  const picnic = places.well
-    ? picnicPlace(
-        world,
-        roam,
-        places.well.tile,
-        new Set([
-          ...keepOff,
-          ...(playmates?.playground ?? []),
-          ...doorSteps(world).map((t) => toIndex(world, t.x, t.y)),
-        ]),
-      )
+  const offTheGrass = new Set([
+    ...keepOff,
+    ...(playmates?.playground ?? []),
+    ...doorSteps(world).map((t) => toIndex(world, t.x, t.y)),
+  ]);
+  const picnic = places.well ? picnicPlace(world, roam, places.well.tile, offTheGrass) : null;
+  // The harvest table: as much out of the way (the two are never out together).
+  const harvest = places.well
+    ? harvestPlace(world, roam, places.well.tile, offTheGrass, config.harvest.withinTiles)
     : null;
   // The travelling merchant's stall on the plaza: by day only, so just the gathering's places may
   // lie under it (the picnic's place in spring stays the picnic's); then the merchant, away until their day comes.
@@ -747,6 +758,7 @@ export function createGameState(
     cocoa,
     bakery: createBakeryRoom(world, maps.get(BAKERY_MAP), villagers, config),
     picnic,
+    harvest: createHarvest(harvest),
     farm: createFarm(config.farm),
     pasture: { haySeconds: 0, gateOpen: false, tending: null },
     post,
@@ -766,7 +778,7 @@ export function createGameState(
       doorSteps(world),
       places.campfireSeats.map((seat) => seat.goal),
       boat?.watch ?? null,
-      [...errandTiles, ...stallTiles],
+      [...errandTiles, ...stallTiles, ...(harvest ? harvestTiles(harvest) : [])],
     ),
     sky: { amount: 0, topSeconds: 0, view: 'sky' },
     ranchersIsland: worldThroughGate(world, places.pasture),
@@ -1142,9 +1154,10 @@ export function winterTreeUp(state: GameState, config: IslandConfig): boolean {
 
 /**
  * Things that stand in everyone's way, as bodies: the kid's snowman (once there is one), the winter
- * fir tree while it is up, the cocoa stand while the lake is frozen, and the merchant's stall.
+ * fir tree while it is up, the cocoa stand while the lake is frozen, the merchant's stall, and the harvest
+ * table (its `benches` too, but for the villagers, who sit down on them).
  */
-function standingThings(state: GameState, config: IslandConfig): Spot[] {
+function standingThings(state: GameState, config: IslandConfig, benches = true): Spot[] {
   const tile = config.map.tileSizePx;
   const width = (state.maps.get(ISLAND_MAP) ?? state.world).width;
   const at = (x: number, y: number): Spot => ({ x: (x + 0.5) * tile, y: (y + 0.5) * tile });
@@ -1159,6 +1172,7 @@ function standingThings(state: GameState, config: IslandConfig): Spot[] {
   const cocoa = cocoaStandNow(state);
   if (cocoa) things.push(at(cocoa.tile.x, cocoa.tile.y));
   for (const tile of merchantStallNow(state)?.tiles ?? []) things.push(at(tile.x, tile.y));
+  for (const tile of harvestThings(state, benches)) things.push(at(tile.x, tile.y));
   return things;
 }
 
@@ -1353,14 +1367,17 @@ function henHouseLine(state: GameState): string {
   return (state.farm.eggs > 0 ? HEN_HOUSE_LINES.morning : HEN_HOUSE_LINES.collected) ?? '';
 }
 
-/** Should the washing be out right now (by day, dry)? */
+/** Should the washing be out right now (by day, dry; it can wait on harvest day)? */
 function washingOut(state: GameState, config: IslandConfig, time: number): boolean {
-  return laundryOut(
-    time,
-    state.weather,
-    config.laundry,
-    config.rainyDay.shelterAt,
-    config.afterRain.drySeconds,
+  return (
+    !harvestToday(state, config) &&
+    laundryOut(
+      time,
+      state.weather,
+      config.laundry,
+      config.rainyDay.shelterAt,
+      config.afterRain.drySeconds,
+    )
   );
 }
 
@@ -1469,7 +1486,7 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     player: onIsland(state) ? state.player : null,
     villagers: out,
     others: [...state.rabbits, ...playmateSpots(state), ...animalsAbout(state)],
-    solid: standingThings(state, config),
+    solid: standingThings(state, config, false),
   };
   const island = state.maps.get(ISLAND_MAP) ?? state.world;
   senseRain(
@@ -1483,6 +1500,9 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     hurryFactor: config.rainyDay.hurryFactor,
     comeBackFor: config.rainyDay.comeBackFor,
   };
+  stepHarvest(state, bodies, time, rain.raining, stepSeconds, config);
+  const harvestFor = (v: Villager): Errand | null =>
+    harvestErrand(state, v, time, rain.raining, config);
   const laundry = laundryErrand(state, config, time);
   const festival =
     festivalEvening(state.day, config.festival) && !rain.raining ? config.festival : null;
@@ -1507,10 +1527,10 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
       picnicUntil(state.day, config),
       config.villagerDay,
     );
-  // No tea on the afternoon of a picnic, nor on a festival, New Year or lantern evening: it would run into it
+  // No tea on the afternoon of a picnic or the harvest table, nor on a festival, New Year or lantern evening: it would run into it
   // (the two would miss the start; the lake is a long walk).
   const tea =
-    festival || lakeside || picnic
+    festival || lakeside || picnic || harvestToday(state, config)
       ? null
       : teaToday(state.day, state.villagers, state.teaSpots, state.teaHouse);
   const teaFor = (v: Villager): Errand | null => teaErrand(tea, v, time, rain.raining, config.tea);
@@ -1532,6 +1552,8 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
   const outingFor = (v: Villager): Outing | null => {
     const blanket = picnicFor(v);
     if (blanket) return { activity: 'picnic', errand: blanket };
+    const table = harvestFor(v);
+    if (table) return { activity: 'harvest', errand: table };
     const skate = skateFor(v);
     if (skate) return { activity: 'skate', errand: skate };
     const cup = cocoaFor(v);
@@ -1621,7 +1643,10 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
           : assignedErrand(state, villager),
       // (Tea comes before taking the bread home: the basket goes to tea too.)
       (stillShopping(state, villager, time, config) &&
-        !((teaFor(villager) ?? picnicFor(villager)) && !queueing(villager))) ||
+        !(
+          (teaFor(villager) ?? picnicFor(villager) ?? harvestFor(villager)) &&
+          !queueing(villager)
+        )) ||
         // (Out on the ice: back to the bank first.)
         skatingNow(state, villager) ||
         // (The stall goes back in the pack before the merchant goes.)
@@ -1640,6 +1665,9 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     }
     if (villager.activity === 'picnic' && !villager.atErrand) {
       villager.speedFactor = Math.max(villager.speedFactor, config.picnic.pace);
+    }
+    if (villager.activity === 'harvest' && !villager.atErrand) {
+      villager.speedFactor = Math.max(villager.speedFactor, config.harvest.pace);
     }
     if ((trader || villager.activity === 'browse') && !villager.atErrand) {
       villager.speedFactor = Math.max(villager.speedFactor, config.merchant.pace);
@@ -1825,6 +1853,7 @@ export function noticeFacts(state: GameState, config: IslandConfig): NoticeFacts
     newYear: newYearTonightPossible(state),
     hasLanterns: state.lakeLanterns !== null,
     hasMerchant: state.merchant.plan !== null,
+    hasHarvest: state.harvest.place !== null,
     throughIce: state.lakeIce.frozen,
   };
 }
@@ -1911,6 +1940,7 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
     animals: onIsland(state) ? animalsAbout(state).filter((a) => isGrazer(a.kind)) : [],
     findAt: (tile) => (onIsland(state) ? findAt(state.shore, tile) : null),
     picnicAt: (tile) => canJoinPicnic(state, tile, config),
+    harvestAt: (tile) => canJoinHarvest(state, tile),
     cocoaAt: (tile) => cocoaPagesAt(state, tile, villageTime(state), config),
     waresAt: (tile) => waresPagesAt(state, tile, villageTime(state), config),
     animalPages: (animal) => ANIMAL_LINES[animal.kind] ?? [],
@@ -1961,6 +1991,10 @@ function openDialog(state: GameState, config: IslandConfig): void {
   }
   if (target.kind === 'picnic') {
     joinPicnic(state, tileSizePx);
+    return;
+  }
+  if (target.kind === 'harvest') {
+    joinHarvest(state, tileSizePx);
     return;
   }
   if (target.kind === 'cocoa') {
@@ -2080,6 +2114,7 @@ export function tapAt(
   // (Onto the ice too, while the lake is frozen.)
   const cocoa = onIsland(state) ? cocoaStandNow(state) : null;
   const wares = onIsland(state) ? merchantStallNow(state) : null;
+  const table = onIsland(state) ? harvestThings(state, true) : [];
   const walk = planTap(
     groundUnderfoot(state),
     state.player,
@@ -2088,6 +2123,7 @@ export function tapAt(
     tileSizePx,
     [...(cocoa ? [cocoa.tile] : []), ...(wares?.tiles ?? [])],
     (building) => doorLocked(state, building, config),
+    table,
   );
   // A tap on something on the beach: walk onto it and pick it up.
   const onFind = onIsland(state) && findAt(state.shore, tile) !== null;

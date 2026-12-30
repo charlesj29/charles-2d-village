@@ -57,6 +57,8 @@ export function villageNews({
   if (daytime && fox) news.push(fox.sniffedAt ? FOX_SNIFFED[fox.sniffedAt] : GOSSIP.foxAbout);
   if (daytime && fox && pawPrints) news.push(GOSSIP.foxPrints);
   if (picnic) news.push(GOSSIP.picnic);
+  if (daytime && n.harvest?.kind === 'today') news.push(GOSSIP.harvestToday);
+  if (n.harvest?.kind === 'soon' && n.harvest.inDays === 1) news.push(GOSSIP.harvestTomorrow);
   if (cocoa) news.push(GOSSIP.cocoa);
   if (n.tomorrow === 'festival') news.push(GOSSIP.festivalTomorrow);
   if (n.seasonDay === 1) news.push(FIRST_DAY_GOSSIP[n.season]);

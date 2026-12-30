@@ -27,6 +27,7 @@ export interface MomentFacts {
   readonly fox: readonly Point[];
   readonly picnic: readonly Point[];
   readonly kite: readonly Point[];
+  readonly harvest: readonly Point[];
   readonly skaters: readonly Point[];
   readonly visitor: readonly Point[];
   readonly merchant: readonly Point[];
@@ -74,6 +75,7 @@ export function momentsInSight(facts: MomentFacts, seePx: number): MomentId[] {
     fox: near(facts.fox),
     picnic: near(facts.picnic),
     kite: near(facts.kite),
+    harvest: near(facts.harvest),
     skating: near(facts.skaters),
     visitor: near(facts.visitor),
     merchant: near(facts.merchant),

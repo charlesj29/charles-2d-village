@@ -12,6 +12,7 @@ export const HAPPENINGS: Readonly<Record<HappeningId, string>> = {
   boat: 'Boat at the dock',
   merchant: 'Merchant in the village',
   picnic: 'Picnic under the trees',
+  harvest: 'Harvest table',
   skating: 'Skating on the lake',
   meteors: 'Shooting stars',
   northernLights: 'Northern lights',

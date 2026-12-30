@@ -22,8 +22,12 @@ const SEEDS = [46, 1, 7, ISLAND_CONFIG.generation.authoringSeed];
 const DOORSTEP_SEEDS = [12, 29, 38];
 /** (Not on a festival evening (day 1): no tea then. These four days take each pair in turn.) */
 const TEA_DAYS = [0, 2, 3, 5];
-/** (Nor on summer's last day, when the lanterns go on the lake: day 2 is in an autumn visit.) */
-const seasonStartFor = (day: number): Season => (day === 2 ? 'autumn' : 'summer');
+/**
+ * (Nor on summer's last day, when the lanterns go on the lake: day 2 is in an autumn visit; nor on
+ * the day of the harvest table: day 3 is in a spring one.)
+ */
+const seasonStartFor = (day: number): Season =>
+  day === 2 ? 'autumn' : day === 3 ? 'spring' : 'summer';
 
 function afternoon(seed: number, day: number, config: IslandConfig = DRY): GameState {
   const state = createGameState(generateValidWorld(seed), config);

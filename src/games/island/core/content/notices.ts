@@ -92,6 +92,18 @@ function merchantPage(n: Notices): string | null {
   return `A travelling merchant comes with the boat ${when}. Look for the striped awning!`;
 }
 
+function harvestPage(n: Notices): string | null {
+  const { harvest } = n;
+  if (!harvest) return null;
+  if (harvest.kind === 'today') {
+    const rain = n.raining ? ' (if the rain clears)' : '';
+    const [from, to] = [noticeTime(harvest.from), noticeTime(harvest.to)];
+    return `The harvest table is out today, from ${from} till ${to}${rain}. Everyone bring something!`;
+  }
+  const when = harvest.inDays === 1 ? 'tomorrow' : `in ${String(harvest.inDays)} days`;
+  return `The harvest table is ${when}: pumpkins, bread and pie, and a seat for everyone.`;
+}
+
 function fishPage(n: Notices): string | null {
   const now = n.bitingNow.filter((id) => id !== 'goldenCarp');
   const later = n.bitingLater.filter((id) => id !== 'goldenCarp');
@@ -136,6 +148,7 @@ export function noticePages(n: Notices): string[] {
   return [
     tonightPage(n),
     merchantPage(n),
+    harvestPage(n),
     meteorPage(n),
     auroraPage(n),
     aheadPage(n),

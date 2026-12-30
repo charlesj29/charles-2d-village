@@ -51,6 +51,8 @@ function placeOf(id: HappeningId, state: GameState): TilePoint | null {
       return state.merchant.plan?.stall.tiles[0] ?? null;
     case 'picnic':
       return state.picnic?.blanket ?? null;
+    case 'harvest':
+      return state.harvest.place?.table[0] ?? null;
     case 'skating':
       return state.lakeIce.rink?.entry ?? null;
     case 'meteors':

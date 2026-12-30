@@ -62,7 +62,7 @@
   square ✅, the golden hour ✅, what's coming up under the clock ✅ and lanterns on the lake ✅
   (2026-12-12), all pushed on 2026-12-30.
 - **A livelier village (agreed 2026-12-30, built directly):** walk into the bakery ✅, a travelling
-  merchant ✅, a second kid ✅, villagers notice you ✅ (not pushed).
+  merchant ✅, a second kid ✅, villagers notice you ✅, the harvest table ✅ (not pushed).
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -128,6 +128,20 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-30 — The harvest table (user request)
+
+- **Done:** one dry autumn afternoon two villagers carry boards out to the grass near the well and put up a long table:
+  trestles, boards, a cloth with a garland of leaves, two benches. The six villagers each bring a dish (you see
+  it in their arms, then on the table) and sit down; there is a place for you in the middle, and they talk to you.
+  At the end (or in the rain) the dishes go and the table is folded up. It stays as long as you sit at it.
+- **Which day:** the 2nd day of autumn, or the 1st when the merchant is in the village on the 2nd.
+- **Also:** on the notice board (two days ahead), in the note under the clock, in the gossip, and the journal's
+  17th moment. No washing and no tea house that day, so everyone is free.
+- **Tests:** `systems/harvest.test.ts` (the day, the hours, the place on seven islands) and `game/harvest.test.ts` (the
+  whole afternoon on three islands, rain, sitting down, tapping, walking round it, the words).
+- **Checked in the browser:** going up, laid, with you at it, in the rain, at desktop and phone size; about 240 FPS,
+  no console messages. Not on a real phone.
 
 ### 2026-12-30 — Villagers notice you (user request)
 

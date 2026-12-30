@@ -73,10 +73,11 @@ export function updateCompany(
   return mate;
 }
 
-/** Where a villager sits: on a bench, round the campfire, in the hot spring, at the tea house or a picnic. */
+/** Where a villager sits: on a bench, round the campfire, in the hot spring, at the tea house, a picnic or the harvest table. */
 export function seatPlace(villager: Villager): SeatPlace {
   const seat = villager.errand?.bench?.kind ?? '';
   if (villager.activity === 'picnic') return 'picnic';
+  if (villager.activity === 'harvest') return 'harvest';
   if (villager.sitting?.soaking || seat === 'hot_spring') return 'spring';
   if (seat.startsWith('log_') || seat.startsWith('stump_seat')) return 'campfire';
   if (seat.startsWith('tea_stool')) return 'tea';

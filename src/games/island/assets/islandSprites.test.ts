@@ -25,6 +25,7 @@ import { DOG_FRAME_COUNT } from './paintPuppy';
 import { SLEEPING_CAT_FRAME_COUNT, SLEEPING_CAT_KEY } from './paintCat';
 import { BROOM_FRAME_COUNT, CHORE_KEYS } from './paintChoreProps';
 import { SEASON_TOOL_KEYS } from './paintSeasonTools';
+import { HARVEST_KEYS } from './paintHarvest';
 import { KITE_FRAME_COUNT, KITE_KEYS } from './paintKite';
 import { FOOTPRINT_FRAME_COUNT, FOOTPRINT_KEYS, PAW_PRINT_KEY } from './paintFootprints';
 import { SKATE_MARK_FRAME_COUNT, SKATE_MARK_KEYS } from './paintSkateMarks';
@@ -46,6 +47,7 @@ import { SHORE_GLINT_KEY } from './paintShoreFinds';
 
 /** The owl, the frog, the crab and the boat: three frames each. */
 const THREE_FRAME_KEYS: readonly string[] = [
+  HARVEST_KEYS.table,
   SHORE_GLINT_KEY,
   ...Object.values(CRITTER_KEYS),
   BOAT_KEYS.side,
@@ -117,7 +119,7 @@ describe('island sprites', () => {
     }
   });
 
-  it("animates only water, flowers, characters, the fire, animals, rabbits, the fox, ducks, butterflies, the cat, the broom, the washing, the sparkler, the owl, the frogs, the crab, the brook, the notice poster, the bakery's oven, dough and bun, the lake lanterns and footprints, paw prints and skate marks, each with its frame count", () => {
+  it("animates only water, flowers, characters, the fire, animals, rabbits, the fox, ducks, butterflies, the cat, the broom, the washing, the sparkler, the owl, the frogs, the crab, the brook, the notice poster, the bakery's oven, dough and bun, the harvest table, the lake lanterns and footprints, paw prints and skate marks, each with its frame count", () => {
     for (const source of paintIslandSprites()) {
       const isWater = /^tile_(deep_sea|shallow_sea|lake_water|lake_shallow)\./.test(source.key);
       const isFlower = /^flower_(red|yellow|blue|white)$/.test(source.key);

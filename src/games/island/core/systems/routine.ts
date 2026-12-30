@@ -114,6 +114,7 @@ const ACTIVITIES: readonly Activity[] = [
   'skate',
   'cocoa',
   'picnic',
+  'harvest',
   'boat',
   'sort',
   'deliver',
@@ -523,12 +524,13 @@ export function errandFor(
     case 'skate':
     case 'cocoa':
     case 'picnic':
+    case 'harvest':
     case 'boat':
     case 'visit':
     case 'leave':
     case 'trade':
     case 'browse':
-      // (the line to see to, the table, the bank by the rink, the cocoa stand, the blanket, the shore by the dock, the
+      // (the line to see to, the table, the bank by the rink, the cocoa stand, the blanket, the harvest table, the shore by the dock, the
       // visitor's next sight and the shore to wait on, the merchant's stall: handed in by the game)
       return null;
     case 'coopOpen':

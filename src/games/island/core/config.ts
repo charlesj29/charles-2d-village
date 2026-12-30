@@ -517,6 +517,21 @@ export interface IslandConfig {
     readonly pace: number;
   };
   /**
+   * The autumn harvest table, on one dry afternoon (`hours`, the island clock; till `toBeforeCampfire` when
+   * there is a campfire that evening; nobody sets out for it in the last `lastCall` of it). It stands within `withinTiles` of the well. One villager puts it up (or folds
+   * it) in `setUpSeconds`, two in half that; after `clearBy` (part of a day) it is folded without them. They go
+   * there at `pace` times their usual speed.
+   */
+  readonly harvest: {
+    readonly hours: readonly [from: number, to: number];
+    readonly toBeforeCampfire: number;
+    readonly lastCall: number;
+    readonly withinTiles: number;
+    readonly setUpSeconds: number;
+    readonly clearBy: number;
+    readonly pace: number;
+  };
+  /**
    * The cocoa stand on the bank by the rink, out while the lake is frozen. Its pot is hot within
    * `hours` (the scene's time). The day's skaters come off the ice (`skating.to`) and stop there
    * till `until`; if that leaves a place, the postman comes by `from` then on. A cup of your own lasts `cupSeconds`.
@@ -1674,6 +1689,15 @@ export const ISLAND_CONFIG: IslandConfig = {
     markFadeSeconds: 40,
   },
   picnic: { fromSpring: 0.7, from: 0.53, to: 0.72, toBeforeCampfire: 0.69, pace: 1.5 },
+  harvest: {
+    hours: [0.505, 0.715],
+    toBeforeCampfire: 0.69,
+    lastCall: 0.04,
+    withinTiles: 26,
+    setUpSeconds: 7,
+    clearBy: 0.03,
+    pace: 2,
+  },
   bakery: {
     open: [0.18, 0.93],
     workSeconds: { knead: 10, oven: 4, shelf: 5, counter: 11 },

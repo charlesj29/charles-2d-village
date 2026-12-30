@@ -67,6 +67,10 @@ const MOMENT_WORDS: Readonly<Record<MomentId, readonly string[]>> = {
     'You saw the kite go up? I had one just like it when I was small.',
     'That kite nearly had my hat last week. Pretty, though, isn’t it?',
   ],
+  harvest: [
+    'You came to the harvest table! I’m still full. Are you still full?',
+    'Good to see you at the long table. There’s pie left, if you know who to ask.',
+  ],
   skating: [
     'You watched us skate? I hope you were looking the other way when I fell.',
     'Been down at the rink? Next time bring a scarf. And a cushion.',
