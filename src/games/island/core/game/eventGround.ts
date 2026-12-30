@@ -1,6 +1,7 @@
 // The ground the island's days need clear: where the kids play, the picnic is laid, the harvest table
 // and the merchant's stall go up, tea is served, puddles form, the village gathers and people have
-// errands. The meadows keep off it. Read off the game's state once it is set up.
+// errands (and the path lanterns stand). The meadows keep off it. Read off the game's state once it
+// is set up.
 import { isInBounds, toIndex, type TilePoint } from '@/shared/engine/grid';
 import type { Errand } from '../entities/villager';
 import { BLANKET_TILES } from '../systems/picnic';
@@ -14,6 +15,9 @@ export function eventGround(state: GameState): Set<number> {
   const world = state.maps.get(ISLAND_MAP) ?? state.world;
   const ground = new Set<number>(state.playmates?.playground ?? []);
   for (const puddle of state.puddles) ground.add(puddle);
+  for (const { grass } of state.pathLanterns) {
+    for (const { x, y } of grass) ground.add(toIndex(world, x, y));
+  }
   const clear = ({ x, y }: TilePoint, size = 1): void => {
     for (let ty = y - ROUND; ty < y + size + ROUND; ty++) {
       for (let tx = x - ROUND; tx < x + size + ROUND; tx++) {

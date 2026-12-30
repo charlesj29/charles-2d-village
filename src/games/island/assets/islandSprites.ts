@@ -75,6 +75,7 @@ import { paintSeasonGroundSprites } from './paintSeasonGround';
 import { paintMeadowSprites } from './paintMeadow';
 import { paintSmokeSprites } from './paintSmoke';
 import { paintStructureSprites } from './paintStructures';
+import { PATH_LANTERN_KEY, paintPathLanternSprites } from './paintPathLantern';
 import { paintStudioSprites } from './paintStudio';
 import { paintStudioFurnitureSprites } from './paintStudioFurniture';
 import { paintTileSprites } from './paintTiles';
@@ -85,9 +86,12 @@ import { paintVillagePropSprites } from './paintVillageProps';
 import { paintWindmillSprites } from './paintWindmill';
 
 /** Buildings and lamps get a night-time light overlay (registry: `litAtNight`). */
-const LIT_SPRITE_KEYS = OBJECT_KINDS.filter((kind) => OBJECT_REGISTRY[kind].litAtNight).map(
-  (kind) => OBJECT_REGISTRY[kind].spriteKey,
-);
+const LIT_SPRITE_KEYS = [
+  ...OBJECT_KINDS.filter((kind) => OBJECT_REGISTRY[kind].litAtNight).map(
+    (kind) => OBJECT_REGISTRY[kind].spriteKey,
+  ),
+  PATH_LANTERN_KEY,
+];
 
 /** Every sprite the island needs, painted in code. */
 export function paintIslandSprites(): SpriteSource[] {
@@ -127,6 +131,7 @@ export function paintIslandSprites(): SpriteSource[] {
     ...paintPastureSprites(),
     ...paintStargazingSprites(),
     ...paintHotSpringSprites(),
+    ...paintPathLanternSprites(),
     ...paintStreamSprites(),
     ...paintLighthouseSprites(),
     ...paintNoticeBoardSprites(),

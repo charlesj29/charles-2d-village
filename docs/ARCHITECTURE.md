@@ -927,6 +927,12 @@ flowchart LR
   places the plants; each keeps its spot all year and turns to the next season at its own moment
   (`turnsAt`, `plantsOut`). One instanced mesh per sprite; `meadowMaterial.ts` rolls the wind over them and
   parts them round your feet. Art: `assets/paintMeadow.ts` (a set per season, not recoloured).
+- **Path lanterns:** `core/systems/pathLanterns.ts` picks their places when the game state is made (not on the
+  map): beside the village's paths and the way to the cottage. They stand on the corners between tiles,
+  because villagers and animals walk through the middles: nobody walks through one, nobody's route
+  changes (taking up whole tiles made villagers late for their day), and only the player bumps into
+  them (`LANTERN_BODY`). `render/PathLanterns.tsx` draws them and lights them in the lamp posts' wave
+  (`lanternThresholds`).
 - **Colour:** the canvas is `flat` + `linear`, so painted colours reach the screen unchanged
   (grass patches multiply grass pixels by `grassPatches.shade`).
 - **Cleanup:** the atlas texture, chunk geometries, both sprite materials and the sprite

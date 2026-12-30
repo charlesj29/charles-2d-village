@@ -6,6 +6,7 @@ import type { IslandConfig } from '../core/config';
 import { isLakeTile, isLandTile } from '../core/world/tiles';
 import type { World } from '../core/world/world';
 import { spreadSpots } from './ambientSpots';
+import { worldYFromMapPx } from './worldSpace';
 
 const smoothstep = (edge0: number, edge1: number, x: number): number => {
   const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
@@ -63,6 +64,17 @@ export function mistSpots(world: World, count: number, tileSizePx: number): Tile
     x: (tile.x + 0.5) * tileSizePx,
     y: (tile.y + 0.5) * tileSizePx,
   }));
+}
+
+/** Where the lamps start lighting from: the well (or the village gate), in world units. */
+export function lampLightingOrigin(
+  world: World,
+  tileSizePx: number,
+): { readonly x: number; readonly y: number } {
+  const from = world.objects.find((object) => object.kind === 'well') ?? world.village?.gate;
+  return from
+    ? { x: (from.x + 1) * tileSizePx, y: worldYFromMapPx((from.y + 0.5) * tileSizePx) }
+    : { x: 0, y: 0 };
 }
 
 /**

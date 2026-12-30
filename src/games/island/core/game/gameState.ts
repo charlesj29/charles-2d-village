@@ -70,6 +70,7 @@ import { followWalk, planTap, walkLeftPx, type AutoWalk } from '../systems/tapTo
 import { cocoaErrand, cocoaGuests, cocoaIsHot, cocoaStand } from '../systems/cocoaStand';
 import { browseErrand, createLookers, merchantStall, type MerchantPlan } from '../systems/merchant';
 import { harvestPlace, harvestTiles } from '../systems/harvest';
+import { LANTERN_BODY, lanternFoot, pathLanterns, type PathLantern } from '../systems/pathLanterns';
 import { picnicErrand, picnicPlace, picnicTiles, type Picnic } from '../systems/picnic';
 import { gossipFor, type GossipFacts } from '../systems/gossip';
 import { bestCatch } from '../systems/fishing';
@@ -377,6 +378,8 @@ export interface GameState {
   readonly playmates: Playmates | null;
   /** Where puddles form after rain: on the village paths and in the kid's field (tiles). */
   readonly puddles: readonly number[];
+  /** The little stone lanterns beside the village paths. */
+  readonly pathLanterns: readonly PathLantern[];
   readonly playRng: Rng;
   /** Clear spells and rain showers, with their own rng. */
   readonly weather: Weather;
@@ -722,6 +725,24 @@ export function createGameState(
       ]
     : [];
   const lakeshore = newYearPlaces(world, roam, places);
+  const puddles = [...villagePuddles(world, home, config.afterRain), ...(playmates?.puddles ?? [])];
+  // The path lanterns, last of all: off the doorsteps, the games and what is set up on the grass.
+  const lanterns = pathLanterns(
+    world,
+    new Set([
+      ...(playmates?.playground ?? []),
+      ...(playmates?.hideouts ?? []),
+      ...puddles,
+      ...[
+        ...doorSteps(world),
+        ...lines.map((l) => l.spot.tile),
+        ...stallTiles,
+        ...(picnic ? picnicTiles(picnic) : []),
+        ...(harvest ? harvestTiles(harvest) : []),
+      ].map((t) => toIndex(world, t.x, t.y)),
+    ]),
+    config.pathLanterns,
+  );
   const maps = new Map<string, World>([[ISLAND_MAP, world]]);
   for (const definition of Object.values(INTERIORS)) {
     maps.set(definition.id, buildInteriorWorld(definition));
@@ -805,7 +826,8 @@ export function createGameState(
     benchBirdRng: createRng(world.generationSeed ^ BENCH_BIRD_SEED_SALT),
     shore: createShore(world, config.shore),
     playmates,
-    puddles: [...villagePuddles(world, home, config.afterRain), ...(playmates?.puddles ?? [])],
+    puddles,
+    pathLanterns: lanterns,
     playRng: createRng(world.generationSeed ^ PLAY_SEED_SALT),
     weather,
     rainSense: { raining: weather.raining, otherwise: 0 },
@@ -969,9 +991,13 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
           ...standingThings(state, config),
         ]
       : [];
+    const lanternFeet = onIsland(state)
+      ? state.pathLanterns.map((lantern) => lanternFoot(lantern, tileSizePx))
+      : [];
     if (
       bumpsInto(player, villagersHere, config.player) ||
-      bumpsIntoSmall(player, smallHere, config.player)
+      bumpsIntoSmall(player, smallHere, config.player) ||
+      bumpsIntoSmall(player, lanternFeet, config.player, LANTERN_BODY)
     ) {
       // Villagers are solid: step back (out on the ice, stopped dead).
       player.x = player.previousX;

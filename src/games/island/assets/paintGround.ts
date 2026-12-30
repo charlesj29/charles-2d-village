@@ -146,7 +146,11 @@ export function paintGroundSprites(): SpriteSource[] {
 }
 
 /** Soft pools of warm light on the ground at night (drawn blended, faded as a whole). */
-export const LIGHT_POOL_KEYS = { lamp: 'glow_lamp_pool', window: 'glow_window_pool' } as const;
+export const LIGHT_POOL_KEYS = {
+  lamp: 'glow_lamp_pool',
+  window: 'glow_window_pool',
+  pathLantern: 'glow_path_pool',
+} as const;
 
 /** Rings of warm light, strongest in the middle, the edge dithered away. */
 function pool(width: number, height: number, alphas: readonly number[]): PixelCanvas {
@@ -171,6 +175,7 @@ function pool(width: number, height: number, alphas: readonly number[]): PixelCa
 export function paintLightPoolSprites(): SpriteSource[] {
   return [
     { key: LIGHT_POOL_KEYS.lamp, frames: [pool(56, 30, [26, 44, 62, 78])] },
+    { key: LIGHT_POOL_KEYS.pathLantern, frames: [pool(38, 20, [24, 42, 62])] },
     { key: LIGHT_POOL_KEYS.window, frames: [pool(72, 24, [20, 34, 48])] },
   ];
 }

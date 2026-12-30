@@ -64,7 +64,7 @@
 - **A livelier village (agreed 2026-12-30, built directly):** walk into the bakery ✅, a travelling
   merchant ✅, a second kid ✅, villagers notice you ✅, the harvest table ✅ (not pushed).
 - **A more gorgeous island (agreed 2026-12-30, built directly):** a richer sea ✅,
-  flower meadows ✅ (not pushed).
+  flower meadows ✅, glowing paths ✅ (not pushed).
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -130,6 +130,16 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-30 — Glowing paths (user request)
+
+- **Done:** little stone lanterns beside the village paths and along the way to the cottage. At dusk they light one
+  by one with the lamp posts, from the well outwards, each with a small pool of light; snow lies on them in winter.
+- **Where:** worked out per island (13 on the default one, just a couple where the village is small), at the
+  paths' edges. You bump into them; villagers and animals pass them without changing their way. The map
+  file is unchanged.
+- **Checked in the browser:** day, dusk, night and winter at desktop size, dusk at phone size; about 240 FPS, no
+  console messages. Not on a real phone.
 
 ### 2026-12-30 — Flower meadows (user request)
 

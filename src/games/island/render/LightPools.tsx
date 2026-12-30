@@ -7,7 +7,7 @@ import { ISLAND_CONFIG } from '../core/config';
 import { OBJECT_REGISTRY } from '../core/world/objects';
 import { VILLAGE_HOUSE_KINDS } from '../core/world/village';
 import type { World } from '../core/world/world';
-import { lanternThresholds } from './dawnAndDusk';
+import { lampLightingOrigin, lanternThresholds } from './dawnAndDusk';
 import { DAYLIGHT, type LightingUniforms } from './lighting';
 import { createSpriteGeometry } from './spriteGeometry';
 import { createMistMaterial, setMistOpacity } from './spriteMaterial';
@@ -47,12 +47,7 @@ export function LightPools({ world, atlas, lighting, sceneTime }: LightPoolsProp
     [lamps, tile],
   );
   const thresholds = useMemo(() => {
-    const well = world.objects.find((o) => o.kind === 'well');
-    const from = well ?? world.village?.gate;
-    const origin = from
-      ? { x: (from.x + 1) * tile, y: worldYFromMapPx((from.y + 0.5) * tile) }
-      : { x: 0, y: 0 };
-    return lanternThresholds(lampSpots, origin, ISLAND_CONFIG.lanterns);
+    return lanternThresholds(lampSpots, lampLightingOrigin(world, tile), ISLAND_CONFIG.lanterns);
   }, [world, lampSpots, tile]);
   const buildings = useMemo(() => {
     const lit = world.objects.filter((o) => {

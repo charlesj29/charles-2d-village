@@ -1163,6 +1163,14 @@ export interface IslandConfig {
    */
   readonly lanterns: { readonly first: number; readonly last: number };
   /**
+   * Small stone lanterns beside the village paths and the way to the cottage (they light with the
+   * lamp posts, see `lanterns`): how far apart and how far from other lamps (tiles).
+   */
+  readonly pathLanterns: {
+    readonly spacing: number;
+    readonly fromLamps: number;
+  };
+  /**
    * The village going to sleep (times of day: 0.25 = 6 AM, 0.5 = noon, 0.75 = 6 PM):
    * house windows go dark one by one between `lightsOutFrom` and `lightsOutTo` (until dawn,
    * `wakeAt`); the market stall is open from `stallOpens` to `stallCloses`; chimneys smoke
@@ -2114,6 +2122,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     driftPx: 2.5,
   },
   lanterns: { first: 0.5, last: 0.95 },
+  pathLanterns: { spacing: 3, fromLamps: 2 },
   villageNight: {
     lightsOutFrom: 0.9,
     lightsOutTo: 0.97,

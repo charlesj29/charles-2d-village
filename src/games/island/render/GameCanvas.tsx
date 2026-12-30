@@ -41,6 +41,7 @@ import { CottageTea } from './CottageTea';
 import { BakeryLife } from './BakeryLife';
 import { BunInHand } from './BunInHand';
 import { BAKERY_MAP } from '../core/world/bakery';
+import { PathLanterns } from './PathLanterns';
 import { LightPools } from './LightPools';
 import { Sunbeams } from './Sunbeams';
 import { SeasonColours } from './SeasonColours';
@@ -253,6 +254,15 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
         <Meadows state={game} world={world} atlas={atlas} lighting={lighting} windStrength={wind} />
       )}
       <PlayerSprite state={game} atlas={atlas} lighting={lighting} />
+      {mapId === ISLAND_MAP && (
+        <PathLanterns
+          state={game}
+          world={world}
+          atlas={atlas}
+          lighting={lighting}
+          winter={wintry}
+        />
+      )}
       {mapId === ISLAND_MAP && <VillagerSprites state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <ChoreProps state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <PlayerFishing state={game} atlas={atlas} lighting={lighting} />}

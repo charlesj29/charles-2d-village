@@ -4,16 +4,15 @@ import type { Mesh } from 'three';
 import type { AtlasFrame } from '@/shared/render/atlasLayout';
 import { ISLAND_CONFIG } from '../core/config';
 import type { World } from '../core/world/world';
-import { lanternThresholds } from './dawnAndDusk';
+import { lampLightingOrigin, lanternThresholds } from './dawnAndDusk';
 import type { LightingUniforms } from './lighting';
 import type { SpriteInstance } from './objectSprites';
 import { createSpriteGeometry } from './spriteGeometry';
 import type { SpriteMaterial } from './spriteMaterial';
-import { worldYFromMapPx } from './worldSpace';
 
 interface LanternLightsProps {
   readonly world: World;
-  /** The lamp posts' light overlay sprite, and where each lamp's overlay goes. */
+  /** The lamps' light overlay sprite, and where each lamp's overlay goes. */
   readonly frame: AtlasFrame;
   readonly instances: readonly SpriteInstance[];
   /** The window-light material (untinted, hidden while the lamps are off). */
@@ -22,7 +21,7 @@ interface LanternLightsProps {
 }
 
 /**
- * The lamp posts' glow, lit one by one: as the evening light rises, each lamp
+ * The lamp posts' (and the path lanterns') glow, lit one by one: as the evening light rises, each lamp
  * comes on at its own point, nearest the village well first, then outwards
  * along the paths (and they go out the same way at dawn).
  */
@@ -36,14 +35,7 @@ export function LanternLights({
   const geometry = useMemo(() => createSpriteGeometry(frame), [frame]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   const thresholds = useMemo(() => {
-    const tile = ISLAND_CONFIG.map.tileSizePx;
-    const well = world.objects.find((object) => object.kind === 'well');
-    const gate = world.village?.gate;
-    const from = well ?? gate;
-    // World units: x as on the map, y flipped.
-    const origin = from
-      ? { x: (from.x + 1) * tile, y: worldYFromMapPx((from.y + 0.5) * tile) }
-      : { x: 0, y: 0 };
+    const origin = lampLightingOrigin(world, ISLAND_CONFIG.map.tileSizePx);
     return lanternThresholds(instances, origin, ISLAND_CONFIG.lanterns);
   }, [world, instances]);
   const meshes = useRef<(Mesh | null)[]>([]);
