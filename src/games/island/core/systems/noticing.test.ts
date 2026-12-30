@@ -34,6 +34,7 @@ const context = (overrides: Partial<NoticeContext> = {}): NoticeContext => ({
   now: 2.4,
   timeOfDay: 0.4,
   bunInHand: false,
+  appleInHand: false,
   momentGoingOn: false,
   fishSaid: false,
   ...overrides,

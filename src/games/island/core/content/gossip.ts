@@ -28,6 +28,8 @@ export const GOSSIP = {
   cocoa: 'Cold hands? There is hot cocoa by the rink. Go on, help yourself, everyone does!',
   harvestToday: "It's harvest table day! Come and sit with us, and bring an appetite.",
   harvestTomorrow: "Tomorrow we carry the long table out. I'm still deciding what to bring!",
+  applesRipe:
+    "Old Tom's apples are ripe! Pick one, he says, that's what they're for. Mind the hives.",
   picnic: "It's picnic weather! Come and find us under the trees this afternoon.",
   foxAbout: 'Something crept about in the dark last night. A fox, I think! Shy things, they are.',
   foxPrints: 'Have you seen the little paw prints in the snow? Follow them, and see where they go!',

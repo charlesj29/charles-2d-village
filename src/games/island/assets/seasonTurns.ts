@@ -4,12 +4,14 @@
 import type { Season } from '../core/systems/seasons';
 import { BLOSSOM_CHERRY } from './paintBlossomTree';
 import { ARCH_FLOWERS } from './paintFlowerArch';
+import { TREE_APPLES } from './paintOrchard';
 import { BED_FLOWERS } from './paintFlowerBeds';
 import { SQUARE_WINTER } from './paintSquare';
 import { PALETTE, type Ramp } from './palette';
 
 const ARCH = /^arch_(left|top|right)$/;
 const BLOSSOM = /^tree_blossom/;
+const APPLE = /^tree_apple/;
 const BED = /^(flower_bed|big_pot)/;
 const SQUARE = /^square_/;
 
@@ -127,6 +129,50 @@ const BLOSSOM_TURNS: Readonly<Record<Turn, ReadonlyMap<number, number>>> = {
     '#ffffff',
   ),
 };
+/** The apple trees: white blossom among the first leaves, red apples in autumn, snowed over. */
+const appleMap = (
+  leaves: RampHex,
+  apples: Readonly<Record<keyof typeof TREE_APPLES, string>>,
+): ReadonlyMap<number, number> =>
+  new Map([
+    ...rampMap(PALETTE.leafy, leaves),
+    ...(Object.keys(TREE_APPLES) as (keyof typeof TREE_APPLES)[]).map((k): [number, number] => [
+      Number.parseInt(TREE_APPLES[k].slice(1), 16),
+      Number.parseInt(apples[k].slice(1), 16),
+    ]),
+  ]);
+const APPLE_TURNS: Readonly<Record<Turn, ReadonlyMap<number, number>>> = {
+  spring: appleMap(
+    {
+      outline: '#5c7a44',
+      dark: '#a4c274',
+      base: '#f6dce2',
+      light: '#fff0f3',
+      highlight: '#ffffff',
+    },
+    { skin: '#f2a8bc', light: '#ffffff', shade: '#dc88a2' },
+  ),
+  autumn: appleMap(
+    {
+      outline: '#38481c',
+      dark: '#66782c',
+      base: '#8e9c38',
+      light: '#b2b44a',
+      highlight: '#dccf72',
+    },
+    { skin: '#dc3428', light: '#ff9c80', shade: '#8c1a20' },
+  ),
+  winter: appleMap(
+    {
+      outline: '#4c6478',
+      dark: '#8ca8bc',
+      base: '#c0d4e2',
+      light: '#e6f0f8',
+      highlight: '#ffffff',
+    },
+    { skin: '#c0d4e2', light: '#ffffff', shade: '#8ca8bc' },
+  ),
+};
 const bedMap = (
   leaves: RampHex,
   flowers: Readonly<Record<keyof typeof BED_FLOWERS, string>>,
@@ -201,13 +247,14 @@ const AS_PAINTED: ReadonlyMap<number, number> = new Map();
 
 /** Does this sprite turn by exact colours? */
 export function turnsByExactColour(key: string): boolean {
-  return [ARCH, BLOSSOM, BED, SQUARE].some((sprites) => sprites.test(key));
+  return [ARCH, BLOSSOM, APPLE, BED, SQUARE].some((sprites) => sprites.test(key));
 }
 
 /** Its colours in a season, by the painted ones (null: it turns by rule, or not at all). */
 export function exactTurn(key: string, season: Turn): ReadonlyMap<number, number> | null {
   if (ARCH.test(key)) return ARCH_TURNS[season];
   if (BLOSSOM.test(key)) return BLOSSOM_TURNS[season];
+  if (APPLE.test(key)) return APPLE_TURNS[season];
   if (BED.test(key)) return BED_TURNS[season];
   if (SQUARE.test(key)) return season === 'winter' ? SQUARE_WINTER : AS_PAINTED;
   return null;

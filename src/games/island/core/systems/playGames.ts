@@ -81,6 +81,7 @@ const HIDE_BEHIND: ReadonlySet<ObjectKind> = new Set<ObjectKind>([
   'tree_giant',
   'tree_small',
   'tree_blossom',
+  'tree_apple',
 ]);
 
 const childOf = (p: Playmates, friend: Friend, who: Child): ChildMate =>

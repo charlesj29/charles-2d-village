@@ -914,6 +914,22 @@ export interface IslandConfig {
     /** Turns of the sails a second at full wind (the breeze the trees sway to; see render/breeze.ts). */
     readonly sailTurnsPerSecond: number;
   };
+  /** The orchard and its beehives, by the farm. */
+  readonly orchard: {
+    /** Generation: at most this many tiles from the farmyard (no room there: no orchard). */
+    readonly farmReachTiles: number;
+    /** Generation: each tile from the farmyard costs this, against 1 for each tree that must go. */
+    readonly farmCost: number;
+    /** How long an apple lasts once you have picked it (seconds). */
+    readonly appleSeconds: number;
+    /** Bees to each hive. */
+    readonly beesPerHive: number;
+    /** How far from its hive a bee looks for flowers (tiles). */
+    readonly beeRangeTiles: number;
+    /** A bee's trip out and back, and its rest inside the hive (seconds). */
+    readonly beeTripSeconds: number;
+    readonly beeRestSeconds: number;
+  };
   readonly hotSpring: {
     /** Generation: at least this many tiles from the village, the cottage and the workspace. */
     readonly minGapTiles: number;
@@ -1924,6 +1940,15 @@ export const ISLAND_CONFIG: IslandConfig = {
     farmCost: 6,
     heightWorth: 6,
     sailTurnsPerSecond: 0.12,
+  },
+  orchard: {
+    farmReachTiles: 9,
+    farmCost: 2,
+    appleSeconds: 40,
+    beesPerHive: 4,
+    beeRangeTiles: 7,
+    beeTripSeconds: 14,
+    beeRestSeconds: 3,
   },
   hotSpring: {
     minGapTiles: 6,

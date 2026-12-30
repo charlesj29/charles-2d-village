@@ -155,7 +155,10 @@ export function stepRinkSkater(
 ): void {
   const { rink, skaters } = state.lakeIce;
   let skater = skaters.get(villager.id);
-  if (!rink || (!skater && leaving)) {
+  // (One at a time onto the ice: the next stays on the bank until the last has got going.)
+  const queueing =
+    !skater && rink !== null && [...skaters.values()].some((other) => isWaiting(other, rink));
+  if (!rink || (!skater && leaving) || queueing) {
     villager.previousX = villager.x;
     villager.previousY = villager.y;
     villager.moving = false;
@@ -170,7 +173,9 @@ export function stepRinkSkater(
   for (const v of state.villagers) {
     if (v === villager || v.hidden) continue;
     const other = skaters.get(v.id);
-    others.push({ x: v.x, y: v.y, waiting: other !== undefined && isWaiting(other, rink) });
+    // (Whoever queues on the bank is waiting too, or the one ahead would wait for them in turn.)
+    const waiting = other ? isWaiting(other, rink) : v.activity === 'skate' && v.atErrand;
+    others.push({ x: v.x, y: v.y, waiting });
   }
   stepSkater(
     villager,

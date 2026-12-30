@@ -1,6 +1,9 @@
 // What the interact button would do right now, as a word under it.
-import type { GameState } from '../core/game/gameState';
+import { ISLAND_CONFIG } from '../core/config';
+import { seasonOf, type GameState } from '../core/game/gameState';
+import { applesRipe } from '../core/game/orchardLife';
 import { isLookoutSeat, isSoakSeat } from '../core/systems/seat';
+import { seasonShown } from '../core/systems/seasons';
 
 /** Things you read rather than look at. */
 const READABLE = new Set(['sign', 'mailbox']);
@@ -26,5 +29,6 @@ export function actionLabel(game: GameState): string | null {
   if (interactTarget.panel) return 'Look';
   if (interactTarget.sleep) return 'Sleep';
   if (interactTarget.tea) return 'Make tea';
+  if (interactTarget.apple && applesRipe(seasonShown(seasonOf(game, ISLAND_CONFIG)))) return 'Pick';
   return READABLE.has(interactTarget.object.kind) ? 'Read' : 'Look';
 }

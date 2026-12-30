@@ -8,6 +8,7 @@ import type { TilePoint } from '@/shared/engine/grid';
 import type { Direction } from '../entities/player';
 import type { PanelId } from '../content/portfolio';
 import { WINDMILL_LINES } from '../content/guidance';
+import { HIVE_LOOK } from '../content/orchard';
 import { STUDIO_PANELS, type StudioPiece } from '../content/studio';
 
 export const OBJECT_KINDS = [
@@ -119,6 +120,8 @@ export const OBJECT_KINDS = [
   'tree_blossom',
   'flower_bed',
   'big_pot',
+  'tree_apple',
+  'beehive',
 ] as const;
 
 export type ObjectKind = (typeof OBJECT_KINDS)[number];
@@ -195,6 +198,8 @@ export type Interaction =
   | { readonly tea: true }
   /** The bakery's counter: take a warm bun. */
   | { readonly bun: true }
+  /** An apple tree: pick an apple when they are ripe. */
+  | { readonly apple: true }
   | {
       readonly sit: true;
       readonly soak?: true;
@@ -320,6 +325,15 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
   tree_giant: solid('tree_giant', 'Great tree', 'tree', '#2a5f28', BIG_TREE_FOOTPRINT),
   tree_small: solid('tree_small', 'Small tree', 'tree', '#3d7f35'),
   tree_blossom: solid('tree_blossom', 'Cherry tree', 'tree', '#d87c9c'),
+  tree_apple: {
+    ...solid('tree_apple', 'Apple tree', 'tree', '#6f9c3a'),
+    interaction: { apple: true },
+    risesTiles: 1,
+  },
+  beehive: {
+    ...solid('beehive', 'Beehive', 'structure', '#e0b04a'),
+    interaction: says(HIVE_LOOK.summer),
+  },
   bush: solid('bush', 'Bush', 'bush', '#4c8f3e'),
   flower_red: decoration('flower_red', 'Red flowers', 'flower', '#d64545'),
   flower_yellow: decoration('flower_yellow', 'Yellow flowers', 'flower', '#f2d03b'),

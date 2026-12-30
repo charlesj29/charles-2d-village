@@ -3,7 +3,6 @@ import { useEffect, useMemo, useRef, type JSX } from 'react';
 import type { Group, Mesh } from 'three';
 import { hashCoords } from '@/shared/engine/random';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
-import { BLOSSOM_TREE_KEY } from '../assets/paintBlossomTree';
 import { LEAF_KEYS, PETAL_KEYS } from '../assets/paintWeather';
 import { ISLAND_CONFIG } from '../core/config';
 import type { Drift } from '../core/systems/seasons';
@@ -28,7 +27,7 @@ interface BlossomFallProps {
 }
 
 /**
- * Along the blossom lane a petal or two is always on its way down from each tree (a gold leaf in
+ * Along the blossom lane and in the orchard a petal or two is always on its way down from each tree (a gold leaf in
  * autumn; nothing in summer and winter). Purely drawn, from the clock alone.
  */
 export function BlossomFall({ world, atlas, lighting, drift }: BlossomFallProps): JSX.Element {
@@ -36,7 +35,7 @@ export function BlossomFall({ world, atlas, lighting, drift }: BlossomFallProps)
   const falling = useMemo(
     () =>
       world.objects
-        .filter((o) => o.kind === BLOSSOM_TREE_KEY)
+        .filter((o) => o.kind === 'tree_blossom' || o.kind === 'tree_apple')
         .flatMap((o) =>
           Array.from({ length: ISLAND_CONFIG.blossomFall.perTree }, (_, n) => ({
             x: (o.x + 0.5) * tile,

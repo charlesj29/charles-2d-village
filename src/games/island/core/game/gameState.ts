@@ -91,6 +91,14 @@ import {
   type BakeryRoom,
 } from './bakeryRoom';
 import { checkDoors, doorLocked, ISLAND_MAP, stepTransition } from './mapTravel';
+import {
+  applesRipe,
+  createOrchard,
+  orchardPages,
+  pickApple,
+  stepOrchard,
+  type Orchard,
+} from './orchardLife';
 import { canFishThroughIce } from './iceFishing';
 import { cocoaPagesAt, cocoaStandNow, stepCocoaCup, takeCocoa, type Cocoa } from './cocoaCup';
 import {
@@ -291,6 +299,8 @@ export interface GameState {
   readonly cocoa: Cocoa;
   /** Inside the bakery: the baker at work, and the bun you took. */
   readonly bakery: BakeryRoom;
+  /** Old Tom's orchard, and the apple you picked there. */
+  readonly orchard: Orchard;
   /** Sitting beside a villager who is sitting too: now and then they say something. */
   readonly company: Company;
   /** Fishing off the dock: the line, if one is in, and this visit's catches (own rng). */
@@ -778,6 +788,7 @@ export function createGameState(
     lakeIce,
     cocoa,
     bakery: createBakeryRoom(world, maps.get(BAKERY_MAP), villagers, config),
+    orchard: createOrchard(world),
     picnic,
     harvest: createHarvest(harvest),
     farm: createFarm(config.farm),
@@ -894,6 +905,7 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
   stepIdleTour(state, stepSeconds, config);
   stepVillagers(state, stepSeconds, config);
   stepBakery(state, stepSeconds, config);
+  stepOrchard(state, stepSeconds);
   stepAnimals(state, stepSeconds, config);
   stepRabbits(state, stepSeconds, config);
   stepDucks(state, stepSeconds, config);
@@ -1055,6 +1067,7 @@ function noticedBy(state: GameState, villager: Villager, config: IslandConfig): 
       now: gameDays(state),
       timeOfDay: state.timeOfDay,
       bunInHand: state.bakery.bunSeconds > 0,
+      appleInHand: state.orchard.appleSeconds > 0,
       momentGoingOn:
         seenAt !== undefined && nowSeconds - seenAt < config.noticing.momentOverSeconds,
       fishSaid: anglerNews(state, villager) !== null,
@@ -1831,6 +1844,7 @@ function gossipFacts(state: GameState, villager: Villager, config: IslandConfig)
     fox: state.foxTracks.news?.morning === state.day ? state.foxTracks.news : null,
     pawPrints: state.foxTracks.prints.length > 0,
     picnic: picnicAhead(state, config),
+    apples: state.orchard.planted && applesRipe(seasonShown(seasonOf(state, config))),
     cocoa: cocoaStandNow(state) !== null && cocoaIsHot(villageTime(state), config.cocoa),
   };
 }
@@ -1952,14 +1966,12 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
       if (object.kind === 'mailbox' && state.post) {
         return waitingLetter(state.post, object, state.landmarks.studio);
       }
-      const inBakery = bakeryPages(
-        state,
-        object,
-        villageTime(state),
-        seasonShown(seasonOf(state, config)),
-        config,
-      );
-      if (inBakery) return inBakery;
+      const season = seasonShown(seasonOf(state, config));
+      const time = villageTime(state);
+      const here =
+        orchardPages(state, object, time, season) ??
+        bakeryPages(state, object, time, season, config);
+      if (here) return here;
       const line = state.laundry.find((l) => l.object === object);
       return line ? [LAUNDRY_LINES[line.stage]] : null;
     },
@@ -2039,6 +2051,9 @@ function openDialog(state: GameState, config: IslandConfig): void {
   state.dialog = { pages: target.pages, page: 0 };
   state.player.moving = false;
   if (target.kind === 'object' && target.bun) takeBun(state, config);
+  if (target.kind === 'object' && target.apple) {
+    pickApple(state, seasonShown(seasonOf(state, config)), config);
+  }
   if (target.kind === 'object' && target.object.kind === 'mailbox' && state.post) {
     takeLetter(state.post);
   }

@@ -89,6 +89,18 @@ describe('the frozen lake', () => {
 });
 
 describe('villagers skating on a dry winter afternoon', () => {
+  it('go out one after the other, and skate together (nobody waits for good)', () => {
+    const state = createGameState(generateValidWorld(1), DRY);
+    Object.assign(state, { seasonStart: 'winter', day: 1, timeOfDay: DRY.skating.from });
+    let together = 0;
+    while (state.timeOfDay < DRY.skating.to) {
+      stepGame(state, STEP, DRY);
+      const { skaters } = state.lakeIce;
+      if ([...skaters.values()].filter((s) => s.stage === 'round').length > 1) together += STEP;
+    }
+    expect(together).toBeGreaterThan(5);
+  });
+
   it.each([46, 1, ISLAND_CONFIG.generation.authoringSeed])(
     'go out on the rink, keep apart, and are all off the ice by evening (seed %i)',
     (seed) => {

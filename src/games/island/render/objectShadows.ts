@@ -20,6 +20,8 @@ export const SHADOW_SPECS: Partial<Readonly<Record<ObjectKind, ShadowSpec>>> = {
   tree_pine: { key: SHADOW_KEYS.large, offsetX: 3, offsetY: -3 },
   tree_giant: { key: SHADOW_KEYS.xlarge, offsetX: 4, offsetY: -4 },
   tree_blossom: { key: SHADOW_KEYS.large, offsetX: 3, offsetY: -3 },
+  tree_apple: { key: SHADOW_KEYS.large, offsetX: 3, offsetY: -3 },
+  beehive: { key: SHADOW_KEYS.small, offsetX: 2, offsetY: -1 },
   tree_small: { key: SHADOW_KEYS.medium, offsetX: 2, offsetY: -2 },
   bush: { key: SHADOW_KEYS.medium, offsetX: 2, offsetY: -2 },
   rock: { key: SHADOW_KEYS.small, offsetX: 2, offsetY: -2 },

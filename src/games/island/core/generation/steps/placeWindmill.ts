@@ -16,7 +16,7 @@ export const WINDMILL_MARGIN: Margin = { left: 1, right: 1, top: 3, bottom: 2 };
 export const FARMYARD_KINDS: readonly ObjectKind[] = ['farmhouse', 'chicken_coop', 'fence_gate'];
 
 /** How far (8-way steps) every tile is from the farmyard, or null without a farm. */
-function distanceFromFarm(context: GenerationContext): Int32Array | null {
+export function distanceFromFarm(context: GenerationContext): Int32Array | null {
   if (!context.objects.some((o) => o.kind === 'farmhouse')) return null;
   const { size } = context;
   const own = new Set<number>();

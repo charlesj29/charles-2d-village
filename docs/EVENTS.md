@@ -97,6 +97,7 @@ two days ahead. No washing hangs out that day, and there is no tea at the tea ho
 - The blossom fair (the festival, with baskets of flowers), and the spring picnic.
 - Tulips in the village square, flowers on the arch, butterflies by day, fireflies at night.
 - Flower meadows on the open lawns: poppies and daisies.
+- The orchard is white with apple blossom, and the bees are out from about 7:30 AM to 5 PM.
 
 **Summer**
 
@@ -104,6 +105,7 @@ two days ahead. No washing hangs out that day, and there is no tea at the tea ho
 - Dragonflies over the lake by day, fireflies and crickets at night, water lilies in flower.
 - Cherries on the blossom lane.
 - The meadows turn to lavender and buttercups.
+- Small green apples in the orchard. Bees fly between the hives, the trees and the flowers by day.
 - Glowing waves: on the first two nights every wave along the shore breaks soft blue.
 - Lanterns on the lake: on the last evening the villagers set paper lanterns on the water, and they
   drift out and glow.
@@ -115,11 +117,14 @@ two days ahead. No washing hangs out that day, and there is no tea at the tea ho
 - The harvest festival, with carved pumpkins that glow at night. Pumpkins on the doorsteps.
 - Chrysanthemums in the village square.
 - Golden grass and rusty asters in the meadows.
+- Ripe red apples in the orchard: face a tree and press Space to pick one. They are ripe from midday on
+  the last day of summer until midday on the last day of autumn.
 
 **Winter**
 
 - Snow on the ground, the roofs, the trees and the village's things. Footprints follow you.
 - Frosted stems and seed heads stand in the meadows.
+- Snow on the apple trees and the beehives. The bees stay inside.
 - The **lake freezes** from about 7 PM on the last day of autumn until early on the last day of winter.
   Walk onto it to skate, or stop and face deep ice to fish through a hole.
 - The **cocoa stand** steams on the bank while the lake is frozen, from 10 AM to 10:30 PM.
@@ -204,24 +209,25 @@ Cast from the end of the dock, or through the ice in winter. For the fish, night
 
 ## There all the time
 
-| Feature                  | Where (home island)             | Best time                                                          |
-| ------------------------ | ------------------------------- | ------------------------------------------------------------------ |
-| **Village square**       | Round the well                  | New flowers each season                                            |
-| **Flower arch**          | The west way into the village   | New flowers each season. Its lantern glows at night                |
-| **Blossom lane**         | The walk up to the arch, west   | Spring                                                             |
-| **Tea house**            | Just east of the well           | 2:55 to 5:45 PM, with company                                      |
-| **Bakery**               | The house southwest of the well | Open 4:20 AM to 10:20 PM. The baker is in early, and mid-afternoon |
-| **Notice board**         | Just northwest of the well      | Any time                                                           |
-| **Developer's Studio**   | South, past the cottage         | Any time. It holds the portfolio                                   |
-| **Cottage**              | South of the village            | Tea at the table any time. The bed works from 4:50 PM to 5:15 AM   |
-| **Mailbox**              | By the cottage                  | Once the postman has been: one letter a day                        |
-| **Dock**                 | The lake, southwest             | Fishing any time. Different fish by season, and by day or night    |
-| **Beach**                | All round the shore             | Five new shells or other finds wash up each day                    |
-| **Hot spring**           | Southwest                       | Any time. Steams most in the morning and in winter                 |
-| **Windmill**             | Southeast, by the farm          | Fastest in a shower                                                |
-| **Brook and footbridge** | Northwest, on the trail         | Icy edges in winter                                                |
-| **Stargazing lookout**   | Far northwest                   | Clear nights                                                       |
-| **Lighthouse**           | Northwest, on the shore         | 5 PM to 4:50 AM                                                    |
+| Feature                  | Where (home island)                 | Best time                                                                            |
+| ------------------------ | ----------------------------------- | ------------------------------------------------------------------------------------ |
+| **Village square**       | Round the well                      | New flowers each season                                                              |
+| **Flower arch**          | The west way into the village       | New flowers each season. Its lantern glows at night                                  |
+| **Blossom lane**         | The walk up to the arch, west       | Spring                                                                               |
+| **Tea house**            | Just east of the well               | 2:55 to 5:45 PM, with company                                                        |
+| **Bakery**               | The house southwest of the well     | Open 4:20 AM to 10:20 PM. The baker is in early, and mid-afternoon                   |
+| **Notice board**         | Just northwest of the well          | Any time                                                                             |
+| **Developer's Studio**   | South, past the cottage             | Any time. It holds the portfolio                                                     |
+| **Cottage**              | South of the village                | Tea at the table any time. The bed works from 4:50 PM to 5:15 AM                     |
+| **Mailbox**              | By the cottage                      | Once the postman has been: one letter a day                                          |
+| **Dock**                 | The lake, southwest                 | Fishing any time. Different fish by season, and by day or night                      |
+| **Beach**                | All round the shore                 | Five new shells or other finds wash up each day                                      |
+| **Hot spring**           | Southwest                           | Any time. Steams most in the morning and in winter                                   |
+| **Windmill**             | Southeast, by the farm              | Fastest in a shower                                                                  |
+| **Orchard and beehives** | Southeast, just below the farmhouse | Spring for blossom, spring and summer days for bees (not in rain), autumn for apples |
+| **Brook and footbridge** | Northwest, on the trail             | Icy edges in winter                                                                  |
+| **Stargazing lookout**   | Far northwest                       | Clear nights                                                                         |
+| **Lighthouse**           | Northwest, on the shore             | 5 PM to 4:50 AM                                                                      |
 
 **Buttons:** journal (**J**: fish, beach finds, moments), postcard (**P**: take and save a picture),
 sound (**M**), another island (**R** or the dice), day and night, accessibility (calmer motion, bigger

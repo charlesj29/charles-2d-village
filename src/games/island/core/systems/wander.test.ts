@@ -126,6 +126,57 @@ describe('villagers wandering', () => {
     expect(arrived).toEqual({ a: true, b: true });
   });
 
+  describe('meeting in a lane, the only other way right round the block', () => {
+    const W = 16;
+    const lanes = makeTestWorld([
+      '~'.repeat(W),
+      `~${','.repeat(W - 2)}~`,
+      ...Array.from({ length: 3 }, () => `~,${'~'.repeat(W - 4)},~`),
+      `~${','.repeat(W - 2)}~`,
+      '~'.repeat(W),
+    ]);
+    const home = areaTiles({ left: 1, top: 1, right: W - 2, bottom: 5 }, W);
+    const at = (id: number, x: number, to: number) => {
+      const villager = createVillager(id, 0, { x, y: 1 }, home, TEST_TILE);
+      const step = Math.sign(to - x);
+      villager.route = Array.from({ length: Math.abs(to - x) }, (_, i) => ({
+        x: x + step * (i + 1),
+        y: 1,
+      }));
+      villager.errand = { goal: { x: to, y: 1 }, facing: 'down', bench: null, goInside: false };
+      return villager;
+    };
+    /** Walks `walkers` until all have arrived (or time's up); the lowest row anyone went down to. */
+    const walk = (walkers: ReturnType<typeof at>[], seconds: number) => {
+      const player = createPlayer({ x: 0, y: 0 }, TEST_TILE);
+      const rng = createRng(3);
+      let row = 1;
+      for (let i = 0; i < seconds * 60 && walkers.some((v) => v.route.length > 0); i++) {
+        for (const v of walkers) {
+          const crowd = { player, villagers: walkers };
+          const { villagers, player: movement } = ISLAND_CONFIG;
+          updateVillager(v, lanes, crowd, rng, STEP, villagers, movement, TEST_TILE);
+          row = Math.max(row, Math.floor(v.y / TEST_TILE));
+        }
+      }
+      return row;
+    };
+
+    it('squeeze past each other rather than walk the long way', () => {
+      const walkers = [at(0, 3, 12), at(1, 12, 3)];
+      expect(walk(walkers, 20)).toBe(1);
+      expect(walkers.map((v) => Math.floor(v.x / TEST_TILE))).toEqual([12, 3]);
+    });
+
+    it('go the long way if somebody just stands there', () => {
+      const walker = at(0, 6, 12);
+      const standing = at(1, 8, 8);
+      standing.atErrand = true;
+      expect(walk([walker, standing], 40)).toBe(5);
+      expect(Math.floor(walker.x / TEST_TILE)).toBe(12);
+    });
+  });
+
   it('now and then stroll to the notice board and stand facing it a while', () => {
     // (The rock stands in for the board; the tile below it is where you read it.)
     const reading: ReadingSpot = {

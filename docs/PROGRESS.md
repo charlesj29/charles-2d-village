@@ -64,7 +64,7 @@
 - **A livelier village (agreed 2026-12-30, built directly):** walk into the bakery ✅, a travelling
   merchant ✅, a second kid ✅, villagers notice you ✅, the harvest table ✅ (not pushed).
 - **A more gorgeous island (agreed 2026-12-30, built directly):** a richer sea ✅,
-  flower meadows ✅, glowing paths ✅ (not pushed).
+  flower meadows ✅, glowing paths ✅, the orchard and its beehives ✅ (not pushed).
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -130,6 +130,22 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-30 — Orchard and beehives (user request)
+
+- **Done:** Old Tom's orchard, just below the farmhouse: five apple trees in two rows and three straw beehives.
+  White blossom in spring, small green apples in summer, ripe red ones in autumn (Space or "Pick" gives you
+  one to eat as you walk; a basket stands by a tree), snow in winter. Bees fly between the hives, the
+  trees and the flowers on dry spring and summer days. The trees and hives say something different each
+  season, villagers notice the apple in your hand, and the ripe apples are in the autumn gossip.
+- **The map:** re-baked; only the orchard was added (and the wild growth under it went). Most generated islands have
+  one too (36 of 41 tried); a farm without room near it has none.
+- **Also fixed:** two skaters on the bank could step onto the ice almost on top of each other, or hold each
+  other back. Now the next one waits until the last has got going. Someone coming
+  the other way down a lane could send a villager right round the village (late for the festival or the
+  boat); now they wait a moment and squeeze past instead.
+- **Checked in the browser:** all four seasons, night, desktop and phone size, a generated island; about
+  240 FPS, no console messages. Not on a real phone.
 
 ### 2026-12-30 — Glowing paths (user request)
 

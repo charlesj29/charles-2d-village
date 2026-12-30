@@ -21,11 +21,14 @@ import { NoticePoster } from './NoticePoster';
 import { BeachCrabs } from './BeachCrabs';
 import { FarmGrain } from './FarmGrain';
 import { MailboxFlag } from './MailboxFlag';
+import { OrchardLife } from './OrchardLife';
 import { OwlLantern } from './OwlLantern';
 import { VillagerLanterns } from './VillagerLanterns';
 import { KiteFlying } from './KiteFlying';
 import { VillagerUmbrellas } from './VillagerUmbrellas';
 import { BenchBirds } from './BenchBirds';
+import { SnackInHand } from './SnackInHand';
+import { APPLE, BUN } from './snacks';
 import { SnowFootprints } from './SnowFootprints';
 import { SkateMarks } from './SkateMarks';
 import { ShoreFinds } from './ShoreFinds';
@@ -39,7 +42,6 @@ import { CocoaStand } from './CocoaStand';
 import { MerchantPack, MerchantStall } from './MerchantStall';
 import { CottageTea } from './CottageTea';
 import { BakeryLife } from './BakeryLife';
-import { BunInHand } from './BunInHand';
 import { BAKERY_MAP } from '../core/world/bakery';
 import { PathLanterns } from './PathLanterns';
 import { LightPools } from './LightPools';
@@ -278,6 +280,9 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       <SnowFootprints state={game} atlas={atlas} lighting={lighting} />
       {mapId === ISLAND_MAP && <FoxTrail state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <HarvestTable state={game} atlas={atlas} lighting={lighting} />}
+      {mapId === ISLAND_MAP && (
+        <OrchardLife world={world} state={game} atlas={atlas} lighting={lighting} />
+      )}
       {mapId === ISLAND_MAP && <PicnicBlanket state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <CocoaStand state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <CocoaCups state={game} atlas={atlas} lighting={lighting} />}
@@ -291,7 +296,8 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       {mapId === BAKERY_MAP && (
         <BakeryLife world={world} state={game} atlas={atlas} lighting={lighting} />
       )}
-      <BunInHand state={game} atlas={atlas} lighting={lighting} />
+      <SnackInHand snack={BUN} state={game} atlas={atlas} lighting={lighting} />
+      <SnackInHand snack={APPLE} state={game} atlas={atlas} lighting={lighting} />
       <SeasonColours state={game} atlas={atlas} indoors={world.indoor === true} />
       {world.indoor && <Sunbeams world={world} state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && (

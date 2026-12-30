@@ -38,6 +38,16 @@ describe('actionLabel', () => {
     expect(actionLabel(state)).toBe('Close');
   });
 
+  it('picks a ripe apple in autumn, and only looks at the tree otherwise', () => {
+    const orchard = createGameState(world, ISLAND_CONFIG);
+    const object = { id: 0, kind: 'tree_apple', x: 1, y: 1 } as const;
+    orchard.interactTarget = { kind: 'object', object, pages: ['An apple tree'], apple: true };
+    orchard.seasonStart = 'autumn';
+    expect(actionLabel(orchard)).toBe('Pick');
+    orchard.seasonStart = 'summer';
+    expect(actionLabel(orchard)).toBe('Look');
+  });
+
   it('fishes off the dock, and reels in (urgently on a bite)', () => {
     const fishing = createGameState(world, ISLAND_CONFIG);
     fishing.interactTarget = { kind: 'water', tile: { x: 1, y: 1 }, pages: [] };

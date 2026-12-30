@@ -2,7 +2,6 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, type JSX } from 'react';
 import type { Mesh } from 'three';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
-import { BAKERY_KEYS, BUN_FRAME_COUNT } from '../assets/paintBakery';
 import { STEAM_KEYS } from '../assets/paintSmoke';
 import { ISLAND_CONFIG } from '../core/config';
 import { playerFootY } from '../core/entities/player';
@@ -10,6 +9,7 @@ import type { GameState } from '../core/game/gameState';
 import type { LightingUniforms } from './lighting';
 import { placeTopLeft } from './rodPose';
 import { seatLiftPx } from './seatLift';
+import type { Snack } from './snacks';
 import { createSpriteGeometry } from './spriteGeometry';
 import { createSpriteMaterial, setAnimationFrame } from './spriteMaterial';
 import { wispAt } from './steamWisps';
@@ -31,54 +31,55 @@ const WARM_SHARE = 0.4;
 const RISE_PX = 6;
 const IN_FRONT = 0.0025;
 
-interface BunInHandProps {
+interface SnackInHandProps {
+  readonly snack: Snack;
   readonly state: GameState;
   readonly atlas: SpriteAtlas;
   readonly lighting: LightingUniforms;
 }
 
-/** The bun you took from the bakery's counter: steaming at first, and smaller bite by bite. */
-export function BunInHand({ state, atlas, lighting }: BunInHandProps): JSX.Element {
-  const bunFrame = atlas.frame(BAKERY_KEYS.bun);
+/** What you're eating as you walk: smaller bite by bite (a bun steams at first). */
+export function SnackInHand({ snack, state, atlas, lighting }: SnackInHandProps): JSX.Element {
+  const frame = atlas.frame(snack.key);
   const steamFrame = atlas.frame(STEAM_KEYS[0]);
   const geometries = useMemo(
     () => ({
-      bun: createSpriteGeometry(atlas.frame(BAKERY_KEYS.bun)),
+      food: createSpriteGeometry(frame),
       steam: STEAM_KEYS.map((key) => createSpriteGeometry(atlas.frame(key))),
     }),
-    [atlas],
+    [atlas, frame],
   );
   const materials = useMemo(
     () => ({
-      bun: createSpriteMaterial(atlas.texture, lighting),
+      food: createSpriteMaterial(atlas.texture, lighting),
       steam: createSpriteMaterial(atlas.texture, lighting),
     }),
     [atlas, lighting],
   );
   useEffect(
     () => () => {
-      geometries.bun.dispose();
+      geometries.food.dispose();
       geometries.steam.forEach((g) => g.dispose());
     },
     [geometries],
   );
   useEffect(
     () => () => {
-      materials.bun.dispose();
+      materials.food.dispose();
       materials.steam.dispose();
     },
     [materials],
   );
-  const bun = useRef<Mesh>(null);
+  const food = useRef<Mesh>(null);
   const steam = useRef<Mesh>(null);
 
   useFrame(({ clock, camera, viewport }) => {
-    if (!bun.current || !steam.current) return;
+    if (!food.current || !steam.current) return;
     const { player } = state;
-    const left = state.bakery.bunSeconds / ISLAND_CONFIG.bakery.bunSeconds;
+    const left = snack.left(state);
     // (Seen from behind, it's in front of you: out of sight.)
     const shown = left > 0 && !player.sitting?.climb && player.facing !== 'up';
-    bun.current.visible = shown;
+    food.current.visible = shown;
     steam.current.visible = false;
     if (!shown) return;
     // (On the screen's own pixels, like the player, whom the camera follows.)
@@ -93,11 +94,11 @@ export function BunInHand({ state, atlas, lighting }: BunInHandProps): JSX.Eleme
     const biting = !player.moving && clock.elapsedTime % BITE_EVERY_SECONDS < BITE_SECONDS;
     const top = y + dy - (biting ? BITE_UP_PX : 0);
     setAnimationFrame(
-      materials.bun,
-      Math.min(BUN_FRAME_COUNT - 1, Math.floor((1 - left) * BUN_FRAME_COUNT)),
+      materials.food,
+      Math.min(snack.frames - 1, Math.floor((1 - left) * snack.frames)),
     );
-    placeTopLeft(bun.current, bunFrame, x + dx, top, z);
-    const warm = left > 1 - WARM_SHARE && !biting && player.facing !== 'down';
+    placeTopLeft(food.current, frame, x + dx, top, z);
+    const warm = snack.warm && left > 1 - WARM_SHARE && !biting && player.facing !== 'down';
     const wisp = warm ? wispAt(clock.elapsedTime, 0, RISE_PX) : null;
     if (!wisp) return;
     steam.current.visible = true;
@@ -114,7 +115,7 @@ export function BunInHand({ state, atlas, lighting }: BunInHandProps): JSX.Eleme
   return (
     <group>
       <mesh ref={steam} geometry={geometries.steam[0]} material={materials.steam} visible={false} />
-      <mesh ref={bun} geometry={geometries.bun} material={materials.bun} visible={false} />
+      <mesh ref={food} geometry={geometries.food} material={materials.food} visible={false} />
     </group>
   );
 }

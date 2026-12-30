@@ -32,6 +32,8 @@ export type InteractTarget =
       readonly tea?: boolean;
       /** The bakery's counter: a warm bun. */
       readonly bun?: boolean;
+      /** An apple tree: pick one, if they are ripe. */
+      readonly apple?: boolean;
     }
   | { readonly kind: 'villager'; readonly villager: Villager; readonly pages: readonly string[] }
   | { readonly kind: 'animal'; readonly animal: Animal; readonly pages: readonly string[] }
@@ -188,6 +190,7 @@ export function findInteractTarget(
   const live = settings.livePages?.(object);
   if (live?.length === 0) return null;
   if ('bun' in interaction) return { kind: 'object', object, pages: live ?? [], bun: true };
+  if ('apple' in interaction) return { kind: 'object', object, pages: live ?? [], apple: true };
   if (live) return { kind: 'object', object, pages: live };
   if ('sit' in interaction) return { kind: 'object', object, pages: [], sit: true };
   if ('sleep' in interaction) return { kind: 'object', object, pages: [], sleep: true };

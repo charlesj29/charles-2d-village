@@ -242,11 +242,12 @@ describe('placeLedges', () => {
 
 describe('scatterDeadwood', () => {
   it('drops stumps and branches on free grass among trees, outside the cabin area', () => {
-    // (Without the brook and the blossom lane, which come later and may fell a tree or two there.)
+    // (Without the brook, the blossom lane and the orchard, which come later and may fell a tree or two there.)
     const asScattered = {
       ...ISLAND_CONFIG,
       stream: { ...ISLAND_CONFIG.stream, enabled: false },
       village: { ...ISLAND_CONFIG.village, laneMostTrees: 0 },
+      orchard: { ...ISLAND_CONFIG.orchard, farmReachTiles: -1 },
     };
     const context = runGenerationPipeline(validContext(13).seed, asScattered);
     const { size } = context;

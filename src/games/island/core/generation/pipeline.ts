@@ -28,6 +28,7 @@ import { placeSignposts } from './steps/placeSignposts';
 import { placeStudio } from './steps/placeStudio';
 import { placeVillage } from './steps/placeVillage';
 import { plantBlossomLane } from './steps/plantBlossomLane';
+import { plantOrchard } from './steps/plantOrchard';
 import { scatterDeadwood } from './steps/scatterDeadwood';
 import { scatterFlowers } from './steps/scatterFlowers';
 import { scatterRocks } from './steps/scatterRocks';
@@ -72,6 +73,7 @@ export const GENERATION_STEPS: readonly GenerationStep[] = [
   placeFlowerArch,
   layVillageSquare,
   plantBlossomLane,
+  plantOrchard,
   chooseSpawn,
 ];
 

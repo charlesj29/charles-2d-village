@@ -23,6 +23,8 @@ export interface GossipFacts {
   readonly cocoa?: boolean;
   /** There is a picnic this afternoon (not over yet). */
   readonly picnic?: boolean;
+  /** The orchard's apples are ripe for picking. */
+  readonly apples?: boolean;
 }
 
 /** Before the evening: the time to talk about what's on tonight. */
@@ -39,6 +41,7 @@ export function villageNews({
   pawPrints,
   cocoa,
   picnic,
+  apples,
 }: GossipFacts): string[] {
   const news: string[] = [];
   const daytime = BEFORE_EVENING.has(phase);
@@ -61,6 +64,7 @@ export function villageNews({
   if (daytime && n.harvest?.kind === 'today') news.push(GOSSIP.harvestToday);
   if (n.harvest?.kind === 'soon' && n.harvest.inDays === 1) news.push(GOSSIP.harvestTomorrow);
   if (cocoa) news.push(GOSSIP.cocoa);
+  if (daytime && apples) news.push(GOSSIP.applesRipe);
   if (n.tomorrow === 'festival') news.push(GOSSIP.festivalTomorrow);
   if (n.seasonDay === 1) news.push(FIRST_DAY_GOSSIP[n.season]);
   if (goldenCarp) news.push(GOSSIP.goldenCarp);

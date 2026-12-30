@@ -1,5 +1,5 @@
 // What villagers say about what you've been up to: your latest fish, shell or journal moment, the
-// bun in your hand, a long lie-in, coming back after days away (who says it, and when, is in
+// bun or apple in your hand, a long lie-in, coming back after days away (who says it, and when, is in
 // systems/noticing.ts). Each list is said one line at a time, each by a different villager, so
 // nobody repeats another's words. Short, one page each.
 import { FISH, type FishId } from './fish';
@@ -128,6 +128,16 @@ export const BUN_LINES: readonly string[] = [
 ];
 /** The baker, of their own bun. */
 export const BUN_BAKER = 'One of my buns! Go on, have a bite. I like to see their faces.';
+
+/** With an apple in your hand, picked in Old Tom's orchard. */
+export const APPLE_LINES: readonly string[] = [
+  "One of Old Tom's apples! He grumbles, but he likes it when people help themselves.",
+  'I heard that crunch from here. Red ones are the sweetest, aren’t they?',
+  'You’ve been to the orchard! Bring me one next time, would you?',
+];
+/** Old Tom, of his own apples. */
+export const APPLE_RANCHER =
+  'Good, eh? My grandfather planted those trees. The bees do most of the work, mind.';
 
 /** The morning you slept in. */
 export const SLEPT_IN_LINES: readonly string[] = [

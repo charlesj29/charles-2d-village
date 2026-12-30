@@ -9,6 +9,7 @@
 import type { Season } from '../core/systems/seasons';
 import { FESTIVAL_PAIRS } from './paintFestival';
 import { BLOSSOM_TREE_KEY } from './paintBlossomTree';
+import { APPLE_TREE_KEY } from './paintOrchard';
 import { PALETTE } from './palette';
 import { exactTurn, rampMap, rgbOf, turnsByExactColour } from './seasonTurns';
 
@@ -109,9 +110,13 @@ const snow = (l: number, from: number, scale: number): Hsl => [
 /** Fresh spring green: a touch more yellow and brighter. */
 const fresh: Rule = (c) => (isGreen(c) ? [c[0] - 6, clamp(c[1] * 1.04), clamp(c[2] + 0.02)] : null);
 
-/** Which trees blossom in spring (the lane's, most oaks and one small tree; the rest go green). */
+/** The trees people planted: the blossom lane's and the orchard's. */
+const isPlanted = (key: string): boolean =>
+  key.startsWith(BLOSSOM_TREE_KEY) || key.startsWith(APPLE_TREE_KEY);
+
+/** Which trees blossom in spring (the lane's, the orchard's, most oaks and one small tree; the rest go green). */
 export function isBlossomTree(key: string): boolean {
-  if (key.startsWith(BLOSSOM_TREE_KEY)) return true;
+  if (isPlanted(key)) return true;
   return (key.startsWith('tree_oak') && variantOf(key) !== 1) || key.startsWith('tree_small.0');
 }
 
@@ -139,7 +144,7 @@ const AUTUMN_TONES: readonly AutumnTone[] = ['orange', 'red', 'gold'];
 
 /** The colour a tree's leaves turn in autumn, as the leaves it drops (null: not a leafy tree). */
 export function autumnLeafTone(key: string): AutumnTone | null {
-  if (key.startsWith(BLOSSOM_TREE_KEY)) return 'gold';
+  if (isPlanted(key)) return 'gold';
   if (key.startsWith('tree_giant')) return 'orange';
   if (!key.startsWith('tree_oak') && !key.startsWith('tree_small')) return null;
   return AUTUMN_TONES[variantOf(key) % AUTUMN_TONES.length] ?? 'orange';

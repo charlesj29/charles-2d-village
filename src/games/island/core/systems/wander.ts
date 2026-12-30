@@ -188,6 +188,12 @@ export function planErrandRoute(
 
 /** A short pause before trying again when the way is blocked by another villager. */
 const REPLAN_PAUSE_SECONDS = 0.4;
+/**
+ * A way round this many steps longer than the way on is no way round (right round the village,
+ * because someone came the other way down a lane): they wait for them instead, and squeeze past
+ * before long. Only if that doesn't help (somebody standing there) do they go the long way.
+ */
+const LONG_WAY_ROUND_STEPS = 14;
 
 function rest(villager: Villager, rng: Rng, settings: WanderSettings): void {
   villager.route = [];
@@ -217,7 +223,7 @@ export function jam(villager: Villager, seconds: number): void {
 }
 
 /**
- * Plans round the other villagers to the same goal. If there's no way yet,
+ * Plans round the other villagers to the same goal. If there's no way yet (or only a very long one),
  * keeps the goal and pauses briefly; only after a long while picks another.
  */
 function detour(
@@ -235,6 +241,11 @@ function detour(
   const [first] = route;
   // (Right beside the goal, with someone standing on it, the way there is no way round.)
   const beside = route.length === 1 && first !== undefined && taken(first);
+  if (villager.squeezing <= 0 && route.length > villager.route.length + LONG_WAY_ROUND_STEPS) {
+    villager.pauseTime = REPLAN_PAUSE_SECONDS;
+    jam(villager, REPLAN_PAUSE_SECONDS);
+    return;
+  }
   if (first && !beside) {
     villager.route = route;
     villager.stuckTime = 0;

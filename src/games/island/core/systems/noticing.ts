@@ -1,8 +1,10 @@
 // Villagers notice what you've been up to: your latest fish, shore find or new journal moment, the
-// warm bun in your hand, that you slept in, that you haven't been by for days. Whatever is freshest
+// warm bun or the apple in your hand, that you slept in, that you haven't been by for days. Whatever is freshest
 // comes up right after hello, once a villager, and only from the first few you talk to (each with
 // their own words); after a day it's old news. Pure: the deeds in, a line out.
 import {
+  APPLE_LINES,
+  APPLE_RANCHER,
   AWAY_LINES,
   BUN_BAKER,
   BUN_LINES,
@@ -16,7 +18,7 @@ import type { MomentId } from '../content/moments';
 import type { ShoreFindId } from '../content/shore';
 import type { VillagerRole } from '../entities/villager';
 
-export type DeedKind = 'bun' | 'away' | 'sleptIn' | 'fish' | 'find' | 'moment';
+export type DeedKind = 'bun' | 'apple' | 'away' | 'sleptIn' | 'fish' | 'find' | 'moment';
 
 /** Something you did that a villager may mention. */
 export interface Deed {
@@ -39,6 +41,7 @@ function did(deeds: Deeds, kind: DeedKind, lines: readonly string[], at: number)
 }
 
 export const tookBun = (deeds: Deeds, at: number): void => did(deeds, 'bun', BUN_LINES, at);
+export const pickedApple = (deeds: Deeds, at: number): void => did(deeds, 'apple', APPLE_LINES, at);
 export const sleptIn = (deeds: Deeds, at: number): void =>
   did(deeds, 'sleptIn', SLEPT_IN_LINES, at);
 export const cameBack = (deeds: Deeds, at: number): void => did(deeds, 'away', AWAY_LINES, at);
@@ -57,6 +60,7 @@ export interface NoticeContext {
   readonly now: number;
   readonly timeOfDay: number;
   readonly bunInHand: boolean;
+  readonly appleInHand: boolean;
   /** The newest moment is still going on (or only just over): too soon to talk about it. */
   readonly momentGoingOn: boolean;
   /** They have just brought up your fishing themselves (the angler's hello). */
@@ -75,7 +79,10 @@ const STRANGERS: ReadonlySet<VillagerRole> = new Set(['visitor', 'merchant']);
 function worthSaying(deed: Deed, context: NoticeContext, settings: NoticingSettings): boolean {
   const { mentionedBy, lines, kind, at } = deed;
   if (mentionedBy.includes(context.villagerId)) return false;
-  if (kind === 'bun') return context.bunInHand && mentionedBy.length < lines.length;
+  if (kind === 'bun' || kind === 'apple') {
+    const inHand = kind === 'bun' ? context.bunInHand : context.appleInHand;
+    return inHand && mentionedBy.length < lines.length;
+  }
   if (STRANGERS.has(context.role) || mentionedBy.length >= lines.length) return false;
   if (context.now - at > settings.newsDays) return false;
   if (kind === 'sleptIn') {
@@ -86,7 +93,7 @@ function worthSaying(deed: Deed, context: NoticeContext, settings: NoticingSetti
 }
 
 /** What they can see for themselves comes first, then the freshest news. */
-const FIRST: readonly DeedKind[] = ['bun', 'away', 'sleptIn'];
+const FIRST: readonly DeedKind[] = ['bun', 'apple', 'away', 'sleptIn'];
 
 /** What this villager has noticed about you, or null. */
 export function noticedDeed(
@@ -105,5 +112,6 @@ export function noticedDeed(
 /** Their words for it. */
 export function deedLine(deed: Deed, role: VillagerRole): string | null {
   if (deed.kind === 'bun' && role === 'baker') return BUN_BAKER;
+  if (deed.kind === 'apple' && role === 'rancher') return APPLE_RANCHER;
   return deed.lines[deed.mentionedBy.length] ?? null;
 }
