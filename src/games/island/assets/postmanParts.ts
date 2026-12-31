@@ -2,7 +2,9 @@
 // moustache, a deep-orange coat with a navy collar, front and hem, navy trousers
 // and a brown mailbag slung across him; in the rain an orange hood over the cap.
 // The same arm and leg geometry as everyone (see villagerParts.ts for the letters).
-import { buildCharacterMaps, PLAYER_PARTS, type CharacterParts } from './playerFrames';
+import { dressed, MEDIUM, type Dresser } from './characterBodies';
+import { EXPLORER_PARTS } from './explorerParts';
+import { buildCharacterMaps, type CharacterParts } from './playerFrames';
 import { EMPTY_ROW, type OverlayPixel, type Rows } from './playerPixels';
 import type { VillagerCharacter } from './villagerParts';
 
@@ -15,48 +17,48 @@ interface Heads {
 const CAP: Heads = {
   front: [
     EMPTY_ROW,
-    EMPTY_ROW,
     '....oooooooo....',
-    '...oLLCCCCCCo...',
-    '..oLCCCyyCCCCo..',
-    '..ocCCCyyCCCco..',
-    '...orrrrrrrro...',
-    '..ovvvvvvvvvvo..',
-    '...ohssssssho...',
-    '...osossssoso...',
-    '...osossssoso...',
-    '...osHhhhhHso...',
-    '....ossSSsso....',
+    '..ooLLLCCCCCoo..',
+    '..oLLCCyyCCCco..',
+    '..oLCCCyyCCCco..',
+    '..ooccccccccoo..',
+    '...orrrrrrrdo...',
+    '..oVvvvvvvvvvo..',
+    '...ohTTTTTTho...',
+    '...osXssssXso...',
+    '...osissssiSo...',
+    '...oRlhhhhlRo...',
+    '....ossssSSo....',
   ],
   back: [
     EMPTY_ROW,
-    EMPTY_ROW,
     '....oooooooo....',
-    '...oLLCCCCCCo...',
-    '..oLCCCCCCCCCo..',
-    '..ocCCCCCCCCco..',
-    '...orrrrrrrro...',
-    '...ohhhhhhhho...',
-    '...ohHhhhhHho...',
-    '...ohhhhhhhho...',
-    '...oHhhhhhhHo...',
-    '....ohhhhhho....',
+    '..ooLLLCCCCCoo..',
+    '..oLLCCCCCCCco..',
+    '..oLCCCCCCCCco..',
+    '..ooccccccccoo..',
+    '...orrrrrrrdo...',
+    '...ohhhhhhhHo...',
+    '...ohlhhhhhHo...',
+    '...ohhhhHhhHo...',
+    '...osHhhhhHso...',
+    '....oHhhhHHo....',
     '.....oSssSo.....',
   ],
   side: [
     EMPTY_ROW,
-    EMPTY_ROW,
     '....ooooooo.....',
-    '...oLLCCCCCo....',
+    '..ooLLLCCCCoo...',
+    '..oLLCCCCCCyCo..',
     '..oLCCCCCCCyCo..',
-    '..ocCCCCCCCCco..',
-    '...orrrrrrrro...',
-    '...ohhvvvvvvvvo.',
-    '...ohhsssssoo...',
-    '...ohhssssoso...',
-    '...ohsssssosso..',
-    '...ohsssshhhHo..',
-    '....ohssssSo....',
+    '..oocccccccco...',
+    '...orrrrrrrdo...',
+    '...ohhVvvvvvvvo.',
+    '...ohhhTTTToo...',
+    '...ohhsssXsso...',
+    '...ohSsssissSo..',
+    '...osssRslhhho..',
+    '....osssssSo....',
   ],
 };
 
@@ -66,29 +68,29 @@ const HOOD: Heads = {
     EMPTY_ROW,
     '.....oooooo.....',
     '...ooLLCCCCoo...',
-    '..oLLCCCCCCCCo..',
-    '..oLCCccccCCCo..',
+    '..oLLLCCCCCCCo..',
+    '..oLCCccccCCco..',
     '..oCCcooooccCo..',
-    '..oCovvvvvvoCo..',
-    '..oCossssssoCo..',
-    '..oCosossosoCo..',
-    '..oCosossosoCo..',
-    '..oCosHhhHsoco..',
-    '...occsSSscco...',
+    '..oCovvvvvvoco..',
+    '..oCoTTTTTToco..',
+    '..oCosXssXsoco..',
+    '..oCosissisoco..',
+    '..ocolhhhhloco..',
+    '...occsssscco...',
   ],
   back: [
     EMPTY_ROW,
     EMPTY_ROW,
     '.....oooooo.....',
     '...ooLLCCCCoo...',
-    '..oLLCCCCCCCCo..',
-    '..oLCCCCCCCCCo..',
-    '..oCCCCCCCCCco..',
+    '..oLLLCCCCCCCo..',
+    '..oLLCCCCCCCco..',
+    '..oLCCCCCCCCco..',
     '..oCCCCCCCCCco..',
     '..oCCCCCCCCcco..',
-    '..oCCCCCCCCcco..',
-    '..ocCCCCCCCcco..',
-    '...occCCCccco...',
+    '..oCCCCcCCCcco..',
+    '..ocCCCcCCCcco..',
+    '...occCcCcccc...',
     '....occccco.....',
   ],
   side: [
@@ -96,30 +98,28 @@ const HOOD: Heads = {
     EMPTY_ROW,
     '....oooooo......',
     '...oLLCCCCoo....',
-    '..oLCCCCCCCCo...',
+    '..oLLCCCCCCCo...',
     '..oLCCCCCCCcco..',
     '..oCCCCCCcooo...',
     '..oCCCCCcvvvvvo.',
-    '..oCCCCcosssoo..',
-    '..oCCCCcossoso..',
-    '..oCCCccossosso.',
-    '..ocCCccshhhHo..',
-    '...occcccsSSo...',
+    '..oCCCCcoTTToo..',
+    '..oCCCCcossXso..',
+    '..oCCCccossisso.',
+    '..ocCCccsRlhho..',
+    '...occcccssSo...',
   ],
 };
 
-/** The explorer's jacket as the coat: no backpack, a navy front and hem. */
-const coat = (rows: Rows): string[] =>
-  rows.map((row, y) => {
-    const plain = row.replace(/b/g, 'J').replace(/B/g, 'j').replace(/y/g, 'n');
-    return y === rows.length - 1 ? plain.replace(/j/g, 'N') : plain;
-  });
-/** From the front, with brass buttons down the navy. */
-const buttoned = (rows: Rows): string[] =>
-  coat(rows).map((row, y) => (y === 1 || y === 3 ? row.replace('nn', 'ny') : row));
-/** From the side the explorer's pack is his mailbag, and the hem is navy. */
-const withBag = (rows: Rows): string[] =>
-  rows.map((row, y) => (y === rows.length - 1 ? row.replace(/j/g, 'N') : row));
+/** A navy collar, front (brass buttons down it) and hem on the coat. */
+const front: Dresser = (c, x, y) => {
+  if (y === 0) return x >= 6 && x <= 9 ? 't' : c;
+  if (y === 5) return 'N';
+  return x === 7 || x === 8 ? (x === 8 && y % 2 === 1 ? 'y' : 't') : c;
+};
+const back: Dresser = (c, _x, y) => (y === 5 ? 'N' : y === 0 ? 't' : c);
+/** From the side the explorer's pack is his mailbag. */
+const side: Dresser = (c, _x, y) =>
+  y === 0 ? 't' : c === 'y' ? 't' : y === 5 && 'jD'.includes(c) ? 'N' : c;
 
 /** The strap across him and the bag at his hip (rows from the head's top). */
 // prettier-ignore
@@ -140,54 +140,40 @@ const BACK_BAG: readonly OverlayPixel[] = [
 ];
 
 function parts(heads: Heads): CharacterParts {
-  const { frontTorso, backTorso, sideTorso } = PLAYER_PARTS;
+  const uniform = dressed(MEDIUM, { front, back, side });
   return {
+    eyeRow: 9,
     frontHead: heads.front,
     backHead: heads.back,
     sideHead: heads.side,
-    frontTorso: {
-      stand: buttoned(frontTorso.stand),
-      swing: buttoned(frontTorso.swing),
-      pump: buttoned(frontTorso.pump),
-    },
-    backTorso: {
-      stand: coat(backTorso.stand),
-      swing: coat(backTorso.swing),
-      pump: coat(backTorso.pump),
-    },
-    sideTorso: {
-      stand: withBag(sideTorso.stand),
-      forward: withBag(sideTorso.forward),
-      back: withBag(sideTorso.back),
-    },
+    ...uniform,
+    sideTorso: dressed({ ...MEDIUM, sideTorso: EXPLORER_PARTS.sideTorso }, { front, back, side })
+      .sideTorso,
     frontOverlay: FRONT_BAG,
     backOverlay: BACK_BAG,
   };
 }
 
 const COLOURS: Readonly<Record<string, string>> = {
-  o: '#3a2416',
-  s: '#f2c49e',
-  S: '#cf9672',
-  h: '#a8a4a6',
-  H: '#7c787e',
-  L: '#5a74ac',
-  C: '#33477c',
-  c: '#22305a',
-  r: '#ec7426',
-  v: '#1c2444',
-  y: '#f4cc54',
-  w: '#33477c',
-  W: '#22305a',
-  J: '#e8702a',
-  j: '#b24c16',
-  n: '#33477c',
-  N: '#22305a',
-  b: '#8a5a30',
-  B: '#5c3a1c',
-  p: '#33477c',
-  P: '#22305a',
-  k: '#2c2420',
+  s: '#f7caa4',
+  S: '#d89c7a',
+  h: '#b4b0b4',
+  H: '#88848c',
+  L: '#6a88c4',
+  C: '#3e5694',
+  c: '#2a3b6e',
+  r: '#f58432',
+  v: '#26305a',
+  y: '#ffd860',
+  t: '#3e5694',
+  N: '#2a3b6e',
+  J: '#f07c34',
+  j: '#bc561c',
+  b: '#96663a',
+  B: '#684424',
+  p: '#40558e',
+  P: '#2c3c6a',
+  k: '#3c2e2a',
 };
 
 /** The postman's everyday parts (the winter outfit wraps them up). */
@@ -203,5 +189,5 @@ export const POSTMAN: VillagerCharacter = {
 export const POSTMAN_IN_RAIN: VillagerCharacter = {
   name: 'postman in the rain',
   maps: buildCharacterMaps(parts(HOOD)),
-  palette: { ...COLOURS, L: '#ff9c50', C: '#e8702a', c: '#b24c16', v: '#22305a', y: '#33477c' },
+  palette: { ...COLOURS, L: '#ffa860', C: '#f07c34', c: '#bc561c' },
 };

@@ -1143,3 +1143,13 @@ _Superseded by D79._
 - **Consequences:** the map and where you can walk are unchanged, so a strip of beach up to about half a tile
   wide (and any one-tile inlet) is lake tile that looks like sand. The ice is drawn from the same depths; the
   atlas still recolours the lake's tiles, for the ripples that become cracks.
+
+## D93 — The people redrawn (user decision)
+
+- **Context:** beside the redrawn island everyone still had one body in different colours, a thick dark
+  outline and dots for eyes. Approved from before/after pictures (first the explorer and the baker, then all).
+- **Decision:** each character has a file of their own and one of three builds (slim, medium, stout). Outlines
+  take a darker shade of whatever they go round. Lights and deep shades are worked out from a few named
+  colours, so a raincoat or winter coat is still only a short palette.
+- **Consequences:** sizes, keys, frames and timing are unchanged. The old shared heads and torsos (and the
+  helper that took the backpack off them) are gone. The animals still have their old art.

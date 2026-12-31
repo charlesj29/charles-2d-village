@@ -1,20 +1,18 @@
-// The village kids, drawn like the villagers: one pixel per letter, chunky dark outlines, a skin
-// shade, two-pixel-wide limbs. The kid: a brown bob (with a fringe), a yellow dress with a white collar and
-// a red sash bow at the back, white socks and red shoes. Three views (front, back, side facing
-// left) of five frames: stand, two walk steps, throw (an arm up) and cheer (both arms up). In
-// winter: a red coat, a blue knitted bobble hat and a yellow scarf (`WINTER_HAT`, `scarfed`).
+// The village kids, drawn like the villagers: one pixel per letter, soft outlines, light from the upper
+// left. The kid: a brown bob (with a fringe), a yellow dress with a white collar and a red sash tied
+// in a bow at the back, white socks and red shoes. Three views (front, back, side facing left) of
+// five frames: stand, two walk steps, throw (an arm up) and cheer (both arms up). In winter: a red
+// coat, a blue knitted bobble hat and a yellow scarf (`WINTER_HAT`, `scarfed`).
 // The friend (`kidFriendParts.ts`): short dark hair, a striped shirt and shorts; a green coat and an
 // orange hat in winter.
 // A row of headroom above the head leaves space for the bobble.
-//   . transparent  o outline  h/H hair/shade  s/S skin/shade  p cheeks  d/D dress/shade
-//   w collar and socks  r sash  k shoes  (winter: f/F scarf  E/e hat  M/m cuff  u/U bobble)
+//   . transparent  o outline  j/h/H hair light/hair/shade  s/S skin/shade  X/i eyes  p cheeks
+//   L/d/D dress light/dress/shade  w collar and socks  r/R sash and its bow  k shoes
+//   (winter: f/F scarf  E/e hat  M/m cuff  u/U bobble)
 // The parts are drawn without their outer edge; `outlined` adds it all round.
-import {
-  createPixelCanvas,
-  hexToRgba,
-  setPixel,
-  type PixelCanvas,
-} from '@/shared/render/pixelCanvas';
+import type { PixelCanvas } from '@/shared/render/pixelCanvas';
+import { letterColour } from './characterColours';
+import { paintLetters } from './paintLetters';
 import { PLAYER_PALETTE } from './playerPixels';
 
 /** Frame order, as before (see `paintPlaymates.ts`). */
@@ -36,61 +34,62 @@ export interface KidLook {
 }
 
 const WIDTH = 14;
-const HEIGHT = 20;
 /** The head starts one row down (headroom for the winter hat's bobble). */
 const HEAD_TOP = 1;
 
 const COLOURS: Readonly<Record<string, string>> = {
-  o: PLAYER_PALETTE.o ?? '#3a2416',
   s: PLAYER_PALETTE.s ?? '#f8c8a0',
   S: PLAYER_PALETTE.S ?? '#d89870',
-  h: '#8a5233',
-  H: '#6a3c22',
-  p: '#f4a49c',
-  d: '#f6c445',
-  D: '#d49a28',
-  w: '#fff4e6',
+  j: '#b4754a',
+  h: '#8f5735',
+  H: '#683a22',
+  p: '#f4a08e',
+  L: '#ffe08a',
+  d: '#f8c848',
+  D: '#d49a2c',
+  w: '#fffaf0',
   r: '#d8503c',
-  k: '#c2553f',
+  R: '#b03a2c',
+  k: '#c84c38',
 };
 
 // prettier-ignore
 const HEADS: Readonly<Record<KidPaintView, readonly string[]>> = {
   front: [
     '....oooooo....',
-    '...ohhhhhho...',
-    '..ohhHhhhhho..',
-    '..ohhhhhhHho..',
-    '..ohhhhhhhho..',
-    '..ohssssssho..',
-    '..ohsossosho..',
-    '..ohpsssspho..',
-    '..ohsssSssho..',
-    '...oooSSooo...',
+    '...ohjjhhHo...',
+    '..ohjhhhhhHo..',
+    '..ohjhhhhhHo..',
+    '..ohhhhhhhHo..',
+    '..ohhsshhsHo..',
+    '..ohsXssXsHo..',
+    '..ohpissipHo..',
+    '..ohsssssSHo..',
+    '...oHoSSoHo...',
   ],
   back: [
     '....oooooo....',
-    '...ohhhhhho...',
-    '..ohhHhhhhho..',
-    '..ohhhhhhHho..',
-    '..ohhhhhhhho..',
-    '..ohHhhhhhho..',
-    '..ohhhhhhHho..',
-    '..ohhhhhhhho..',
-    '..oHhhhhhhHo..',
-    '...oooSSooo...',
+    '...ohjjhhHo...',
+    '..ohjhhhhhHo..',
+    '..ohjhhhhhHo..',
+    '..ohhhhhhhHo..',
+    '..ohhhHhhhHo..',
+    '..ohhhhhhhHo..',
+    '..ohhHhhHhHo..',
+    '..oHhhhhhHHo..',
+    '...oHoSSoHo...',
   ],
   side: [
     '....oooooo....',
-    '...ohhhhhho...',
-    '..ohhhhHhhho..',
-    '..ohhhhhhhho..',
-    '..osshhhhhho..',
-    '..ossssHhhho..',
-    '..osossshhho..',
-    '..opsssshhho..',
-    '...osSsshho...',
-    '....ooSSoo....',
+    '...ohjjhhHo...',
+    '..ohhjhhhhHo..',
+    '..ohhhhhhhHo..',
+    '..ohhhhhhhHo..',
+    '..osshhhhhHo..',
+    '..osXssHhhHo..',
+    '..osipsHhhHo..',
+    '...ossSHhhHo..',
+    '....ooSSoHo...',
   ],
 };
 
@@ -99,16 +98,16 @@ const HEADS: Readonly<Record<KidPaintView, readonly string[]>> = {
 // prettier-ignore
 const BODIES: Readonly<Record<KidPaintView, { readonly down: readonly string[]; readonly up: readonly string[] }>> = {
   front: {
-    down: ['....dwwwwd....', '...sdddddds...', '...sdddddds...', '...sDddddDs...', '...DddddddD...'],
-    up: ['....dwwwwd....', '....dddddd....', '....dddddd....', '....DddddD....', '...DddddddD...'],
+    down: ['....dwwwwD....', '...sLddddDs...', '...srrrrrrs...', '...SLddddDS...', '...LdddddDD...'],
+    up: ['....dwwwwD....', '....LddddD....', '....rrrrrr....', '....LddddD....', '...LdddddDD...'],
   },
   back: {
-    down: ['....dddddd....', '...sdddddds...', '...sddrrdds...', '...sDrddrDs...', '...DddddddD...'],
-    up: ['....dddddd....', '....dddddd....', '....ddrrdd....', '....DrddrD....', '...DddddddD...'],
+    down: ['....ddddDD....', '...sLddddDs...', '...srrRRrrs...', '...SLdRRdDS...', '...LdddddDD...'],
+    up: ['....ddddDD....', '....LddddD....', '....rrRRrr....', '....LdRRdD....', '...LdddddDD...'],
   },
   side: {
-    down: ['....dwwddd....', '....ddssdd....', '....ddssdd....', '....DdssdD....', '...DddddddD...'],
-    up: ['....dwwddd....', '....dddddd....', '....dddddd....', '....DddddD....', '...DddddddD...'],
+    down: ['....dwwddD....', '....LdssdD....', '....rrssrr....', '....LdSSdD....', '...LdddddDD...'],
+    up: ['....dwwddD....', '....LddddD....', '....rrrrrr....', '....LddddD....', '...LdddddDD...'],
   },
 };
 
@@ -122,6 +121,8 @@ const RIGHT_ARM_UP: readonly (readonly [number, number])[] = [
   [12, 7],
 ];
 const LEFT_ARM_UP = RIGHT_ARM_UP.map(([x, y]) => [WIDTH - 1 - x, y] as const);
+/** How far a coat sleeve covers a raised arm (the rest is the hand). */
+const SLEEVE_LENGTH = 4;
 /** From the side (facing left): thrown forward and up, or raised straight up. */
 const SIDE_THROW: readonly (readonly [number, number])[] = [
   [5, 11],
@@ -174,14 +175,16 @@ const WINTER_HAT: readonly string[] = [
 /** The scarf on the collar row, its end hanging down the front (none from behind). */
 function scarfed(body: readonly string[], view: KidPaintView): string[] {
   const tailX = view === 'front' ? 8 : view === 'side' ? 5 : null;
-  return body.map((row, y) => {
+  return body.map((bare, y) => {
     if (y === 0) return '...oFffffFo...';
-    if (y > 2 || tailX === null || !'dl'.includes(row[tailX] ?? '.')) return row;
+    // Coat sleeves, down to the hands.
+    const row = y < 3 ? bare.replaceAll('s', view === 'side' ? 'D' : 'd') : bare;
+    if (y > 2 || tailX === null || !'dlLDrR'.includes(row[tailX] ?? '.')) return row;
     return row.slice(0, tailX) + (y === 1 ? 'f' : 'F') + row.slice(tailX + 1);
   });
 }
 
-/** The kid's letters for a view and frame (rows of `WIDTH`, `HEIGHT` of them, outlined). */
+/** The kid's letters for a view and frame (20 rows of `WIDTH`, outlined). */
 export function kidRows(
   view: KidPaintView,
   frame: number,
@@ -207,10 +210,10 @@ export function kidRows(
         : frame === FRAMES.cheer
           ? [...RIGHT_ARM_UP, ...LEFT_ARM_UP]
           : [];
-  for (const [x, y] of arms) {
+  arms.forEach(([x, y], i) => {
     const row = grid[y + HEAD_TOP];
-    if (row) row[x] = 's';
-  }
+    if (row) row[x] = winter && i % RIGHT_ARM_UP.length < SLEEVE_LENGTH ? 'd' : 's';
+  });
   return outlined(grid).map((row) => row.join(''));
 }
 
@@ -231,8 +234,11 @@ function outlined(grid: string[][]): string[][] {
 
 /** Winter clothes: the dress a red wool coat; a blue knitted hat with a white bobble; a yellow scarf. */
 const WINTER: Readonly<Record<string, string>> = {
-  d: '#c8403c',
-  D: '#96302c',
+  L: '#de6458',
+  d: '#c8443c',
+  D: '#962f2c',
+  r: '#7c2a28',
+  R: '#64201f',
   E: '#4a78c4',
   e: '#34589a',
   M: '#4a78c4',
@@ -258,12 +264,8 @@ export function paintKid(
   winter = false,
   look: KidLook = KID_LOOK,
 ): PixelCanvas {
-  const canvas = createPixelCanvas(WIDTH, HEIGHT);
-  kidRows(view, frame, winter, look).forEach((row, y) => {
-    [...row].forEach((letter, x) => {
-      const hex = (winter ? look.winter[letter] : undefined) ?? look.colours[letter];
-      if (hex) setPixel(canvas, x, y, hexToRgba(hex));
-    });
-  });
-  return canvas;
+  const palette = winter ? { ...look.colours, ...look.winter } : look.colours;
+  return paintLetters(kidRows(view, frame, winter, look), WIDTH, (letter) =>
+    letterColour(letter, palette),
+  );
 }

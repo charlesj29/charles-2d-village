@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { getPixel, type PixelCanvas } from '@/shared/render/pixelCanvas';
 import { paintIslandSprites } from './islandSprites';
-import { buildCharacterMaps, PLAYER_PARTS, PLAYER_PIXEL_MAPS } from './playerFrames';
+import { EXPLORER_PARTS } from './explorerParts';
+import { buildCharacterMaps, PLAYER_PIXEL_MAPS } from './playerFrames';
 import { kidRows } from './paintKid';
 import { VILLAGER_WINTER_COATS } from './villagerWinter';
 import { wrappedUp } from './winterWear';
@@ -19,7 +20,7 @@ const rowIsEmpty = (c: PixelCanvas, y: number): boolean =>
 
 describe('wrapped up for winter', () => {
   it('the explorer: a bobble hat above where the cap was, a scarf, the eyes still blink', () => {
-    const winter = buildCharacterMaps(wrappedUp(PLAYER_PARTS, 'wide'));
+    const winter = buildCharacterMaps(wrappedUp(EXPLORER_PARTS, 'wide'));
     const [stand = [], , blink = []] = winter.down;
     // The bobble is in the headroom the cap leaves empty.
     expect(PLAYER_PIXEL_MAPS.down[0]?.[1]).toBe('................');
@@ -50,8 +51,8 @@ describe('wrapped up for winter', () => {
   });
 
   it('the scarf only ever goes a pixel past the collar it covers', () => {
-    const plain = PLAYER_PARTS.frontTorso.stand[0] ?? '';
-    const wrapped = wrappedUp(PLAYER_PARTS).frontTorso.stand[0] ?? '';
+    const plain = EXPLORER_PARTS.frontTorso.stand[0] ?? '';
+    const wrapped = wrappedUp(EXPLORER_PARTS).frontTorso.stand[0] ?? '';
     expect(wrapped.indexOf('o')).toBe(plain.indexOf('o') - 1);
     expect(wrapped.lastIndexOf('o')).toBe(plain.lastIndexOf('o') + 1);
   });
@@ -74,5 +75,8 @@ describe('wrapped up for winter', () => {
     }
     // Arms up still reach above the shoulders (they moved down with the headroom).
     expect(kidRows('front', 4)[8]).toContain('s');
+    // In winter the raised arm is a coat sleeve with a hand at its end.
+    expect(kidRows('front', 4, true)[11]?.[12]).toBe('d');
+    expect(kidRows('front', 4, true)[8]?.[12]).toBe('s');
   });
 });

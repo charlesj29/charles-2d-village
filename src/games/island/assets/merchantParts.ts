@@ -2,14 +2,21 @@
 // curls, gold earrings, a plum coat edged in gold over a cream waistcoat, and dark boots. The same
 // arm and leg geometry as everyone (see villagerParts.ts for the letters; f/F the feather). What
 // they carry on their back is a sprite of its own (paintMerchant.ts): it comes off at the stall.
-import { withoutBackpack } from './characterTorsos';
-import { buildCharacterMaps, PLAYER_PARTS, type CharacterParts } from './playerFrames';
-import { EMPTY_ROW, type OverlayPixel, type Rows } from './playerPixels';
+import { dressed, MEDIUM, type Dresser } from './characterBodies';
+import { buildCharacterMaps, type CharacterParts } from './playerFrames';
+import { EMPTY_ROW, type OverlayPixel } from './playerPixels';
 import type { VillagerCharacter } from './villagerParts';
 
-/** The back of the coat: plain, no pack on it. */
-const plain = (rows: Rows): string[] =>
-  rows.map((row) => row.replace(/b/g, 'J').replace(/B/g, 'j'));
+/** The coat open over a cream waistcoat, edged in gold; a gold cuff of a hem behind. */
+const front: Dresser = (c, x, y) => {
+  if (y === 0) return x >= 6 && x <= 9 ? 'w' : c;
+  if (x === 6 || x === 9) return 'b';
+  if (x === 7 || x === 8) return x === 8 && y % 2 === 0 ? 'B' : 'w';
+  return c;
+};
+const back: Dresser = (c, x, y) => (y === 5 && x > 4 && x < 11 ? 'b' : c);
+const side: Dresser = (c, x, y) =>
+  y === 0 && x > 6 ? 'w' : x === 10 && y > 1 && c === 'J' ? 'b' : c;
 
 /** The feather in the hat, from the front (on its own: it never changes sides as they walk). */
 // prettier-ignore
@@ -23,64 +30,58 @@ const FEATHER_BEHIND: readonly OverlayPixel[] = FEATHER.map(([x, y, letter]) => 
   letter,
 ]);
 
-const { frontTorso, backTorso, sideTorso } = PLAYER_PARTS;
-
 const MERCHANT_PARTS: CharacterParts = {
   frontHead: [
     EMPTY_ROW,
     '.....oooooo.....',
-    '....oLLCCCCo....',
-    '....oLCCCCco....',
-    '....orrrrrro....',
-    '.oLLCCCCCCCCcco.',
-    '.oooooooooooooo.',
-    '...ohhhhhhhho...',
-    '...ohhsssshho...',
-    '...ohssssssho...',
-    '...osossssoso...',
-    '...osossssoso...',
-    '...yossSSssoy...',
+    '....oLLLCCCo....',
+    '....oLLCCCco....',
+    '....orrrrrdo....',
+    '.ooLLLCCCCCccoo.',
+    'oLLCCCCCCCCCccco',
+    '.oohTTTTTTTTHoo.',
+    '..ohhhTTTThhHo..',
+    '..ohlsssssshHo..',
+    '..ohsXssssXsHo..',
+    '..oHsissssisHo..',
+    '..oyoRssssRoyo..',
   ],
   backHead: [
     EMPTY_ROW,
     '.....oooooo.....',
-    '....oLLCCCCo....',
-    '....oLCCCCco....',
-    '....orrrrrro....',
-    '.oLLCCCCCCCCcco.',
-    '.oooooooooooooo.',
-    '...ohhhhhhhho...',
-    '...ohhhhhhhho...',
-    '...ohhhhhhhho...',
-    '...oHhhhhhhHo...',
-    '...oHhHhhHhHo...',
-    '....oHHhhHHo....',
+    '....oLLLCCCo....',
+    '....oLLCCCco....',
+    '....orrrrrdo....',
+    '.ooLLLCCCCCccoo.',
+    'oLLCCCCCCCCCccco',
+    '.oohhhhhhhhhHoo.',
+    '..ohlhhhhhhhHo..',
+    '..ohhlhhHhhhHo..',
+    '..oHhhHhhHhHHo..',
+    '..ohHhhHhhHhHo..',
+    '...oHHhHhhHHo...',
   ],
   sideHead: [
     '.f..............',
     '.fF.oooooo......',
-    '..ffoLCCCCo.....',
+    '..ffoLLCCCo.....',
     '...foLCCCco.....',
-    '...orrrrrro.....',
-    '.oLLCCCCCCCcco..',
-    '.oooooooooooooo.',
-    '...ohhhhsso.....',
-    '...ohhhsssso....',
-    '...ohhhsssso....',
-    '...ohhssossso...',
-    '...ohhysosSso...',
-    '....ohhssso.....',
+    '...orrrrrdo.....',
+    '.ooLLCCCCCccoo..',
+    'oLLCCCCCCCCCcco.',
+    '..oohhhhTTTToo..',
+    '..ohlhhhhTTso...',
+    '..ohhhhhsssso...',
+    '..ohhhHssXsso...',
+    '..oHhhyssissso..',
+    '...oHhHsRsSo....',
   ],
-  frontTorso,
-  backTorso: {
-    stand: plain(backTorso.stand),
-    swing: plain(backTorso.swing),
-    pump: plain(backTorso.pump),
-  },
-  sideTorso: {
-    stand: withoutBackpack(sideTorso.stand),
-    forward: withoutBackpack(sideTorso.forward),
-    back: withoutBackpack(sideTorso.back),
+  ...dressed(MEDIUM, { front, back, side }),
+  // The coat's tails, open in front.
+  skirt: {
+    front: ['..oGJjbppbjJjo..', '..oGJjPppPjJjo..'],
+    back: ['..oGJJJjJJJjjo..', '..oGJJjooJJjjo..'],
+    side: ['...oGJJJJbpo....', '..oJJJjjbppo....'],
   },
   frontOverlay: FEATHER,
   backOverlay: FEATHER_BEHIND,
@@ -90,26 +91,24 @@ export const MERCHANT: VillagerCharacter = {
   name: 'merchant',
   maps: buildCharacterMaps(MERCHANT_PARTS),
   palette: {
-    o: '#3a2416',
-    s: '#d49a6a',
-    S: '#a86c44',
-    h: '#4a3028',
-    H: '#2e1c18',
-    L: '#b06aa0',
-    C: '#8a4480',
-    c: '#5e2c5a',
-    r: '#e8b840',
-    f: '#7ad0c0',
-    F: '#3e948c',
-    y: '#f4cc54',
-    w: '#fff2d8',
-    W: '#d8c4a0',
-    J: '#8a4480',
-    j: '#5e2c5a',
-    b: '#e8b840',
-    B: '#b08424',
-    p: '#4a4660',
-    P: '#322e46',
-    k: '#2c2024',
+    s: '#dca676',
+    S: '#b67a50',
+    h: '#5a3c34',
+    H: '#3a2520',
+    L: '#c680b6',
+    C: '#9c5292',
+    c: '#6c3468',
+    r: '#f0c24a',
+    f: '#88decc',
+    F: '#48a498',
+    y: '#ffd860',
+    w: '#fff6e0',
+    J: '#9c5292',
+    j: '#6c3468',
+    b: '#f0c24a',
+    B: '#b88c2c',
+    p: '#565270',
+    P: '#3b3754',
+    k: '#3a2c30',
   },
 };

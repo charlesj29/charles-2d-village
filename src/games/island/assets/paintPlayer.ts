@@ -1,16 +1,9 @@
 import type { SpriteSource } from '@/shared/render/atlasLayout';
-import {
-  createPixelCanvas,
-  hexToRgba,
-  setPixel,
-  type PixelCanvas,
-} from '@/shared/render/pixelCanvas';
-import {
-  buildCharacterMaps,
-  PLAYER_PARTS,
-  PLAYER_PIXEL_MAPS,
-  type CharacterMaps,
-} from './playerFrames';
+import { hexToRgba, type PixelCanvas } from '@/shared/render/pixelCanvas';
+import { buildCharacterMaps, PLAYER_PIXEL_MAPS, type CharacterMaps } from './playerFrames';
+import { letterColour } from './characterColours';
+import { paintLetters } from './paintLetters';
+import { EXPLORER_PARTS } from './explorerParts';
 import { VILLAGER_CHARACTERS, VILLAGER_RAINCOATS } from './villagerParts';
 import { VILLAGER_WINTER_COATS } from './villagerWinter';
 import { wrappedUp, winterColours } from './winterWear';
@@ -29,7 +22,7 @@ export function playerSpriteKey(direction: keyof typeof PLAYER_PIXEL_MAPS): stri
 export function playerWinterKey(direction: keyof typeof PLAYER_PIXEL_MAPS): string {
   return `player_winter_${direction}`;
 }
-const PLAYER_WINTER_MAPS: CharacterMaps = buildCharacterMaps(wrappedUp(PLAYER_PARTS, 'wide'));
+const PLAYER_WINTER_MAPS: CharacterMaps = buildCharacterMaps(wrappedUp(EXPLORER_PARTS, 'wide'));
 const PLAYER_WINTER_PALETTE: Readonly<Record<string, string>> = {
   ...PLAYER_PALETTE,
   ...winterColours(['#d83a30', '#a02820'], {
@@ -45,18 +38,13 @@ export function paintPixelMap(
 ): PixelCanvas {
   if (rows.length !== PLAYER_HEIGHT)
     throw new Error(`Pixel map needs ${String(PLAYER_HEIGHT)} rows`);
-  const canvas = createPixelCanvas(PLAYER_WIDTH, PLAYER_HEIGHT);
   rows.forEach((row, y) => {
     if (row.length !== PLAYER_WIDTH)
       throw new Error(`Row ${String(y)} must be ${String(PLAYER_WIDTH)} pixels`);
-    [...row].forEach((char, x) => {
-      if (char === '.') return;
-      const hex = palette[char] ?? (char === SKATE_BLADE_PIXEL ? SKATE_BLADE_COLOUR : undefined);
-      if (!hex) throw new Error(`Unknown pixel "${char}" at (${String(x)}, ${String(y)})`);
-      setPixel(canvas, x, y, hexToRgba(hex));
-    });
   });
-  return canvas;
+  return paintLetters(rows, PLAYER_WIDTH, (letter) =>
+    letter === SKATE_BLADE_PIXEL ? hexToRgba(SKATE_BLADE_COLOUR) : letterColour(letter, palette),
+  );
 }
 
 type Facing = keyof typeof PLAYER_PIXEL_MAPS;

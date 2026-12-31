@@ -71,8 +71,9 @@ src/
                             #   FollowCamera, useKeyboardInput
       assets/               # palette (ramps), paint helpers, foliage (clump shading),
                             #   paintTiles/Transitions/Objects/Trees/Structures/Cabin/Cliff/Props/
-                            #   Deadwood, playerPixels (parts) + sideLegs + playerFrames (strips),
-                            #   paintPlayer, islandSprites, chillTune (the music, as data)
+                            #   Deadwood, explorerParts/farmerParts/... (one file per character) +
+                            #   characterBodies (builds) + sideLegs + playerFrames (strips),
+                            #   paintLetters + characterColours, paintPlayer, islandSprites, chillTune (the music, as data)
       # render also: CharacterSprite (player + villagers), VillagerSprites, InteractPrompt,
       #   DayNightLighting, StudioMarker; assets also: paintHouses (+ paintHouseParts, and
       #   paintHouseTouches: wall shading, doors, curtains, doorstep things; paintHouseShapes:
@@ -229,7 +230,7 @@ flowchart LR
   `assets/paintLights.ts`) drawn with `createLightsMaterial`: hard alpha, untinted, only while
   lights are on. The UI-layer arrow and dialog are not tinted.
 - **Villagers:** `GameState.villagers` (one per village house, spawned at its door, `look` =
-  one of the three characters in `assets/villagerParts.ts`) are `Player`-shaped, so they reuse `movePlayer`, the animation and
+  one of the characters in `assets/villagerParts.ts`) are `Player`-shaped, so they reuse `movePlayer`, the animation and
   `CharacterSprite`. `core/systems/wander.ts` rests, picks a random free tile in
   `wanderTiles(world)` (the recorded village area minus the strips behind houses) and follows an A* route restricted to that area (so villagers never
   leave the village), one axis at a time; a seeded `wanderRng` keeps sessions reproducible.
@@ -393,8 +394,8 @@ flowchart LR
   on campfire nights (it answers then instead of sleeping at home), and home again when it has
   wandered off. Called animals may leave their ground on the way.
 - **Art notes:** the kid is drawn like the villagers (`assets/paintKid.ts`: letter rows, outlined
-  by `outlined`), same size, keys and frames as before. The lumberjack is broader (`broad` in
-  `lumberjackParts.ts`); his cabin roof has moss. `render/NightWater` also glints the sun off the
+  by `outlined`), same size, keys and frames as before. The lumberjack is stout (`STOUT` in
+  `characterBodies.ts`); his cabin roof has moss. `render/NightWater` also glints the sun off the
   sea by day (`seaGlintSpots`). Fireworks go up as a rocket with a sparkling tail
   (`FESTIVAL_KEYS.rocket`) before bursting, and the last burst frame drops glittering trails.
 - **Night and after-rain visitors:** `render/NightCritters` (render-only, from the clock): the owl
@@ -892,6 +893,13 @@ flowchart LR
   with grain; `rimAround` draws an outline that takes its colour from what it goes round, softer on
   the lit side) and rocks from `assets/stonework.ts` (lumps cut into flat faces, moss). Lamp glass and the
   stall's produce must keep the exact palette colours: night glow and the seasons look for them.
+- **Characters:** letter maps, one file per character (`assets/farmerParts.ts` and so on: heads, clothes,
+  palette), registered by look in `villagerParts.ts`. `characterBodies.ts` holds the builds (`SLIM`,
+  `MEDIUM`, `STOUT`); `dressed` turns one into somebody's clothes by changing letters, in every arm
+  pose at once. `legs` and `skirt` in `CharacterParts` give narrower legs, a long dress or coat tails.
+  `paintLetters.ts` paints them: `characterColours.ts` works out lights and deep shades a palette leaves
+  out, and draws each bit of outline (`o`) as a darker shade of the parts beside it. Eyes are `X` over `i`
+  on the `eyeRow`, which is what blinking looks for; `x` is taken by the skate blades.
 - **Player frames:** 19 per direction in `PLAYER_FRAMES` order: stand, breath, blink, an
   8-frame walk and an 8-frame run cycle (`assets/playerFrames.ts` composes them from head,
   torso and leg parts with a 1 px body bob; run frames add pumping arms and an airborne frame).

@@ -1,247 +1,20 @@
-// The villagers: new characters with their own heads (the half of a
-// chibi sprite that gives it its identity), clothes and colours. Their bodies
-// keep the explorer's arm and leg geometry, so they plug into the same smooth
-// animation (playerFrames.ts). Each character is one pixel per letter:
-//   . transparent  o outline  s/S skin/shade  h/H hair/shade  w/W white/shade
-//   L/C/c hat light/base/shade  r ribbon or hat band  J/j clothes  b/B straps or
-//   sleeves  y buttons  a/A apron  p/P legs  k shoes
-import {
-  buildCharacterMaps,
-  PLAYER_PARTS,
-  type CharacterMaps,
-  type CharacterParts,
-} from './playerFrames';
-import { EMPTY_ROW, type Rows } from './playerPixels';
+// The villagers: each a character of their own, with their own head (the half of a chibi sprite that
+// gives it its identity), build (`characterBodies.ts`), clothes and colours. They share the arm poses
+// and the legs' timing, so they plug into the same smooth animation (playerFrames.ts). One pixel per
+// letter:
+//   . transparent  o outline  s/S/T skin/shade/under a brim  R cheeks  X/i eyes  l/h/H hair
+//   L/C/c hat  V/v peak  r/d ribbon or collar  w/W white  G/J/j/D clothes  b/B straps or trim
+//   y buttons  a/A apron or shirt  q/p/P legs  K/k shoes  (lights and deep shades: characterColours.ts)
 import { ANGLER, ANGLER_IN_RAIN } from './anglerParts';
-import { COLOURED, withoutBackpack } from './characterTorsos';
-import { INNKEEPER_HEADS } from './innkeeperParts';
+import { BAKER_PALETTE, BAKER_PARTS } from './bakerParts';
+import { FARMER, FARMER_IN_RAIN } from './farmerParts';
+import { INNKEEPER } from './innkeeperParts';
 import { LUMBERJACK, LUMBERJACK_IN_RAIN } from './lumberjackParts';
 import { MERCHANT } from './merchantParts';
+import { buildCharacterMaps, type CharacterMaps } from './playerFrames';
 import { POSTMAN, POSTMAN_IN_RAIN } from './postmanParts';
+import { TOM, TOM_IN_RAIN } from './tomParts';
 import { VISITOR } from './visitorParts';
-
-// ── Heads (13 rows: the top ones are free for hats) ─────────────────────────
-
-/** Old farmer: wide straw hat with a red band, grey hair, white beard. */
-export const FARMER_HEADS = {
-  front: [
-    EMPTY_ROW,
-    '.....oooooo.....',
-    '....oLLCCCCo....',
-    '....oLCCCCco....',
-    '....orrrrrro....',
-    '.oLLCCCCCCCCcco.',
-    '..oooooooooooo..',
-    '...ohssssssho...',
-    '...osssssssso...',
-    '...osSssssSso...',
-    '...osossssoso...',
-    '...oWwwSSwwWo...',
-    '....owwwwwwo....',
-  ],
-  back: [
-    EMPTY_ROW,
-    '.....oooooo.....',
-    '....oLLCCCCo....',
-    '....oLCCCCco....',
-    '....orrrrrro....',
-    '.oLLCCCCCCCCcco.',
-    '..oooooooooooo..',
-    '...ohhhhhhhho...',
-    '...ohHhhhhHho...',
-    '...ohhhhhhhho...',
-    '...oHhhhhhhHo...',
-    '....ohhhhhho....',
-    '.....oSssSo.....',
-  ],
-  side: [
-    EMPTY_ROW,
-    '....oooooo......',
-    '...oLLCCCCo.....',
-    '...oLCCCCco.....',
-    '...orrrrrro.....',
-    'oLLCCCCCCCCCcco.',
-    '.oooooooooooooo.',
-    '...ohhhsssso....',
-    '...ohhhsssssso..',
-    '...ohhssssssso..',
-    '...ohhssossso...',
-    '...ohhsWwwwo....',
-    '....ohWwwwo.....',
-  ],
-} as const;
-
-/** Baker: tall white chef's hat, round face, a bushy brown moustache. */
-export const BAKER_HEADS = {
-  front: [
-    '.....oooooo.....',
-    '....owwwwwwo....',
-    '...owwwWwwwwo...',
-    '...owwwwwWwwo...',
-    '...owWwwwwwwo...',
-    '...oWWWWWWWWo...',
-    '...oooooooooo...',
-    '...ohssssssho...',
-    '..o' + 'ssssssssss' + 'o..',
-    '..osSssssssSso..',
-    '..ossossssosso..',
-    '..ossssSSsssso..',
-    '...oHHHHHHHHo...',
-  ],
-  back: [
-    '.....oooooo.....',
-    '....owwwwwwo....',
-    '...owwwWwwwwo...',
-    '...owwwwwWwwo...',
-    '...owWwwwwwwo...',
-    '...oWWWWWWWWo...',
-    '...oooooooooo...',
-    '...ohhhhhhhho...',
-    '..ohhhhhhhhhho..',
-    '..ohHhhhhhhHho..',
-    '..ohhhhhhhhhho..',
-    '...ohhhhhhhho...',
-    '....oSssssSo....',
-  ],
-  side: [
-    '....oooooo......',
-    '...owwwwwwo.....',
-    '...owwwWwwwo....',
-    '...owwwwwWwo....',
-    '...owWwwwwwo....',
-    '...oWWWWWWWo....',
-    '...ooooooooo....',
-    '...ohhhssssso...',
-    '..ohhhssssssso..',
-    '..ohhSssssssso..',
-    '..ohhssssossso..',
-    '..ohhsssHHHHo...',
-    '...ohhsSSSso....',
-  ],
-} as const;
-
-/** Old Tom, who keeps the animals: a brown flat cap, bushy brows, a grey-brown beard. */
-export const TOM_HEADS = {
-  // (The flat cap sits low: his eyes are a row higher than the explorer's.)
-  eyeRow: 9,
-  front: [
-    EMPTY_ROW,
-    EMPTY_ROW,
-    '.....oooooo.....',
-    '....oLLCCCCo....',
-    '...oLCCCCCCco...',
-    '...occcccccco...',
-    '..oooooooooooo..',
-    '...ohssssssho...',
-    '...oHHssssHHo...',
-    '...osossssoso...',
-    '...ohssSSssho...',
-    '...ohhhsshhho...',
-    '....ohhhhhho....',
-  ],
-  back: [
-    EMPTY_ROW,
-    EMPTY_ROW,
-    '.....oooooo.....',
-    '....oLLCCCCo....',
-    '...oLCCCCCCco...',
-    '...occcccccco...',
-    '...oooooooooo...',
-    '...ohhhhhhhho...',
-    '...ohHhhhhHho...',
-    '...ohhhhhhhho...',
-    '...oHhhhhhhHo...',
-    '....ohhhhhho....',
-    '.....oSssSo.....',
-  ],
-  side: [
-    EMPTY_ROW,
-    EMPTY_ROW,
-    '....oooooo......',
-    '...oLLCCCCo.....',
-    '...oLCCCCCCo....',
-    '...occcccccccco.',
-    '...ooooooooooo..',
-    '...ohhsssssso...',
-    '...ohhssHHssso..',
-    '...ohsssssosso..',
-    '...ohssssssSso..',
-    '...ohsshhhhhho..',
-    '....ohhhhhhho...',
-  ],
-} as const;
-
-// ── Bodies, derived from the explorer's torso shapes ────────────────────────
-
-/** From behind, the explorer's backpack becomes plain clothes (the villagers carry nothing). */
-function plainBack(rows: Rows): string[] {
-  return rows.map((row) => row.replace(/b/g, 'J').replace(/B/g, 'j'));
-}
-
-/** Paints an apron over the middle of a front torso (columns 5–10, below the collar). */
-function withApron(rows: Rows): string[] {
-  return rows.map((row, y) => {
-    if (y === 0) return row;
-    return [...row]
-      .map((c, x) =>
-        x >= 5 && x <= 10 && COLOURED.test(c) ? (y === rows.length - 1 ? 'A' : 'a') : c,
-      )
-      .join('');
-  });
-}
-
-type TorsoTriple = CharacterParts['frontTorso'];
-
-const mapTriple = (t: TorsoTriple, f: (rows: Rows) => string[]): TorsoTriple => ({
-  stand: f(t.stand),
-  swing: f(t.swing),
-  pump: f(t.pump),
-});
-
-const SIDE_NO_PACK = {
-  stand: withoutBackpack(PLAYER_PARTS.sideTorso.stand),
-  forward: withoutBackpack(PLAYER_PARTS.sideTorso.forward),
-  back: withoutBackpack(PLAYER_PARTS.sideTorso.back),
-};
-
-const keep = (rows: Rows): string[] => [...rows];
-
-export function character(
-  heads: {
-    readonly front: Rows;
-    readonly back: Rows;
-    readonly side: Rows;
-    readonly eyeRow?: number;
-  },
-  apron: boolean,
-): CharacterParts {
-  return {
-    eyeRow: heads.eyeRow,
-    frontHead: heads.front,
-    backHead: heads.back,
-    sideHead: heads.side,
-    frontTorso: mapTriple(PLAYER_PARTS.frontTorso, apron ? withApron : keep),
-    backTorso: mapTriple(PLAYER_PARTS.backTorso, plainBack),
-    sideTorso: SIDE_NO_PACK,
-  };
-}
-
-/** Colours shared by every villager (each palette overrides what it needs). */
-const BASE: Readonly<Record<string, string>> = {
-  o: '#3a2416',
-  s: '#f8c8a0',
-  S: '#d89870',
-  w: '#f8f8f0',
-  W: '#c8c8d4',
-  L: '#f4e2a0',
-  C: '#dcbc6c',
-  c: '#a88a40',
-  r: '#b83a2a',
-  y: '#f0c840',
-  a: '#fbfbf4',
-  A: '#d8d8e0',
-  k: '#4a3020',
-};
 
 export interface VillagerCharacter {
   readonly name: string;
@@ -249,150 +22,26 @@ export interface VillagerCharacter {
   readonly palette: Readonly<Record<string, string>>;
 }
 
+/** By look. (The village houses take turns among the first three; Old Tom is the fourth.) */
 export const VILLAGER_CHARACTERS: readonly VillagerCharacter[] = [
-  {
-    name: 'farmer',
-    maps: buildCharacterMaps(character(FARMER_HEADS, false)),
-    palette: {
-      ...BASE,
-      h: '#c8c8cc',
-      H: '#9a9aa4',
-      s: '#f0c09a',
-      S: '#cc9070',
-      J: '#4c8a3c',
-      j: '#2f6228',
-      b: '#2f6228',
-      B: '#244a1e',
-      p: '#4c8a3c',
-      P: '#2f6228',
-    },
-  },
-  // The night owl, a young angler (see anglerParts.ts).
+  FARMER,
+  // The night owl, a young angler.
   ANGLER,
-  // (Old Tom, below, is the fourth look: the village houses take turns among the first three.)
-  {
-    name: 'baker',
-    maps: buildCharacterMaps(character(BAKER_HEADS, true)),
-    palette: {
-      ...BASE,
-      h: '#6a4424',
-      H: '#4a2c14',
-      J: '#9a6a3c',
-      j: '#6c4624',
-      b: '#9a6a3c',
-      B: '#6c4624',
-      y: '#fbfbf4',
-      p: '#4c4c5a',
-      P: '#34343e',
-    },
-  },
-  {
-    name: 'Old Tom',
-    // Blue denim overalls (the bib, the straps and the legs) over a red shirt.
-    maps: buildCharacterMaps(character(TOM_HEADS, true)),
-    palette: {
-      ...BASE,
-      h: '#8a7a68',
-      H: '#62564a',
-      s: '#f0c09a',
-      S: '#cc9070',
-      L: '#a07a52',
-      C: '#7c5a3a',
-      c: '#5a4028',
-      J: '#c44a3a',
-      j: '#963226',
-      b: '#4a6ea8',
-      B: '#34508a',
-      a: '#4a6ea8',
-      A: '#34508a',
-      y: '#f0c840',
-      p: '#4a6ea8',
-      P: '#34508a',
-      k: '#4a3020',
-    },
-  },
+  { name: 'baker', maps: buildCharacterMaps(BAKER_PARTS), palette: BAKER_PALETTE },
+  TOM,
   POSTMAN,
-  // The lumberjack (see lumberjackParts.ts).
   LUMBERJACK,
-  // The visitor off the boat (see visitorParts.ts).
+  // Off the boat.
   VISITOR,
-  // The travelling merchant (see merchantParts.ts).
   MERCHANT,
-  // The innkeeper (see innkeeperParts.ts).
-  {
-    name: 'innkeeper',
-    maps: buildCharacterMaps(character(INNKEEPER_HEADS, true)),
-    palette: {
-      ...BASE,
-      h: '#b0562e',
-      H: '#7e381c',
-      r: '#f4e2b0',
-      J: '#4f8a62',
-      j: '#356244',
-      b: '#4f8a62',
-      B: '#356244',
-      y: '#f4e2b0',
-      p: '#4f8a62',
-      P: '#356244',
-      k: '#4a3020',
-    },
-  },
+  INNKEEPER,
 ];
 
-/**
- * Rainy-day outfits, by look: the keeper in a slate-blue raincoat (straw hat on); the night owl in a dark-green rain
- * jacket (bucket hat on); Old
- * Tom in a dark green oilskin and black boots (cap on); the postman in an orange hood; the lumberjack in a mustard rain jacket.
- */
+/** Rainy-day outfits, by look. */
 export const VILLAGER_RAINCOATS: ReadonlyMap<number, VillagerCharacter> = new Map([
-  [
-    0,
-    {
-      name: 'farmer in a raincoat',
-      maps: buildCharacterMaps(character(FARMER_HEADS, false)),
-      palette: {
-        ...BASE,
-        h: '#c8c8cc',
-        H: '#9a9aa4',
-        s: '#f0c09a',
-        S: '#cc9070',
-        J: '#5c82a8',
-        j: '#3e5c7e',
-        b: '#5c82a8',
-        B: '#3e5c7e',
-        y: '#f0d890',
-        p: '#5c82a8',
-        P: '#3e5c7e',
-        k: '#2c2c34',
-      },
-    },
-  ],
+  [0, FARMER_IN_RAIN],
   [1, ANGLER_IN_RAIN],
-  [
-    3,
-    {
-      name: 'Old Tom in an oilskin',
-      maps: buildCharacterMaps(character(TOM_HEADS, false)),
-      palette: {
-        ...BASE,
-        h: '#8a7a68',
-        H: '#62564a',
-        s: '#f0c09a',
-        S: '#cc9070',
-        L: '#a07a52',
-        C: '#7c5a3a',
-        c: '#5a4028',
-        J: '#3e6a52',
-        j: '#2a4c3a',
-        b: '#3e6a52',
-        B: '#2a4c3a',
-        y: '#d8c070',
-        p: '#3e6a52',
-        P: '#2a4c3a',
-        k: '#2c2c2c',
-      },
-    },
-  ],
+  [3, TOM_IN_RAIN],
   [4, POSTMAN_IN_RAIN],
   [5, LUMBERJACK_IN_RAIN],
 ]);

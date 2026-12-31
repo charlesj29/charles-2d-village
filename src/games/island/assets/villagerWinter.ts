@@ -6,16 +6,12 @@
 // jacket and a rust scarf (his flat cap stays). The postman: his uniform and cap, with a cream
 // scarf. (The lumberjack has his beanie, and his beard covers his collar: he stays as he is.)
 import { ANGLER_PARTS } from './anglerParts';
+import { BAKER_PARTS } from './bakerParts';
+import { FARMER_PARTS } from './farmerParts';
 import { buildCharacterMaps, type CharacterParts } from './playerFrames';
 import { POSTMAN_PARTS } from './postmanParts';
-import {
-  BAKER_HEADS,
-  character,
-  FARMER_HEADS,
-  TOM_HEADS,
-  VILLAGER_CHARACTERS,
-  type VillagerCharacter,
-} from './villagerParts';
+import { TOM_PARTS } from './tomParts';
+import { VILLAGER_CHARACTERS, type VillagerCharacter } from './villagerParts';
 import { winterColours, wrappedUp, type HatFit } from './winterWear';
 
 interface WinterOutfit {
@@ -41,13 +37,12 @@ const OUTFITS: readonly WinterOutfit[] = [
   {
     look: 0,
     name: 'farmer in a winter coat',
-    parts: character(FARMER_HEADS, false),
+    parts: FARMER_PARTS,
     hat: 'narrow',
     coat: {
       J: CRANBERRY[0],
       j: CRANBERRY[1],
-      b: CRANBERRY[1],
-      B: '#5e1c28',
+      b: '#5e3a26',
       p: '#6a5240',
       P: '#4a382a',
     },
@@ -59,24 +54,24 @@ const OUTFITS: readonly WinterOutfit[] = [
     name: 'angler in a pea coat',
     parts: ANGLER_PARTS,
     hat: 'wide',
-    coat: { J: '#3c5a8c', j: '#283e66', B: '#283e66' },
+    coat: { J: '#48689e', j: '#304a78', B: '#304a78', w: '#5878ae', W: '#304a78' },
     scarf: ['#d8503c', '#a03828'],
     knit: { knit: MUSTARD, bobble: CREAM },
   },
   {
     look: 2,
     name: 'baker in a cardigan',
-    parts: character(BAKER_HEADS, true),
+    parts: BAKER_PARTS,
     hat: null,
-    coat: { J: '#a8483c', j: '#7a2e26', b: '#a8483c', B: '#7a2e26' },
+    coat: { G: '#cc6a58', J: '#b4503f', j: '#84342a' },
     scarf: MUSTARD,
   },
   {
     look: 3,
     name: 'Old Tom in a tweed jacket',
-    parts: character(TOM_HEADS, true),
+    parts: TOM_PARTS,
     hat: null,
-    coat: { J: '#8a6a48', j: '#5e4630' },
+    coat: { J: '#9a7852', j: '#6c5238' },
     // (Rust, so it shows against his grey-brown beard.)
     scarf: ['#c8642c', '#94441c'],
   },

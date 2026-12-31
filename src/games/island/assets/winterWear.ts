@@ -3,9 +3,11 @@
 // the front, and a knitted hat with ribs, a turned-up cuff and a bobble on top, in place of the
 // top of the head. Letters (free in every character's palette; each winter palette sets them):
 //   f/F scarf/shade   e/E hat rib/knit   m/M cuff ribs   u/U bobble/shade
-import { COLOURED } from './characterTorsos';
 import type { CharacterParts } from './playerFrames';
 import type { Rows } from './playerPixels';
+
+/** Any letter that paints (not transparent, not outline). */
+const COLOURED = /[^.o]/;
 
 /** The hat over a head as wide as the explorer's (face from x 2 to 13): rows 0–8 of the head. */
 // prettier-ignore

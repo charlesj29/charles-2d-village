@@ -67,8 +67,9 @@
   flower meadows ✅, glowing paths ✅, the orchard and its beehives ✅, pushed 2026-12-30.
 - **A village inn (agreed 2026-12-30, built directly):** ✅ 2026-12-31, pushed.
 - **Redrawing the older art (agreed 2026-12-31; new features on hold):** trees, bushes, grass, sand and
-  paths ✅ (D90), village things, rocks and stumps ✅ (D91), the lake, gates, notice board, log seats and stone lanterns ✅ (D92) 2026-12-31, pushed. **Next:** the user's pick of
-  villagers, animals, houses or interiors; show a before/after picture first.
+  paths ✅ (D90), village things, rocks and stumps ✅ (D91), the lake, gates, notice board, log seats and stone lanterns ✅ (D92) 2026-12-31, pushed.
+  You, the villagers and the kids ✅ (D93) 2026-12-31, pushed. **Next:** the user's pick of
+  animals, houses or interiors; show a before/after picture first.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 

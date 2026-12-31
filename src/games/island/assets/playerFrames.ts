@@ -1,5 +1,5 @@
-// Assembles a character's body parts (the explorer's in playerPixels.ts, the
-// villagers' in villagerParts.ts) into animation strips, laid out as
+// Assembles a character's body parts (the explorer's in explorerParts.ts, the
+// villagers' in their own files, see villagerParts.ts) into animation strips, laid out as
 // `PLAYER_FRAMES` says: idle (stand, breath, blink), an 8-frame
 // walk cycle, an 8-frame run cycle, a sitting frame, and skating (a 4-frame
 // stroke and a glide) per direction.
@@ -9,17 +9,12 @@
 // and running adds pumping arms, a lifted knee, a moment in the air and (side
 // view) a forward lean.
 
+import { EXPLORER_PARTS } from './explorerParts';
 import {
-  BACK_HEAD,
-  BACK_TORSO,
   EMPTY_ROW,
   EYE_ROW,
-  FRONT_HEAD,
   FRONT_LEGS,
-  FRONT_TORSO,
-  SIDE_HEAD,
   SIDE_LEGS,
-  SIDE_TORSO,
   type OverlayPixel,
   type Rows,
 } from './playerPixels';
@@ -43,6 +38,10 @@ export interface CharacterParts {
   readonly backOverlay?: readonly OverlayPixel[];
   /** The head row the eyes are on, when not the explorer's (a cap pulled lower, say). */
   readonly eyeRow?: number;
+  /** Legs from the front and the back, when not the explorer's. */
+  readonly legs?: typeof FRONT_LEGS;
+  /** Painted over the legs from the hips down (a skirt, coat tails), as many rows as it is long. */
+  readonly skirt?: { readonly front: Rows; readonly back: Rows; readonly side: Rows };
 }
 
 interface Pose {
@@ -54,6 +53,10 @@ interface Pose {
 }
 
 const mirror = (rows: Rows): string[] => rows.map((row) => [...row].reverse().join(''));
+
+/** Legs under a skirt (or coat tails): its rows hide theirs. */
+const under = (skirt: Rows | undefined, legs: Rows): Rows =>
+  skirt ? legs.map((row, y) => skirt[y] ?? row) : legs;
 
 /** Head (13 rows) + torso (6) + legs (5) = 24 rows, with the upper body bobbed. */
 function compose(head: Rows, { torso, legs, bob, airborne = false }: Pose): string[] {
@@ -114,7 +117,9 @@ function overlay(rows: Rows, pixels: readonly OverlayPixel[], down: number): str
 
 /** Closes the eyes: the upper eye pixels become skin, leaving a one-pixel line. */
 function blink(head: Rows, eyeRow = EYE_ROW): string[] {
-  return head.map((row, y) => (y === eyeRow ? row.replace(/(?<=s)o(?=s)/g, 's') : row));
+  return head.map((row, y) =>
+    y === eyeRow ? row.replace(/X/g, 's') : y === eyeRow + 1 ? row.replace(/i/g, 'X') : row,
+  );
 }
 
 /** Front and back are symmetric: the second step is the first, mirrored. */
@@ -124,8 +129,14 @@ function symmetricStrip(
   eyes: boolean,
   pixels: readonly OverlayPixel[] = [],
   eyeRow = EYE_ROW,
+  ownLegs = FRONT_LEGS,
+  skirt?: Rows,
 ): string[][] {
-  const legs = FRONT_LEGS;
+  const legs = {
+    stand: under(skirt, ownLegs.stand),
+    step: under(skirt, ownLegs.step),
+    stepHigh: under(skirt, ownLegs.stepHigh),
+  };
   const stand: Pose = { torso: torso.stand, legs: legs.stand, bob: 0 };
   const walkStep: Pose[] = [
     stand,
@@ -156,7 +167,7 @@ function symmetricStrip(
     // Skating: low on the knees, a push out to the side and the foot brought back in, then the
     // other; gliding on both feet.
     ...cycle([
-      { torso: torso.swing, legs: FRONT_SKATE_PUSH, bob: 1 },
+      { torso: torso.swing, legs: under(skirt, FRONT_SKATE_PUSH), bob: 1 },
       { torso: torso.stand, legs: mirror(legs.step), bob: 0 },
     ]).map(withBlades),
     withBlades(overlay(compose(head, { ...stand, bob: 1 }), pixels, 1)),
@@ -220,14 +231,14 @@ const SKATE_HIP_X = 5;
 function sideStrip(parts: CharacterParts): string[][] {
   const t = parts.sideTorso;
   const head = parts.sideHead;
-  const l = SIDE_LEGS;
-  const stand: Pose = { torso: t.stand, legs: l.stand, bob: 0 };
+  const hang = (legs: Rows): Rows => under(parts.skirt?.side, legs);
+  const stand: Pose = { torso: t.stand, legs: hang(SIDE_LEGS.stand), bob: 0 };
   // Arms swing against the near leg: back while it reaches forward, forward while it trails.
   const arms = [t.back, t.back, t.stand, t.forward, t.forward, t.forward, t.stand, t.back];
   const cycle = (steps: readonly SideStep[], hipX: number): Pose[] =>
     steps.map(([near, far, bob, airborne], i) => ({
       torso: arms[i] ?? t.stand,
-      legs: sideLegs(near, far, hipX),
+      legs: hang(sideLegs(near, far, hipX)),
       bob,
       airborne,
     }));
@@ -237,7 +248,7 @@ function sideStrip(parts: CharacterParts): string[][] {
   const skateArms = [t.forward, t.stand, t.back, t.stand];
   const skatePose = ([near, far, bob]: SideStep, torso: Rows): Pose => ({
     torso,
-    legs: sideLegs(near, far, SKATE_HIP_X),
+    legs: hang(sideLegs(near, far, SKATE_HIP_X)),
     bob,
   });
   const skate = SIDE_SKATE.map((step, i) => skatePose(step, skateArms[i] ?? t.stand));
@@ -260,20 +271,27 @@ export type CharacterMaps = Readonly<Record<'down' | 'up' | 'left' | 'right', re
 export function buildCharacterMaps(parts: CharacterParts): CharacterMaps {
   const side = sideStrip(parts);
   return {
-    down: symmetricStrip(parts.frontHead, parts.frontTorso, true, parts.frontOverlay, parts.eyeRow),
-    up: symmetricStrip(parts.backHead, parts.backTorso, false, parts.backOverlay),
+    down: symmetricStrip(
+      parts.frontHead,
+      parts.frontTorso,
+      true,
+      parts.frontOverlay,
+      parts.eyeRow,
+      parts.legs,
+      parts.skirt?.front,
+    ),
+    up: symmetricStrip(
+      parts.backHead,
+      parts.backTorso,
+      false,
+      parts.backOverlay,
+      undefined,
+      parts.legs,
+      parts.skirt?.back,
+    ),
     right: side,
     left: side.map(mirror),
   };
 }
 
-export const PLAYER_PARTS: CharacterParts = {
-  frontHead: FRONT_HEAD,
-  backHead: BACK_HEAD,
-  sideHead: SIDE_HEAD,
-  frontTorso: FRONT_TORSO,
-  backTorso: BACK_TORSO,
-  sideTorso: SIDE_TORSO,
-};
-
-export const PLAYER_PIXEL_MAPS: CharacterMaps = buildCharacterMaps(PLAYER_PARTS);
+export const PLAYER_PIXEL_MAPS: CharacterMaps = buildCharacterMaps(EXPLORER_PARTS);
