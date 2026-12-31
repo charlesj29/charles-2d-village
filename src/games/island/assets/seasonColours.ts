@@ -17,7 +17,7 @@ type Hsl = readonly [h: number, s: number, l: number];
 type Rule = (colour: Hsl) => Hsl | null;
 
 /** The ground's greens (the brook's grassy banks and the moss and ferns round its spring too). */
-const GROUND = /^(tile_grass|edge_grass_|corner_grass_|tile_cliff_|grass_tuft|brook_)/;
+const GROUND = /^(tile_grass|edge_grass_|corner_grass_|tile_cliff|grass_tuft|brook_)/;
 /** The brook (and its spring and inlet): in winter, ice along its sides, the middle running on. */
 const BROOK = /^brook_/;
 const LEAFY = /^(tree_oak|tree_giant|tree_small|bush)/;
