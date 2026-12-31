@@ -13,7 +13,9 @@ import {
   type Rgba,
 } from '@/shared/render/pixelCanvas';
 import { fillShape, insideEllipse } from './paint';
-import { logWall, O, shingleRows, stoneBase, stoneChimney, windowAt } from './paintHouseParts';
+import { chimney, stoneBase } from './masonry';
+import { logWall, O, rafterEnds, windowAt } from './paintHouseParts';
+import { layRoof, ridgeTiles } from './roofing';
 import { door, doormat, shadeWall, tones } from './paintHouseTouches';
 import { PALETTE } from './palette';
 
@@ -164,31 +166,27 @@ function stumpSeat(): PixelCanvas {
   return c;
 }
 
-function logEnd(c: PixelCanvas, x: number, y: number, r: number): void {
+/** The cut end of a log (6×5): bark round pale rings. */
+function logEnd(c: PixelCanvas, x: number, y: number): void {
   const wood = PALETTE.heartwood;
-  fillShape(c, (px, py) => insideEllipse(px, py, x, y, r + 0.6, r + 0.6), PALETTE.bark.outline);
-  fillShape(c, (px, py) => insideEllipse(px, py, x, y, r, r), wood.base);
-  fillShape(c, (px, py) => insideEllipse(px, py, x, y, r * 0.5, r * 0.5), wood.light);
-  setPixel(c, Math.round(x), Math.round(y), wood.dark);
+  const bark = PALETTE.bark;
+  fillRect(c, x, y + 1, 6, 3, bark.dark);
+  fillRect(c, x + 1, y, 4, 5, bark.dark);
+  fillRect(c, x + 1, y, 3, 1, bark.light);
+  fillRect(c, x + 1, y + 1, 4, 3, wood.base);
+  fillRect(c, x + 1, y + 1, 2, 1, wood.highlight);
+  fillRect(c, x + 2, y + 2, 2, 1, wood.dark);
+  setPixel(c, x + 4, y + 3, wood.dark);
 }
 
 /** The woodshed on the right: a lean-to roof on two posts, stacked full of logs. */
 function woodshed(c: PixelCanvas): void {
   const shed = { left: 64, right: 93 };
-  for (let y = 40; y <= 47; y++) {
-    const right = Math.round(88 + ((y - 40) / 7) * 6);
-    const color = y === 40 ? SHAKES.light : y === 47 ? SHAKES.dark : SHAKES.base;
-    fillRect(c, 60, y, right - 60, 1, color);
-    setPixel(c, right, y, SHAKES.outline);
-  }
-  fillRect(c, 60, 39, 29, 1, SHAKES.outline);
-  fillRect(c, 60, 48, 35, 1, SHAKES.outline);
+  layRoof(c, 40, 47, (y) => [58, Math.round(88 + ((y - 40) / 7) * 6)], SHAKES, 'shake');
   fillRect(c, shed.left, 49, shed.right - shed.left + 1, 25, SHED_DARK);
   for (let row = 0; row < 5; row++) {
-    for (let col = 0; col < 5; col++) {
-      const x = shed.left + 4 + col * 6 + (row % 2) * 3;
-      if (x > shed.right - 3) continue;
-      logEnd(c, x, 70 - row * 5, 2.3);
+    for (let x = shed.left + 1 + (row % 2) * 3; x < shed.right - 6; x += 6) {
+      logEnd(c, x, 69 - row * 5);
     }
   }
   for (const x of [shed.left, shed.right - 1]) {
@@ -232,8 +230,8 @@ export function woodcutterCabin(): {
 } {
   const c = createPixelCanvas(96, 80);
   woodshed(c);
-  const chimneyTop = stoneChimney(c, 46, 8, 18);
-  shingleRows(
+  const chimneyTop = chimney(c, 45, 7, 20, { build: 'field', width: 12, pots: 0 });
+  layRoof(
     c,
     16,
     46,
@@ -242,21 +240,21 @@ export function woodcutterCabin(): {
       return [Math.round(16 - t * 15), Math.round(48 + t * 15)];
     },
     SHAKES,
-    true,
+    'shake',
   );
-  fillRect(c, 16, 15, 33, 1, SHAKES.light);
-  fillRect(c, 16, 14, 33, 1, SHAKES.outline);
+  ridgeTiles(c, 16, 48, 15, SHAKES);
   moss(c);
   const wall = { left: 3, right: 61, top: 47, bottom: 73 };
   logWall(c, wall);
   fillRect(c, wall.left - 1, wall.top, 1, wall.bottom - wall.top + 1, O);
   fillRect(c, wall.right + 1, wall.top, 1, wall.bottom - wall.top + 1, O);
   shadeWall(c, wall);
-  windowAt(c, 12, 54, 9, { shutters: true, curtains: CABIN_LOOK.curtains });
+  rafterEnds(c, wall.left, wall.right, wall.top);
+  windowAt(c, 12, 55, 9, { shutters: true, curtains: CABIN_LOOK.curtains });
   // A bucksaw on the wall.
-  fillRect(c, 49, 54, 9, 1, PALETTE.bark.dark);
-  fillRect(c, 49, 55, 1, 6, PALETTE.bark.dark);
-  fillRect(c, 57, 55, 1, 6, PALETTE.bark.dark);
+  fillRect(c, 49, 54, 9, 1, PALETTE.heartwood.base);
+  fillRect(c, 49, 55, 1, 6, PALETTE.heartwood.dark);
+  fillRect(c, 57, 55, 1, 6, PALETTE.heartwood.dark);
   fillRect(c, 49, 61, 9, 1, SAW.blade);
   for (let x = 50; x < 57; x += 2) setPixel(c, x, 62, SAW.teeth);
   door(c, DOOR_X, 74, CABIN_LOOK.door, 'plank', DOOR_HEIGHT);

@@ -70,8 +70,8 @@
   paths ✅ (D90), village things, rocks and stumps ✅ (D91), the lake, gates, notice board, log seats and stone lanterns ✅ (D92) 2026-12-31, pushed.
   You, the villagers and the kids ✅ (D93) 2026-12-31, pushed. The animals, chubby as the user likes
   them ✅ (D94) 2026-12-31, pushed. The inside of the
-  cottage and studio ✅ (D95) 2027-01-01, pushed. **Next:** the houses,
-  then the farm buildings; show a before/after picture first.
+  cottage and studio ✅ (D95) 2027-01-01, pushed. The houses ✅ (D96) 2027-01-01,
+  pushed. **Next:** the brook (being painted for a before/after picture), then the farm buildings; show a before/after picture first.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 

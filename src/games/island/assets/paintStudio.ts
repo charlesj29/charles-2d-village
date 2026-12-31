@@ -1,6 +1,6 @@
 // The Developer's Studio as a log lodge (112×80 over a 7×4 footprint), one
 // storey, compact and simple: logs under a cedar shingle roof, a stone chimney,
-// a covered porch across the front with posts, railings, a bench and two
+// a covered porch across the front with posts, railings and two
 // lanterns, and a carved "</>" sign on the wall above the porch. Small windows
 // and the lanterns glow at night.
 import type { SpriteSource } from '@/shared/render/atlasLayout';
@@ -10,17 +10,11 @@ import {
   setPixel,
   type PixelCanvas,
 } from '@/shared/render/pixelCanvas';
-import {
-  logWall,
-  O,
-  plankDoor,
-  shingleRows,
-  stoneBase,
-  stoneChimney,
-  wallEdges,
-  windowAt,
-} from './paintHouseParts';
+import { logWall, O, rafterEnds, softenEdge, wallEdges, windowAt } from './paintHouseParts';
+import { chimney, stoneBase } from './masonry';
+import { door, doormat, shadeWall, tones, wallLantern } from './paintHouseTouches';
 import { PALETTE } from './palette';
+import { layRoof, ridgeTiles } from './roofing';
 
 const WIDTH = 112;
 const HEIGHT = 80;
@@ -31,10 +25,16 @@ const ROOF = { top: 14, eave: 39 } as const;
 const PORCH = { roofTop: 50, roofBottom: 55, posts: [8, 40, 71, 103] } as const;
 /** Cedar shingles: warm brown, so the lodge stands apart from the village's mossy log cabin. */
 const ROOF_WOOD = PALETTE.dock;
+/** Teal shutters and a warm orange door with a pane in it, against all that wood. */
+const LOOK = {
+  door: tones('#e8925a', '#c86a38', '#94441f'),
+  shutters: tones('#6aa8a2', '#437f7c', '#2b5957'),
+  curtains: tones('#fff6e2', '#f2e6cc', '#d3c2a2'),
+};
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 
 function roof(c: PixelCanvas): void {
-  shingleRows(
+  layRoof(
     c,
     ROOF.top,
     ROOF.eave,
@@ -43,33 +43,31 @@ function roof(c: PixelCanvas): void {
       return [Math.round(lerp(16, 2, t)), Math.round(lerp(95, 109, t))];
     },
     ROOF_WOOD,
+    'shake',
   );
-  fillRect(c, 16, ROOF.top - 1, 80, 1, ROOF_WOOD.highlight); // the ridge
+  ridgeTiles(c, 16, 95, ROOF.top - 1, ROOF_WOOD);
 }
 
 function walls(c: PixelCanvas): void {
   logWall(c, WALL);
   wallEdges(c, WALL);
-  fillRect(c, WALL.left, WALL.top, WALL.right - WALL.left + 1, 2, PALETTE.bark.outline); // eave shadow
+  shadeWall(c, WALL);
+  rafterEnds(c, WALL.left, WALL.right, WALL.top);
+  shadeWall(c, { ...WALL, top: PORCH.roofBottom + 2 });
   // A shuttered window either side of the door, under the porch.
-  for (const x of [20, 82]) windowAt(c, x, 57, 9, { shutters: true });
-  plankDoor(c, DOOR_X, WALL.bottom + 1);
-}
-
-/** A bench under the porch, left of the door. */
-function bench(c: PixelCanvas): void {
-  fillRect(c, 13, 64, 22, 2, O);
-  fillRect(c, 13, 66, 22, 3, PALETTE.heartwood.base);
-  fillRect(c, 13, 66, 22, 1, PALETTE.heartwood.light);
-  for (const x of [14, 32]) fillRect(c, x, 69, 2, 5, O);
+  for (const x of [19, 84])
+    windowAt(c, x, 59, 9, { shutters: LOOK.shutters, curtains: LOOK.curtains }, 8);
+  door(c, DOOR_X, WALL.bottom + 1, LOOK.door, 'glazed', 16);
 }
 
 /** The porch: a shingled roof across the front, posts, railings either side and lanterns. */
 function porch(c: PixelCanvas): void {
-  shingleRows(c, PORCH.roofTop, PORCH.roofBottom, () => [3, 108], ROOF_WOOD);
+  layRoof(c, PORCH.roofTop, PORCH.roofBottom, () => [3, 108], ROOF_WOOD, 'shake');
   for (const x of PORCH.posts) {
     fillRect(c, x - 1, PORCH.roofBottom + 2, 4, WALL.bottom - PORCH.roofBottom - 1, O);
-    fillRect(c, x, PORCH.roofBottom + 2, 2, WALL.bottom - PORCH.roofBottom - 2, PALETTE.bark.light);
+    const tall = WALL.bottom - PORCH.roofBottom - 2;
+    fillRect(c, x, PORCH.roofBottom + 2, 1, tall, PALETTE.bark.highlight);
+    fillRect(c, x + 1, PORCH.roofBottom + 2, 1, tall, PALETTE.bark.base);
   }
   const [a, b, d, e] = PORCH.posts;
   for (const [from, to] of [
@@ -83,11 +81,7 @@ function porch(c: PixelCanvas): void {
     for (let x = from + 3; x < to; x += 4) fillRect(c, x, 68, 1, 2, PALETTE.heartwood.base);
   }
   // Lanterns on the two middle posts (their glass glows at night).
-  for (const x of [b - 6, d + 3]) {
-    fillRect(c, x, 57, 6, 8, O);
-    fillRect(c, x + 1, 59, 4, 5, PALETTE.cabin.glass);
-    setPixel(c, x + 2, 60, PALETTE.cabin.shine);
-  }
+  for (const x of [b - 5, d + 4]) wallLantern(c, x, 60);
 }
 
 /** A plank with "</>" carved in, on the wall above the porch roof. */
@@ -109,13 +103,14 @@ function sign(c: PixelCanvas): void {
 
 function paintStudio(): { canvas: PixelCanvas; chimneyTop: { x: number; y: number } } {
   const c = createPixelCanvas(WIDTH, HEIGHT);
-  const chimneyTop = stoneChimney(c, 88, 2, 24);
+  const chimneyTop = chimney(c, 78, 3, 24, { build: 'field', width: 13, pots: 0 });
   roof(c);
   walls(c);
   sign(c);
-  bench(c);
   porch(c);
   stoneBase(c, 3, WIDTH - 4, WALL.bottom + 1, HEIGHT - 3, DOOR_X);
+  doormat(c, DOOR_X, WALL.bottom + 1);
+  softenEdge(c);
   return { canvas: c, chimneyTop };
 }
 

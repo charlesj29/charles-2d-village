@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, type JSX } from 'react';
 import type { Mesh } from 'three';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
+import { CABIN_CHIMNEY_TOP } from '../assets/paintCabin';
 import { HOUSE_CHIMNEY_TOPS } from '../assets/paintHouses';
 import { SMOKE_KEYS } from '../assets/paintSmoke';
 import { STUDIO_CHIMNEY_TOP } from '../assets/paintStudio';
@@ -16,7 +17,7 @@ import { standingSpriteZ, worldYFromMapPx } from './worldSpace';
 
 /** Where smoke leaves each chimney, in sprite pixels from the sprite's top-left. */
 const CHIMNEY_TOPS: Readonly<Record<string, { x: number; y: number }>> = {
-  cabin: { x: 80, y: 1 }, // the cottage's chimney (paintCabin)
+  cabin: CABIN_CHIMNEY_TOP,
   ...HOUSE_CHIMNEY_TOPS,
   ...(STUDIO_CHIMNEY_TOP ? { studio: STUDIO_CHIMNEY_TOP } : {}),
 };

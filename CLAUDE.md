@@ -126,7 +126,7 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
   `games/island/assets/` and keep `islandSprites.test.ts` green.
 - Houses: night glow is wherever the sprite has exact window-glass colour (lanterns too), and roof
   snow finds roofs by their ramp colours. So shade walls (`paintHouseTouches.shadeWall`) before
-  painting windows, and shade roofs only with their own ramp (`shingleRows(..., shaded)`).
+  painting windows, and lay roofs only in their own tones (`roofing.layRoof`, whose `roofTones` the snow looks for).
 - Standing things use `standingSpriteZ(footYPx)` for depth; flat decorations use
   `GROUND_DECAL_Z`; what the seasons leave on the ground (ice cracks, fallen petals and leaves) uses
   `SEASON_GROUND_Z`, under the shadows; the brook `BROOK_Z`, just over those (still under the shadows). The sea's colours, waves and glow are the

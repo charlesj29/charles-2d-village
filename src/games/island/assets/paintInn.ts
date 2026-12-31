@@ -10,18 +10,7 @@ import {
   type PixelCanvas,
 } from '@/shared/render/pixelCanvas';
 import { stamp } from './paint';
-import {
-  O,
-  paintedWall,
-  roundWindow,
-  shingleRows,
-  stoneBase,
-  stoneChimney,
-  stoneWall,
-  wallEdges,
-  windowAt,
-  type Box,
-} from './paintHouseParts';
+import { O, paintedWall, roundWindow, wallEdges, windowAt, type Box } from './paintHouseParts';
 import {
   curtainsIn,
   door,
@@ -32,7 +21,9 @@ import {
   tones,
   wallLantern,
 } from './paintHouseTouches';
+import { chimney, stoneBase, stoneWall } from './masonry';
 import { PALETTE } from './palette';
+import { gableSlopes, layRoof, ridgeTiles } from './roofing';
 
 const WIDTH = 96;
 const HEIGHT = 112;
@@ -49,6 +40,7 @@ const LOOK = {
   door: tones('#5c8a76', '#3f6b5a', '#28483e'),
   curtains: tones('#f0b06a', '#d88a4a', '#a85e2c'),
 };
+const LEAD = tones('#e6bd84', '#b98450', '#7c5230');
 const IRON = hexToRgba('#2c2a30');
 const SIGN = { board: hexToRgba('#2f4a42'), rim: PALETTE.gold.base } as const;
 
@@ -84,26 +76,10 @@ function gable(c: PixelCanvas): void {
   const { x: cx, top, foot, half } = GABLE;
   const halfAt = (y: number): number => Math.round(((y - top) / (foot - top)) * half);
   for (let y = top; y <= foot; y++) {
-    const w = halfAt(y);
+    const w = halfAt(y) - SLOPE_PX;
     for (let x = cx - w; x <= cx + w; x++) {
-      const inside = w - Math.abs(x - cx); // px in from the slope's outer edge
-      if (inside === 0) setPixel(c, x, y, ROOF.outline);
-      else if (inside < SLOPE_PX) {
-        // Courses run down the slope; the left one is lit, the right one in shade.
-        const course = (y + Math.abs(x - cx)) % 5;
-        const lit = x < cx;
-        const tone = inside === 1 ? 'light' : course === 4 ? 'dark' : lit ? 'base' : 'dark';
-        setPixel(c, x, y, tone === 'light' ? (lit ? ROOF.light : ROOF.base) : ROOF[tone]);
-      } else if (inside === SLOPE_PX) setPixel(c, x, y, ROOF.outline);
-      else setPixel(c, x, y, (x * 5 + y * 11) % 37 === 0 ? C.plaster : C.plasterLight);
+      setPixel(c, x, y, (x * 5 + y * 11) % 37 === 0 ? C.plaster : C.plasterLight);
     }
-  }
-  setPixel(c, cx, top - 1, ROOF.outline);
-  // The shadow of the slopes on the plaster.
-  for (let y = top; y <= foot; y++) {
-    const w = halfAt(y) - SLOPE_PX - 1;
-    if (w < 1) continue;
-    for (const d of [w, w - 1]) setPixel(c, cx - d, y, C.plaster);
   }
   // Beams: across at two heights, a king post between them, braces either side.
   const across = (y: number): void => {
@@ -114,7 +90,8 @@ function gable(c: PixelCanvas): void {
   timber(c, cx - 1, 51, 2, 9);
   brace(c, cx - 4, 52, cx - 11, 59);
   brace(c, cx + 3, 52, cx + 10, 59);
-  roundWindow(c, cx, 43, 4);
+  gableSlopes(c, GABLE, SLOPE_PX, ROOF, { light: C.shutterLight, base: C.beam, dark: C.beamDark });
+  roundWindow(c, cx, 44, 4);
 }
 
 /** The timber-framed floor upstairs: posts, corner braces, three guest-room windows with flowers. */
@@ -124,8 +101,6 @@ function upstairs(c: PixelCanvas): void {
   wallEdges(c, UPPER);
   shadeWall(c, UPPER);
   for (const x of [left, 22, 42, 52, 82, right - 1]) timber(c, x, top, 2, bottom - top + 1);
-  brace(c, left + 2, top + 9, left + 8, top + 1);
-  brace(c, right - 3, top + 9, right - 8, top + 2);
   for (const x of [8, 28, 62]) {
     windowAt(c, x, 64, 9, { flowers: true, curtains: LOOK.curtains });
   }
@@ -146,9 +121,10 @@ function bigWindow(c: PixelCanvas, box: Box): void {
   fillRect(c, box.left - 1, box.top - 1, w + 2, h + 2, O);
   fillRect(c, box.left, box.top, w, h, PALETTE.cabin.glass);
   curtainsIn(c, box.left, box.top, w, h, LOOK.curtains);
-  for (let x = box.left + 6; x < box.right; x += 7) fillRect(c, x, box.top, 1, h, C.frame);
-  fillRect(c, box.left, box.top, w, 1, C.frame);
-  fillRect(c, box.left, box.top + 5, w, 1, C.frame);
+  for (let x = box.left + 6; x < box.right; x += 7) fillRect(c, x, box.top, 1, h, LEAD.base);
+  fillRect(c, box.left, box.top + 5, w, 1, LEAD.base);
+  fillRect(c, box.left - 2, box.top - 2, w + 4, 2, LEAD.dark);
+  fillRect(c, box.left - 2, box.top - 2, w + 4, 1, LEAD.light);
   setPixel(c, box.left + 8, box.top + 2, PALETTE.cabin.shine);
   setPixel(c, box.left + 9, box.top + 2, PALETTE.cabin.shine);
   setPixel(c, box.left + 8, box.top + 3, PALETTE.cabin.shine);
@@ -191,8 +167,8 @@ export function inn(): {
   door: { x: number; top: number; bottom: number };
 } {
   const c = createPixelCanvas(WIDTH, HEIGHT);
-  const chimneyTop = stoneChimney(c, 17, 8, 26);
-  shingleRows(
+  const chimneyTop = chimney(c, 15, 9, 26, { build: 'field', width: 13, pots: 2 });
+  layRoof(
     c,
     RIDGE.y,
     EAVE.y,
@@ -204,9 +180,9 @@ export function inn(): {
       ];
     },
     ROOF,
-    true,
+    'round',
   );
-  fillRect(c, RIDGE.left, RIDGE.y - 1, RIDGE.right - RIDGE.left + 1, 1, ROOF.highlight);
+  ridgeTiles(c, RIDGE.left, RIDGE.right, RIDGE.y - 1, ROOF);
   upstairs(c);
   gable(c);
   stoneWall(c, LOWER);
@@ -220,10 +196,10 @@ export function inn(): {
   door(c, DOOR_X, BASE.top, LOOK.door, 'arched', DOOR_HEIGHT);
   bigWindow(c, { left: 56, right: 82, top: 88, bottom: 99 });
   sign(c, 11, 88);
-  wallLantern(c, 28, 92);
-  wallLantern(c, 49, 92);
-  pottedPlant(c, 28, WALL_BOTTOM, PALETTE.flowers.white.petal);
-  pottedPlant(c, 48, WALL_BOTTOM, PALETTE.flowers.red.petal);
+  wallLantern(c, 28, 88);
+  wallLantern(c, 50, 88);
+  pottedPlant(c, 26, WALL_BOTTOM, PALETTE.flowers.white.petal);
+  pottedPlant(c, 49, WALL_BOTTOM, PALETTE.flowers.red.petal);
   stoneBase(c, 5, 90, BASE.top, BASE.bottom, DOOR_X);
   doormat(c, DOOR_X, BASE.top);
   return {

@@ -14,6 +14,7 @@ import {
   type Rgba,
 } from '@/shared/render/pixelCanvas';
 import { PALETTE, type Ramp } from './palette';
+import { roofTones } from './roofing';
 
 /** Atlas key of a building's roof-snow overlay. */
 export const roofSnowKey = (spriteKey: string): string => `${spriteKey}_snow`;
@@ -71,9 +72,9 @@ const same = (a: Rgba, b: Rgba): boolean =>
 function roleOf(colour: Rgba, ramps: readonly RoofRamp[]): Role | null {
   if (colour[3] === 0) return null;
   for (const ramp of ramps) {
-    if (same(colour, ramp.highlight) || same(colour, ramp.light)) return 'light';
-    if (same(colour, ramp.base)) return 'base';
-    if (same(colour, ramp.dark)) return 'dark';
+    // (The tones between them too: see roofTones, from the deepest to the brightest.)
+    const tone = roofTones(ramp).findIndex((own) => same(colour, own));
+    if (tone >= 0) return tone > 3 ? 'light' : tone > 0 ? 'base' : 'dark';
   }
   return null;
 }

@@ -1,7 +1,7 @@
 // What gives the village houses their character, beyond walls and a roof: light and depth (the
 // roof's shadow on the wall, walls darker low down and on the shaded side), a door of each house's
 // own colour and shape, curtains in the windows, and a few lived-in things at the doorstep (a mat,
-// pots, a lantern whose glass glows at night like the windows, a rain barrel, boots, churns, a
+// pots, a lantern whose glass glows at night like the windows, a rain barrel, churns, a
 // chalkboard, roses). Light comes from the top-left.
 import {
   fillRect,
@@ -14,7 +14,6 @@ import {
 import { PALETTE } from './palette';
 
 const O = PALETTE.wall.outline;
-const C = PALETTE.cottage;
 const BRASS = PALETTE.flowers.centerWarm;
 
 interface Wall {
@@ -83,7 +82,10 @@ export function eaveShadow(
 
 export type DoorShape = 'plank' | 'arched' | 'stable' | 'glazed';
 
-/** A door (12 wide) in a wooden frame, standing on `bottom`, lit on its top and left edges. */
+const IRON = { light: hexToRgba('#7c7a86'), dark: hexToRgba('#2c2a30') };
+const FRAME = tones('#c08a52', '#8a5a34', '#5a361d');
+
+/** A door (12 wide) in a wooden frame, standing on `bottom`: boards, iron strap hinges, a brass handle. */
 export function door(
   c: PixelCanvas,
   centerX: number,
@@ -95,14 +97,30 @@ export function door(
   const left = centerX - 6;
   const right = left + 11;
   const top = bottom - height;
-  fillRect(c, left - 2, top - 2, 16, height + 2, C.beam);
+  fillRect(c, left - 3, top - 3, 18, height + 3, O);
+  fillRect(c, left - 2, top - 2, 16, height + 2, FRAME.base);
+  fillRect(c, left - 2, top - 2, 16, 1, FRAME.light);
+  fillRect(c, left - 2, top - 1, 1, height + 1, FRAME.light);
+  fillRect(c, right + 2, top - 1, 1, height + 1, FRAME.dark);
   fillRect(c, left - 1, top - 1, 14, height + 1, O);
   fillRect(c, left, top, 12, height, colour.base);
-  for (const x of [left + 3, left + 6, left + 9])
+  // The boards: a dark joint, and the light along the edge beside it.
+  for (const x of [left + 3, left + 6, left + 9]) {
     fillRect(c, x, top + 1, 1, height - 1, colour.dark);
+  }
+  fillRect(c, left + 4, top + 2, 1, 4, colour.light);
+  fillRect(c, left + 7, top + height - 6, 1, 4, colour.light);
   fillRect(c, left, top, 12, 1, colour.light);
   fillRect(c, left, top, 1, height, colour.light);
   fillRect(c, right, top + 1, 1, height - 1, colour.dark);
+  fillRect(c, left, bottom - 1, 12, 1, colour.dark);
+  if (shape !== 'glazed') {
+    for (const y of [top + 3, bottom - 4]) {
+      fillRect(c, left, y, 5, 1, IRON.dark);
+      setPixel(c, left + 5, y, IRON.light);
+      setPixel(c, left + 1, y, IRON.light);
+    }
+  }
   if (shape === 'arched') {
     for (const [dx, dy] of [
       [0, 0],
@@ -116,10 +134,8 @@ export function door(
       setPixel(c, right - dx, top + dy, O);
     }
     // A brass knocker in the middle.
-    setPixel(c, centerX - 1, top + 6, BRASS);
-    setPixel(c, centerX, top + 6, BRASS);
-    setPixel(c, centerX - 1, top + 7, O);
-    setPixel(c, centerX, top + 7, O);
+    fillRect(c, centerX - 1, top + 6, 2, 1, BRASS);
+    fillRect(c, centerX - 1, top + 7, 2, 1, O);
   }
   if (shape === 'stable') {
     // Split across the middle, a ledge on the lower half.
@@ -128,12 +144,19 @@ export function door(
     fillRect(c, left, split + 1, 12, 1, colour.light);
   }
   if (shape === 'glazed') {
-    // A pane in the top half (glass glows at night like the windows).
+    // A pane in the top half (glass glows at night like the windows), a panel below it.
     fillRect(c, left + 2, top + 2, 8, 6, O);
     fillRect(c, left + 3, top + 3, 6, 4, PALETTE.cabin.glass);
     setPixel(c, left + 4, top + 4, PALETTE.cabin.shine);
+    setPixel(c, left + 5, top + 3, PALETTE.cabin.shine);
+    const foot = bottom - 3;
+    fillRect(c, left + 2, top + 10, 8, 1, colour.dark);
+    fillRect(c, left + 2, top + 10, 1, foot - top - 10, colour.dark);
+    fillRect(c, left + 3, foot, 7, 1, colour.light);
   }
-  setPixel(c, right - 2, top + Math.floor(height / 2) + 1, BRASS);
+  const handle = top + Math.floor(height / 2) + 1;
+  setPixel(c, right - 2, handle, BRASS);
+  setPixel(c, right - 2, handle + 1, hexToRgba('#a8741c'));
 }
 
 /** Curtains drawn back either side of a pane (inside the glass at x..x+w-1, y..y+h-1), tied low. */
@@ -159,54 +182,53 @@ export function curtainsIn(
   fillRect(c, x, y, w, 1, colour.dark);
 }
 
-/** A doormat on the step in front of a door. */
+/** A bristly doormat on the step in front of a door. */
 export function doormat(c: PixelCanvas, centerX: number, y: number): void {
   const mat = PALETTE.doormat;
-  fillRect(c, centerX - 5, y, 10, 2, mat.dark);
-  fillRect(c, centerX - 4, y, 8, 1, mat.light);
+  fillRect(c, centerX - 6, y, 12, 3, mat.dark);
+  fillRect(c, centerX - 5, y, 10, 2, mat.base);
+  for (let x = centerX - 5; x < centerX + 5; x += 2) setPixel(c, x, y, mat.light);
 }
 
 const POT = tones('#d88a5a', '#b4643a', '#7e4024');
 
-/** A clay pot of flowers (or a round little bush) standing on `bottom`, 6 wide. */
+/** A clay pot of flowers (or a round little bush) standing on `bottom`, 6 wide (its leaves 8). */
 export function pottedPlant(
   c: PixelCanvas,
   x: number,
   bottom: number,
   bloom: Rgba | null = PALETTE.flowers.red.petal,
 ): void {
-  // The pot.
   fillRect(c, x, bottom - 3, 6, 4, O);
   fillRect(c, x + 1, bottom - 3, 4, 3, POT.base);
   fillRect(c, x + 1, bottom - 3, 1, 3, POT.light);
-  fillRect(c, x, bottom - 4, 6, 1, POT.dark);
-  // The plant: a mound of leaves, dotted with flowers.
+  fillRect(c, x + 4, bottom - 3, 1, 3, POT.dark);
+  fillRect(c, x, bottom - 4, 6, 1, POT.light);
+  setPixel(c, x + 5, bottom - 4, POT.dark);
+  // The plant: a round mound of leaves, lit on the left, dotted with flowers.
   const leaf = PALETTE.oak;
-  fillRect(c, x, bottom - 7, 6, 3, leaf.base);
-  fillRect(c, x + 1, bottom - 8, 4, 1, leaf.base);
-  setPixel(c, x + 1, bottom - 7, leaf.light);
-  setPixel(c, x + 2, bottom - 8, leaf.light);
-  setPixel(c, x + 5, bottom - 5, leaf.dark);
-  if (bloom) {
-    for (const [dx, dy] of [
-      [1, 6],
-      [4, 7],
-      [3, 5],
-    ] as const) {
-      setPixel(c, x + dx, bottom - dy, bloom);
-    }
-  }
+  [6, 8, 8, 8, 6, 4].forEach((wide, i) => {
+    const y = bottom - 5 - i;
+    const from = x + 3 - wide / 2;
+    fillRect(c, from, y, wide, 1, leaf.base);
+    setPixel(c, from + wide - 1, y, leaf.dark);
+    if (i === 0) fillRect(c, from + 1, y, wide - 1, 1, leaf.dark);
+    if (i > 1) fillRect(c, from, y, 2, 1, leaf.light);
+  });
+  for (const [dx, dy] of [[1, 7], [4, 6], [3, 9]] as const) setPixel(c, x + dx, bottom - dy, leaf.dark); // prettier-ignore
+  if (!bloom) return;
+  for (const [dx, dy] of [[0, 8], [4, 8], [2, 6], [2, 10], [5, 6]] as const) setPixel(c, x + dx, bottom - dy, bloom); // prettier-ignore
 }
 
 /** A lantern on an iron bracket from the wall, its glass (glowing at night) hanging at x..x+2. */
 export function wallLantern(c: PixelCanvas, x: number, y: number): void {
-  const iron = { dark: hexToRgba('#2c2a30'), base: hexToRgba('#4a4852') };
-  fillRect(c, x - 1, y - 2, 5, 1, iron.dark); // the bracket
-  setPixel(c, x + 1, y - 1, iron.dark);
-  fillRect(c, x - 1, y, 5, 1, iron.base); // the cap
-  fillRect(c, x - 1, y + 1, 5, 4, O);
+  fillRect(c, x - 1, y - 2, 5, 1, IRON.dark); // the bracket
+  setPixel(c, x + 1, y - 1, IRON.dark);
+  fillRect(c, x, y, 3, 1, IRON.light); // the cap, wider below
+  fillRect(c, x - 1, y + 1, 5, 4, IRON.dark);
   fillRect(c, x, y + 1, 3, 3, PALETTE.cabin.glass);
-  fillRect(c, x - 1, y + 5, 5, 1, iron.base);
+  setPixel(c, x, y + 1, PALETTE.cabin.shine);
+  fillRect(c, x, y + 5, 3, 1, IRON.dark);
 }
 
 const BARREL = tones('#a8784a', '#7c5430', '#523418');
@@ -223,19 +245,6 @@ export function rainBarrel(c: PixelCanvas, x: number, bottom: number, pipeTop: n
   fillRect(c, x + 5, bottom - 7, 1, 7, BARREL.dark);
   for (const y of [bottom - 6, bottom - 2]) fillRect(c, x + 1, y, 5, 1, PALETTE.cabin.stoneDark);
   fillRect(c, x + 1, bottom - 8, 5, 1, hexToRgba('#4a78a8')); // rainwater at the brim
-}
-
-/** A pair of muddy boots (6 wide) by the door. */
-export function boots(c: PixelCanvas, x: number, bottom: number): void {
-  const leather = tones('#6a4a30', '#4a3020', '#2e1e14');
-  for (const bx of [x, x + 3]) {
-    fillRect(c, bx, bottom - 5, 3, 6, O);
-    fillRect(c, bx + 1, bottom - 4, 1, 4, leather.base);
-    setPixel(c, bx + 1, bottom - 4, leather.light);
-  }
-  fillRect(c, x - 1, bottom, 8, 1, O);
-  setPixel(c, x + 2, bottom - 1, leather.dark);
-  setPixel(c, x + 5, bottom - 1, leather.dark);
 }
 
 /** A milk churn (5 wide), standing on `bottom`. */
@@ -267,17 +276,34 @@ export function chalkboard(c: PixelCanvas, x: number, bottom: number): void {
   setPixel(c, x + 6, bottom - 1, wood.dark);
 }
 
-/** A climbing rose up the wall from `bottom`, `height` tall, about 5 wide. */
+/** A climbing rose up the wall from `bottom`, `height` tall, about 6 wide. */
 export function climbingRose(c: PixelCanvas, x: number, bottom: number, height: number): void {
   const leaf = PALETTE.oak;
-  const rose = PALETTE.flowers.red.petal;
-  const pale = PALETTE.flowers.white.petal;
+  const { red, white } = PALETTE.flowers;
   for (let y = bottom; y > bottom - height; y--) {
-    const sway = Math.round(Math.sin((bottom - y) * 0.7) * 1.2);
-    setPixel(c, x + 2 + sway, y, leaf.dark);
-    if ((bottom - y) % 2 === 0) setPixel(c, x + 1 + sway, y, leaf.base);
-    if ((bottom - y) % 3 === 1) setPixel(c, x + 3 + sway, y, leaf.base);
-    if ((bottom - y) % 4 === 2) setPixel(c, x + sway + ((bottom - y) % 8 === 2 ? 0 : 4), y, rose);
-    if ((bottom - y) % 7 === 5) setPixel(c, x + 3 + sway, y - 1, pale);
+    const up = bottom - y;
+    const sway = Math.round(Math.sin(up * 0.55) * 1.3);
+    const wide = up > height - 3 ? 2 : up % 5 === 0 ? 5 : 4;
+    fillRect(c, x + 1 + sway, y, wide, 1, up % 3 === 0 ? leaf.dark : leaf.base);
+    if (up % 2 === 0) setPixel(c, x + 1 + sway, y, leaf.light);
+  }
+  for (let up = 2; up < height; up += 4) {
+    const at = x + (up % 8 === 2 ? 1 : 4) + Math.round(Math.sin(up * 0.55));
+    const bloom = up % 12 === 6 ? white : red;
+    fillRect(c, at, bottom - up, 2, 1, bloom.petal);
+    setPixel(c, at + 1, bottom - up + 1, bloom.shade);
+  }
+}
+
+/** Ivy up a wall from its foot, thinning as it climbs (left edge at `x`). */
+export function ivy(c: PixelCanvas, x: number, bottom: number, height: number): void {
+  const leaf = PALETTE.oak;
+  for (let up = 0; up < height; up++) {
+    const wide = Math.max(1, Math.round(7 - (up / height) * 6 + Math.sin(up * 0.9) * 1.4));
+    for (let i = 0; i < wide; i++) {
+      const spot = (i * 5 + up * 3) % 7;
+      if (spot === 6 && up > 3) continue;
+      setPixel(c, x + i, bottom - up, spot < 2 ? leaf.light : spot < 5 ? leaf.base : leaf.dark);
+    }
   }
 }

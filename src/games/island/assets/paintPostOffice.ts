@@ -5,8 +5,11 @@
 // from the top-left, like everything else.
 import { fillRect, hexToRgba, setPixel, createPixelCanvas } from '@/shared/render/pixelCanvas';
 import type { PixelCanvas } from '@/shared/render/pixelCanvas';
-import { O, paintedWall, shingleRows, stoneBase, stoneChimney, wallEdges } from './paintHouseParts';
-import { curtainsIn, door, doormat, shadeWall, tones, wallLantern } from './paintHouseTouches';
+import { chimney, stoneBase } from './masonry';
+import { O, paintedWall, wallEdges, windowAt } from './paintHouseParts';
+import { awning } from './paintHouseShapes';
+import { door, doormat, shadeWall, tones, wallLantern } from './paintHouseTouches';
+import { gableSlopes, layRoof, ridgeTiles } from './roofing';
 import { PALETTE } from './palette';
 
 const SIZE = 80;
@@ -15,7 +18,7 @@ const DOOR_X = 40;
 const RIDGE = { y: 18, left: 17, right: 62 } as const;
 const EAVE = { y: 44, left: 1, right: 78 } as const;
 const WALL = { left: 4, right: 75, top: 45, bottom: 73 } as const;
-const GABLE = { top: 24, bottom: 46, half: 15 } as const;
+const GABLE = { x: DOOR_X, top: 22, foot: 46, half: 19 } as const;
 const DOOR_HEIGHT = 18;
 
 const NAVY = {
@@ -29,32 +32,11 @@ const ORANGE = {
   light: hexToRgba('#ff9c50'),
 };
 const PAPER = { base: hexToRgba('#fff8e6'), shade: hexToRgba('#d8cba8') };
+const PAPER_CLOTH = tones('#ffffff', '#fff4dc', '#d8cba8');
+const CREAM_FRAME = tones('#ffffff', '#f4ead4', '#b3a688');
 const CURTAINS = tones('#fff0b0', '#f4dc8a', '#cdb35e');
 
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
-
-/** A window with navy frame and shutters, and a flower box. */
-function shutteredWindow(c: PixelCanvas, left: number, top: number): void {
-  fillRect(c, left - 1, top - 1, 12, 12, O);
-  fillRect(c, left, top, 10, 10, PALETTE.cabin.glass);
-  curtainsIn(c, left, top, 10, 10, CURTAINS);
-  fillRect(c, left, top, 10, 1, NAVY.base);
-  fillRect(c, left + 5, top, 1, 10, NAVY.base);
-  fillRect(c, left, top + 5, 10, 1, NAVY.base);
-  setPixel(c, left + 1, top + 1, PALETTE.cabin.shine);
-  setPixel(c, left + 2, top + 1, PALETTE.cabin.shine);
-  for (const x of [left - 4, left + 11]) {
-    fillRect(c, x, top - 1, 3, 12, NAVY.base);
-    fillRect(c, x, top - 1, 3, 1, NAVY.light);
-    fillRect(c, x + 1, top + 1, 1, 8, NAVY.dark);
-  }
-  fillRect(c, left - 1, top + 11, 12, 3, PALETTE.cottage.box);
-  fillRect(c, left - 1, top + 13, 12, 1, PALETTE.cottage.boxDark);
-  for (let x = left; x < left + 10; x += 3) {
-    setPixel(c, x + 1, top + 10, PALETTE.grass.dark);
-    setPixel(c, x, top + 10, x % 2 ? ORANGE.base : PAPER.base);
-  }
-}
 
 /** An envelope with an orange seal. */
 function envelope(c: PixelCanvas, x: number, y: number, w: number, h: number): void {
@@ -96,24 +78,15 @@ function letterbox(c: PixelCanvas): void {
 
 /** The gable over the door, with the envelope on it, and the awning under it. */
 function gableAndAwning(c: PixelCanvas): void {
-  for (let y = GABLE.top; y <= GABLE.bottom; y++) {
-    const half = Math.min(GABLE.half, Math.round((y - GABLE.top) * 0.75));
-    fillRect(c, DOOR_X - half - 2, y, half * 2 + 4, 1, O);
-    fillRect(c, DOOR_X - half - 1, y, half * 2 + 2, 1, PALETTE.roof.light);
-    if (y > GABLE.top + 3) {
-      const inside = Math.max(0, half * 2 - 4);
-      fillRect(c, DOOR_X - half + 2, y, inside, 1, PALETTE.cottage.plaster);
-    }
+  const { x: cx, top, foot, half } = GABLE;
+  for (let y = top + 6; y <= foot; y++) {
+    const w = Math.round(((y - top) / (foot - top)) * half) - 4;
+    fillRect(c, cx - w, y, w * 2 + 1, 1, PALETTE.cottage.plasterLight);
   }
-  fillRect(c, DOOR_X - 16, GABLE.bottom, 33, 1, O);
-  envelope(c, 34, 35, 12, 8);
-  fillRect(c, 28, 47, 25, 6, O);
-  for (let x = 29; x < 52; x++) {
-    const stripe = Math.floor((x - 29) / 4) % 2 === 0;
-    fillRect(c, x, 48, 1, 4, stripe ? NAVY.base : PAPER.base);
-    setPixel(c, x, 48, stripe ? NAVY.light : PAPER.base);
-    setPixel(c, x, 51, stripe ? ORANGE.base : ORANGE.light);
-  }
+  gableSlopes(c, GABLE, 4, PALETTE.roof, NAVY);
+  fillRect(c, cx - half, foot + 1, half * 2 + 1, 1, O);
+  envelope(c, 35, 37, 11, 8);
+  awning(c, 28, 52, 48, { stripe: NAVY, cloth: PAPER_CLOTH, deep: 5 });
 }
 
 export function postOffice(): {
@@ -122,8 +95,8 @@ export function postOffice(): {
   door: { x: number; top: number; bottom: number };
 } {
   const c = createPixelCanvas(SIZE, SIZE);
-  const chimneyTop = stoneChimney(c, 62, 9, 16);
-  shingleRows(
+  const chimneyTop = chimney(c, 61, 11, 16, { build: 'lime' });
+  layRoof(
     c,
     RIDGE.y,
     EAVE.y,
@@ -135,11 +108,9 @@ export function postOffice(): {
       ];
     },
     PALETTE.roof,
-    true,
+    'round',
   );
-  const ridgeWidth = RIDGE.right - RIDGE.left + 1;
-  fillRect(c, RIDGE.left, RIDGE.y - 1, ridgeWidth, 1, PALETTE.roof.highlight);
-  fillRect(c, RIDGE.left, RIDGE.y - 2, ridgeWidth, 1, PALETTE.roof.outline);
+  ridgeTiles(c, RIDGE.left, RIDGE.right, RIDGE.y - 1, PALETTE.roof);
   // Cream walls with navy corner trim.
   paintedWall(c, WALL, PALETTE.cottage.plaster, PALETTE.cottage.plasterLight);
   wallEdges(c, WALL);
@@ -151,8 +122,13 @@ export function postOffice(): {
   door(c, DOOR_X, WALL.bottom + 1, NAVY, 'plank', DOOR_HEIGHT);
   fillRect(c, 37, 65, 6, 2, PALETTE.flowers.centerWarm); // the letter slot
   fillRect(c, 38, 65, 4, 1, PALETTE.cabin.doorDark);
-  shutteredWindow(c, 14, 53);
-  wallLantern(c, 29, 55);
+  windowAt(c, 11, 54, 10, {
+    shutters: NAVY,
+    frame: CREAM_FRAME,
+    curtains: CURTAINS,
+    flowers: true,
+  });
+  wallLantern(c, 27, 56);
   stoneBase(c, 3, 76, WALL.bottom + 1, 77, DOOR_X);
   doormat(c, DOOR_X, WALL.bottom + 1);
   letterbox(c);

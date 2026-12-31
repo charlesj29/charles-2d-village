@@ -17,7 +17,10 @@ const RIM = { shade: [0.4, 0.32, 0.34], lit: [0.6, 0.5, 0.48] } as const;
 /** A pale thing keeps a visible rim, a dark one never goes blacker than this. */
 const DARKEST = 26;
 
-function rimOf(colour: Rgba, share: readonly [number, number, number]): Rgba {
+/** The outline beside a colour: on the lit side of a thing, or on its shaded side. */
+export const rimOf = (colour: Rgba, lit: boolean): Rgba => rim(colour, lit ? RIM.lit : RIM.shade);
+
+function rim(colour: Rgba, share: readonly [number, number, number]): Rgba {
   const part = (i: 0 | 1 | 2): number => Math.max(DARKEST, Math.round(colour[i] * share[i]));
   return [part(0), part(1), Math.max(DARKEST - 4, Math.round(colour[2] * share[2])), 255];
 }
@@ -31,10 +34,10 @@ export function rimAround(canvas: PixelCanvas): void {
     for (let x = 0; x < canvas.width; x++) {
       if (solid(x, y)) continue;
       // Shaded: below or right of the thing. Lit: above or left of it.
-      if (solid(x, y - 1)) rims.push([x, y, rimOf(getPixel(canvas, x, y - 1), RIM.shade)]);
-      else if (solid(x - 1, y)) rims.push([x, y, rimOf(getPixel(canvas, x - 1, y), RIM.shade)]);
-      else if (solid(x + 1, y)) rims.push([x, y, rimOf(getPixel(canvas, x + 1, y), RIM.lit)]);
-      else if (solid(x, y + 1)) rims.push([x, y, rimOf(getPixel(canvas, x, y + 1), RIM.lit)]);
+      if (solid(x, y - 1)) rims.push([x, y, rimOf(getPixel(canvas, x, y - 1), false)]);
+      else if (solid(x - 1, y)) rims.push([x, y, rimOf(getPixel(canvas, x - 1, y), false)]);
+      else if (solid(x + 1, y)) rims.push([x, y, rimOf(getPixel(canvas, x + 1, y), true)]);
+      else if (solid(x, y + 1)) rims.push([x, y, rimOf(getPixel(canvas, x, y + 1), true)]);
     }
   }
   for (const [x, y, colour] of rims) setPixel(canvas, x, y, colour);

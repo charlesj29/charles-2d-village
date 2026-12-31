@@ -77,7 +77,8 @@ src/
       # render also: CharacterSprite (player + villagers), VillagerSprites, InteractPrompt,
       #   DayNightLighting, StudioMarker; assets also: paintHouses (+ paintHouseParts, and
       #   paintHouseTouches: wall shading, doors, curtains, doorstep things; paintHouseShapes:
-      #   dormer, stovepipe, gable, hayloft, brick chimney; paintDoorstepSeasons: wreaths and
+      #   dormer, stovepipe, gable, hayloft, awning; roofing: tiles, slates, shakes; masonry: stone
+      #   walls, brick, chimneys; paintThatch; paintDoorstepSeasons: wreaths and
       #   pumpkins, drawn by render/DoorstepSeasons), paintLights, paintUi,
       #   paintInterior (floor, walls, doormat), paintFurniture, paintHearths,
       #   paintBookcases, paintStudio, paintStudioFurniture, roomTones (their shared colours); core/world/interiors.ts (rooms: cottage, studio, bakery, inn)
@@ -905,6 +906,10 @@ flowchart LR
   shaded along its lower right, and the outline is a darker shade of the fur, wool or feathers it goes
   round. They are drawn chubby (round bellies, short legs, big heads); `paintCreature.test.ts` checks that,
   and that nothing is cut off at the edge of its picture. Eyes, noses and beaks are `details` (unlit).
+- **Houses:** roofs are laid tile by tile with `assets/roofing.ts` (`layRoof`, only in the roof's own
+  `roofTones`, so the winter snow finds them), stone and brick with `assets/masonry.ts` (`chimney` has three
+  builds), straw with `assets/paintThatch.ts`. Window and lantern glass keeps the exact palette colours
+  (night glow). `roofing.test.ts` checks sizes, glass, roofs and that smoke leaves from a chimney.
 - **Rooms:** furniture takes its colours from `assets/roomTones.ts` (`ROOM`: oak, walnut, stone, linen, clay)
   and its soft outline from `timber.ts`. The floor, walls, chairs, lamp and plants are shared with the inn and
   the bakery. Lamp shades, flames and window glass must keep the exact palette colours (night glow), and

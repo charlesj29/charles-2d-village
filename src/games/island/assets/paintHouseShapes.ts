@@ -1,6 +1,6 @@
 // What gives each village house a shape of its own rather than a box under a roof: a dormer window
 // in the stone house's slate, a tin stovepipe and a carved front gable on the log cabin, a hayloft
-// with a hoist in Old Tom's roof, a brick chimney (the oven's) on the bakery. (The thatched
+// with a hoist in Old Tom's roof. (The thatched
 // house's eyebrow window and the straw arching over its door are part of its thatch: see
 // paintHouses.ts.) Window glass glows at night like any other. Light comes from the top-left.
 import {
@@ -10,7 +10,8 @@ import {
   type PixelCanvas,
   type Rgba,
 } from '@/shared/render/pixelCanvas';
-import { shingleRows, windowAt } from './paintHouseParts';
+import { windowAt } from './paintHouseParts';
+import { layRoof, type RoofLay } from './roofing';
 import type { Tones } from './paintHouseTouches';
 import { PALETTE, type Ramp } from './palette';
 
@@ -29,6 +30,7 @@ export function dormer(
   bottom: number,
   ramp: Ramp,
   curtains?: Pick<Tones, 'base' | 'dark'>,
+  lay: RoofLay = 'slate',
 ): void {
   const face = { left: cx - 8, right: cx + 8, top: bottom - 9 };
   fillRect(c, face.left - 1, face.top, face.right - face.left + 3, bottom - face.top + 2, O);
@@ -37,7 +39,7 @@ export function dormer(
   windowAt(c, cx - 3, bottom - 7, 7, curtains ? { curtains } : {});
   // Its cap: a small gable of the roof's own tiles (so the winter snow lies on it too).
   const capTop = face.top - 7;
-  shingleRows(
+  layRoof(
     c,
     capTop,
     face.top,
@@ -46,6 +48,7 @@ export function dormer(
       return [cx - half, cx + half];
     },
     ramp,
+    lay,
   );
   setPixel(c, cx, capTop - 2, ramp.outline);
 }
@@ -68,6 +71,7 @@ export function stovepipe(
   fillRect(c, left - 2, top - 3, 8, 2, O);
   fillRect(c, left - 1, top - 3, 6, 1, TIN.light);
   fillRect(c, left, top - 4, 4, 1, O);
+  fillRect(c, left, top - 1, 4, 1, TIN.dark); // the gap under it, in its shade
   return { x: left + 2, y: top - 5 };
 }
 
@@ -139,35 +143,33 @@ export function hayloft(
   for (let y = box.top + 1; y < box.top + 7; y++) setPixel(c, cx, y, hexToRgba('#c8b07a'));
 }
 
-const BRICK = {
-  dark: hexToRgba('#7a3424'),
-  base: hexToRgba('#a8503a'),
-  light: hexToRgba('#c86e52'),
-  mortar: hexToRgba('#d8c4a8'),
-};
-
-/** A brick chimney (10 wide) with a capped top; returns where its smoke leaves. */
-export function brickChimney(
+/** A striped awning whose front edge hangs in scallops, one to a stripe. */
+export function awning(
   c: PixelCanvas,
   left: number,
+  right: number,
   top: number,
-  height: number,
-): { x: number; y: number } {
-  fillRect(c, left - 1, top - 1, 12, height + 2, O);
-  for (let y = top; y < top + height; y++) {
-    const course = y - top;
-    for (let x = left; x < left + 10; x++) {
-      const joint = course % 3 === 2 || (x - left + (Math.floor(course / 3) % 2) * 2) % 4 === 3;
-      setPixel(
-        c,
-        x,
-        y,
-        joint ? BRICK.mortar : x < left + 2 ? BRICK.light : x > left + 7 ? BRICK.dark : BRICK.base,
-      );
-    }
+  look: {
+    readonly stripe: Tones;
+    readonly cloth: Tones;
+    readonly wide?: number;
+    readonly deep?: number;
+  },
+): void {
+  const wide = look.wide ?? 5;
+  const deep = look.deep ?? 5;
+  fillRect(c, left - 1, top - 1, right - left + 3, deep + 1, O);
+  for (let x = left; x <= right; x++) {
+    const i = x - left;
+    const u = i % wide;
+    const tones = Math.floor(i / wide) % 2 === 0 ? look.stripe : look.cloth;
+    fillRect(c, x, top, 1, deep - 1, tones.base);
+    setPixel(c, x, top, tones.light);
+    if (u === wide - 1) fillRect(c, x, top + 1, 1, deep - 2, tones.dark);
+    // The valance: its scallops, then the line round them.
+    const cornerPx = u === 0 || u === wide - 1;
+    setPixel(c, x, top + deep - 1, tones.dark);
+    if (!cornerPx) setPixel(c, x, top + deep, tones.base);
+    setPixel(c, x, top + deep + (cornerPx ? 0 : 1), O);
   }
-  // A stone cap, wider than the stack.
-  fillRect(c, left - 2, top - 3, 14, 3, O);
-  fillRect(c, left - 1, top - 2, 12, 1, C.stoneLight);
-  return { x: left + 5, y: top - 4 };
 }

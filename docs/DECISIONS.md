@@ -1172,3 +1172,14 @@ _Superseded by D79._
   from one small set of colours (`roomTones.ts`).
 - **Consequences:** sizes, keys and places are unchanged. The inn and bakery share the floor, walls, chairs,
   lamp and plants, so they change a little too; their own tables, stools and counters keep their old art.
+
+## D96 — The houses redrawn (user decision)
+
+- **Context:** most houses had the same grey box chimney, flat walls and roofs of repeated rows, which
+  looked old beside the new trees, people and rooms.
+- **Decision:** roofs laid tile by tile in four ways (`roofing.ts`), stone, brick and chimneys of three
+  builds (`masonry.ts`), layered thatch (`paintThatch.ts`), framed windows, fuller flower boxes and hinged
+  doors, with the outline softened last.
+- **Consequences:** sizes, doors and places are unchanged, and the snow and night glow still find the roofs
+  and the glass. Taken away because they looked muddled: the log cabin's rocking chair and boots, the
+  studio's bench, the thatched cottage's flower pot, the shutters on the cottage's front windows.
