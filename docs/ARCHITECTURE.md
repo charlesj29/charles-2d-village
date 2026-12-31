@@ -900,6 +900,11 @@ flowchart LR
   `paintLetters.ts` paints them: `characterColours.ts` works out lights and deep shades a palette leaves
   out, and draws each bit of outline (`o`) as a darker shade of the parts beside it. Eyes are `X` over `i`
   on the `eyeRow`, which is what blinking looks for; `x` is taken by the skate blades.
+- **Animals:** soft shapes on a letter grid (`assets/softShapes.ts`: ellipses, rounded strokes, an
+  automatic outline), painted by `assets/paintCreature.ts`: each part is lit along its top-left edge and
+  shaded along its lower right, and the outline is a darker shade of the fur, wool or feathers it goes
+  round. They are drawn chubby (round bellies, short legs, big heads); `paintCreature.test.ts` checks that,
+  and that nothing is cut off at the edge of its picture. Eyes, noses and beaks are `details` (unlit).
 - **Player frames:** 19 per direction in `PLAYER_FRAMES` order: stand, breath, blink, an
   8-frame walk and an 8-frame run cycle (`assets/playerFrames.ts` composes them from head,
   torso and leg parts with a 1 px body bob; run frames add pumping arms and an airborne frame).

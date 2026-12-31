@@ -3,12 +3,8 @@
 // (sitting, croaking with the throat puffed out, mid-hop). And a little shore crab on the beach,
 // seen from above (it only ever walks sideways, so one view does): legs one way, then the other.
 import type { SpriteSource } from '@/shared/render/atlasLayout';
-import {
-  createPixelCanvas,
-  hexToRgba,
-  setPixel,
-  type PixelCanvas,
-} from '@/shared/render/pixelCanvas';
+import { hexToRgba, type PixelCanvas } from '@/shared/render/pixelCanvas';
+import { paintLetters } from './paintLetters';
 
 export const CRITTER_KEYS = {
   owl: 'owl',
@@ -24,15 +20,15 @@ export const FROG_FRAMES = { sit: 0, croak: 1, hop: 2 } as const;
 export const CRAB_FRAMES = { step: 0, stride: 1, claws: 2 } as const;
 
 const COLOURS: Readonly<Record<string, string>> = {
-  o: '#3a2416',
-  b: '#8a6a48',
-  B: '#5c4430',
+  b: '#946f4a',
+  B: '#6a4e36',
+  l: '#c2a076',
   W: '#e8d8b8',
   y: '#ffd84a',
   k: '#2a1e16',
   n: '#d8a040',
-  c: '#b89a70',
-  g: '#5aa04a',
+  g: '#5aa84c',
+  h: '#8ccc68',
   G: '#3e7a38',
   L: '#b8d870',
   p: '#e8f0c8',
@@ -40,38 +36,34 @@ const COLOURS: Readonly<Record<string, string>> = {
   r: '#e0603a',
   R: '#a8382a',
   s: '#f49a6a',
-  x: '#5a1e16',
 };
 
 function fromRows(rows: readonly string[], keep?: (letter: string) => boolean): PixelCanvas {
-  const canvas = createPixelCanvas(rows[0]?.length ?? 0, rows.length);
-  rows.forEach((row, y) => {
-    [...row].forEach((letter, x) => {
-      const hex = COLOURS[letter];
-      if (hex && (!keep || keep(letter))) setPixel(canvas, x, y, hexToRgba(hex));
-    });
+  const shown = keep ? rows.map((row) => [...row].map((l) => (keep(l) ? l : '.')).join('')) : rows;
+  return paintLetters(shown, rows[0]?.length ?? 0, (letter) => {
+    const hex = COLOURS[letter];
+    return hex ? hexToRgba(hex) : null;
   });
-  return canvas;
 }
 
 // prettier-ignore
 const OWL = {
-  look: ['.o.....o.', 'obo...obo', 'obbbbbbbo', 'obWWbWWbo', 'oWyWbWyWo', 'obWWnWWbo', 'obbcbcbbo', 'obcbcbcbo', '.obbbbbo.', '..k...k..'],
-  blink: ['.o.....o.', 'obo...obo', 'obbbbbbbo', 'obWWbWWbo', 'oWkWbWkWo', 'obWWnWWbo', 'obbcbcbbo', 'obcbcbcbo', '.obbbbbo.', '..k...k..'],
-  turn: ['.o.....o.', 'obo...obo', 'obbbbbbbo', 'obbbWWbbo', 'obbWyWWbo', 'obbbWWnbo', 'obbcbcbbo', 'obcbcbcbo', '.obbbbbo.', '..k...k..'],
+  look: ['.o.....o.', 'obo...oBo', 'obbbbbbBo', 'obWWbWWBo', 'oWyWbWyWo', 'obWWnWWBo', 'oblblblBo', 'olblblbBo', '.obbbBBo.', '..k...k..'],
+  blink: ['.o.....o.', 'obo...oBo', 'obbbbbbBo', 'obWWbWWBo', 'oWkWbWkWo', 'obWWnWWBo', 'oblblblBo', 'olblblbBo', '.obbbBBo.', '..k...k..'],
+  turn: ['.o.....o.', 'obo...oBo', 'obbbbbbBo', 'oblbWWbBo', 'obbWyWWBo', 'obbbWWnBo', 'oblblblBo', 'olblblbBo', '.obbbBBo.', '..k...k..'],
 };
 // prettier-ignore
 const FROG = {
-  sit: ['..oo..oo..', '.owkoowko.', '.oggggggo.', 'oggLLLLggo', 'ogLLLLLLgo', '.oggggggo.', 'oGgo..ogGo', '.oo....oo.'],
-  croak: ['..oo..oo..', '.owkoowko.', '.oggggggo.', 'oggLLLLggo', 'ogLppppLgo', '.ogppppgo.', 'oGgo..ogGo', '.oo....oo.'],
-  hop: ['..oo..oo..', '.owkoowko.', '.oggggggo.', 'oggLLLLggo', 'ogLLLLLLgo', '.oggggggo.', 'oGo....oGo', 'oo......oo'],
+  sit: ['..oo..oo..', '.okwoowko.', '.ohhgggGo.', 'ohgLLLLgGo', 'ogLLLLLLGo', '.ogggggGo.', 'oGgo..ogGo', '.oo....oo.'],
+  croak: ['..oo..oo..', '.okwoowko.', '.ohhgggGo.', 'ohgLLLLgGo', 'ogLppppLGo', '.ogppppGo.', 'oGgo..ogGo', '.oo....oo.'],
+  hop: ['..oo..oo..', '.okwoowko.', '.ohhgggGo.', 'ohgLLLLgGo', 'ogLLLLLLGo', '.ogggggGo.', 'oGo....oGo', 'oo......oo'],
 };
 
 // prettier-ignore
 const CRAB = {
-  step: ['.x.....x.', 'xRx...xRx', '.xxrrrxx.', 'xsrkrkrsx', 'xRrrsrrRx', 'x.xRRRx.x', '.x.....x.'],
-  stride: ['.x.....x.', 'xRx...xRx', '.xxrrrxx.', '.srkrkrs.', 'xRrrsrrRx', '.xxRRRxx.', 'x.......x'],
-  claws: ['xRx...xRx', 'xRx...xRx', '.xxrrrxx.', 'xsrkrkrsx', 'xRrrsrrRx', 'x.xRRRx.x', '.x.....x.'],
+  step: ['.o.....o.', 'oRo...oRo', '.oosrroo.', 'osrkrkrso', 'oRrrsrrRo', 'o.oRRRo.o', '.o.....o.'],
+  stride: ['.o.....o.', 'oRo...oRo', '.oorrroo.', '.srkrkrs.', 'oRrrsrrRo', '.ooRRRoo.', 'o.......o'],
+  claws: ['oRo...oRo', 'oRo...oRo', '.oorrroo.', 'osrkrkrso', 'oRrrsrrRo', 'o.oRRRo.o', '.o.....o.'],
 };
 
 export function paintCritterSprites(): SpriteSource[] {

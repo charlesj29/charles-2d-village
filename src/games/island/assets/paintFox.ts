@@ -1,11 +1,12 @@
-// The shy fox: soft shapes like the puppy, but slim and long, with big dark-tipped ears, dark
+// The shy fox: soft shapes like the puppy, plump, with big dark-tipped ears, dark
 // paws, a cream bib and a great brush of a tail with a cream tip. Three views, like the puppy: side
 // (facing left; mirrored for right), front (coming towards you) and back (going away), each with the
 // same frames: standing, four trot steps, two for a full run (stretched out, gathered up; the first
 // is a leap too), sitting (and a flick of the tail) and nose to the ground. Its eyes catch the light
 // at night, so they have pictures of their own, drawn over the fox undarkened (like the owl's).
 import type { SpriteSource } from '@/shared/render/atlasLayout';
-import { hexToRgba, type Rgba } from '@/shared/render/pixelCanvas';
+import { hexToRgba, type PixelCanvas, type Rgba } from '@/shared/render/pixelCanvas';
+import { paintCreature } from './paintCreature';
 import { capsule, ellipse, outline, put, softCanvas, softGrid, type SoftGrid } from './softShapes';
 
 export const FOX_FRAMES = {
@@ -61,14 +62,14 @@ function brush(g: SoftGrid, points: readonly (readonly [number, number])[]): voi
   const [root, middle, tip] = points;
   if (!root || !middle || !tip) return;
   capsule(g, root[0], root[1], middle[0], middle[1], 1.2, 's');
-  capsule(g, middle[0], middle[1], (middle[0] + tip[0]) / 2, (middle[1] + tip[1]) / 2, 1.8, 'w');
-  ellipse(g, tip[0], tip[1], 1.7, 1.4, 'b');
+  capsule(g, middle[0], middle[1], (middle[0] + tip[0]) / 2, (middle[1] + tip[1]) / 2, 2.2, 'w');
+  ellipse(g, tip[0], tip[1], 1.9, 1.7, 'b');
 }
 
 /** The head seen from the side, looking left: a pointed muzzle, cream below, a big ear. */
 function sideHead(g: SoftGrid, x: number, y: number): void {
   capsule(g, x + 1.9, y - 1.6, x + 2.3, y - 3.4, 0.7, 'k'); // the far ear
-  ellipse(g, x, y, 2.9, 2.4, 'w');
+  ellipse(g, x, y, 3.4, 2.8, 'w');
   capsule(g, x + 0.2, y - 1.4, x + 0.5, y - 3.6, 0.9, 'w');
   put(g, x + 0.5, y - 4.4, 'k'); // a dark tip
   capsule(g, x - 2, y + 0.9, x - 3.8, y + 1.2, 0.7, 'w');
@@ -86,8 +87,8 @@ function side(frame: number): SoftGrid {
       [18, 13],
       [21, flick ? 11 : 12.8],
     ]);
-    ellipse(g, 13.4, 11.6, 3, 2.8, 'w', 's'); // the haunch
-    capsule(g, 12.6, 11, 9.6, 7.4, 2, 'w');
+    ellipse(g, 13.4, 11, 3.8, 3.4, 'w', 's'); // the haunch
+    capsule(g, 12.2, 10.6, 9.8, 7.8, 3, 'w');
     leg(g, 9, 9.4, 8.6, GROUND, 'w');
     capsule(g, 8.6, 8.2, 8.8, 10.4, 0.9, 'b'); // the bib
     sideHead(g, 8, 5.6);
@@ -131,8 +132,13 @@ function side(frame: number): SoftGrid {
     leg(g, 7.4, 9.4, 7.4 + reach[0], lifted(reach[0]), 'w');
     leg(g, 14, 9.4, 14 + reach[2], lifted(reach[2]), 'w');
   }
-  ellipse(g, 12, bodyY, 5.2, 2.4, 'w', 's');
-  ellipse(g, 8, bodyY + 0.8, 1.8, 1.7, 'b'); // the bib
+  ellipse(g, 12, bodyY + 0.8, 5.8, 3.4, 'w', 's');
+  // Tufts of fur along the shoulder and the haunch.
+  put(g, 10.6, bodyY - 0.4, 's');
+  put(g, 10, bodyY + 0.6, 's');
+  put(g, 14.4, bodyY - 0.6, 's');
+  put(g, 14, bodyY + 0.4, 's');
+  ellipse(g, 7.8, bodyY + 1.4, 2.1, 2, 'b'); // the bib
   if (sniffing) {
     capsule(g, 8, 7.8, 6, 10, 1.5, 'w');
     sideHead(g, 5.4, 11);
@@ -150,7 +156,7 @@ function side(frame: number): SoftGrid {
 /** Two ears, wide apart, dark at the tips; `inside`: their pale insides show (towards you). */
 function ears(g: SoftGrid, y: number, inside: boolean): void {
   for (const way of [-1, 1]) {
-    capsule(g, MID + way * 1.8, y - 1.4, MID + way * 2.6, y - 3.6, 0.9, 'w');
+    capsule(g, MID + way * 2.2, y - 1.4, MID + way * 2.8, y - 3.6, 0.9, 'w');
     put(g, MID + way * 2.8, y - 4.2, 'k');
     put(g, MID + way * 3, y - 3.2, 'k');
     if (inside) put(g, MID + way * 2, y - 2.6, 'b');
@@ -193,18 +199,18 @@ function front(frame: number): SoftGrid {
           [MID + 5.6 + step * 0.6, 10.4],
         ],
   );
-  ellipse(g, MID, sitting ? 10.6 : 9.6, sitting ? 3.1 : 2.8, sitting ? 3.2 : 2.6, 'w', 's');
-  twoLegs(g, frame, 1.4, 11);
-  ellipse(g, MID, 9.8, 1.5, 1.9, 'b'); // the bib
+  ellipse(g, MID, sitting ? 10.6 : 9.6, sitting ? 4.6 : 4.4, sitting ? 3.8 : 3.4, 'w', 's');
+  twoLegs(g, frame, 1.8, 11);
+  ellipse(g, MID, 10, 2.2, 2.2, 'b'); // the bib
   const y = sniffing ? 9.4 : sitting ? 5.6 : 6.2;
   ears(g, y, true);
-  ellipse(g, MID, y, 3.4, 2.4, 'w');
-  ellipse(g, MID - 1.9, y + 1, 1.3, 1, 'b'); // cream cheeks either side of the muzzle
-  ellipse(g, MID + 1.9, y + 1, 1.3, 1, 'b');
+  ellipse(g, MID, y, 4.1, 2.8, 'w');
+  ellipse(g, MID - 2.3, y + 1.2, 1.5, 1.1, 'b'); // cream cheeks either side of the muzzle
+  ellipse(g, MID + 2.3, y + 1.2, 1.5, 1.1, 'b');
   capsule(g, MID, y + 0.6, MID, y + 2, 0.8, 'w');
   put(g, MID, y + 2.4, 'n');
-  put(g, MID - 1.6, y - 0.2, 'e');
-  put(g, MID + 1.6, y - 0.2, 'e');
+  put(g, MID - 2, y - 0.2, 'e');
+  put(g, MID + 2, y - 0.2, 'e');
   outline(g);
   return g;
 }
@@ -217,10 +223,10 @@ function back(frame: number): SoftGrid {
   const step = stepOf(frame);
   const y = sniffing ? 7.6 : sitting ? 5 : 5.6;
   ears(g, y, false);
-  ellipse(g, MID, y, 3.2, 2.5, 'w');
+  ellipse(g, MID, y, 3.9, 2.8, 'w');
   // Its back, ringed at the top so the head stands out beyond it.
   const bodyY = sitting ? 10.8 : 10;
-  const wide = sitting ? 3.2 : 2.9;
+  const wide = sitting ? 4.7 : 4.5;
   ellipse(g, MID, bodyY, wide, sitting ? 4 : 3.6, 'o');
   twoLegs(g, frame, 1.9, 11);
   ellipse(g, MID, bodyY + 0.3, wide, 3, 'w');
@@ -235,8 +241,7 @@ function back(frame: number): SoftGrid {
 }
 
 const FOX_COLOURS: Readonly<Record<string, Rgba>> = {
-  o: hexToRgba('#4a2418'),
-  w: hexToRgba('#ec8440'),
+  w: hexToRgba('#ee8a44'),
   s: hexToRgba('#c8602c'),
   b: hexToRgba('#fff0dc'),
   k: hexToRgba('#4c2c26'),
@@ -248,12 +253,18 @@ const EYE_COLOURS: Readonly<Record<string, Rgba>> = { e: hexToRgba('#ffe68a') };
 
 const DRAW: Readonly<Record<FoxView, (frame: number) => SoftGrid>> = { side, front, back };
 
-const strip = (view: FoxView, colours: Readonly<Record<string, Rgba>>): SpriteSource['frames'] =>
-  Array.from({ length: FOX_FRAME_COUNT }, (_, frame) => softCanvas(DRAW[view](frame), colours));
+const strip = (view: FoxView, paint: (g: SoftGrid) => PixelCanvas): SpriteSource['frames'] =>
+  Array.from({ length: FOX_FRAME_COUNT }, (_, frame) => paint(DRAW[view](frame)));
 
 export function paintFoxSprites(): SpriteSource[] {
   return [
-    ...FOX_VIEWS.map((view) => ({ key: foxKey(view), frames: strip(view, FOX_COLOURS) })),
-    ...FOX_EYE_VIEWS.map((view) => ({ key: foxEyesKey(view), frames: strip(view, EYE_COLOURS) })),
+    ...FOX_VIEWS.map((view) => ({
+      key: foxKey(view),
+      frames: strip(view, (g) => paintCreature(g, FOX_COLOURS)),
+    })),
+    ...FOX_EYE_VIEWS.map((view) => ({
+      key: foxEyesKey(view),
+      frames: strip(view, (g) => softCanvas(g, EYE_COLOURS)),
+    })),
   ];
 }

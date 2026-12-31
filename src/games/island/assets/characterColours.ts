@@ -23,7 +23,8 @@ const FINER: Readonly<Record<string, readonly [from: string, towards: Rgba, amou
 };
 const EYES: Palette = { X: '#2c1a18', i: '#6a4028' };
 
-const mix = (a: Rgba, b: Rgba, amount: number): Rgba => {
+/** `a` turned towards `b` by a part (0 to 1). */
+export const mix = (a: Rgba, b: Rgba, amount: number): Rgba => {
   const part = (i: 0 | 1 | 2): number => Math.round(a[i] + (b[i] - a[i]) * amount);
   return [part(0), part(1), part(2), 255];
 };

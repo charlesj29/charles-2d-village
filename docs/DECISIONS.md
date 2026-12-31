@@ -1153,3 +1153,12 @@ _Superseded by D79._
   colours, so a raincoat or winter coat is still only a short palette.
 - **Consequences:** sizes, keys, frames and timing are unchanged. The old shared heads and torsos (and the
   helper that took the backpack off them) are gone. The animals still have their old art.
+
+## D94 — The animals redrawn, chubby (user decision)
+
+- **Context:** beside the redrawn people the animals still had thick dark outlines and little shading. A first
+  redraw came out slimmer than the old art; the user likes them chubby because it looks cute.
+- **Decision:** the same soft shapes, rounder (wide bellies, short legs, big heads and cheeks), painted by
+  `paintCreature.ts` with light, shade and soft outlines like the villagers'.
+- **Consequences:** picture sizes, keys, frames and movement are unchanged, so shadows, the shed and the fox's
+  night eyes still line up. The fish keep their old outline.
