@@ -108,6 +108,12 @@ export function isLakeTile(id: number): boolean {
   return getTileDefinition(id).waterBody === 'lake';
 }
 
+/** The lake, or a dock standing in it. */
+export function isLakeSurface(id: number): boolean {
+  const { underlay } = getTileDefinition(id);
+  return isLakeTile(id) || (underlay !== undefined && isLakeTile(underlay));
+}
+
 export function isLandTile(id: number): boolean {
   return getTileDefinition(id).waterBody === null;
 }

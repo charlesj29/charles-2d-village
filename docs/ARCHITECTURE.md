@@ -939,6 +939,13 @@ flowchart LR
   between), then adds waves (bands of equal depth moving inshore, broken up by noise, white on the
   beach), longer swells further out, sun glints, winter's cold and the summer glow. `seaMood.ts` (pure) says how
   much of each, once a frame. The seasons don't recolour the sea's tiles in the atlas.
+- **The lake** is coloured the same way (`render/lakeShader.ts`; its depth is the green channel of the same
+  texture, `lakeDepth`: under the dock and on up the brook too). Its waterline is a line of equal depth
+  (`render.lake.shoreTiles`), so it curves round the tiles' steps: outside it the shader draws beach over the
+  outer few pixels of the lake's tiles (still lake to walk on), then a thin lapping line of foam, then
+  `PALETTE.lakeDepths`. `lakeDepth` is never more than the true distance to land, or the line would break
+  off at corners. What lies on the water (rain rings, stars, glints, skate marks)
+  asks `render/openLake.ts`, so none of it lands on that beach. In winter the same depths are ice (`lakeIce`), and the atlas's still ripples its cracks.
 - **Flower meadows:** worked out from the world when it's drawn, so the map file knows nothing of them.
   `core/systems/meadows.ts` picks the tiles (open grass you can walk to, by noise, in drifts), keeping off
   `core/game/eventGround.ts`: the ground the days need (**add a new event's place there**). `render/meadowPlants.ts`

@@ -183,9 +183,12 @@ function paintBrookTile(
   return c;
 }
 
+/** The last row with banks: below it the brook is in the lake. */
+const INLET_BANKS = 6;
+
 /**
- * Over the lake's first tile, the brook coming in from the top: it widens and its colour turns to
- * the lake's shallows, then it is the lake (transparent below).
+ * Over the lake's first tile, the brook coming in from the top: it widens, then its water thins out
+ * into the lake's (transparent below).
  */
 function paintInlet(frame: number): PixelCanvas {
   const c = createPixelCanvas(T, T);
@@ -193,14 +196,21 @@ function paintInlet(frame: number): PixelCanvas {
     const widen = 1 + 1.4 * Math.max(0, (y + 0.5 - 2) / 10);
     return { d: Math.abs(x + 0.5 - MID) / (HALF_WIDTH * widen), vertical: true };
   };
-  for (let y = 0; y < 12; y++) {
+  // Past its banks the brook's water fans out and thins into the lake's own colours.
+  const fan = (x: number, y: number): number =>
+    Math.hypot((x + 0.5 - MID) / 7.5, (y - INLET_BANKS) / 6);
+  for (let y = 0; y < T; y++) {
     for (let x = 0; x < T; x++) {
       const { d } = at(x, y);
-      if (d <= 1) setPixel(c, x, y, y > 7 || d > 0.6 ? SH.base : W.base);
-      else if (d <= 1.24 && y <= 7) setPixel(c, x, y, W.outline);
+      if (y > INLET_BANKS) {
+        const out = fan(x, y);
+        const thins = out > 0.75 ? (x + y) % 2 === 0 && y % 2 === 0 : (x + y) % 2 === 0;
+        if (out <= 1 && (out < 0.45 || thins)) setPixel(c, x, y, SH.base);
+      } else if (d <= 1) setPixel(c, x, y, d > 0.6 ? SH.base : W.base);
+      else if (d <= 1.24) setPixel(c, x, y, W.outline);
     }
   }
-  ripples(c, (x, y) => (y < 8 ? at(x, y) : { d: 1, vertical: true }), 0x1e7, frame);
+  ripples(c, (x, y) => (y <= INLET_BANKS ? at(x, y) : { d: 1, vertical: true }), 0x1e7, frame);
   return c;
 }
 

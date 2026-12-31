@@ -1486,6 +1486,8 @@ export interface IslandConfig {
       readonly sun: readonly [r: number, g: number, b: number];
       readonly ditherSpread: number;
     };
+    /** The lake: how many tiles out it gets deep, and how far its beach reaches over its tiles' edge. */
+    readonly lake: { readonly deepensTiles: number; readonly shoreTiles: number };
     /**
      * The sea: how many tiles out it takes to get deep (bigger: a wider, paler shelf); the waves
      * along the shore and the swells further out: how far apart (tiles) and how long until the next
@@ -2351,6 +2353,7 @@ export const ISLAND_CONFIG: IslandConfig = {
       sun: [1.07, 1.035, 0.96],
       ditherSpread: 0.14,
     },
+    lake: { deepensTiles: 2.3, shoreTiles: 0.56 },
     sea: {
       deepensTiles: 6,
       waveGapTiles: 2.2,

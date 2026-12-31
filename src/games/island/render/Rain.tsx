@@ -14,6 +14,7 @@ import { snowingSeason, type GameState } from '../core/game/gameState';
 import { isLakeTile } from '../core/world/tiles';
 import type { World } from '../core/world/world';
 import type { LightingUniforms } from './lighting';
+import { openLake } from './openLake';
 import { dropAt, dropLean, type RainDrop } from './rainPattern';
 import { createSpriteGeometry } from './spriteGeometry';
 import { createSpriteMaterial } from './spriteMaterial';
@@ -66,6 +67,7 @@ export function Rain({ world, state, atlas, lighting, windStrength }: RainProps)
       speed: rng.range(SPEED_SPREAD.min, SPEED_SPREAD.max),
     }));
   }, [settings.maxDrops]);
+  const isOpen = useMemo(() => openLake(world, ISLAND_CONFIG.map.tileSizePx), [world]);
   const lakeTiles = useMemo(() => {
     const tiles: number[] = [];
     world.terrain.forEach((tile, index) => {
@@ -199,6 +201,7 @@ export function Rain({ world, state, atlas, lighting, windStrength }: RainProps)
       const x = (at % world.width) * tile + 4 + (hash % 9);
       const y = Math.floor(at / world.width) * tile + 4 + ((hash >>> 8) % 9);
       mesh.position.set(x, worldYFromMapPx(y), GROUND_DECAL_Z);
+      if (!isOpen(x, y)) mesh.visible = false;
     });
   });
 

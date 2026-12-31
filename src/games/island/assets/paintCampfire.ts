@@ -15,6 +15,7 @@ import { createRng, hashString } from '@/shared/engine/random';
 import { fillShape, insideEllipse } from './paint';
 import { paintClumps, type Clump } from './foliage';
 import { PALETTE } from './palette';
+import { rimAround } from './timber';
 
 export const CAMPFIRE_KEY = 'campfire';
 export const CAMPFIRE_FLAME_KEYS = [
@@ -131,22 +132,45 @@ function glow(): PixelCanvas {
   return c;
 }
 
-/** 32×16 over 2×1: a log lying on its side, cut ends showing their rings. */
+/** 32×16 over 2×1: a log lying on its side, worn smooth on top, its cut end showing its rings. */
 function logBench(): PixelCanvas {
   const c = createPixelCanvas(32, 16);
   const bark = PALETTE.bark;
   const wood = PALETTE.heartwood;
-  fillRect(c, 2, 4, 28, 10, bark.outline);
-  fillRect(c, 3, 5, 26, 8, bark.base);
-  fillRect(c, 3, 5, 26, 2, bark.light); // the seat, worn smooth
-  fillRect(c, 3, 11, 26, 2, bark.dark);
-  for (const x of [8, 15, 23]) fillRect(c, x, 8, 3, 1, bark.dark); // bark cracks
-  // The cut ends: rings of pale wood.
-  for (const x of [1, 27]) {
-    fillShape(c, (px, py) => insideEllipse(px, py, x + 2, 9, 2.6, 5), bark.outline);
-    fillShape(c, (px, py) => insideEllipse(px, py, x + 2, 9, 1.8, 4), wood.base);
-    setPixel(c, x + 2, 9, wood.dark);
+  const rng = createRng(hashString('log_bench'));
+  // Round: bright along the top, darker and darker underneath, with long cracks in the bark.
+  const rows = [
+    bark.light,
+    bark.highlight,
+    bark.light,
+    bark.light,
+    bark.base,
+    bark.base,
+    bark.base,
+    bark.dark,
+    bark.dark,
+  ];
+  rows.forEach((tone, row) => {
+    const inset = row === 0 || row === rows.length - 1 ? 1 : 0;
+    fillRect(c, 3 + inset, 4 + row, 26 - inset, 1, tone);
+    if (row < 3) return;
+    for (let x = 4 + rng.int(0, 5); x < 24; x += rng.int(6, 10)) {
+      fillRect(c, x, 4 + row, rng.int(2, 4), 1, row > 6 ? bark.outline : bark.dark);
+    }
+  });
+  // A stub of a branch, a little moss, and the cut end.
+  fillRect(c, 10, 2, 2, 3, bark.base);
+  setPixel(c, 10, 2, wood.base);
+  for (const x of [18, 19, 20, 22]) setPixel(c, x, 4, PALETTE.moss.base);
+  setPixel(c, 19, 5, PALETTE.moss.light);
+  fillShape(c, (x, y) => insideEllipse(x, y, 27.5, 8.5, 2.8, 4.7), wood.base, bark.dark);
+  fillShape(c, (x, y) => insideEllipse(x, y, 27.5, 8.5, 1.4, 2.6), wood.light, wood.dark);
+  // Small stones keep it from rolling.
+  for (const x of [6, 21]) {
+    fillRect(c, x, 13, 3, 1, PALETTE.rock.light);
+    fillRect(c, x, 14, 3, 1, PALETTE.rock.dark);
   }
+  rimAround(c);
   return c;
 }
 
@@ -155,14 +179,18 @@ function logStool(): PixelCanvas {
   const c = createPixelCanvas(16, 16);
   const bark = PALETTE.bark;
   const wood = PALETTE.heartwood;
-  fillRect(c, 3, 6, 10, 9, bark.outline);
-  fillRect(c, 4, 7, 8, 7, bark.base);
-  fillRect(c, 4, 7, 2, 7, bark.light);
-  fillRect(c, 10, 7, 2, 7, bark.dark);
-  fillShape(c, (x, y) => insideEllipse(x, y, 8, 6, 5.2, 3), bark.outline);
-  fillShape(c, (x, y) => insideEllipse(x, y, 8, 6, 4.2, 2.1), wood.base);
-  fillShape(c, (x, y) => insideEllipse(x, y, 8, 6, 2.2, 1), wood.light);
-  setPixel(c, 8, 6, wood.dark);
+  for (let y = 6; y <= 14; y++) {
+    for (let x = 3; x <= 12; x++) {
+      const lit = x < 6 ? bark.light : x < 9 ? bark.base : bark.dark;
+      const crack = (x * 5) % 3 === 0 && y > 8 && (y + x) % 7 !== 0;
+      setPixel(c, x, y, crack ? bark.dark : lit);
+    }
+  }
+  fillShape(c, (x, y) => insideEllipse(x, y, 8, 5.8, 5.2, 3), wood.base, bark.highlight);
+  fillShape(c, (x, y) => insideEllipse(x, y, 7.8, 5.7, 3, 1.6), wood.light, wood.dark);
+  setPixel(c, 7, 5, wood.dark);
+  setPixel(c, 5, 4, wood.highlight);
+  rimAround(c);
   return c;
 }
 

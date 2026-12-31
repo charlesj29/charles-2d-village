@@ -65,10 +65,10 @@
   merchant ✅, a second kid ✅, villagers notice you ✅, the harvest table ✅, pushed 2026-12-30.
 - **A more gorgeous island (agreed 2026-12-30, built directly):** a richer sea ✅,
   flower meadows ✅, glowing paths ✅, the orchard and its beehives ✅, pushed 2026-12-30.
-- **A village inn (agreed 2026-12-30, built directly):** ✅ 2026-12-31 (not pushed).
+- **A village inn (agreed 2026-12-30, built directly):** ✅ 2026-12-31, pushed.
 - **Redrawing the older art (agreed 2026-12-31; new features on hold):** trees, bushes, grass, sand and
-  paths ✅ (D90), village things, rocks and stumps ✅ (D91) 2026-12-31, not pushed. **Next:** the user's pick of
-  the lake, villagers, animals or houses; show a before/after picture first.
+  paths ✅ (D90), village things, rocks and stumps ✅ (D91), the lake, gates, notice board, log seats and stone lanterns ✅ (D92) 2026-12-31, pushed. **Next:** the user's pick of
+  villagers, animals, houses or interiors; show a before/after picture first.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 

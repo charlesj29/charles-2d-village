@@ -20,7 +20,7 @@ type Rule = (colour: Hsl) => Hsl | null;
 const GROUND = /^(tile_grass|edge_grass_|corner_grass_|tile_cliff|grass_tuft|brook_)/;
 /** The brook (and its spring and inlet): in winter, ice along its sides, the middle running on. */
 const BROOK = /^brook_/;
-const LEAFY = /^(tree_oak|tree_giant|tree_small|bush)/;
+const LEAFY = /^(tree_oak|tree_giant|tree_small|bush|branch)/;
 const SAND = /^(tile_sand|edge_sand_|corner_sand_)/;
 /** The lake's shallow edge (and where it laps over its neighbours): frozen in winter. */
 const LAKE_EDGE = /^(tile_lake_shallow|edge_lake_shallow_|corner_lake_shallow_)/;

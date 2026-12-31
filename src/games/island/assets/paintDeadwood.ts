@@ -73,26 +73,39 @@ function line(canvas: PixelCanvas, x0: number, y0: number, x1: number, y1: numbe
   }
 }
 
-function branch(rng: Rng): PixelCanvas {
+/** A fallen branch: thick at the broken end, tapering to twigs with a few leaves still on. */
+function branch(rng: Rng, variant: number): PixelCanvas {
   const canvas = createPixelCanvas(TILE_PX, TILE_PX);
-  const bark = PALETTE.bark;
+  const { dark, base, light } = PALETTE.bark;
   const leaf = PALETTE.leafy;
-  const startY = rng.int(10, 12);
-  const endY = rng.int(4, 6);
-  // Lit from the top-left: light upper edge, dark underside.
-  line(canvas, 2, startY + 1, 13, endY + 1, bark.outline);
-  line(canvas, 2, startY, 13, endY, bark.base);
-  line(canvas, 3, startY - 1, 12, endY - 1, bark.light);
-  const forkX = rng.int(6, 8);
-  const forkY = Math.round(startY + ((endY - startY) * (forkX - 2)) / 11);
-  line(canvas, forkX, forkY + 1, forkX + 3, forkY + 4, bark.outline);
-  line(canvas, forkX, forkY, forkX + 3, forkY + 3, bark.base);
-  for (const { cx, cy } of [
-    { cx: 13.5, cy: endY - 0.5 },
-    { cx: forkX + 3.5, cy: forkY + 4 },
-  ]) {
-    fillEllipse(canvas, cx, cy, 1.8, 1.4, leaf.dark);
-    setPixel(canvas, Math.floor(cx) - 1, Math.floor(cy) - 1, leaf.light);
+  const from = rng.int(11, 12);
+  const to = rng.int(4, 5);
+  const rowAt = (x: number): number =>
+    Math.round(from + ((to - from) * (x - 1)) / 12 + Math.sin(x * 0.7 + variant * 2) * 0.7);
+  // Twigs first, behind: one up, one down.
+  const [up, down] = variant === 0 ? [5, 8] : [8, 4];
+  line(canvas, up, rowAt(up), up + 1, rowAt(up) - 4, base);
+  line(canvas, down, rowAt(down), down + 4, rowAt(down) + 3, dark);
+  for (let x = 1; x <= 13; x++) {
+    const thick = x < 6 ? 3 : x < 11 ? 2 : 1;
+    const y = rowAt(x);
+    for (let d = 0; d < thick; d++) {
+      setPixel(canvas, x, y + d, d === 0 ? light : d === thick - 1 && thick > 1 ? dark : base);
+    }
+  }
+  // The broken end, pale inside.
+  setPixel(canvas, 1, rowAt(1), PALETTE.heartwood.light);
+  setPixel(canvas, 1, rowAt(1) + 1, PALETTE.heartwood.base);
+  rimAround(canvas);
+  for (const [x, y] of [
+    [13, rowAt(13) - 1],
+    [up + 1, rowAt(up) - 5],
+    [down + 4, rowAt(down) + 3],
+  ] as const) {
+    fillRect(canvas, x - 1, y, 3, 2, leaf.dark);
+    fillRect(canvas, x - 1, y, 2, 1, leaf.light);
+    setPixel(canvas, x, y - 1, leaf.base);
+    setPixel(canvas, x + 1, y, leaf.base);
   }
   return canvas;
 }

@@ -1132,3 +1132,14 @@ _Superseded by D79._
 - **Consequences:** sizes, keys, night glow and snow rules are unchanged. The festival's strings tie
   two pixels lower on the taller lantern. Not redrawn: fence gates, the notice board, fallen branches, log
   seats, stone lanterns.
+
+## D92 — The lake and the last old props redrawn (user decision)
+
+- **Context:** the lake was two flat blues with the tiles' steps showing, beside a sea with real depths. The
+  pieces D91 left out still had their old art. Approved from a before/after picture.
+- **Decision:** the tilemap shader draws the lake as it does the sea: colour by depth, and a shoreline that
+  follows a depth instead of the tiles. Fence gates, notice board, fallen branches, log seats and stone
+  lanterns are repainted with `timber.ts` and `stonework.ts`.
+- **Consequences:** the map and where you can walk are unchanged, so a strip of beach up to about half a tile
+  wide (and any one-tile inlet) is lake tile that looks like sand. The ice is drawn from the same depths; the
+  atlas still recolours the lake's tiles, for the ripples that become cracks.

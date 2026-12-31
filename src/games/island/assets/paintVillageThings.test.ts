@@ -26,6 +26,10 @@ describe('village things', () => {
     expect(count(sprite('lamp_post'), PALETTE.cabin.glass)).toBeGreaterThan(15);
   });
 
+  it.each(['path_lantern', 'stone_lantern'])('keeps it in the %s too', (key) => {
+    expect(count(sprite(key), PALETTE.cabin.glass)).toBeGreaterThan(5);
+  });
+
   it("paints the stall's produce in the colours the seasons turn into other fruit", () => {
     const stall = sprite('market_stall');
     for (const fruit of [
@@ -50,7 +54,16 @@ describe('village things', () => {
   });
 
   it('stands everything on the ground (its lowest rows)', () => {
-    for (const key of ['well', 'bench', 'lamp_post', 'mailbox', 'barrel', 'crate', 'sign']) {
+    for (const key of [
+      'well',
+      'bench',
+      'lamp_post',
+      'mailbox',
+      'barrel',
+      'crate',
+      'sign',
+      'log_stool',
+    ]) {
       const canvas = sprite(key);
       const lowest = [1, 2].some((up) =>
         Array.from({ length: canvas.width }, (_, x) => x).some((x) =>

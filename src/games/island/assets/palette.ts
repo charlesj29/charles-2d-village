@@ -30,6 +30,8 @@ const ramp = (
 export const PALETTE = {
   grass: ramp('#2f6338', '#489240', '#66b449', '#82c855', '#b0e074'),
   sand: ramp('#ae8656', '#dcb880', '#f0d6a0', '#f8e6bc', '#fff5dc'),
+  /** `sand.base` as winter turns it (`seasonColours`), for the lake's bank (`lakeShader`). */
+  sandFrosted: hexToRgba('#e7dfd0'),
   path: ramp('#7e5c3a', '#b48c5a', '#d4b07a', '#e6ca98', '#f6e6be'),
   deepSea: ramp('#1d4f8c', '#2a64a8', '#3779c0', '#5294d4', '#9cc8ee'),
   shallowSea: ramp('#2f74b8', '#4a92d4', '#5eaae6', '#7cc2f0', '#cfeaff'),
@@ -46,6 +48,27 @@ export const PALETTE = {
   ],
   lakeWater: ramp('#1c6080', '#2a7ea0', '#3894b8', '#54b0d0', '#b0e4f0'),
   lakeShallow: ramp('#2c84a4', '#4aa6c4', '#64bed8', '#80d2e6', '#d4f4fa'),
+  /** The lake from its beach out: pale shallows, then teal, then a deep quiet blue; and as ice. */
+  lakeDepths: [
+    c('#a6e4dc'),
+    c('#82d2d8'),
+    c('#64bcd2'),
+    c('#4ca6c6'),
+    c('#3c92b8'),
+    c('#3282aa'),
+    c('#2b749c'),
+  ],
+  lakeIce: [
+    c('#e2eff6'),
+    c('#d4e6f1'),
+    c('#c6ddeb'),
+    c('#b8d4e5'),
+    c('#abcadf'),
+    c('#a0c1d8'),
+    c('#96b8d1'),
+  ],
+  /** What the seasons turn the lake's two flat tile colours into (`seasonColours`): middle, shallows. */
+  lakeIcePaint: [c('#a8c9de'), c('#c4dcea')],
   foam: { bright: c('#ffffff'), soft: c('#d4eefc') },
   dock: ramp('#4a2c14', '#7c5028', '#a87038', '#c48c4c', '#dcaa6c'),
   bark: ramp('#3a2410', '#5c3a1c', '#80542c', '#a06c3c', '#b8844c'),

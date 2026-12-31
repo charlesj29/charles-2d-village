@@ -4,7 +4,7 @@ import { BufferAttribute, BufferGeometry } from 'three';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { squareTileKey } from '../assets/paintSquare';
 import { squareTiles, villageSquare } from '../core/world/square';
-import { getTileDefinition, isSeaTile } from '../core/world/tiles';
+import { getTileDefinition, isLakeSurface, isSeaTile } from '../core/world/tiles';
 import type { World } from '../core/world/world';
 import { ISLAND_CONFIG } from '../core/config';
 import { spriteCatalogFor } from './spriteCatalog';
@@ -12,7 +12,8 @@ import { tileLayersAt, type SquarePaving } from './tileLayers';
 import { groundDetailsAt, type BrookTiles } from './groundDetails';
 import { buildChunkGeometryData } from './tilemapGeometry';
 import { createPatchTexture, isGrassSprite } from './grassPatches';
-import { createSeaDepthTexture } from './seaDepth';
+import { createLakeUniforms, LAKE_PART, updateLake } from './lakeShader';
+import { createWaterDepthTexture } from './seaDepth';
 import type { SeaMood } from './seaMood';
 import { createSeaUniforms, SEA_PART, updateSea } from './seaShader';
 import { showAnimationFrameAt } from './spriteMaterial';
@@ -52,9 +53,14 @@ function squarePavingOf(world: World): SquarePaving {
   return paving;
 }
 
-/** What a sprite on this tile is to the sea: its water, the beach's foam along it, or nothing. */
+/** What a sprite on this tile is to the sea or the lake: its water, the beach along it, or nothing. */
 function seaPartAt(world: World, key: string, x: number, y: number): number {
   const id = world.terrain[y * world.width + x] ?? 0;
+  if (isLakeSurface(id)) {
+    if (key.startsWith('tile_lake_water')) return LAKE_PART.middle;
+    if (/^(tile|edge|corner)_lake_shallow/.test(key)) return LAKE_PART.shallows;
+    return /^(edge|corner)_sand_/.test(key) ? LAKE_PART.edge : SEA_PART.none;
+  }
   if (!isSeaTile(id)) return SEA_PART.none;
   if (key.startsWith(getTileDefinition(id).spriteKey)) return SEA_PART.water;
   return /^(edge|corner)_sand_/.test(key) ? SEA_PART.edge : SEA_PART.none;
@@ -113,7 +119,7 @@ export function Tilemap(props: TilemapProps): JSX.Element {
     () => createPatchTexture(world.width, world.height, ISLAND_CONFIG.render.grassPatches.noise),
     [world],
   );
-  const depthTexture = useMemo(() => createSeaDepthTexture(world), [world]);
+  const depthTexture = useMemo(() => createWaterDepthTexture(world, brookTilesOf(world)), [world]);
   const material = useMemo(
     () =>
       createTilemapMaterial(
@@ -121,7 +127,10 @@ export function Tilemap(props: TilemapProps): JSX.Element {
         patchTexture,
         { width: world.width * tileSizePx, height: world.height * tileSizePx },
         ISLAND_CONFIG.render.grassPatches,
-        createSeaUniforms(depthTexture, world, ISLAND_CONFIG.render.sea),
+        {
+          ...createSeaUniforms(depthTexture, world, ISLAND_CONFIG.render.sea),
+          ...createLakeUniforms(ISLAND_CONFIG.render.lake),
+        },
         props.lighting,
       ),
     [atlas, patchTexture, depthTexture, world, tileSizePx, props.lighting],
@@ -134,7 +143,9 @@ export function Tilemap(props: TilemapProps): JSX.Element {
 
   useFrame(({ clock }, deltaSeconds) => {
     showAnimationFrameAt(material, clock.elapsedTime, waterFrameSeconds, waterFrameCount);
-    updateSea(material.uniforms, seaMood(), deltaSeconds);
+    const mood = seaMood();
+    updateSea(material.uniforms, mood, deltaSeconds);
+    updateLake(material.uniforms, mood);
   });
 
   return (

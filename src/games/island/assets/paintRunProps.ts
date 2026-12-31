@@ -1,6 +1,7 @@
 // In the chicken run: a wooden gate (a fence tile; the rails of the fence
 // beside it run up to its posts), a feed trough full of grain, a water dish
 // and a patch of straw, and the grain Old Tom scatters by the trough. 16×16 each. Light from the top-left, like everything else.
+import { createRng, hashString } from '@/shared/engine/random';
 import type { SpriteSource } from '@/shared/render/atlasLayout';
 import {
   createPixelCanvas,
@@ -11,6 +12,7 @@ import {
 } from '@/shared/render/pixelCanvas';
 import { fillShape, insideEllipse } from './paint';
 import { PALETTE } from './palette';
+import { rimAround, upright } from './timber';
 
 export const PASTURE_GATE_KEY = 'pasture_gate';
 export const PASTURE_GATE_OPEN_KEY = 'pasture_swung_gate';
@@ -18,37 +20,50 @@ export const PASTURE_GATE_OPEN_KEY = 'pasture_swung_gate';
 const GRAIN = hexToRgba('#e8c46a');
 const GRAIN_DARK = hexToRgba('#b8903e');
 
-/** A plank gate between two posts, braced corner to corner, with a latch. */
+/** The gate's two posts, capped like the fence's (their backs to the tile's sides). */
+function gatePosts(c: PixelCanvas): void {
+  const { outline, dark, base, highlight } = PALETTE.fence;
+  for (const x of [0, 14]) {
+    fillRect(c, x, 2, 2, 13, base);
+    fillRect(c, x, 1, 2, 2, highlight);
+    fillRect(c, x, 3, 2, 1, dark);
+    fillRect(c, x + 1, 4, 1, 11, dark);
+    fillRect(c, x, 15, 2, 1, outline);
+  }
+}
+
+/** A plank gate between two posts, braced corner to corner, on iron hinges, with a latch. */
 function gate(): PixelCanvas {
   const c = createPixelCanvas(16, 16);
-  const { outline, dark, base, light, highlight } = PALETTE.fence;
-  // The frame: top and bottom bars and three upright planks.
-  fillRect(c, 1, 4, 14, 11, outline);
-  fillRect(c, 2, 5, 12, 9, base);
-  for (const x of [5, 8, 11]) fillRect(c, x, 5, 1, 9, dark);
-  fillRect(c, 2, 5, 12, 1, light);
-  // A brace from the bottom of the hinge side to the top of the latch side.
-  for (let i = 0; i < 10; i++) setPixel(c, 3 + i, 13 - Math.floor(i * 0.85), highlight);
-  // Posts at both ends, a little taller than the gate, and the latch.
-  for (const x of [0, 14]) {
-    fillRect(c, x, 2, 2, 14, outline);
-    setPixel(c, x + (x === 0 ? 1 : 0), 3, light);
+  const { outline, dark, light, highlight } = PALETTE.fence;
+  const iron = PALETTE.charcoal;
+  const rng = createRng(hashString('gate'));
+  for (const x of [2, 5, 8, 11]) upright(c, x, 4, 3, 10, PALETTE.fence, rng);
+  // A brace from the hinge's foot to the top of the latch side, then two bars across.
+  for (let i = 0; i < 10; i++) {
+    const y = 11 - Math.floor(i * 0.55);
+    setPixel(c, 3 + i, y, highlight);
+    setPixel(c, 3 + i, y + 1, outline);
   }
-  fillRect(c, 12, 8, 2, 2, PALETTE.rock.dark);
+  for (const y of [5, 12]) {
+    fillRect(c, 2, y, 12, 1, light);
+    fillRect(c, 2, y + 1, 12, 1, dark);
+  }
+  gatePosts(c);
+  for (const y of [5, 12]) fillRect(c, 1, y, 3, 1, iron.base);
+  fillRect(c, 12, 8, 3, 1, iron.base);
+  setPixel(c, 12, 9, iron.light);
+  rimAround(c);
   return c;
 }
 
 /** The same gate swung open (inwards): its posts, and the gate seen edge on. */
 function gateOpen(): PixelCanvas {
   const c = createPixelCanvas(16, 16);
-  const { outline, base, light } = PALETTE.fence;
-  fillRect(c, 1, 0, 4, 12, outline);
-  fillRect(c, 2, 0, 2, 11, base);
-  fillRect(c, 2, 0, 1, 11, light);
-  for (const x of [0, 14]) {
-    fillRect(c, x, 2, 2, 14, outline);
-    setPixel(c, x + (x === 0 ? 1 : 0), 3, light);
-  }
+  const rng = createRng(hashString('gate open'));
+  upright(c, 2, 0, 2, 12, PALETTE.fence, rng);
+  gatePosts(c);
+  rimAround(c);
   return c;
 }
 

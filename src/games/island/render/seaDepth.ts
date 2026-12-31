@@ -7,10 +7,10 @@ import {
   DataUtils,
   HalfFloatType,
   LinearFilter,
-  RedFormat,
+  RGFormat,
 } from 'three';
 import type { World } from '../core/world/world';
-import { isSeaTile } from '../core/world/tiles';
+import { isLakeSurface, isSeaTile } from '../core/world/tiles';
 
 /** Samples along each side of a tile. */
 export const SEA_SAMPLES_PER_TILE = 2;
@@ -20,6 +20,8 @@ const SOFTEN_PASSES = 2;
 const FAR = 1e9;
 
 type Terrain = Pick<World, 'width' | 'height' | 'terrain'>;
+/** Whether the tile with this index is part of the water being measured. */
+type IsWater = (index: number) => boolean;
 
 export interface SeaDepth {
   readonly width: number;
@@ -92,34 +94,65 @@ function softenLine(line: Float64Array): void {
   }
 }
 
-export function seaDepth(world: Terrain): SeaDepth {
+/**
+ * `keepShore`: never deeper than the true distance to land. Softening alone makes the water beside a
+ * corner of land look deep, and a waterline drawn at a set depth would then break off there.
+ */
+export function waterDepth(world: Terrain, isWater: IsWater, keepShore: boolean): SeaDepth {
   const width = world.width * SEA_SAMPLES_PER_TILE;
   const height = world.height * SEA_SAMPLES_PER_TILE;
   const grid = new Float64Array(width * height);
   for (let i = 0; i < grid.length; i++) {
     const x = Math.floor((i % width) / SEA_SAMPLES_PER_TILE);
     const y = Math.floor(Math.floor(i / width) / SEA_SAMPLES_PER_TILE);
-    grid[i] = isSeaTile(world.terrain[y * world.width + x] ?? 0) ? FAR : 0;
+    grid[i] = isWater(y * world.width + x) ? FAR : 0;
   }
   for (const rows of [true, false]) alongLines(grid, width, height, rows, spreadLine);
   for (let i = 0; i < grid.length; i++) grid[i] = Math.sqrt(grid[i] ?? 0) / SEA_SAMPLES_PER_TILE;
+  const exact = grid.slice();
   for (let pass = 0; pass < SOFTEN_PASSES; pass++) {
     for (const rows of [true, false]) alongLines(grid, width, height, rows, softenLine);
   }
-  return { width, height, tiles: Float32Array.from(grid) };
+  const tiles = Float32Array.from(grid, (soft, i) =>
+    keepShore ? Math.min(soft, exact[i] ?? 0) : soft,
+  );
+  return { width, height, tiles };
 }
 
-/** Texture row 0 is the map's top row (the shader flips world y to match). Caller disposes it. */
-export function createSeaDepthTexture(world: Terrain): DataTexture {
-  const { width, height, tiles } = seaDepth(world);
-  const data = Uint16Array.from(tiles, (value) => DataUtils.toHalfFloat(Math.min(value, 1000)));
-  const texture = new DataTexture(data, width, height, RedFormat, HalfFloatType);
+export function seaDepth(world: Terrain): SeaDepth {
+  return waterDepth(world, (i) => isSeaTile(world.terrain[i] ?? 0), false);
+}
+
+/**
+ * The lake's: under the dock's planks too, and on up the brook where it runs in (`brook`), so there is
+ * no bar of sand across its mouth.
+ */
+export function lakeDepth(world: Terrain, brook: ReadonlySet<number>): SeaDepth {
+  const isLake = (i: number): boolean => isLakeSurface(world.terrain[i] ?? 0) || brook.has(i);
+  return waterDepth(world, isLake, true);
+}
+
+/**
+ * The sea's depth in red and the lake's in green. Texture row 0 is the map's top row (the shader
+ * flips world y to match). Caller disposes it.
+ */
+export function createWaterDepthTexture(world: Terrain, brook: ReadonlySet<number>): DataTexture {
+  const sea = seaDepth(world);
+  const lake = lakeDepth(world, brook);
+  const { width, height } = sea;
+  const data = new Uint16Array(width * height * 2);
+  [sea, lake].forEach(({ tiles }, channel) =>
+    tiles.forEach((value, i) => {
+      data[i * 2 + channel] = DataUtils.toHalfFloat(Math.min(value, 1000));
+    }),
+  );
+  const texture = new DataTexture(data, width, height, RGFormat, HalfFloatType);
   texture.magFilter = LinearFilter;
   texture.minFilter = LinearFilter;
   texture.wrapS = ClampToEdgeWrapping;
   texture.wrapT = ClampToEdgeWrapping;
   texture.generateMipmaps = false;
-  // (One number per sample: rows needn't be padded.)
+  // (Two numbers per sample: rows needn't be padded.)
   texture.unpackAlignment = 1;
   texture.needsUpdate = true;
   return texture;

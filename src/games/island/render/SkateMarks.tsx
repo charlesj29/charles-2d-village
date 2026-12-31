@@ -10,8 +10,10 @@ import {
 import { ISLAND_CONFIG } from '../core/config';
 import type { Player } from '../core/entities/player';
 import { onIsland, type GameState } from '../core/game/gameState';
+import { ISLAND_MAP } from '../core/game/mapTravel';
 import { printFrame } from './footprints';
 import type { LightingUniforms } from './lighting';
+import { openLake } from './openLake';
 import { placeTopLeft } from './rodPose';
 import { skateMark, type SkateMark } from './skateMarkWays';
 import { createSpriteGeometry } from './spriteGeometry';
@@ -52,6 +54,11 @@ export function SkateMarks({ state, atlas, lighting }: SkateMarksProps): JSX.Ele
   );
   useEffect(() => () => geometries.forEach((g) => g.dispose()), [geometries]);
   useEffect(() => () => materials.forEach((m) => m.dispose()), [materials]);
+  // (The island's lake, whichever map you are on: this stays mounted while you are indoors.)
+  const isOpen = useMemo(
+    () => openLake(state.maps.get(ISLAND_MAP) ?? state.world, ISLAND_CONFIG.map.tileSizePx),
+    [state],
+  );
   const marks = useRef<SkateMark[]>([]);
   /** Where each skater last left a mark. */
   const lastMark = useRef(new Map<Player, { x: number; y: number }>());
@@ -79,7 +86,8 @@ export function SkateMarks({ state, atlas, lighting }: SkateMarksProps): JSX.Ele
       const dx = body.x - last.x;
       const dy = body.y - last.y;
       if (Math.hypot(dx, dy) < settings.markEveryPx) continue;
-      marks.current.push(skateMark(body.x, body.y, dx, dy));
+      // (Not on the beach at its edge, stepping on or off.)
+      if (isOpen(body.x, body.y)) marks.current.push(skateMark(body.x, body.y, dx, dy));
       lastMark.current.set(body, { x: body.x, y: body.y });
       if (marks.current.length > settings.marks) marks.current.shift();
     }

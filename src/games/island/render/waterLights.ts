@@ -7,6 +7,7 @@ import { hashCoords } from '@/shared/engine/random';
 import type { IslandConfig } from '../core/config';
 import { getTileDefinition, isLakeTile } from '../core/world/tiles';
 import type { World } from '../core/world/world';
+import { openLake } from './openLake';
 
 type WaterSettings = IslandConfig['waterLights'];
 
@@ -30,7 +31,7 @@ export function within(time: number, [from, to]: readonly [number, number]): boo
 const isWater = (world: World, i: number): boolean =>
   getTileDefinition(world.terrain[i] ?? 0).waterBody !== null;
 
-/** Up to `count` lake (or sea) tiles, picked by a hash: the same each time (`keep`: only these). */
+/** Up to `count` spots on the lake (or sea), picked by a hash: the same each time (`keep`: only these). */
 function pickWater(
   world: World,
   count: number,
@@ -43,15 +44,17 @@ function pickWater(
   world.terrain.forEach((id, i) => {
     if (isWater(world, i) && isLakeTile(id) === (where === 'lake') && keep(i)) tiles.push(i);
   });
+  const isOpen = where === 'lake' ? openLake(world, tileSizePx) : () => true;
   return tiles
     .map((i) => ({ i, rank: hashCoords(i % world.width, Math.floor(i / world.width), salt) }))
     .sort((a, b) => a.rank - b.rank)
-    .slice(0, count)
     .map(({ i, rank }) => ({
       x: (i % world.width) * tileSizePx + 3 + (rank % 10),
       y: Math.floor(i / world.width) * tileSizePx + 3 + ((rank >>> 8) % 10),
       phase: ((rank >>> 16) % 1000) / 1000,
-    }));
+    }))
+    .filter(({ x, y }) => isOpen(x, y))
+    .slice(0, count);
 }
 
 /** Where stars are reflected: on the sea, and more thickly on the lake (where people look). */

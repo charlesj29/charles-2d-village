@@ -10,12 +10,12 @@ import {
   hexToRgba,
   setPixel,
   type PixelCanvas,
-  type Rgba,
 } from '@/shared/render/pixelCanvas';
 import { createRng, hashString } from '@/shared/engine/random';
 import { insideEllipse } from './paint';
 import { paintClumps, type Clump } from './foliage';
 import { PALETTE } from './palette';
+import { rimAround } from './timber';
 
 export const HOT_SPRING_KEY = 'hot_spring';
 export const HOT_SPRING_FRONT_KEY = 'hot_spring_front';
@@ -145,26 +145,48 @@ function steamPuff(width: number, height: number): PixelCanvas {
 function stoneLantern(): PixelCanvas {
   const c = createPixelCanvas(16, 24);
   const stone = PALETTE.rock;
-  const block = (x: number, y: number, w: number, h: number, tone: Rgba): void => {
-    fillRect(c, x - 1, y - 1, w + 2, h + 2, stone.outline);
-    fillRect(c, x, y, w, h, tone);
+  const block = (x: number, y: number, w: number, h: number): void => {
+    fillRect(c, x, y, w, h, stone.base);
     fillRect(c, x, y, w, 1, stone.light);
-    fillRect(c, x + w - 1, y, 1, h, stone.dark);
+    fillRect(c, x, y, 1, h, stone.light);
+    fillRect(c, x + w - 1, y + 1, 1, h - 1, stone.dark);
+    fillRect(c, x + 1, y + h - 1, w - 1, 1, stone.dark);
   };
-  block(4, 21, 8, 2, stone.base); // footing
-  block(6, 15, 4, 5, stone.base); // post
-  block(4, 8, 8, 6, stone.base); // lamp box
+  block(3, 21, 10, 2); // footing
+  block(6, 15, 4, 6); // post
+  block(4, 14, 8, 1); // ledge
+  block(4, 8, 8, 6); // lamp box
   // The window (window glass, so it glows at night) with a bar across.
-  fillRect(c, 6, 10, 4, 3, PALETTE.cabin.glass);
-  setPixel(c, 6, 10, PALETTE.cabin.shine);
-  // The cap: wide and low, tipped up at the ends, with a knob on top.
-  fillRect(c, 2, 5, 12, 3, stone.outline);
-  fillRect(c, 1, 6, 1, 1, stone.outline);
-  fillRect(c, 14, 6, 1, 1, stone.outline);
-  fillRect(c, 3, 6, 10, 1, stone.light);
-  fillRect(c, 3, 5, 10, 1, stone.highlight);
-  fillRect(c, 6, 2, 4, 3, stone.outline);
-  fillRect(c, 7, 3, 2, 2, stone.light);
+  fillRect(c, 5, 9, 6, 4, stone.outline);
+  fillRect(c, 6, 9, 4, 4, PALETTE.cabin.glass);
+  setPixel(c, 6, 9, PALETTE.cabin.shine);
+  setPixel(c, 7, 10, PALETTE.cabin.shine);
+  // The cap: a knob, then a roof sweeping out to tipped eaves, moss on its shady side.
+  fillRect(c, 7, 1, 2, 2, stone.light);
+  setPixel(c, 7, 1, stone.highlight);
+  setPixel(c, 8, 2, stone.dark);
+  fillRect(c, 6, 3, 4, 1, stone.light);
+  fillRect(c, 4, 4, 8, 1, stone.light);
+  fillRect(c, 3, 5, 10, 1, stone.base);
+  fillRect(c, 2, 6, 12, 1, stone.base);
+  fillRect(c, 2, 7, 12, 1, stone.dark);
+  setPixel(c, 1, 5, stone.light);
+  setPixel(c, 1, 6, stone.base);
+  setPixel(c, 14, 5, stone.base);
+  setPixel(c, 14, 6, stone.dark);
+  fillRect(c, 6, 3, 2, 1, stone.highlight);
+  fillRect(c, 4, 4, 3, 1, stone.highlight);
+  for (const [x, y] of [
+    [10, 4],
+    [11, 5],
+    [12, 5],
+    [12, 6],
+    [4, 21],
+    [4, 22],
+  ] as const) {
+    setPixel(c, x, y, PALETTE.moss.base);
+  }
+  rimAround(c);
   return c;
 }
 

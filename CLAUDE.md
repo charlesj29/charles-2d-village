@@ -130,7 +130,7 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
 - Standing things use `standingSpriteZ(footYPx)` for depth; flat decorations use
   `GROUND_DECAL_Z`; what the seasons leave on the ground (ice cracks, fallen petals and leaves) uses
   `SEASON_GROUND_Z`, under the shadows; the brook `BROOK_Z`, just over those (still under the shadows). The sea's colours, waves and glow are the
-  tilemap shader's (`render/seaShader.ts`; its tiles hold only ripples). Hard alpha only (`discard`) — no transparency sorting. One exception:
+  tilemap shader's (`render/seaShader.ts`; its tiles hold only ripples), and so are the lake's depths, shoreline and ice (`render/lakeShader.ts`). Hard alpha only (`discard`) — no transparency sorting. One exception:
   soft cast shadows (`shadow_*` sprites, `createShadowMaterial`, `SHADOW_Z`) blend, with a
   strict depth test so overlapping shadows never darken twice. Cloud shadows reuse that; morning
   mist (`mist_*`, `createMistMaterial`) blends too, faded as a whole by `uOpacity`; so do soft

@@ -4,6 +4,7 @@
 // a star (the festival). Lit from the top left; in winter snow settles on its roof
 // (paintObjectSnow.ts). The boat sheet's corner also has a poster of the day's news, drawn over it
 // (`render/NoticePoster`): a festival lantern, a campfire, a snowflake in winter, or a plain sheet.
+import { createRng, hashString } from '@/shared/engine/random';
 import type { SpriteSource } from '@/shared/render/atlasLayout';
 import {
   createPixelCanvas,
@@ -15,6 +16,7 @@ import type { NoticeHeadline } from '../core/systems/noticeBoard';
 import { NOTICE_BOARD_SPRITE } from '../core/world/noticeBoard';
 import { stamp } from './paint';
 import { PALETTE } from './palette';
+import { board, rimAround, upright } from './timber';
 
 const POST = PALETTE.bark;
 const FRAME = PALETTE.dock;
@@ -61,17 +63,16 @@ function paintBoard(): PixelCanvas {
   const k = createPixelCanvas(width, height);
   const boardTop = 9;
   const boardBottom = 23;
-  // The posts, down to the ground.
-  for (const x of [4, 26]) {
-    fillRect(k, x, boardTop, 3, height - boardTop, POST.outline);
-    fillRect(k, x + 1, boardTop, 1, height - boardTop - 1, POST.light);
-    fillRect(k, x + 2, boardTop, 1, height - boardTop - 1, POST.base);
-  }
-  // The frame and the cork inside it.
-  fillRect(k, 1, boardTop, 30, boardBottom - boardTop + 1, FRAME.outline);
-  fillRect(k, 2, boardTop + 1, 28, boardBottom - boardTop - 1, FRAME.base);
-  fillRect(k, 2, boardTop + 1, 28, 1, FRAME.light);
-  fillRect(k, 3, boardTop + 2, 26, boardBottom - boardTop - 3, CORK.base);
+  const rng = createRng(hashString('notice_board'));
+  // The posts, down to the ground, and the frame: a board along each side, the cork set back in it.
+  for (const x of [4, 26]) upright(k, x, boardTop, 3, height - boardTop - 1, POST, rng);
+  fillRect(k, 2, boardTop, 28, boardBottom - boardTop + 1, FRAME.base);
+  upright(k, 1, boardTop, 2, boardBottom - boardTop + 1, FRAME, rng);
+  upright(k, 29, boardTop, 2, boardBottom - boardTop + 1, FRAME, rng);
+  board(k, 1, boardBottom - 1, 30, 2, FRAME, rng);
+  rimAround(k);
+  fillRect(k, 3, boardTop + 1, 26, boardBottom - boardTop - 2, CORK.base);
+  fillRect(k, 3, boardTop + 1, 1, boardBottom - boardTop - 2, CORK.dark);
   for (const [x, y] of [
     [5, 14],
     [12, 20],
@@ -81,7 +82,8 @@ function paintBoard(): PixelCanvas {
   ] as const) {
     setPixel(k, x, y, CORK.dark);
   }
-  fillRect(k, 3, boardTop + 2, 26, 1, CORK.light);
+  fillRect(k, 3, boardTop + 1, 26, 1, CORK.dark); // in the roof's shade
+  fillRect(k, 4, boardBottom - 2, 25, 1, CORK.light);
   // The notices.
   notice(k, 4, 12, 7, 9, PAPER, PAPER.seal);
   notice(k, 13, 12, 7, 6, { base: YELLOW.highlight, line: YELLOW.light }, BLUE.dark);
@@ -91,27 +93,22 @@ function paintBoard(): PixelCanvas {
   notice(k, 14, 19, 5, 2, PAPER, YELLOW.base);
   setPixel(k, 23, 20, YELLOW.base);
   stamp(k, 22, 19, ['.o.', 'ooo', '.o.'], { o: YELLOW.base });
-  // The little roof: shingles in rows, overhanging the frame, lit along its front edge.
-  for (let y = 2; y <= 8; y++) {
-    const inset = Math.max(0, 4 - (y - 2));
-    const left = inset;
-    const right = width - 1 - inset;
-    for (let x = left; x <= right; x++) {
-      const edge = x === left || x === right || y === 2;
-      const course = (y - 2) % 3 === 2;
-      const seam = (x + (Math.floor((y - 2) / 3) % 2) * 2) % 4 === 0;
-      const colour = edge
-        ? SHINGLE.outline
-        : course || seam
-          ? SHINGLE.dark
-          : x < width / 3
-            ? SHINGLE.light
-            : SHINGLE.base;
-      setPixel(k, x, y, colour);
+  // The little roof: two courses of rounded shingles, a ridge, and shade under the eaves.
+  for (let y = 1; y <= 8; y++) {
+    const inset = Math.max(0, 5 - y);
+    const course = Math.floor((y - 1) / 2);
+    const lip = (y - 1) % 2 === 1;
+    for (let x = inset; x < width - inset; x++) {
+      const gap = (x + (course % 2) * 2) % 4 === 0;
+      const across = x / width;
+      const lit = across < 0.36 ? SHINGLE.highlight : across < 0.7 ? SHINGLE.light : SHINGLE.base;
+      const foot = across < 0.7 ? SHINGLE.base : SHINGLE.dark;
+      setPixel(k, x, y, lip ? (gap ? SHINGLE.outline : foot) : gap ? SHINGLE.dark : lit);
     }
   }
-  fillRect(k, 0, 8, width, 1, SHINGLE.outline);
-  fillRect(k, 1, 7, width - 2, 1, SHINGLE.highlight);
+  fillRect(k, 5, 0, width - 10, 1, SHINGLE.dark);
+  fillRect(k, 5, 1, width - 10, 1, SHINGLE.highlight);
+  fillRect(k, 0, 9, width, 1, SHINGLE.outline);
   return k;
 }
 
