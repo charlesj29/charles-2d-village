@@ -1,12 +1,12 @@
-import { FrontSide, ShaderMaterial, Vector2, type Texture } from 'three';
+import { FrontSide, ShaderMaterial, Vector2, Vector3, type Texture } from 'three';
 import type { GrassPatchSettings } from './grassPatches';
 import { DAYLIGHT, type LightingUniforms } from './lighting';
 import { SEA_PART, SEA_SHADER, type SeaUniforms } from './seaShader';
 import type { SpriteMaterial } from './spriteMaterial';
 
 // Like the sprite shader (animated strips via uFrame, hard alpha), plus soft
-// grass patches: grass quads (patchable = 1) are shaded where the smoothed
-// patch value, nudged by a 4×4 Bayer dither per art pixel, passes a threshold. The sea's quads
+// grass patches: grass quads (patchable = 1) are shaded (or sunlit) where the smoothed
+// patch value, nudged by a 4×4 Bayer dither per art pixel, is above (or below) a threshold. The sea's quads
 // (seaPart) get their colours and waves from `seaShader.ts`.
 const VERTEX_SHADER = /* glsl */ `
   attribute float animStride;
@@ -31,7 +31,9 @@ const FRAGMENT_SHADER = /* glsl */ `
   uniform sampler2D uPatch;
   uniform vec2 uMapSizePx;
   uniform float uThreshold;
-  uniform float uShade;
+  uniform vec3 uShade;
+  uniform float uSunny;
+  uniform vec3 uSun;
   uniform float uSpread;
   uniform vec3 uTint;
   varying vec2 vUv;
@@ -53,7 +55,11 @@ const FRAGMENT_SHADER = /* glsl */ `
     if (vPatchable > 0.5) {
       // World y is negative downwards; texture row 0 is the top map row.
       float value = texture2D(uPatch, vec2(vWorld.x, -vWorld.y) / uMapSizePx).r;
-      if (value + bayer(floor(vWorld)) * uSpread > uThreshold) color.rgb *= uShade;
+      float edge = value + bayer(floor(vWorld)) * uSpread;
+      // Snow is no warmer in the sun: only green and gold grass takes the sunny patches' colour.
+      bool snowy = color.b > color.g * 0.9;
+      if (edge > uThreshold) color.rgb *= snowy ? vec3(uShade.g) : uShade;
+      else if (edge < uSunny && !snowy) color.rgb = min(color.rgb * uSun, 1.0);
     }
     vec3 lit = color.rgb * uTint;
     if (vSeaPart > ${SEA_PART.edge.toFixed(1)} - 0.5) lit = seaEdge(lit, color.rgb);
@@ -70,7 +76,9 @@ export interface TilemapMaterial extends ShaderMaterial {
       uPatch: { value: Texture };
       uMapSizePx: { value: Vector2 };
       uThreshold: { value: number };
-      uShade: { value: number };
+      uShade: { value: Vector3 };
+      uSunny: { value: number };
+      uSun: { value: Vector3 };
       uSpread: { value: number };
     };
 }
@@ -92,7 +100,9 @@ export function createTilemapMaterial(
       uPatch: { value: patchTexture },
       uMapSizePx: { value: new Vector2(mapSizePx.width, mapSizePx.height) },
       uThreshold: { value: patches.threshold },
-      uShade: { value: patches.shade },
+      uShade: { value: new Vector3(...patches.shade) },
+      uSunny: { value: patches.sunny },
+      uSun: { value: new Vector3(...patches.sun) },
       uSpread: { value: patches.ditherSpread },
       ...sea,
     },

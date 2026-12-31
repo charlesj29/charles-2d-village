@@ -29,6 +29,8 @@ interface EdgeStyle {
   readonly softFringe?: Rgba;
   /** Drawn on the material's own outermost row (e.g. a darker grass rim). */
   readonly rim?: Rgba;
+  /** Drawn just inside the rim, where the light catches the material's lip. */
+  readonly lip?: Rgba;
   /** Checkerboard the outermost row so water-on-water blends softly. */
   readonly dither?: boolean;
   /** How far (px) the boundary wanders in and out; bigger = more natural, irregular edge. */
@@ -54,10 +56,11 @@ const EDGE_STYLES: Readonly<Record<string, EdgeStyle>> = {
     fill: PALETTE.grass.base,
     speckle: PALETTE.grass.light,
     rim: PALETTE.grass.dark,
+    lip: PALETTE.grass.light,
     // A soft shadow line on the ground just below the grass edge.
     fringe: PALETTE.path.dark,
     wobble: 2,
-    bladeChance: 0.3,
+    bladeChance: 0.38,
     blade: PALETTE.grass.dark,
   },
   lake_shallow: {
@@ -87,7 +90,13 @@ function paintBand(
     const outermost = y === depth - 1;
     if (outermost && style.dither && (x + y) % 2 === 1) continue;
     const color =
-      outermost && style.rim ? style.rim : rng.chance(0.15) ? style.speckle : style.fill;
+      outermost && style.rim
+        ? style.rim
+        : style.lip && y === depth - 2 && x % 5 !== 2
+          ? style.lip
+          : rng.chance(0.15)
+            ? style.speckle
+            : style.fill;
     setPixel(canvas, x, y, color);
   }
   if (style.blade && style.bladeChance && rng.chance(style.bladeChance)) {

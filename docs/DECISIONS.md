@@ -435,7 +435,8 @@ alternatives → consequences.
   pixel against a 4×4 Bayer matrix, shades grass quads (flagged per vertex) by a constant
   factor. Patch edges are pixel-dithered and ignore tile borders.
 - **Consequences:** grass pixels in patches are a multiplied tone of the palette colour;
-  tunables in `render.grassPatches` (noise, threshold, shade, ditherSpread).
+  tunables in `render.grassPatches` (noise, threshold, shade, sunny, sun, ditherSpread; the sunny
+  patches came with D90).
 
 ## D43 — Leaf-cluster crowns and a 3-tile-wide giant tree
 
@@ -1109,3 +1110,15 @@ _Superseded by D79._
   `tsconfig.node.json` has the alias for types only). New packages that React Three Fiber relies on
   belong in the `three` group (a test of the build isn't practical; check that the Three.js file
   imports nothing but React's).
+
+## D90 — Trees and ground redrawn (user decision)
+
+- **Context:** the newest buildings had outgrown the oldest art: trees on plain posts, pines as simple
+  cones, ground of random specks. The user approved a before/after picture first.
+- **Decision:** `assets/leafage.ts` paints crowns form first (big boughs, light and shade), leaves
+  second; every variant has its own silhouette (three oaks, two giants, two pines, a young tree and a
+  birch, three bushes). Ground tiles have six variants, most nearly plain; grass gets sunny patches as
+  well as shaded ones. Replaces D43's crowns for trees.
+- **Consequences:** sprite keys, sizes and trunks are unchanged, so maps and collision are too. The palette's
+  tree ramps keep their light tones above, and their dark ones below, the lightness where winter turns
+  leaves to snow (`seasonColours.ts`); a test checks the snow.

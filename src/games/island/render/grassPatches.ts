@@ -11,8 +11,11 @@ export interface GrassPatchSettings {
   readonly noise: FractalNoiseOptions;
   /** Patch value (0..1) above which grass pixels are shaded. */
   readonly threshold: number;
-  /** Colour multiplier for shaded grass pixels (just below 1 = subtle). */
-  readonly shade: number;
+  /** Colour multiplier for shaded grass pixels (just below 1 = subtle; cooler in the blue). */
+  readonly shade: readonly [r: number, g: number, b: number];
+  /** Patch value below which grass lies in the sun, and that grass's colour multiplier. */
+  readonly sunny: number;
+  readonly sun: readonly [r: number, g: number, b: number];
   /** How wide the dithered band at patch edges is, in patch-value units. */
   readonly ditherSpread: number;
 }

@@ -70,7 +70,7 @@ src/
                             #   spriteCatalog, spriteGeometry, GameLoop, PlayerSprite,
                             #   FollowCamera, useKeyboardInput
       assets/               # palette (ramps), paint helpers, foliage (clump shading),
-                            #   paintTiles/Transitions/Objects/Structures/Cabin/Cliff/Props/
+                            #   paintTiles/Transitions/Objects/Trees/Structures/Cabin/Cliff/Props/
                             #   Deadwood, playerPixels (parts) + sideLegs + playerFrames (strips),
                             #   paintPlayer, islandSprites, chillTune (the music, as data)
       # render also: CharacterSprite (player + villagers), VillagerSprites, InteractPrompt,
@@ -882,10 +882,12 @@ flowchart LR
   `InstancedMesh` per sprite key with the shared `spriteMaterial` (instancing-aware); flowers
   are 4-frame strips animated by the objects material's own `uFrame`.
 - **Style:** classic handheld-RPG-inspired, original, painted in code: colour ramps
-  (outline → dark → base → light → highlight), soft dark-green/brown outlines, crowns built
-  from many small leaf clusters (`leafClusters` + `paintLeafCrown` in `assets/foliage.ts`:
-  top-left light per crown and per cluster, a crease only under a cluster that sits behind
-  another).
+  (outline → dark → base → light → highlight), soft dark-green/brown outlines, trees
+  and bushes (`assets/paintTrees.ts`, a clearly different shape per variant) painted by
+  `assets/leafage.ts`: a few big rounded boughs lit from the top-left, each shading the one behind,
+  with many small leaf clumps laid over them; pines in drooping tiers; bark with roots. Give a tree only
+  palette-ramp colours (`PALETTE.oak`/`pine`/`leafy`): the seasons recolour those. The flower arch and
+  beds use the older leaf clusters (`paintLeafCrown` in `assets/foliage.ts`).
 - **Player frames:** 19 per direction in `PLAYER_FRAMES` order: stand, breath, blink, an
   8-frame walk and an 8-frame run cycle (`assets/playerFrames.ts` composes them from head,
   torso and leg parts with a 1 px body bob; run frames add pumping arms and an airborne frame).
@@ -923,8 +925,9 @@ flowchart LR
   warm and rosy over snow.
 - **Grass patches:** `createTilemapMaterial` shades grass quads (vertex flag `patchable`,
   set for `tile_grass*`/`edge_grass_*`/`corner_grass_*` and ledges, whose lip is grass) where a bilinear-sampled per-tile
-  noise texture plus a 4×4 Bayer dither per art pixel passes a threshold: organic,
-  pixel-dithered patches with no tile seams.
+  noise texture plus a 4×4 Bayer dither per art pixel passes a threshold, and warms them where it is
+  low (sunny patches; never on snow, which would turn cream): organic, pixel-dithered patches with no
+  tile seams.
 - **The sea:** `tile_deep_sea` and `tile_shallow_sea` hold only ripples on one flat blue; the tilemap
   shader (`render/seaShader.ts`) colours them. `seaDepth.ts` works out how far each half-tile is from the
   shore (an exact distance transform, softened) and uploads it as a small float texture; quads are flagged
@@ -950,7 +953,7 @@ flowchart LR
   them (`LANTERN_BODY`). `render/PathLanterns.tsx` draws them and lights them in the lamp posts' wave
   (`lanternThresholds`).
 - **Colour:** the canvas is `flat` + `linear`, so painted colours reach the screen unchanged
-  (grass patches multiply grass pixels by `grassPatches.shade`).
+  (grass patches multiply grass pixels by `grassPatches.shade` or `sun`).
 - **Cleanup:** the atlas texture, chunk geometries, both sprite materials and the sprite
   geometries are disposed in effect cleanups; R3F disposes JSX-declared objects.
 

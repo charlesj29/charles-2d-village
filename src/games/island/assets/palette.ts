@@ -28,9 +28,9 @@ const ramp = (
 });
 
 export const PALETTE = {
-  grass: ramp('#2d6a2a', '#47963a', '#62b844', '#7ccb52', '#9edc6c'),
-  sand: ramp('#b08e58', '#d8b980', '#f0d89e', '#f8e7bb', '#fff4d8'),
-  path: ramp('#8a6a3c', '#bf9a5e', '#dcbc80', '#e9cf98', '#f4e2b4'),
+  grass: ramp('#2f6338', '#489240', '#66b449', '#82c855', '#b0e074'),
+  sand: ramp('#ae8656', '#dcb880', '#f0d6a0', '#f8e6bc', '#fff5dc'),
+  path: ramp('#7e5c3a', '#b48c5a', '#d4b07a', '#e6ca98', '#f6e6be'),
   deepSea: ramp('#1d4f8c', '#2a64a8', '#3779c0', '#5294d4', '#9cc8ee'),
   shallowSea: ramp('#2f74b8', '#4a92d4', '#5eaae6', '#7cc2f0', '#cfeaff'),
   /** The sea from the beach out: clear turquoise over the sand, then blue, then deep blue. */
@@ -49,9 +49,11 @@ export const PALETTE = {
   foam: { bright: c('#ffffff'), soft: c('#d4eefc') },
   dock: ramp('#4a2c14', '#7c5028', '#a87038', '#c48c4c', '#dcaa6c'),
   bark: ramp('#3a2410', '#5c3a1c', '#80542c', '#a06c3c', '#b8844c'),
-  oak: ramp('#1b4628', '#2b6c34', '#3f9142', '#5db24e', '#92d46a'),
-  pine: ramp('#143c28', '#1f5a38', '#2c7848', '#40965a', '#6cbc7a'),
-  leafy: ramp('#1f4a26', '#327a3a', '#479c46', '#66bb56', '#9ad878'),
+  /** A birch's pale bark. */
+  birch: ramp('#4c463e', '#a39a8c', '#d8d0c0', '#f2ecdf', '#fffaf0'),
+  oak: ramp('#17402f', '#256046', '#378646', '#62ae4a', '#a8d85e'),
+  pine: ramp('#12352f', '#1b5144', '#286e52', '#429064', '#84c280'),
+  leafy: ramp('#1c4632', '#2d7046', '#459548', '#70ba54', '#b2de70'),
   // Warm greys so stones sit with the sunny greens and sand instead of looking blue.
   rock: ramp('#3c3834', '#6a645e', '#918a82', '#b6aea4', '#dbd4c8'),
   /** Warm sandstone for coastal ledges, so they sit between the grass and the beach. */

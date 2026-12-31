@@ -1481,7 +1481,9 @@ export interface IslandConfig {
     readonly grassPatches: {
       readonly noise: FractalNoiseOptions;
       readonly threshold: number;
-      readonly shade: number;
+      readonly shade: readonly [r: number, g: number, b: number];
+      readonly sunny: number;
+      readonly sun: readonly [r: number, g: number, b: number];
       readonly ditherSpread: number;
     };
     /**
@@ -2341,7 +2343,14 @@ export const ISLAND_CONFIG: IslandConfig = {
     fireFrameSeconds: 0.14,
     brookFrameSeconds: 0.22,
     smokePuffSeconds: 3.6,
-    grassPatches: { noise: noise(0.07, 2), threshold: 0.55, shade: 0.92, ditherSpread: 0.14 },
+    grassPatches: {
+      noise: noise(0.07, 2),
+      threshold: 0.56,
+      shade: [0.88, 0.94, 0.96],
+      sunny: 0.4,
+      sun: [1.07, 1.035, 0.96],
+      ditherSpread: 0.14,
+    },
     sea: {
       deepensTiles: 6,
       waveGapTiles: 2.2,

@@ -14,7 +14,7 @@ import { PALETTE, type Ramp } from './palette';
 
 /** Every animated terrain sprite shares this frame count (one frame counter drives all water). */
 export const WATER_FRAME_COUNT = 3;
-const GROUND_VARIANTS = 4;
+const GROUND_VARIANTS = 6;
 const WATER_VARIANTS = 2;
 
 const tileRng = (key: string): Rng => createRng(hashString(key));
@@ -34,75 +34,109 @@ function spreadSpots(rng: Rng, cells: number, margin = 1): { x: number; y: numbe
   return spots;
 }
 
-/** A small grass tuft: dark blades with a light tip, 3–5 px wide. */
+/** A small grass tuft: blades fanning out from a dark foot, the lit ones on the left. */
 function grassTuft(tile: PixelCanvas, tones: Ramp, x: number, y: number): void {
-  setPixel(tile, x, y, tones.dark);
-  setPixel(tile, x + 1, y - 1, tones.dark);
-  setPixel(tile, x + 1, y - 2, tones.light);
-  setPixel(tile, x + 2, y, tones.dark);
-  setPixel(tile, x + 3, y - 1, tones.dark);
-  setPixel(tile, x + 3, y - 2, tones.highlight);
-  setPixel(tile, x + 4, y, tones.dark);
+  for (const [dx, dy, tone] of [
+    [0, -1, tones.light],
+    [1, 0, tones.dark],
+    [2, -2, tones.highlight],
+    [2, -1, tones.light],
+    [2, 0, tones.dark],
+    [3, 0, tones.dark],
+    [4, -1, tones.dark],
+    [4, -2, tones.light],
+  ] as const) {
+    setPixel(tile, x + dx, y + dy, tone);
+  }
 }
 
+/** How much grows on each grass tile: most are nearly plain, so the eye finds no grid. */
+const GRASS_TILES = [
+  { blades: 3, tufts: 0 },
+  { blades: 5, tufts: 0 },
+  { blades: 4, tufts: 1 },
+  { blades: 2, tufts: 0 },
+  { blades: 6, tufts: 0 },
+  { blades: 5, tufts: 2 },
+] as const;
+
 /**
- * Grass: a calm base with soft mottling (2-px clusters of a lighter and a
- * darker tone) and, on some tiles only, a small tuft. Sparse detail keeps
- * meadows readable and stops the eye picking out a repeating grid.
+ * Grass: a calm base with short upright blades (a light tip over a darker foot), as if brushed one
+ * way, and on some tiles a tuft. Sparse detail keeps meadows readable.
  */
-function grassTile(tones: Ramp, rng: Rng): PixelCanvas {
+function grassTile(tones: Ramp, rng: Rng, variant: number): PixelCanvas {
   const tile = createPixelCanvas(TILE_PX, TILE_PX);
   fill(tile, tones.base);
-  for (let i = 0; i < 5; i++) {
-    const x = rng.int(0, 15);
-    const y = rng.int(0, 15);
+  const { blades, tufts } = GRASS_TILES[variant % GRASS_TILES.length] ?? GRASS_TILES[0];
+  const spots = spreadSpots(rng, 3);
+  for (let i = 0; i < blades; i++) {
+    const [spot] = spots.splice(rng.int(0, spots.length - 1), 1);
+    if (!spot) break;
+    const { x, y } = spot;
     setPixel(tile, x, y, tones.light);
-    if (rng.chance(0.6)) setPixel(tile, (x + 1) % TILE_PX, y, tones.light);
+    if (rng.chance(0.5)) setPixel(tile, x, y - 1, tones.light);
+    if (rng.chance(0.6)) setPixel(tile, x + 1, y + 1, tones.dark);
+    if (rng.chance(0.45)) setPixel(tile, x + 2, y, tones.light);
   }
-  for (let i = 0; i < 4; i++) {
-    const x = rng.int(0, 15);
-    const y = rng.int(0, 15);
-    setPixel(tile, x, y, tones.dark);
-    if (rng.chance(0.5)) setPixel(tile, x, (y + 1) % TILE_PX, tones.dark);
-  }
-  const tufts = rng.chance(0.55) ? (rng.chance(0.3) ? 2 : 1) : 0;
-  for (let i = 0; i < tufts; i++) grassTuft(tile, tones, rng.int(1, 10), rng.int(4, 14));
+  for (let i = 0; i < tufts; i++)
+    grassTuft(tile, tones, rng.int(1, 10), rng.int(4 + i * 6, 8 + i * 6));
   return tile;
 }
 
-function sandTile(rng: Rng): PixelCanvas {
-  const tile = createPixelCanvas(TILE_PX, TILE_PX);
-  const { dark, base, light } = PALETTE.sand;
-  fill(tile, base);
-  for (const { x, y } of spreadSpots(rng, 3)) {
-    if (rng.chance(0.3)) continue;
-    setPixel(tile, x, y, dark);
-    setPixel(tile, x + 1, y + 1, light);
+/** One soft ripple the wind left in the sand: a lit crest with its shade just under it. */
+function sandRipple(tile: PixelCanvas, rng: Rng, y: number): void {
+  const { dark, light, highlight } = PALETTE.sand;
+  const from = rng.int(1, 4);
+  const length = rng.int(7, 10);
+  for (let i = 0; i < length; i++) {
+    const dip = Math.round(Math.sin((i / (length - 1)) * Math.PI) * 1.4);
+    const x = from + i;
+    setPixel(tile, x, y + dip, i > 2 && i < length - 3 ? highlight : light);
+    if (i > 1 && i < length - 2 && i % 4 !== 3) setPixel(tile, x, y + dip + 1, dark);
   }
-  for (let i = 0; i < 5; i++) setPixel(tile, rng.int(0, 15), rng.int(0, 15), light);
+}
+
+/** Sand: smooth, with wind ripples on some tiles and a few grains on the others. */
+function sandTile(rng: Rng, variant: number): PixelCanvas {
+  const tile = createPixelCanvas(TILE_PX, TILE_PX);
+  const { dark, base, light, highlight } = PALETTE.sand;
+  fill(tile, base);
+  if (variant % 3 === 1) {
+    sandRipple(tile, rng, rng.int(2, 4));
+    sandRipple(tile, rng, rng.int(9, 11));
+  }
+  if (variant % 3 === 2) sandRipple(tile, rng, rng.int(5, 8));
+  for (const { x, y } of spreadSpots(rng, 2)) {
+    if (rng.chance(0.4)) continue;
+    setPixel(tile, x, y, rng.chance(0.5) ? dark : highlight);
+    setPixel(tile, x + 1, y, light);
+  }
   return tile;
 }
 
-/**
- * Dirt: warm, sandy and soft — gentle mottling, a few dark specks and the odd
- * pebble (light top, dark underside), never a regular pattern.
- */
-function pathTile(rng: Rng): PixelCanvas {
+/** A rounded pebble: lit on top, sitting in its own small shade. */
+function pebble(tile: PixelCanvas, x: number, y: number, wide: boolean): void {
+  const { outline, dark, highlight, light } = PALETTE.path;
+  const width = wide ? 3 : 2;
+  fillRect(tile, x, y, width, 1, highlight);
+  fillRect(tile, x, y + 1, width, 1, light);
+  setPixel(tile, x + width - 1, y + 1, dark);
+  fillRect(tile, x, y + 2, width, 1, dark);
+  setPixel(tile, x + width - 1, y + 2, outline);
+}
+
+/** Dirt: warm and soft, in broad lighter and darker smudges, with small pebbles pressed in. */
+function pathTile(rng: Rng, variant: number): PixelCanvas {
   const tile = createPixelCanvas(TILE_PX, TILE_PX);
-  const { outline, dark, base, light } = PALETTE.path;
+  const { dark, base, light } = PALETTE.path;
   fill(tile, base);
-  for (let i = 0; i < 6; i++) {
-    const x = rng.int(0, 14);
-    const y = rng.int(0, 15);
-    fillRect(tile, x, y, rng.int(1, 2), 1, light);
+  for (const { x, y } of spreadSpots(rng, 2)) {
+    fillRect(tile, x, y, rng.int(3, 5), 1, light);
+    fillRect(tile, x + 1, y + 1, rng.int(2, 3), 1, light);
   }
-  for (let i = 0; i < 5; i++) setPixel(tile, rng.int(0, 15), rng.int(0, 15), dark);
-  if (rng.chance(0.6)) {
-    const x = rng.int(2, 12);
-    const y = rng.int(2, 12);
-    fillRect(tile, x, y, 2, 1, light);
-    fillRect(tile, x, y + 1, 2, 1, dark);
-    setPixel(tile, x + 2, y + 1, outline);
+  for (const { x, y } of spreadSpots(rng, 2)) if (rng.chance(0.6)) setPixel(tile, x, y, dark);
+  for (let i = 0; i < variant % 3; i++) {
+    pebble(tile, rng.int(1, 5) + i * 7, rng.int(2, 11), rng.chance(0.4));
   }
   return tile;
 }
@@ -153,18 +187,22 @@ function dockTile(horizontal: boolean): PixelCanvas {
   return horizontal ? rotate90(tile) : tile;
 }
 
-function variants(key: string, count: number, paint: (rng: Rng) => PixelCanvas[]): SpriteSource[] {
+function variants(
+  key: string,
+  count: number,
+  paint: (rng: Rng, variant: number) => PixelCanvas[],
+): SpriteSource[] {
   return Array.from({ length: count }, (_, i) => {
     const variantKey = `${key}.${String(i)}`;
-    return { key: variantKey, frames: paint(tileRng(variantKey)) };
+    return { key: variantKey, frames: paint(tileRng(variantKey), i) };
   });
 }
 
 export function paintTileSprites(): SpriteSource[] {
   return [
-    ...variants('tile_grass', GROUND_VARIANTS, (rng) => [grassTile(PALETTE.grass, rng)]),
-    ...variants('tile_sand', GROUND_VARIANTS, (rng) => [sandTile(rng)]),
-    ...variants('tile_path', GROUND_VARIANTS, (rng) => [pathTile(rng)]),
+    ...variants('tile_grass', GROUND_VARIANTS, (rng, i) => [grassTile(PALETTE.grass, rng, i)]),
+    ...variants('tile_sand', GROUND_VARIANTS, (rng, i) => [sandTile(rng, i)]),
+    ...variants('tile_path', GROUND_VARIANTS, (rng, i) => [pathTile(rng, i)]),
     // (The sea's own colours go on by depth, in the tilemap shader: here only its ripples count, on one flat blue.)
     ...variants('tile_deep_sea', WATER_VARIANTS, (rng) => waterFrames(PALETTE.deepSea, rng)),
     ...variants('tile_shallow_sea', WATER_VARIANTS, (rng) => waterFrames(PALETTE.deepSea, rng)),

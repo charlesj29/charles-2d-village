@@ -10,7 +10,7 @@ import {
   setPixel,
   type PixelCanvas,
 } from '@/shared/render/pixelCanvas';
-import { leafClusters, paintLeafCrown } from './foliage';
+import { paintBarkTrunk, paintLeafage, shadeUnderCrown } from './leafage';
 import { PALETTE } from './palette';
 
 /** The cherries' painted (summer) colour. */
@@ -29,25 +29,24 @@ const TREE = { width: 32, height: 38 } as const;
 function blossomTree(key: string): PixelCanvas {
   const rng = createRng(hashString(key));
   const canvas = createPixelCanvas(TREE.width, TREE.height);
-  const { outline, dark, base, light } = PALETTE.bark;
-  const bottom = TREE.height - 1;
-  fillRect(canvas, 13, 22, 6, bottom - 21, outline);
-  fillRect(canvas, 14, 22, 4, bottom - 22, base);
-  fillRect(canvas, 14, 22, 1, bottom - 22, light);
-  fillRect(canvas, 17, 22, 1, bottom - 22, dark);
-  for (const x of [12, 19]) setPixel(canvas, x, bottom, outline);
+  const trunk = { left: 14, width: 4, top: 21, bottom: TREE.height - 1 };
+  paintBarkTrunk(canvas, trunk, PALETTE.bark, rng);
+  const { outline, base } = PALETTE.bark;
   // The fork, just showing under the leaves.
-  for (let i = 0; i < 4; i++) {
-    fillRect(canvas, 12 - i, 25 - i, 3, 1, outline);
-    fillRect(canvas, 17 + i, 25 - i, 3, 1, outline);
+  for (let i = 0; i < 5; i++) {
+    fillRect(canvas, 12 - i, 26 - i, 3, 1, outline);
+    setPixel(canvas, 13 - i, 26 - i, base);
+    fillRect(canvas, 17 + i, 26 - i, 3, 1, outline);
   }
-  const crown = { cx: 16, cy: 12.5, rx: 15.5, ry: 12 };
-  paintLeafCrown(
-    canvas,
-    leafClusters(crown, { clusterRadius: 4, spacing: 5, rimClusters: 13 }, rng),
-    crown,
-    PALETTE.leafy,
-  );
+  const boughs = [
+    { x: 16, y: 8.9, rx: 12, ry: 8.3 },
+    { x: 7.5, y: 13.9, rx: 8.2, ry: 7.8 },
+    { x: 24.5, y: 13.9, rx: 8.2, ry: 7.8 },
+    { x: 11.5, y: 19.4, rx: 8.9, ry: 6.8 },
+    { x: 21, y: 19.9, rx: 8.9, ry: 6.6 },
+  ];
+  paintLeafage(canvas, boughs, PALETTE.leafy, rng);
+  shadeUnderCrown(canvas, PALETTE.bark, 3);
   for (const [x, y] of CHERRIES) {
     if (rng.chance(0.25)) continue;
     setPixel(canvas, x + rng.int(-1, 1), y + rng.int(-1, 1), hexToRgba(BLOSSOM_CHERRY));

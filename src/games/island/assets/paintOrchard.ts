@@ -12,7 +12,7 @@ import {
   type PixelCanvas,
   type Rgba,
 } from '@/shared/render/pixelCanvas';
-import { leafClusters, paintLeafCrown } from './foliage';
+import { paintBarkTrunk, paintLeafage, shadeUnderCrown } from './leafage';
 import { PALETTE } from './palette';
 
 export const APPLE_TREE_KEY = 'tree_apple';
@@ -38,41 +38,35 @@ const APPLES: readonly (readonly [x: number, y: number])[] = [
   [10, 14],
   [18, 12],
   [24, 17],
-  [5, 18],
+  [6, 16],
   [15, 20],
-  [29, 19],
+  [28, 16],
 ];
 
 function appleTree(key: string): PixelCanvas {
   const rng = createRng(hashString(key));
   const canvas = createPixelCanvas(TREE.width, TREE.height);
-  const { outline, dark, base, light } = PALETTE.bark;
-  const bottom = TREE.height - 1;
-  // A short, thick trunk, flaring at the roots.
-  fillRect(canvas, 13, 22, 8, bottom - 21, outline);
-  fillRect(canvas, 14, 22, 6, bottom - 22, base);
-  fillRect(canvas, 14, 22, 2, bottom - 22, light);
-  fillRect(canvas, 18, 22, 2, bottom - 22, dark);
-  setPixel(canvas, 16, 29, dark);
-  setPixel(canvas, 17, 30, dark);
-  for (const [x, width] of [
-    [11, 2],
-    [21, 2],
-  ] as const) {
-    fillRect(canvas, x, bottom, width, 1, outline);
-  }
-  // Two low boughs, just showing under the leaves.
-  for (let i = 0; i < 5; i++) {
-    fillRect(canvas, 11 - i, 26 - i, 4, 1, outline);
-    fillRect(canvas, 19 + i, 26 - i, 4, 1, outline);
-  }
-  const crown = { cx: 17, cy: 13, rx: 16.5, ry: 12.5 };
-  paintLeafCrown(
+  // A short, thick trunk, and two low boughs just showing under the leaves.
+  paintBarkTrunk(
     canvas,
-    leafClusters(crown, { clusterRadius: 4, spacing: 5, rimClusters: 14 }, rng),
-    crown,
-    PALETTE.leafy,
+    { left: 14, width: 6, top: 21, bottom: TREE.height - 1 },
+    PALETTE.bark,
+    rng,
   );
+  const { outline, base } = PALETTE.bark;
+  for (let i = 0; i < 6; i++) {
+    fillRect(canvas, 11 - i, 27 - i, 4, 1, outline);
+    fillRect(canvas, 12 - i, 27 - i, 2, 1, base);
+    fillRect(canvas, 19 + i, 27 - i, 4, 1, outline);
+  }
+  const boughs = [
+    { x: 17, y: 8.7, rx: 11.8, ry: 8.1 },
+    { x: 7.8, y: 14.2, rx: 8.3, ry: 8.1 },
+    { x: 26.4, y: 14.2, rx: 8.1, ry: 8.1 },
+    { x: 17, y: 18.7, rx: 12.3, ry: 8.1 },
+  ];
+  paintLeafage(canvas, boughs, PALETTE.leafy, rng);
+  shadeUnderCrown(canvas, PALETTE.bark, 3);
   for (const [ax, ay] of APPLES) {
     if (rng.chance(0.2)) continue;
     const x = ax + rng.int(-1, 1);
