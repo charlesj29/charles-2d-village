@@ -39,7 +39,7 @@ import { SNOWMAN_KEY, SNOWMAN_STAGES } from './paintSnowman';
 import { BOAT_KEYS } from './paintBoat';
 import { CRITTER_KEYS } from './paintCritters';
 import { LAUNDRY_FRAME_COUNT, LAUNDRY_WASH_KEYS } from './paintLaundry';
-import { FIRE_FRAME_COUNT } from './paintFurniture';
+import { FIRE_FRAME_COUNT } from './paintHearths';
 import { FLOWER_FRAME_COUNT } from './paintObjects';
 import { NOTICE_POSTER_FRAMES, NOTICE_POSTER_KEY } from './paintNoticeBoard';
 import { BROOK_FRAME_COUNT, isBrookSprite } from './paintStream';

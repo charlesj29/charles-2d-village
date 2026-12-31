@@ -5,7 +5,7 @@ import { BAKERY_KEYS } from '../assets/paintBakery';
 import { INN_ROOM_KEYS } from '../assets/paintInnRoom';
 import { lightsKey } from '../assets/paintLights';
 import { roofSnowKey } from '../assets/paintRoofSnow';
-import { FIRE_FRAME_COUNT } from '../assets/paintFurniture';
+import { FIRE_FRAME_COUNT } from '../assets/paintHearths';
 import { SLEEPING_CAT_FRAME_COUNT, SLEEPING_CAT_KEY } from '../assets/paintCat';
 import { PASTURE_GATE_KEY } from '../assets/paintRunProps';
 import { FLOWER_FRAME_COUNT } from '../assets/paintObjects';

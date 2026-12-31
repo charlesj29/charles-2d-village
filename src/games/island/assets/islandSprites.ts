@@ -43,6 +43,8 @@ import { paintCritterSprites } from './paintCritters';
 import { paintCliffSprites } from './paintCliff';
 import { paintDeadwoodSprites } from './paintDeadwood';
 import { paintDuckSprites } from './paintDucks';
+import { paintBookcaseSprites } from './paintBookcases';
+import { paintHearthSprites } from './paintHearths';
 import { paintFurnitureSprites } from './paintFurniture';
 import { paintGrazerSprites } from './paintGrazers';
 import { paintInteriorSprites } from './paintInterior';
@@ -115,6 +117,8 @@ export function paintIslandSprites(): SpriteSource[] {
     ...paintBlossomTreeSprites(),
     ...paintOrchardSprites(),
     ...paintFurnitureSprites(),
+    ...paintHearthSprites(),
+    ...paintBookcaseSprites(),
     ...paintStudioFurnitureSprites(),
     ...paintCabinSprites(),
     ...paintHouseSprites(),

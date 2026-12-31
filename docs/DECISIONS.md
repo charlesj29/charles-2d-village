@@ -1162,3 +1162,13 @@ _Superseded by D79._
   `paintCreature.ts` with light, shade and soft outlines like the villagers'.
 - **Consequences:** picture sizes, keys, frames and movement are unchanged, so shadows, the shed and the fox's
   night eyes still line up. The fish keep their old outline.
+
+## D95 — The rooms redrawn (user decision)
+
+- **Context:** beside the new trees and people the cottage and studio had boxy furniture, a flat grey
+  fireplace, rows of identical books and a busy floor.
+- **Decision:** river-stone hearths (`paintHearths.ts`), bookcases with books of many colours
+  (`paintBookcases.ts`), a patchwork quilt, woven rugs, calmer boards, sprigged wallpaper and curtains, all
+  from one small set of colours (`roomTones.ts`).
+- **Consequences:** sizes, keys and places are unchanged. The inn and bakery share the floor, walls, chairs,
+  lamp and plants, so they change a little too; their own tables, stools and counters keep their old art.

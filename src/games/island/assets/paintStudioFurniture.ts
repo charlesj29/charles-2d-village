@@ -1,47 +1,74 @@
 // The Developer's Studio's portfolio pieces. Standing pieces rise above their
 // footprint like the cottage furniture; wall pieces (phones, timeline,
 // certificates) are drawn on the back wall with clear pixels at the bottom so
-// the wainscot shows below them.
+// the wainscot shows below them. (Its two tall cases are in paintBookcases.ts.)
 import type { SpriteSource } from '@/shared/render/atlasLayout';
 import {
   createPixelCanvas,
   fillRect,
+  hexToRgba,
   setPixel,
   type PixelCanvas,
   type Rgba,
 } from '@/shared/render/pixelCanvas';
+import { stamp } from './paint';
 import { PALETTE } from './palette';
+import { lit, ROOM, rngFor, vessel } from './roomTones';
+import { board, rimAround, upright } from './timber';
 
 const O = PALETTE.wall.outline;
-const WOOD = PALETTE.dock;
 
-/** A desk top with two legs, `top` px from the sprite's top (32 wide). */
-function deskBase(c: PixelCanvas, top: number): void {
-  fillRect(c, 0, top, 32, 12, O);
-  fillRect(c, 1, top + 1, 30, 8, WOOD.light);
-  fillRect(c, 1, top + 9, 30, 2, WOOD.dark);
-  for (const x of [2, 27]) {
-    fillRect(c, x, top + 11, 3, c.height - top - 11, O);
-    fillRect(c, x + 1, top + 11, 1, c.height - top - 12, WOOD.base);
+/** An oak desk (32 wide), its top `top` px from the sprite's top: two drawers and square legs. */
+function deskBase(c: PixelCanvas, top: number, name: string): void {
+  const rng = rngFor(name);
+  const oak = ROOM.oak;
+  const foot = c.height - 1;
+  for (const x of [2, 27]) upright(c, x, top + 9, 3, foot - top - 9, oak, rng);
+  board(c, 1, top + 1, 30, 4, oak, rng);
+  fillRect(c, 1, top + 5, 30, 1, oak.highlight);
+  fillRect(c, 1, top + 6, 30, 1, oak.outline);
+  // The drawers under the top, each with a brass knob.
+  fillRect(c, 2, top + 7, 28, 4, oak.base);
+  fillRect(c, 2, top + 10, 28, 1, oak.dark);
+  for (const x of [15, 16]) fillRect(c, x, top + 7, 1, 4, x === 15 ? oak.outline : oak.light);
+  for (const x of [8, 23]) {
+    setPixel(c, x, top + 8, PALETTE.gold.light);
+    setPixel(c, x, top + 9, PALETTE.gold.dark);
   }
 }
 
-/** 32×28 over 2×1: a desk with an open laptop (an app on screen) and a mug. */
+/** 32×28 over 2×1: a desk with an open laptop (code and an app on screen), a mug and a notebook. */
 function deskLaptop(): PixelCanvas {
   const c = createPixelCanvas(32, 28);
-  deskBase(c, 12);
+  deskBase(c, 12, 'desk');
   const s = PALETTE.screen;
-  fillRect(c, 8, 1, 14, 11, O); // lid
-  fillRect(c, 9, 2, 12, 8, s.base);
-  fillRect(c, 10, 3, 4, 2, s.glow); // a little app layout
-  fillRect(c, 10, 6, 9, 1, PALETTE.paper.line);
-  fillRect(c, 10, 8, 6, 1, PALETTE.paper.line);
-  fillRect(c, 6, 12, 18, 2, O); // keyboard base
-  fillRect(c, 7, 12, 16, 1, s.body);
-  // A mug of coffee.
-  fillRect(c, 25, 7, 5, 6, O);
-  fillRect(c, 26, 8, 3, 4, PALETTE.paper.base);
-  setPixel(c, 30, 9, O);
+  fillRect(c, 8, 1, 15, 11, ROOM.iron.light); // the lid
+  fillRect(c, 9, 2, 13, 9, s.dark);
+  const [mint, pink, sand] = ['#7fd8b0', '#f08a9c', '#f2cf7a'].map((hex) => hexToRgba(hex));
+  // Lines of code on the left, the app they make on the right.
+  [
+    [10, 3, 4, s.glow],
+    [11, 5, 3, mint],
+    [11, 6, 4, pink],
+    [12, 7, 2, sand],
+    [10, 9, 3, s.glow],
+  ].forEach(([x, y, width, colour]) => {
+    fillRect(c, x as number, y as number, width as number, 1, colour as Rgba);
+  });
+  fillRect(c, 16, 3, 5, 7, PALETTE.paper.base);
+  fillRect(c, 16, 3, 5, 2, PALETTE.teal.light);
+  for (const y of [6, 8]) fillRect(c, 17, y, 3, 1, PALETTE.paper.line);
+  fillRect(c, 7, 12, 17, 2, ROOM.iron.highlight); // the keyboard
+  for (let x = 8; x < 23; x += 2) setPixel(c, x, 12, ROOM.iron.base);
+  fillRect(c, 7, 14, 17, 1, ROOM.iron.base);
+  // A mug of coffee, and a notebook with a pencil on it.
+  vessel(c, 26, 9, 4, 4, ROOM.clay);
+  fillRect(c, 27, 9, 2, 1, ROOM.walnut.outline);
+  setPixel(c, 30, 11, ROOM.clay.dark);
+  fillRect(c, 2, 12, 4, 4, hexToRgba('#3f6f8f'));
+  fillRect(c, 2, 12, 4, 1, hexToRgba('#6fa0bd'));
+  fillRect(c, 3, 14, 3, 1, PALETTE.gold.light);
+  rimAround(c);
   return c;
 }
 
@@ -109,133 +136,76 @@ function phoneWall(): PixelCanvas {
   const top = SHELF_TOP - PHONE.height;
   brands.forEach((brand, i) => phone(c, left(i), top, (sx, sy) => appScreen(c, sx, sy, brand)));
   phone(c, left(brands.length), top, (sx, sy) => islandScreen(c, sx, sy));
-  // The wooden shelf they stand on, with a bracket under each end.
-  fillRect(c, 0, SHELF_TOP, 96, 3, O);
-  fillRect(c, 1, SHELF_TOP, 94, 1, WOOD.light);
-  fillRect(c, 1, SHELF_TOP + 1, 94, 1, WOOD.base);
-  for (const x of [6, 88]) fillRect(c, x, SHELF_TOP + 3, 2, 3, O);
-  return c;
-}
-
-/** 32×40 over 2×1: a bookshelf of tech books, a tablet and a small cactus. */
-function techShelf(): PixelCanvas {
-  const c = createPixelCanvas(32, 40);
-  const wood = PALETTE.bark;
-  fillRect(c, 0, 0, 32, 40, O);
-  fillRect(c, 1, 1, 30, 38, wood.base);
-  const spines = [
-    PALETTE.teal.base,
-    PALETTE.slate.light,
-    PALETTE.gold.base,
-    PALETTE.screen.base,
-    PALETTE.flowers.blue.petal,
-    PALETTE.terracotta.light,
-  ];
-  for (const top of [3, 15, 27]) {
-    fillRect(c, 2, top, 28, 10, wood.outline);
-    let x = 3;
-    let n = top + 1;
-    const end = top === 15 ? 18 : 29; // the middle shelf leaves room for the tablet
-    while (x < end) {
-      const width = 2 + (n % 2);
-      const height = 6 + (n % 4);
-      fillRect(c, x, top + 10 - height, width, height, spines[n % spines.length] ?? wood.light);
-      x += width + 1;
-      n += 5;
-    }
-    fillRect(c, 1, top + 10, 30, 2, wood.light);
+  // The oak shelf they stand on, with a bracket under each end.
+  board(c, 0, SHELF_TOP, 96, 3, ROOM.oak, rngFor('phones'));
+  fillRect(c, 0, SHELF_TOP + 3, 96, 1, ROOM.oak.outline);
+  for (const x of [6, 88]) {
+    fillRect(c, x, SHELF_TOP + 3, 2, 3, ROOM.oak.dark);
+    setPixel(c, x, SHELF_TOP + 6, ROOM.oak.outline);
   }
-  // A tablet leaning on the middle shelf, and a cactus on top.
-  fillRect(c, 20, 16, 8, 9, O);
-  fillRect(c, 21, 17, 6, 7, PALETTE.screen.base);
-  fillRect(c, 22, 18, 3, 1, PALETTE.screen.glow);
-  fillRect(c, 25, 2, 3, 3, PALETTE.terracotta.base);
-  fillRect(c, 26, 0, 1, 2, PALETTE.moss.base);
   return c;
 }
 
-/** 48×32 over 3×1 (wall): a cork board with cards along a red string. */
+/** 48×32 over 3×1 (wall): a cork board in an oak frame, cards pinned along a red string. */
 function timelineBoard(): PixelCanvas {
   const c = createPixelCanvas(48, 32);
-  fillRect(c, 1, 3, 46, 22, O);
-  fillRect(c, 2, 4, 44, 20, PALETTE.heartwood.dark);
-  fillRect(c, 3, 5, 42, 18, PALETTE.cork.base);
-  for (let y = 5; y < 23; y++) {
-    for (let x = 3; x < 45; x++) {
-      if ((x * 7 + y * 13) % 11 === 0) setPixel(c, x, y, PALETTE.cork.dark);
-      else if ((x * 5 + y * 3) % 17 === 0) setPixel(c, x, y, PALETTE.cork.light);
-    }
+  const rng = rngFor('timeline');
+  const cork = PALETTE.cork;
+  fillRect(c, 4, 6, 40, 16, cork.base);
+  for (let i = 0; i < 70; i++) {
+    setPixel(c, rng.int(4, 43), rng.int(6, 21), rng.chance(0.5) ? cork.dark : cork.light);
   }
-  fillRect(c, 4, 14, 40, 1, PALETTE.paper.seal); // the string
+  fillRect(c, 4, 6, 40, 1, cork.dark); // the frame's shade
+  fillRect(c, 4, 6, 1, 16, cork.dark);
+  board(c, 2, 4, 44, 2, ROOM.oak, rng);
+  board(c, 2, 22, 44, 2, ROOM.oak, rng);
+  upright(c, 2, 5, 2, 18, ROOM.oak, rng);
+  upright(c, 44, 5, 2, 18, ROOM.oak, rng);
+  const marks = ['#4f7fa8', '#5f9a5a', '#d8a03c', '#c8564e'].map((hex) => hexToRgba(hex));
   [5, 15, 25, 35].forEach((x, i) => {
-    const y = i % 2 === 0 ? 6 : 15;
-    fillRect(c, x, y, 8, 7, PALETTE.paper.line);
-    fillRect(c, x, y, 7, 6, PALETTE.paper.base);
-    fillRect(c, x + 1, y + 2, 5, 1, PALETTE.paper.line);
-    fillRect(c, x + 1, y + 4, 3, 1, PALETTE.paper.line);
-    setPixel(c, x + 3, y, PALETTE.paper.seal); // pin
+    const y = i % 2 === 0 ? 7 : 14;
+    fillRect(c, x + 1, y + 1, 8, 7, cork.dark); // its shade on the cork
+    fillRect(c, x, y, 8, 7, PALETTE.paper.base);
+    fillRect(c, x, y + 6, 8, 1, PALETTE.paper.line);
+    fillRect(c, x + 1, y + 2, 3, 3, marks[i] ?? PALETTE.paper.seal); // a little picture
+    fillRect(c, x + 5, y + 2, 2, 1, PALETTE.paper.line);
+    fillRect(c, x + 5, y + 4, 2, 1, PALETTE.paper.line);
   });
-  return c;
-}
-
-/** A small gold cup, its foot at (x, bottom). */
-function cup(c: PixelCanvas, x: number, bottom: number, size: number): void {
-  const g = PALETTE.gold;
-  fillRect(c, x - 2, bottom - 1, 5, 1, g.dark); // foot
-  fillRect(c, x, bottom - 3, 1, 2, g.base); // stem
-  fillRect(c, x - size, bottom - 3 - size, size * 2 + 1, size, g.base);
-  fillRect(c, x - size, bottom - 3 - size, 1, size, g.light);
-  setPixel(c, x - size - 1, bottom - 2 - size, g.dark); // handles
-  setPixel(c, x + size + 1, bottom - 2 - size, g.dark);
-}
-
-/** 32×40 over 2×1: a trophy shelf with cups, a medal and a star plaque. */
-function trophyShelf(): PixelCanvas {
-  const c = createPixelCanvas(32, 40);
-  const wood = PALETTE.bark;
-  fillRect(c, 0, 0, 32, 40, O);
-  fillRect(c, 1, 1, 30, 38, wood.base);
-  for (const top of [3, 15, 27]) {
-    fillRect(c, 2, top, 28, 10, wood.outline);
-    fillRect(c, 1, top + 10, 30, 2, wood.light);
+  // The string, sagging from pin to pin.
+  const pins = [[9, 7], [19, 14], [29, 7], [39, 14]] as const; // prettier-ignore
+  pins.slice(1).forEach(([x2, y2], i) => {
+    const [x1, y1] = pins[i] ?? [x2, y2];
+    for (let x = x1; x <= x2; x++) {
+      const t = (x - x1) / (x2 - x1);
+      setPixel(c, x, Math.round(y1 + (y2 - y1) * t + Math.sin(t * Math.PI)), PALETTE.paper.seal);
+    }
+  });
+  for (const [x, y] of pins) {
+    fillRect(c, x - 1, y - 1, 2, 2, PALETTE.paper.seal);
+    setPixel(c, x - 1, y - 1, hexToRgba('#f08a80'));
   }
-  cup(c, 9, 13, 3);
-  cup(c, 22, 13, 2);
-  // A medal on a ribbon.
-  fillRect(c, 7, 16, 2, 4, PALETTE.paper.seal);
-  fillRect(c, 10, 16, 2, 4, PALETTE.flowers.blue.petal);
-  fillRect(c, 7, 20, 5, 4, PALETTE.gold.base);
-  setPixel(c, 8, 21, PALETTE.gold.highlight);
-  cup(c, 22, 25, 3);
-  // A star plaque.
-  fillRect(c, 6, 28, 10, 9, PALETTE.heartwood.base);
-  const star = [
-    [10, 29],
-    [9, 31],
-    [10, 31],
-    [11, 31],
-    [8, 32],
-    [12, 32],
-    [9, 33],
-    [10, 33],
-    [11, 33],
-    [9, 34],
-    [11, 34],
-  ] as const;
-  for (const [x, y] of star) setPixel(c, x, y, PALETTE.gold.light);
-  cup(c, 23, 37, 2);
+  rimAround(c);
   return c;
 }
 
-/** One framed certificate (13×17), top-left at x, y. */
+/** One framed certificate (13×17), top-left at x, y: a gilt frame, a mount, a ribboned seal. */
 function certificate(c: PixelCanvas, x: number, y: number): void {
-  fillRect(c, x, y, 13, 17, O);
-  fillRect(c, x + 1, y + 1, 11, 15, PALETTE.gold.dark);
+  const g = PALETTE.gold;
+  fillRect(c, x, y, 13, 17, g.base);
+  fillRect(c, x, y, 13, 1, g.highlight);
+  fillRect(c, x, y, 1, 17, g.light);
+  fillRect(c, x + 12, y + 1, 1, 16, g.dark);
+  fillRect(c, x, y + 16, 13, 1, g.dark);
+  fillRect(c, x + 1, y + 1, 11, 15, g.dark);
   fillRect(c, x + 2, y + 2, 9, 13, PALETTE.paper.base);
-  fillRect(c, x + 3, y + 4, 7, 1, PALETTE.paper.line);
-  fillRect(c, x + 3, y + 6, 7, 1, PALETTE.paper.line);
-  fillRect(c, x + 3, y + 8, 5, 1, PALETTE.paper.line);
-  fillRect(c, x + 7, y + 11, 3, 3, PALETTE.paper.seal);
+  fillRect(c, x + 4, y + 4, 5, 1, ROOM.glaze.dark); // the title
+  for (const [dy, width] of [[6, 7], [8, 7], [10, 4]] as const) {
+    fillRect(c, x + 3, y + dy, width, 1, PALETTE.paper.line);
+  } // prettier-ignore
+  fillRect(c, x + 7, y + 10, 3, 3, PALETTE.paper.seal);
+  setPixel(c, x + 7, y + 10, hexToRgba('#f08a80'));
+  setPixel(c, x + 7, y + 13, hexToRgba('#8f2c30'));
+  setPixel(c, x + 9, y + 13, hexToRgba('#8f2c30'));
 }
 
 /** 32×32 over 2×1 (wall): two framed certificates. */
@@ -243,29 +213,32 @@ function certificates(): PixelCanvas {
   const c = createPixelCanvas(32, 32);
   certificate(c, 2, 5);
   certificate(c, 17, 5);
+  rimAround(c);
   return c;
 }
 
-/** 32×28 over 2×1: a post desk with a telephone, envelopes and a mail tray. */
+/** 32×28 over 2×1: the post desk: a red telephone, a rack of letters and one ready to send. */
 function postDesk(): PixelCanvas {
   const c = createPixelCanvas(32, 28);
-  deskBase(c, 12);
-  // A red telephone.
-  fillRect(c, 3, 6, 11, 7, O);
-  fillRect(c, 4, 8, 9, 4, PALETTE.quilt.base);
-  fillRect(c, 3, 5, 11, 2, O);
-  fillRect(c, 4, 5, 9, 1, PALETTE.quilt.light); // handset
-  fillRect(c, 7, 9, 3, 2, PALETTE.paper.base); // dial
-  // A stack of envelopes and a tray of letters.
-  for (const [y, color] of [
-    [10, PALETTE.paper.base],
-    [8, PALETTE.paper.line],
-    [6, PALETTE.paper.base],
-  ] as const) {
-    fillRect(c, 17, y, 11, 3, O);
-    fillRect(c, 18, y, 9, 2, color);
-  }
-  setPixel(c, 22, 7, PALETTE.paper.seal);
+  deskBase(c, 12, 'post');
+  const red = { d: hexToRgba('#8c2f38'), b: hexToRgba('#c04a4a'), l: hexToRgba('#e0786c') };
+  stamp(c, 3, 4, ['.lllllllll.', 'llbbbbbbbbd', 'bd..bbb..dd', '...lbbbd...', '..lbwwwbd..', '..lbwkwbd..', '.lbbwwwbbd.', '.bbbbbbbbd.', '.ddddddddd.'], {
+    ...red,
+    w: PALETTE.paper.base,
+    k: ROOM.walnut.outline,
+  }); // prettier-ignore
+  // The rack, letters of three colours standing in it.
+  [ROOM.linen.light, hexToRgba('#a9c4dc'), hexToRgba('#f0d9a8')].forEach((paper, i) => {
+    fillRect(c, 18 + i * 2, 4 + i, 9, 7, paper);
+    fillRect(c, 18 + i * 2, 4 + i, 9, 1, lit(paper, 0.86));
+    setPixel(c, 25 + i * 2, 5 + i, PALETTE.paper.seal); // its stamp
+  });
+  board(c, 17, 9, 14, 4, ROOM.walnut, rngFor('rack'));
+  fillRect(c, 17, 14, 7, 4, ROOM.linen.light);
+  fillRect(c, 17, 17, 7, 1, ROOM.linen.dark);
+  fillRect(c, 18, 16, 4, 1, ROOM.linen.dark); // the address, and a stamp
+  setPixel(c, 22, 15, PALETTE.paper.seal);
+  rimAround(c);
   return c;
 }
 
@@ -273,9 +246,7 @@ export function paintStudioFurnitureSprites(): SpriteSource[] {
   return [
     { key: 'desk_laptop', frames: [deskLaptop()] },
     { key: 'phone_wall', frames: [phoneWall()] },
-    { key: 'tech_shelf', frames: [techShelf()] },
     { key: 'timeline_board', frames: [timelineBoard()] },
-    { key: 'trophy_shelf', frames: [trophyShelf()] },
     { key: 'certificates', frames: [certificates()] },
     { key: 'post_desk', frames: [postDesk()] },
   ];

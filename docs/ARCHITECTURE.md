@@ -79,8 +79,8 @@ src/
       #   paintHouseTouches: wall shading, doors, curtains, doorstep things; paintHouseShapes:
       #   dormer, stovepipe, gable, hayloft, brick chimney; paintDoorstepSeasons: wreaths and
       #   pumpkins, drawn by render/DoorstepSeasons), paintLights, paintUi,
-      #   paintInterior (floor, walls, doormat), paintFurniture, paintStudio,
-      #   paintStudioFurniture; core/world/interiors.ts (rooms: cottage, studio, bakery, inn)
+      #   paintInterior (floor, walls, doormat), paintFurniture, paintHearths,
+      #   paintBookcases, paintStudio, paintStudioFurniture, roomTones (their shared colours); core/world/interiors.ts (rooms: cottage, studio, bakery, inn)
       ui/                   # ControlsHint (fades after first walk), DebugOverlay (F3, top-right),
                             #   DayNightToggle, MusicToggle, AccessibilityMenu (reduce
                             #   motion, text size; accessibilityStorage remembers them),
@@ -905,6 +905,11 @@ flowchart LR
   shaded along its lower right, and the outline is a darker shade of the fur, wool or feathers it goes
   round. They are drawn chubby (round bellies, short legs, big heads); `paintCreature.test.ts` checks that,
   and that nothing is cut off at the edge of its picture. Eyes, noses and beaks are `details` (unlit).
+- **Rooms:** furniture takes its colours from `assets/roomTones.ts` (`ROOM`: oak, walnut, stone, linen, clay)
+  and its soft outline from `timber.ts`. The floor, walls, chairs, lamp and plants are shared with the inn and
+  the bakery. Lamp shades, flames and window glass must keep the exact palette colours (night glow), and
+  nothing else may use them; the panes must stay under `WINDOW_NIGHT_KEY`; the table's ends stay clear for
+  the tea (`render/CottageTea`). `paintRooms.test.ts` checks the colours and the panes.
 - **Player frames:** 19 per direction in `PLAYER_FRAMES` order: stand, breath, blink, an
   8-frame walk and an 8-frame run cycle (`assets/playerFrames.ts` composes them from head,
   torso and leg parts with a 1 px body bob; run frames add pumping arms and an airborne frame).

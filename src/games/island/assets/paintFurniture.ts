@@ -1,210 +1,237 @@
-// Furniture for interiors. Sprites stand on the bottom of their footprint and
-// may rise above it (bookshelf and fireplace reach up the back wall). The
-// fireplace's flames and the floor lamp's shade glow at night (paintLights).
+// Furniture for interiors. Sprites stand on the bottom of their footprint and may rise above it. Oak
+// with grain, soft linen and wool, lit from the top-left like the village's things; the floor lamp's
+// shade glows at night (paintLights). The fireplaces are in paintHearths.ts, the bookcases in
+// paintBookcases.ts.
 import type { SpriteSource } from '@/shared/render/atlasLayout';
 import {
   createPixelCanvas,
   fillRect,
+  hexToRgba,
   setPixel,
   type PixelCanvas,
 } from '@/shared/render/pixelCanvas';
-import { fillEllipse, fillShape, insideEllipse } from './paint';
+import { fillShape, stamp } from './paint';
 import { PALETTE } from './palette';
+import { ROOM, rngFor } from './roomTones';
+import { board, rimAround, upright } from './timber';
 
-const O = PALETTE.wall.outline;
+const RUG = { red: hexToRgba('#a8444a') } as const;
 
-/** 32×40 over 2×2: a wooden bed, pillow at the head, a red quilt. */
+/** 32×40 over 2×2: an oak bed with a plump pillow and a patchwork quilt. */
 function bed(): PixelCanvas {
   const c = createPixelCanvas(32, 40);
-  const wood = PALETTE.dock;
-  fillRect(c, 1, 0, 30, 40, O);
-  fillRect(c, 2, 1, 28, 8, wood.base); // headboard
-  fillRect(c, 2, 1, 28, 1, wood.light);
-  fillRect(c, 2, 9, 28, 30, PALETTE.quilt.base);
-  fillRect(c, 4, 10, 24, 7, PALETTE.cabin.shine); // pillow
-  fillRect(c, 4, 16, 24, 1, PALETTE.wallpaper.stripe);
-  for (let y = 19; y < 38; y += 4) fillRect(c, 2, y, 28, 1, PALETTE.quilt.dark);
-  for (let x = 9; x < 30; x += 7) fillRect(c, x, 18, 1, 20, PALETTE.quilt.dark);
-  fillRect(c, 2, 18, 28, 1, PALETTE.quilt.light);
-  fillRect(c, 2, 37, 28, 2, wood.dark); // foot board
+  const rng = rngFor('bed');
+  // Headboard with a curved top and round knobs.
+  fillShape(
+    c,
+    (x, y) => y >= 2 && y < 13 && x >= 2 && x <= 29 && y >= 4 - 3 * Math.cos((x - 15.5) / 9),
+    ROOM.oak.base,
+  );
+  for (let x = 3; x < 29; x++) {
+    const y = Math.ceil(Math.max(2, 4 - 3 * Math.cos((x - 15.5) / 9)));
+    setPixel(c, x, y, ROOM.oak.highlight);
+    setPixel(c, x, y + 1, ROOM.oak.light);
+  }
+  for (const x of [8, 15, 22]) fillRect(c, x, 4, 1, 8, ROOM.oak.dark);
+  for (const x of [1, 28]) {
+    upright(c, x, 3, 3, 36, ROOM.oak, rng);
+    fillRect(c, x, 1, 3, 2, ROOM.oak.light);
+    setPixel(c, x, 1, ROOM.oak.highlight);
+  }
+  // Sheets, a plump pillow with a dent, and the turned-down edge.
+  fillRect(c, 4, 11, 24, 10, ROOM.linen.dark);
+  fillShape(
+    c,
+    (x, y) => Math.pow(Math.abs(x - 15.5) / 10.5, 4) + Math.pow(Math.abs(y - 14) / 4, 4) <= 1,
+    ROOM.linen.light,
+  );
+  fillRect(c, 7, 17, 18, 1, ROOM.linen.dark);
+  for (const [x, y] of [
+    [8, 16],
+    [9, 16],
+    [22, 16],
+    [23, 15],
+    [24, 14],
+    [7, 12],
+  ] as const)
+    setPixel(c, x, y, ROOM.linen.dark);
+  fillRect(c, 4, 19, 24, 3, ROOM.linen.base);
+  fillRect(c, 4, 19, 24, 1, ROOM.linen.highlight);
+  // A patchwork quilt: soft squares, each with its own cloth and stitching.
+  const cloths = ['#b8434a', '#e0b070', '#5f8a72', '#d8785a', '#4f7596', '#ecd9b4'].map((h) =>
+    hexToRgba(h),
+  );
+  for (let y = 22; y < 37; y++) {
+    for (let x = 4; x < 28; x++) {
+      const col = Math.floor((x - 4) / 6);
+      const row = Math.floor((y - 22) / 5);
+      const cloth = cloths[(col + row * 2 + (row === 2 ? 1 : 0)) % cloths.length] ?? RUG.red;
+      const edge = (x - 4) % 6 === 0 || (y - 22) % 5 === 0;
+      const by = (edge ? 0.8 : 1) * (x < 6 ? 1.08 : x > 25 ? 0.78 : 1) * (y > 35 ? 0.82 : 1);
+      const p = (i: 0 | 1 | 2): number => Math.min(255, Math.round(cloth[i] * by));
+      setPixel(c, x, y, [p(0), p(1), p(2), 255]);
+      if (!edge && (x - 4) % 6 === 3 && (y - 22) % 5 === 2) setPixel(c, x, y, ROOM.linen.base);
+    }
+  }
+  fillRect(c, 4, 22, 24, 1, ROOM.linen.dark);
+  board(c, 3, 36, 26, 3, ROOM.oak, rng);
+  rimAround(c);
   return c;
 }
 
-/** 32×24 over 2×1: a wooden table top with legs. */
+/** 32×24 over 2×1: an oak table with a linen runner and a jug of flowers. */
 function table(): PixelCanvas {
   const c = createPixelCanvas(32, 24);
-  const wood = PALETTE.dock;
-  fillRect(c, 0, 4, 32, 12, O);
-  fillRect(c, 1, 5, 30, 9, wood.light);
-  fillRect(c, 1, 13, 30, 2, wood.dark);
-  for (let x = 4; x < 30; x += 8) fillRect(c, x, 6, 1, 6, wood.base);
-  for (const x of [2, 27]) {
-    fillRect(c, x, 15, 3, 9, O);
-    fillRect(c, x + 1, 15, 1, 8, wood.base);
-  }
-  // A small vase of flowers.
-  fillRect(c, 14, 0, 4, 6, PALETTE.terracotta.base);
-  setPixel(c, 15, 0, PALETTE.flowers.red.petal);
-  setPixel(c, 16, 0, PALETTE.flowers.yellow.petal);
+  const rng = rngFor('table');
+  for (const x of [3, 26]) upright(c, x, 14, 3, 9, ROOM.oak, rng);
+  fillRect(c, 6, 15, 20, 2, ROOM.oak.dark);
+  for (let i = 0; i < 3; i++) board(c, 1, 5 + i * 3, 30, 3, ROOM.oak, rng);
+  fillRect(c, 1, 13, 30, 1, ROOM.oak.base);
+  fillRect(c, 1, 14, 30, 1, ROOM.oak.outline);
+  // A linen runner with a jug of flowers (the ends stay clear: the tea things go there).
+  fillRect(c, 11, 5, 10, 9, ROOM.linen.base);
+  fillRect(c, 11, 5, 1, 9, ROOM.linen.light);
+  for (const x of [12, 19]) for (let y = 5; y < 14; y += 2) setPixel(c, x, y, hexToRgba('#d0635e'));
+  fillRect(c, 14, 6, 4, 5, hexToRgba('#4f7fa8'));
+  fillRect(c, 14, 6, 1, 4, hexToRgba('#8fc0dc'));
+  fillRect(c, 17, 7, 1, 4, hexToRgba('#355c80'));
+  rimAround(c);
+  // The posy, painted last so its petals stay bright.
+  stamp(c, 12, 0, ['...r.w..', '.yrrwwy.', 'yygrgwyy', '.gwgrgg.', '..wgrr..', '...gg...'], {
+    r: hexToRgba('#e0605a'),
+    w: ROOM.linen.highlight,
+    y: hexToRgba('#f2cb58'),
+    g: ROOM.leaf.base,
+  });
   return c;
 }
 
-/** 16×20: a chair with a back rest. */
+/** 16×20: a chair with a slatted back and a red cushion. */
 function chair(): PixelCanvas {
   const c = createPixelCanvas(16, 20);
-  const wood = PALETTE.dock;
-  fillRect(c, 3, 0, 10, 8, O);
-  fillRect(c, 4, 1, 8, 6, wood.base);
-  fillRect(c, 4, 1, 8, 1, wood.light);
-  fillRect(c, 2, 8, 12, 5, O);
-  fillRect(c, 3, 9, 10, 3, wood.light);
-  for (const x of [3, 11]) fillRect(c, x, 13, 2, 7, O);
+  const oak = ROOM.oak;
+  const rng = rngFor('chair');
+  for (const x of [3, 11]) upright(c, x, 2, 2, 9, oak, rng);
+  for (const x of [6, 9]) fillRect(c, x, 4, 1, 6, oak.base);
+  board(c, 3, 1, 10, 3, oak, rng); // the top rail
+  setPixel(c, 3, 1, oak.light);
+  fillRect(c, 4, 7, 8, 1, oak.dark);
+  for (const x of [3, 11]) upright(c, x, 13, 2, 6, oak, rng);
+  fillRect(c, 5, 15, 6, 1, oak.dark); // the stretcher
+  fillRect(c, 2, 12, 12, 2, oak.base); // the seat's edge
+  fillRect(c, 2, 13, 12, 1, oak.dark);
+  // The cushion.
+  fillRect(c, 2, 9, 12, 3, hexToRgba('#b8434a'));
+  fillRect(c, 3, 9, 10, 1, hexToRgba('#d97a6c'));
+  fillRect(c, 2, 11, 12, 1, hexToRgba('#8c2f38'));
+  rimAround(c);
   return c;
 }
 
-/** 32×40 over 2×1: a bookshelf against the wall, three shelves of books. */
-function bookshelf(): PixelCanvas {
-  const c = createPixelCanvas(32, 40);
-  const wood = PALETTE.bark;
-  fillRect(c, 0, 0, 32, 40, O);
-  fillRect(c, 1, 1, 30, 38, wood.base);
-  const spines = [
-    PALETTE.quilt.base,
-    PALETTE.slate.base,
-    PALETTE.moss.base,
-    PALETTE.thatch.light,
-    PALETTE.terracotta.base,
-    PALETTE.flowers.blue.petal,
-  ];
-  for (const top of [3, 15, 27]) {
-    fillRect(c, 2, top, 28, 10, wood.outline);
-    let x = 3;
-    let n = top;
-    while (x < 29) {
-      const width = 2 + (n % 2);
-      const height = 7 + (n % 3);
-      fillRect(c, x, top + 10 - height, width, height, spines[n % spines.length] ?? wood.light);
-      x += width + 1;
-      n += 3;
-    }
-    fillRect(c, 1, top + 10, 30, 2, wood.light); // the shelf board
-  }
-  return c;
-}
-
-/** Frames in the fireplace's flame loop. */
-export const FIRE_FRAME_COUNT = 4;
-
-/** Per frame: how tall each tongue of flame reaches, and a spark above it (or none). */
-const FLAME_FRAMES: readonly {
-  readonly heights: readonly [left: number, middle: number, right: number];
-  readonly spark: readonly [x: number, y: number] | null;
-}[] = [
-  { heights: [4, 7, 5], spark: [14, 26] },
-  { heights: [5, 6, 4], spark: null },
-  { heights: [3, 8, 5], spark: [18, 25] },
-  { heights: [5, 7, 3], spark: [15, 24] },
-];
-
-/** 32×40 over 2×1: a stone fireplace with a wooden mantle and a crackling fire (one frame). */
-function fireplace(frame: number): PixelCanvas {
-  const c = createPixelCanvas(32, 40);
-  const stone = PALETTE.cottage;
-  fillRect(c, 0, 8, 32, 32, O);
-  fillRect(c, 1, 9, 30, 30, stone.stone);
-  for (let y = 9; y < 39; y += 5) fillRect(c, 1, y, 30, 1, stone.stoneDark);
-  fillRect(c, 0, 4, 32, 6, O); // mantle
-  fillRect(c, 1, 5, 30, 3, PALETTE.dock.light);
-  fillRect(c, 8, 18, 16, 21, O); // opening
-  fillRect(c, 9, 19, 14, 20, PALETTE.wallTop.base);
-  const fire = PALETTE.fire;
-  const flames = FLAME_FRAMES[frame % FLAME_FRAMES.length] ?? FLAME_FRAMES[0];
-  // A glowing bed, then three tongues of flame that rise and fall frame by frame.
-  fillShape(c, (x, y) => insideEllipse(x, y, 16, 36, 6, 3) && y <= 38, fire.deep);
-  flames?.heights.forEach((height, i) => {
-    const cx = 12 + i * 4;
-    fillShape(c, (x, y) => insideEllipse(x, y, cx, 37 - height / 2, 2, height / 2 + 1), fire.deep);
-    fillShape(c, (x, y) => insideEllipse(x, y, cx, 37 - height / 3, 1, height / 3 + 1), fire.mid);
-  });
-  fillEllipse(c, 16, 36, 2, 2, fire.bright);
-  if (flames?.spark) setPixel(c, flames.spark[0], flames.spark[1], fire.bright);
-  fillRect(c, 10, 37, 12, 2, PALETTE.bark.outline); // logs
-  // A candle and a picture frame on the mantle.
-  fillRect(c, 5, 0, 2, 4, PALETTE.cabin.shine);
-  setPixel(c, 5, 0, fire.bright);
-  return c;
-}
-
-/** 16×30 over 1×1: a narrow stone fireplace with a little mantle and a small fire (one frame). */
-function fireplaceSmall(frame: number): PixelCanvas {
-  const c = createPixelCanvas(16, 30);
-  const stone = PALETTE.cottage;
-  fillRect(c, 0, 6, 16, 24, O);
-  fillRect(c, 1, 7, 14, 22, stone.stone);
-  for (let y = 7; y < 29; y += 5) fillRect(c, 1, y, 14, 1, stone.stoneDark);
-  fillRect(c, 0, 3, 16, 5, O); // mantle
-  fillRect(c, 1, 4, 14, 2, PALETTE.dock.light);
-  fillRect(c, 3, 15, 10, 14, O); // opening
-  fillRect(c, 4, 16, 8, 13, PALETTE.wallTop.base);
-  const fire = PALETTE.fire;
-  const flames = FLAME_FRAMES[frame % FLAME_FRAMES.length] ?? FLAME_FRAMES[0];
-  // The same flicker as the cottage's fire, at about half the size: two tongues.
-  fillShape(c, (x, y) => insideEllipse(x, y, 8, 27, 3, 2) && y <= 28, fire.deep);
-  [flames?.heights[0] ?? 4, flames?.heights[1] ?? 6].forEach((height, i) => {
-    const h = Math.max(2, Math.round(height * 0.6));
-    const cx = 6 + i * 4;
-    fillShape(c, (x, y) => insideEllipse(x, y, cx, 28 - h / 2, 1.5, h / 2 + 0.5), fire.deep);
-    fillShape(c, (x, y) => insideEllipse(x, y, cx, 28 - h / 3, 0.6, h / 3 + 0.5), fire.mid);
-  });
-  setPixel(c, 8, 27, fire.bright);
-  if (flames?.spark) setPixel(c, 7 + (flames.spark[0] % 3), 19, fire.bright);
-  fillRect(c, 5, 28, 6, 1, PALETTE.bark.outline); // a log
-  // A little pot on the mantle.
-  fillRect(c, 10, 0, 3, 3, PALETTE.terracotta.base);
-  return c;
-}
-
-/** 48×32 flat over 3×2: a red rug with a patterned border and fringes. */
 function rug(): PixelCanvas {
   const c = createPixelCanvas(48, 32);
-  const r = PALETTE.rug;
-  fillRect(c, 2, 2, 44, 28, r.dark);
-  fillRect(c, 4, 4, 40, 24, r.base);
-  fillRect(c, 8, 8, 32, 16, r.light);
-  fillRect(c, 12, 12, 24, 8, r.base);
-  for (let x = 3; x < 46; x += 2) {
-    setPixel(c, x, 0, r.light);
-    setPixel(c, x, 1, r.light);
-    setPixel(c, x, 30, r.light);
-    setPixel(c, x, 31, r.light);
-  }
+  const wine = hexToRgba('#7a2f3c');
+  const { red } = RUG;
+  const deep = hexToRgba('#983b44');
+  const sand = hexToRgba('#e6c391');
+  const teal = hexToRgba('#3f7478');
+  fillRect(c, 1, 2, 46, 28, wine);
+  fillRect(c, 2, 3, 44, 26, sand);
+  fillRect(c, 3, 4, 42, 24, wine);
+  fillRect(c, 8, 8, 32, 16, sand);
+  for (let y = 9; y < 23; y++)
+    for (let x = 9; x < 39; x++) setPixel(c, x, y, (x + y) % 4 === 0 ? deep : red);
+  const diamond = (cx: number, cy: number, size: number, colour: typeof wine, squash = 1): void =>
+    fillShape(c, (x, y) => Math.abs(x - cx) * squash + Math.abs(y - cy) <= size, colour);
+  for (let x = 6; x < 44; x += 5) for (const y of [6, 25]) diamond(x, y, 1, x % 2 ? teal : sand);
+  for (let y = 11; y < 24; y += 5) for (const x of [5, 42]) diamond(x, y, 1, sand);
+  diamond(23.5, 15.5, 6.5, sand, 0.55);
+  diamond(23.5, 15.5, 5.2, teal, 0.55);
+  diamond(23.5, 15.5, 3, sand, 0.6);
+  diamond(23.5, 15.5, 1.5, red, 0.6);
+  for (const x of [13, 34]) diamond(x, 15.5, 2, sand);
+  for (const x of [13, 34]) diamond(x, 15.5, 0.6, teal);
+  for (let x = 2; x < 47; x += 2)
+    for (const y of [0, 1, 30, 31])
+      setPixel(c, x, y, y === 0 || y === 31 ? hexToRgba('#c9a676') : sand);
   return c;
 }
 
-/** 16×24: a leafy plant in a terracotta pot. */
 function plant(): PixelCanvas {
   const c = createPixelCanvas(16, 24);
-  const leaf = PALETTE.leafy;
-  fillEllipse(c, 5, 9, 4, 5, leaf.dark);
-  fillEllipse(c, 11, 8, 4, 5, leaf.dark);
-  fillEllipse(c, 8, 6, 4, 5, leaf.base);
-  fillEllipse(c, 7, 4, 2, 2, leaf.light);
-  const pot = PALETTE.terracotta;
-  fillRect(c, 3, 14, 10, 10, O);
-  fillRect(c, 4, 15, 8, 8, pot.base);
-  fillRect(c, 4, 15, 8, 2, pot.light);
+  // Leaves (centre, half-length, half-width, lean), the back ones first.
+  const leaves: readonly [number, number, number, number, number][] = [
+    [7.5, 4.5, 3.6, 1.8, 1.57],
+    [3.6, 7, 3.4, 1.8, 0.75],
+    [11.6, 6.6, 3.4, 1.8, 2.4],
+    [3.4, 11.6, 3, 1.6, 0.1],
+    [12, 11.4, 3, 1.6, 3.05],
+    [6, 10, 3, 1.8, 0.95],
+    [9.6, 10.4, 3, 1.8, 2.1],
+  ];
+  fillRect(c, 7, 8, 2, 8, ROOM.leaf.dark);
+  leaves.forEach(([cx, cy, long, wide, lean], n) => {
+    for (let y = 0; y < 16; y++) {
+      for (let x = 1; x < 15; x++) {
+        const dx = x - cx;
+        const dy = y - cy;
+        const along = (dx * Math.cos(lean) + dy * Math.sin(lean)) / long;
+        const across = (dy * Math.cos(lean) - dx * Math.sin(lean)) / wide;
+        const reach = Math.abs(across) + along * along;
+        if (reach > 1.25) continue;
+        const up = dy * 0.7 + dx * 0.3 < 0;
+        const tone =
+          reach > 0.95
+            ? up
+              ? ROOM.leaf.base
+              : ROOM.leaf.outline
+            : Math.abs(across) < 0.22
+              ? ROOM.leaf.dark
+              : up
+                ? n > 2
+                  ? ROOM.leaf.highlight
+                  : ROOM.leaf.light
+                : ROOM.leaf.base;
+        setPixel(c, x, y, tone);
+      }
+    }
+  });
+  for (let y = 15; y < 23; y++) {
+    const half = y < 17 ? 4.5 : 4.2 - (y - 17) * 0.28;
+    for (let x = 0; x < 16; x++) {
+      const at = (x - 7.5) / half;
+      if (Math.abs(at) > 1) continue;
+      setPixel(c, x, y, at < -0.55 ? ROOM.clay.light : at < 0.35 ? ROOM.clay.base : ROOM.clay.dark);
+    }
+  }
+  fillRect(c, 4, 15, 5, 1, ROOM.clay.highlight);
+  fillRect(c, 4, 17, 8, 1, ROOM.clay.dark);
+  rimAround(c);
   return c;
 }
 
-/** 16×32: a standing reading lamp; the shade glows at night. */
+/** 16×32: a reading lamp on a turned oak stand; the shade glows at night. */
 function floorLamp(): PixelCanvas {
   const c = createPixelCanvas(16, 32);
-  fillRect(c, 3, 2, 10, 9, O);
-  fillRect(c, 4, 3, 8, 7, PALETTE.lampShade);
-  fillRect(c, 4, 9, 8, 1, PALETTE.thatch.dark);
-  fillRect(c, 7, 11, 2, 18, O);
-  fillRect(c, 4, 29, 8, 3, O);
-  fillRect(c, 5, 29, 6, 2, PALETTE.rock.base);
+  const oak = ROOM.oak;
+  for (let y = 2; y < 11; y++) {
+    const half = 3 + Math.floor((y - 1) / 3);
+    fillRect(c, 8 - half, y, half * 2, 1, PALETTE.lampShade);
+    setPixel(c, 7 + half, y, hexToRgba('#d8bf86'));
+  }
+  fillRect(c, 5, 2, 6, 1, PALETTE.thatch.dark);
+  fillRect(c, 2, 11, 12, 1, PALETTE.thatch.dark);
+  for (let x = 2; x < 14; x += 2) setPixel(c, x, 12, PALETTE.thatch.base); // the fringe
+  fillRect(c, 7, 12, 2, 17, oak.base);
+  fillRect(c, 7, 12, 1, 17, oak.light);
+  for (const y of [15, 21, 26]) {
+    fillRect(c, 6, y, 4, 1, oak.light);
+    fillRect(c, 6, y + 1, 4, 1, oak.dark);
+  }
+  fillRect(c, 5, 28, 6, 1, oak.light);
+  fillRect(c, 4, 29, 8, 2, oak.base);
+  fillRect(c, 4, 30, 8, 1, oak.dark);
+  rimAround(c);
   return c;
 }
 
@@ -213,15 +240,6 @@ export function paintFurnitureSprites(): SpriteSource[] {
     { key: 'bed', frames: [bed()] },
     { key: 'table', frames: [table()] },
     { key: 'chair', frames: [chair()] },
-    { key: 'bookshelf', frames: [bookshelf()] },
-    {
-      key: 'fireplace',
-      frames: Array.from({ length: FIRE_FRAME_COUNT }, (_, frame) => fireplace(frame)),
-    },
-    {
-      key: 'fireplace_small',
-      frames: Array.from({ length: FIRE_FRAME_COUNT }, (_, frame) => fireplaceSmall(frame)),
-    },
     { key: 'rug', frames: [rug()] },
     { key: 'plant', frames: [plant()] },
     { key: 'floor_lamp', frames: [floorLamp()] },
