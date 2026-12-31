@@ -9,6 +9,7 @@ import { driftOf, seasonLife, winterAmount } from '../core/systems/seasons';
 import { ISLAND_MAP } from '../core/game/mapTravel';
 import { cameraFocus, noteActivity } from '../core/game/idleTour';
 import { useIslandUiStore } from '../state';
+import { Brook } from './Brook';
 import { FollowCamera } from './FollowCamera';
 import { DayNightLighting } from './DayNightLighting';
 import { PhotoCapture } from './PhotoCapture';
@@ -243,6 +244,9 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
         lighting={lighting}
         seaMood={sea}
       />
+      {mapId === ISLAND_MAP && (
+        <Brook state={game} world={world} lighting={lighting} seaMood={sea} />
+      )}
       <WorldObjects
         key={`objects:${mapId}`}
         world={world}

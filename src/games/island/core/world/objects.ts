@@ -656,12 +656,12 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
   // (Each picks its sprite by its neighbours, see objectSpriteKeys.ts; `spriteKey` is one of them.)
   brook: {
     ...solid('brook', 'Brook', 'water', '#54b0d0'),
-    spriteKey: 'brook_ns',
+    spriteKey: 'brook_tile',
     interaction: says('A clear little brook, chattering over the stones on its way to the lake.'),
   },
   brook_inlet: {
     ...decoration('brook_inlet', 'Brook', 'water', '#54b0d0'),
-    spriteKey: 'brook_inlet_n',
+    spriteKey: 'brook_tile',
   },
   brook_spring: {
     ...solid('brook_spring', 'Spring', 'rock', '#3894b8', { width: 2, height: 1 }),

@@ -9,7 +9,6 @@ import { FIRE_FRAME_COUNT } from '../assets/paintHearths';
 import { SLEEPING_CAT_FRAME_COUNT, SLEEPING_CAT_KEY } from '../assets/paintCat';
 import { PASTURE_GATE_KEY } from '../assets/paintRunProps';
 import { FLOWER_FRAME_COUNT } from '../assets/paintObjects';
-import { BROOK_FRAME_COUNT, isBrookSprite } from '../assets/paintStream';
 import { ISLAND_CONFIG } from '../core/config';
 import type { World } from '../core/world/world';
 import type { LightingUniforms } from './lighting';
@@ -100,12 +99,6 @@ export function WorldObjects({
     () => createSpriteMaterial(atlas.texture, lighting),
     [atlas, lighting],
   );
-  // The brook's ripples run on their own clock too.
-  const brookMaterial = useMemo(
-    () => createSpriteMaterial(atlas.texture, lighting),
-    [atlas, lighting],
-  );
-  useEffect(() => () => brookMaterial.dispose(), [brookMaterial]);
   useEffect(() => () => material.dispose(), [material]);
   // Snow on the roofs: blended over each building, faded in with winter.
   const snowMaterial = useMemo(
@@ -129,8 +122,6 @@ export function WorldObjects({
     const fireSeconds = ISLAND_CONFIG.render.fireFrameSeconds;
     showAnimationFrameAt(fireMaterial, clock.elapsedTime, fireSeconds, FIRE_FRAME_COUNT);
     showAnimationFrameAt(fireLightsMaterial, clock.elapsedTime, fireSeconds, FIRE_FRAME_COUNT);
-    const brookSeconds = ISLAND_CONFIG.render.brookFrameSeconds;
-    showAnimationFrameAt(brookMaterial, clock.elapsedTime, brookSeconds, BROOK_FRAME_COUNT);
     setBreeze(swayMaterial, clock.elapsedTime, windStrength?.() ?? 0);
     setMistOpacity(snowMaterial, winter?.() ?? 0);
     showAnimationFrameAt(
@@ -144,7 +135,8 @@ export function WorldObjects({
   const batches = useMemo(
     () => [
       ...placeObjectSprites(
-        world.objects,
+        // (The brook's water and banks are one picture of their own: see Brook.tsx.)
+        world.objects.filter((o) => o.kind !== 'brook' && o.kind !== 'brook_inlet'),
         tileSizePx,
         (object) => objectSpriteKey(world, object, atlas),
         atlas.frame,
@@ -217,11 +209,9 @@ export function WorldObjects({
                 ? fireMaterial
                 : key === SLEEPING_CAT_KEY
                   ? catMaterial
-                  : isBrookSprite(key)
-                    ? brookMaterial
-                    : isSwayingSprite(key)
-                      ? swayMaterial
-                      : material
+                  : isSwayingSprite(key)
+                    ? swayMaterial
+                    : material
             }
             instances={instances}
           />

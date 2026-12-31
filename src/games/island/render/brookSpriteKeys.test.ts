@@ -12,12 +12,7 @@ const keyAt = (x: number, y: number): string | null => {
 };
 
 describe('brookSpriteBase', () => {
-  it('picks each piece of the baked brook by the way it runs', () => {
-    expect(keyAt(29, 22)).toBe('brook_es'); // the corner: on east, down south
-    expect(keyAt(33, 22)).toBe('brook_ew');
-    expect(keyAt(29, 30)).toBe('brook_ns');
-    expect(keyAt(29, 38)).toBe('brook_ns_sand'); // across the beach
-    expect(keyAt(29, 39)).toBe('brook_inlet_n');
+  it('turns the spring and the bridge the way the baked brook runs', () => {
     expect(keyAt(43, 22)).toBe('brook_spring_w');
     expect(keyAt(39, 22)).toBe('footbridge_ns'); // the deck runs with the trail
   });

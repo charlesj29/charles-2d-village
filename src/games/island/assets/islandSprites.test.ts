@@ -42,7 +42,6 @@ import { LAUNDRY_FRAME_COUNT, LAUNDRY_WASH_KEYS } from './paintLaundry';
 import { FIRE_FRAME_COUNT } from './paintHearths';
 import { FLOWER_FRAME_COUNT } from './paintObjects';
 import { NOTICE_POSTER_FRAMES, NOTICE_POSTER_KEY } from './paintNoticeBoard';
-import { BROOK_FRAME_COUNT, isBrookSprite } from './paintStream';
 import { fenceSpriteKey } from './paintStructures';
 import { WATER_FRAME_COUNT } from './paintTiles';
 import { EDGE_MATERIALS } from './paintTransitions';
@@ -122,7 +121,7 @@ describe('island sprites', () => {
     }
   });
 
-  it("animates only water, flowers, characters, the fire, animals, rabbits, the fox, ducks, butterflies, the cat, the broom, the washing, the sparkler, the owl, the frogs, the crab, the brook, the notice poster, the bakery's oven, dough and bun, the inn's hearth and soup, the bees, the apple, the harvest table, the lake lanterns and footprints, paw prints and skate marks, each with its frame count", () => {
+  it("animates only water, flowers, characters, the fire, animals, rabbits, the fox, ducks, butterflies, the cat, the broom, the washing, the sparkler, the owl, the frogs, the crab, the notice poster, the bakery's oven, dough and bun, the inn's hearth and soup, the bees, the apple, the harvest table, the lake lanterns and footprints, paw prints and skate marks, each with its frame count", () => {
     for (const source of paintIslandSprites()) {
       const isWater = /^tile_(deep_sea|shallow_sea|lake_water|lake_shallow)\./.test(source.key);
       const isFlower = /^flower_(red|yellow|blue|white)$/.test(source.key);
@@ -205,17 +204,15 @@ describe('island sprites', () => {
                                                   ? SNOWMAN_STAGES
                                                   : THREE_FRAME_KEYS.includes(source.key)
                                                     ? 3
-                                                    : isBrookSprite(source.key)
-                                                      ? BROOK_FRAME_COUNT
-                                                      : source.key === NOTICE_POSTER_KEY
-                                                        ? NOTICE_POSTER_FRAMES.length
-                                                        : source.key.endsWith('_eave_lights')
-                                                          ? EAVE_LIGHTS_FRAME_COUNT
-                                                          : source.key === LAKE_LANTERN_KEYS.lantern
-                                                            ? LANTERN_PAPERS * LAKE_LANTERN_FLICKER
-                                                            : source.key === LAKE_LANTERN_KEYS.shine
-                                                              ? LAKE_LANTERN_SHINE_FRAMES
-                                                              : 1;
+                                                    : source.key === NOTICE_POSTER_KEY
+                                                      ? NOTICE_POSTER_FRAMES.length
+                                                      : source.key.endsWith('_eave_lights')
+                                                        ? EAVE_LIGHTS_FRAME_COUNT
+                                                        : source.key === LAKE_LANTERN_KEYS.lantern
+                                                          ? LANTERN_PAPERS * LAKE_LANTERN_FLICKER
+                                                          : source.key === LAKE_LANTERN_KEYS.shine
+                                                            ? LAKE_LANTERN_SHINE_FRAMES
+                                                            : 1;
       expect(source.frames.length, source.key).toBe(expected);
     }
   });

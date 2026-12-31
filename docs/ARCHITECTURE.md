@@ -438,13 +438,14 @@ flowchart LR
   format is unchanged and the grass under it still turns with the seasons: `brook` (a solid tile of
   water, Space: a line about it), `brook_inlet` (over the lake's first tile), `brook_spring` (2×1, a
   pool ringed with boulders, standing) and `footbridge` (walkable, on the trail tile;
-  `centredOnTile`, so its sprite reaches over the banks). `render/brookSpriteKeys.ts` picks each
-  piece's sprite from its neighbours (the two sides a tile runs to, sand under it or not, the
-  spring's open side, the bridge's deck along the trail); `assets/paintStream.ts` paints them
-  (every piece meets its neighbours at the same place and width; four variants that sway and swell;
-  `BROOK_FRAME_COUNT` ripple frames on `WorldObjects`' brook material, `render.brookFrameSeconds`),
-  `assets/paintStreamParts.ts` the stones, boulders, ferns, spring and bridge. Water lies at
-  `BROOK_Z` (under the shadows). Winter (`seasonColours`): the shallow sides turn to the lake's ice,
+  `centredOnTile`, so its sprite reaches over the banks). The water and banks are one picture
+  painted per island: `assets/brookCourse.ts` runs a winding line through the tiles (rounded corners, swelling
+  and narrowing) and measures how far along and across every pixel is; `assets/paintBrook.ts` paints the bed
+  and banks on it (`brookPainter.ts`; stones, ferns and steps: `brookDetails.ts`); `render/Brook` draws it at
+  `BROOK_Z` (under the shadows) from a little atlas of its own, so the seasons recolour it too, with the moving
+  water from `render/brookShader.ts` (`render.brook`; `PALETTE.brookDepths`, turning to the lake's tones at the
+  mouth). `assets/paintStream.ts` and `paintStreamParts.ts` paint the spring's stones and the bridge, turned by
+  `render/brookSpriteKeys.ts`. Winter: ice creeps in from both sides (the shader),
   the middle keeps running, the banks and moss go under snow, the bridge's planks gather it like the
   dock's. `validateStream.ts` (in `validateMap`): one unbroken line spring → lake, never on a trail
   but under the bridge (which carries one straight across), never beside the sea, never closing off

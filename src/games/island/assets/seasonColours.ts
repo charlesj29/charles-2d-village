@@ -18,7 +18,7 @@ type Rule = (colour: Hsl) => Hsl | null;
 
 /** The ground's greens (the brook's grassy banks and the moss and ferns round its spring too). */
 const GROUND = /^(tile_grass|edge_grass_|corner_grass_|tile_cliff|grass_tuft|brook_)/;
-/** The brook (and its spring and inlet): in winter, ice along its sides, the middle running on. */
+/** The brook's bed, banks and stones, and its spring's. */
 const BROOK = /^brook_/;
 const LEAFY = /^(tree_oak|tree_giant|tree_small|bush|branch)/;
 const SAND = /^(tile_sand|edge_sand_|corner_sand_)/;
@@ -81,17 +81,8 @@ const DEEP_ICE = rampMap(PALETTE.lakeWater, {
   highlight: '#e2f0f8',
 });
 
-/**
- * The brook in winter: its shallow sides still ice (as the lake's edge), the running middle a
- * little darker and colder (as the lake's open water), a glint of snow on each
- * stone (the boulders' moss goes under snow with the grass).
- */
+/** The brook's stones in winter: a glint of snow on each (its ice is `render/brookShader.ts`'s). */
 const BROOK_WINTER: ReadonlyMap<number, number> = new Map([
-  ...ICE,
-  ...(['outline', 'dark', 'base', 'light', 'highlight'] as const).map((k): [number, number] => {
-    const [h, s, l] = toHsl(rgbOf(PALETTE.lakeWater[k]));
-    return [rgbOf(PALETTE.lakeWater[k]), fromHsl([h + 4, s * 0.82, l - 0.05])];
-  }),
   [rgbOf(PALETTE.rock.highlight), 0xffffff],
 ]);
 

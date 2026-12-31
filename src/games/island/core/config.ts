@@ -1473,8 +1473,8 @@ export interface IslandConfig {
     readonly flowerFrameSeconds: number;
     /** How long each frame of the fireplace flames shows. */
     readonly fireFrameSeconds: number;
-    /** How long each frame of the brook's ripples shows (they flicker downstream). */
-    readonly brookFrameSeconds: number;
+    /** The brook's water: how fast its light glides downstream. */
+    readonly brook: { readonly flowPxPerSecond: number };
     /** How long a chimney smoke puff takes to rise and fade. */
     readonly smokePuffSeconds: number;
     /** Soft, dithered patches of slightly deeper grass (shaded in the tilemap shader). */
@@ -2343,7 +2343,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     waterFrameSeconds: 0.5,
     flowerFrameSeconds: 0.6,
     fireFrameSeconds: 0.14,
-    brookFrameSeconds: 0.22,
+    brook: { flowPxPerSecond: 15 },
     smokePuffSeconds: 3.6,
     grassPatches: {
       noise: noise(0.07, 2),

@@ -58,6 +58,16 @@ export const PALETTE = {
     c('#3282aa'),
     c('#2b749c'),
   ],
+  /** The brook, bluer than the lake it runs into (as many tones as `lakeDepths`: they blend at its mouth). */
+  brookDepths: [
+    c('#a2dcf6'),
+    c('#74c4f0'),
+    c('#4eabe6'),
+    c('#3895da'),
+    c('#2b81ca'),
+    c('#236fb8'),
+    c('#1d5fa4'),
+  ],
   lakeIce: [
     c('#e2eff6'),
     c('#d4e6f1'),

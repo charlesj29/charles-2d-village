@@ -1183,3 +1183,14 @@ _Superseded by D79._
 - **Consequences:** sizes, doors and places are unchanged, and the snow and night glow still find the roofs
   and the glass. Taken away because they looked muddled: the log cabin's rocking chair and boots, the
   studio's bench, the thatched cottage's flower pot, the shutters on the cottage's front windows.
+
+## D97 — The brook redrawn as one picture (user decision)
+
+- **Context:** the brook was built from repeated tiles, so it looked like a straight pipe with a square corner
+  and pebbles in rows; its ripples flickered instead of flowing.
+- **Decision:** paint each island's brook as one picture along its real course (`brookCourse.ts`,
+  `paintBrook.ts`) and move the water over it in a shader (`brookShader.ts`), with rapids, a bubbling spring and
+  a roped, arched bridge. The water is bluer than the lake, as the user asked, and turns to its colours at the mouth.
+- **Consequences:** the map, where you can walk and the sound are unchanged. `paintBrook.test.ts` checks, on the
+  baked and generated islands, that the water runs through every brook tile and strays at most 3 px outside them.
+  The old brook tiles and `render.brookFrameSeconds` are gone.
