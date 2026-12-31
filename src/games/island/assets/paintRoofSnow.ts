@@ -47,6 +47,7 @@ export const ROOF_RAMPS: Readonly<Record<string, readonly RoofRamp[]>> = {
   // (its thatched cap)
   windmill: [PALETTE.thatch],
   tea_house: [PALETTE.jade],
+  inn: [PALETTE.plum],
 };
 
 /** A roof patch counts if it reaches this far down from the top at most (share of the height)... */

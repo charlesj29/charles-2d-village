@@ -42,7 +42,9 @@ import { CocoaStand } from './CocoaStand';
 import { MerchantPack, MerchantStall } from './MerchantStall';
 import { CottageTea } from './CottageTea';
 import { BakeryLife } from './BakeryLife';
+import { InnLife } from './InnLife';
 import { BAKERY_MAP } from '../core/world/bakery';
+import { INN_MAP } from '../core/world/inn';
 import { PathLanterns } from './PathLanterns';
 import { LightPools } from './LightPools';
 import { Sunbeams } from './Sunbeams';
@@ -295,6 +297,9 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       )}
       {mapId === BAKERY_MAP && (
         <BakeryLife world={world} state={game} atlas={atlas} lighting={lighting} />
+      )}
+      {mapId === INN_MAP && (
+        <InnLife world={world} state={game} atlas={atlas} lighting={lighting} />
       )}
       <SnackInHand snack={BUN} state={game} atlas={atlas} lighting={lighting} />
       <SnackInHand snack={APPLE} state={game} atlas={atlas} lighting={lighting} />

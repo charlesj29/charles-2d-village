@@ -62,9 +62,10 @@
   square ✅, the golden hour ✅, what's coming up under the clock ✅ and lanterns on the lake ✅
   (2026-12-12), all pushed on 2026-12-30.
 - **A livelier village (agreed 2026-12-30, built directly):** walk into the bakery ✅, a travelling
-  merchant ✅, a second kid ✅, villagers notice you ✅, the harvest table ✅ (not pushed).
+  merchant ✅, a second kid ✅, villagers notice you ✅, the harvest table ✅, pushed 2026-12-30.
 - **A more gorgeous island (agreed 2026-12-30, built directly):** a richer sea ✅,
-  flower meadows ✅, glowing paths ✅, the orchard and its beehives ✅ (not pushed).
+  flower meadows ✅, glowing paths ✅, the orchard and its beehives ✅, pushed 2026-12-30.
+- **A village inn (agreed 2026-12-30, built directly):** ✅ 2026-12-31 (not pushed).
   **Next:** the user's look at them, then new work from `docs/ROADMAP.md`.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
@@ -130,6 +131,25 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2026-12-31 — The village inn (user request)
+
+- **Done:** the Sleepy Fox, a timbered inn with a purple roof by the flower arch, open 10:05 AM to 2:25 AM.
+  Inside: a stone hearth with the soup pot over the fire, two armchairs, two tables, a counter with
+  stools, stairs up to the rooms. The innkeeper stirs, fills bowls and brings them to whoever sits
+  down, you too (the season's soup). Its windows stay lit until closing time.
+- **Who comes:** in the rain, everyone whose plans it spoils. On the 3rd evening of a season (nothing on out of
+  doors) it is music night: three villagers come straight after work, and the night owl plays by the
+  fire. After a campfire or a festival a few come for a late bowl. They come in by the door, take a
+  chair, eat, talk, and go home at their own time.
+- **Also:** the 19th moment, the notice board, the note under the clock, gossip and what villagers say afterwards.
+- **The map:** re-baked; only the inn was added (and the wild growth under it went). 25 of 30 generated islands
+  tried have one; the others have no room near the village.
+- **Also fixed:** at the market stall, someone still on the way could be shut out by the next in line for good. Now
+  whoever stands in the line already steps up first.
+- **Changed with it:** the 3rd evening used to be round the well; villagers whose turn it isn't still gather there.
+- **Checked in the browser:** outside by day, night and winter; inside by day, in the rain, on music night, desktop
+  and phone size; about 240 FPS, no console messages. Not on a real phone.
 
 ### 2026-12-30 — Orchard and beehives (user request)
 

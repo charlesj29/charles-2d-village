@@ -74,7 +74,9 @@ export type Activity =
   /** The travelling merchant's: setting up the stall on the plaza, and selling from it. */
   | 'trade'
   /** Having a look at what the merchant brought. */
-  | 'browse';
+  | 'browse'
+  /** In at the inn, out of the rain or late in the evening (see `systems/innEvening.ts`). */
+  | 'inn';
 
 /** Somewhere to be for an activity, and how to be there. */
 export interface Errand {
@@ -182,7 +184,9 @@ export type VillagerRole =
   /** A traveller off the boat, for the day (see `systems/visitor.ts`). */
   | 'visitor'
   /** The travelling merchant, once a season (see `systems/merchant.ts`). */
-  | 'merchant';
+  | 'merchant'
+  /** Only ever seen inside the inn (see `systems/innkeeper.ts`). */
+  | 'innkeeper';
 
 /** Old Tom's outfit (the fourth look; the village houses take turns among the first three). */
 export const RANCHER_LOOK = 3;
@@ -194,6 +198,8 @@ export const LUMBERJACK_LOOK = 5;
 export const VISITOR_LOOK = 6;
 /** The travelling merchant's (the eighth). */
 export const MERCHANT_LOOK = 7;
+/** The innkeeper's (the ninth). */
+export const INNKEEPER_LOOK = 8;
 
 export function createVillager(
   id: number,

@@ -119,6 +119,8 @@ report.
   water by the dock, and they drift out and glow till they burn down.
 - ✅ Walk into the bakery (2026-12-30): a warm oven, shelves of bread, the baker going from job to job, a
   warm bun from the counter and a table for tea; open from before dawn until late.
+- ✅ The village inn (2026-12-31): a fireplace, soup brought to your chair, villagers in out of the rain or for a
+  late bowl, and the night owl's guitar on music night.
 - ✅ A travelling merchant (2026-12-30): one boat day a season (not winter) a merchant walks up with a tall
   pack, and a striped stall unfolds from it, with the season's goods; villagers come to look and chat.
 - ✅ A second kid (2026-12-30): a friend from another house joins in with everything; the two play tag and

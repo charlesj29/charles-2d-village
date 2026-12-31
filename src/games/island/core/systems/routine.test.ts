@@ -83,11 +83,12 @@ describe('the village day', () => {
   it.each([
     [0.3, { keeper: 'water', baker: 'oven', owl: 'fish', rancher: 'feed' }],
     [0.42, { keeper: 'sweep', baker: 'bake', owl: 'fish', rancher: 'hay' }],
-    [0.52, { keeper: 'wander', baker: 'bake', owl: 'home', rancher: 'brush' }],
-    [0.58, { keeper: 'wander', baker: 'bake', owl: 'soak', rancher: 'eggRun' }],
+    // (What the rain spoils is spent at the inn: a stroll, a book, the gathering.)
+    [0.52, { keeper: 'inn', baker: 'bake', owl: 'inn', rancher: 'brush' }],
+    [0.58, { keeper: 'inn', baker: 'bake', owl: 'soak', rancher: 'eggRun' }],
     // (The first day's afternoon tea is the keeper's and the baker's: indoors, in the rain.)
     [0.65, { keeper: 'tea', baker: 'tea', owl: 'soak', rancher: 'pastureCheck' }],
-    [0.74, { keeper: 'home', baker: 'home', owl: 'owl', rancher: 'home' }],
+    [0.74, { keeper: 'inn', baker: 'inn', owl: 'inn', rancher: 'inn' }],
   ] as const)('in the rain everyone is at their work for the time of day (%f)', (time, doing) => {
     for (const seed of [46, 1, 3]) {
       const state = villageAt(time, seed);
@@ -96,20 +97,20 @@ describe('the village day', () => {
       for (const [role, activity] of Object.entries(doing)) {
         const villager = byRole(state, role);
         expect(villager.activity, `${role} on ${String(seed)}`).toBe(activity);
-        if (activity === 'home') expect(villager.hidden, role).toBe(true);
-        else if (activity !== 'wander') expect(villager.atErrand, role).toBe(true);
+        if (activity === 'inn') expect(villager.hidden, role).toBe(true);
+        expect(villager.atErrand, role).toBe(true);
       }
     }
   });
 
-  it('but not when the gathering is nearly over: then they go on home', () => {
+  it('but not when the gathering is nearly over: then they stay on at the inn', () => {
     const state = villageAt(0.87);
     Object.assign(state.weather, { raining: true, intensity: 1, timeLeft: 1e9 });
     wait(state, 30);
-    expect(byRole(state, 'baker').activity).toBe('home');
+    expect(byRole(state, 'baker').activity).toBe('inn');
     Object.assign(state.weather, { raining: false, intensity: 0, timeLeft: 1e9 });
     wait(state, 60);
-    for (const role of ['keeper', 'baker']) expect(byRole(state, role).activity, role).toBe('home');
+    for (const role of ['keeper', 'baker']) expect(byRole(state, role).activity, role).toBe('inn');
   });
 
   it('comes back out to the gathering if the rain stops before bedtime', () => {

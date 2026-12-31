@@ -21,6 +21,7 @@ import { seasonLife, type SeasonNow } from '../systems/seasons';
 import { isLakeTile, isSeaTile } from '../world/tiles';
 import type { World } from '../world/world';
 import type { GameState } from './gameState';
+import { eveningAtInn } from './innRoom';
 
 /** What the game already knows just now. */
 export interface MomentContext {
@@ -99,6 +100,7 @@ export function momentFacts(
     merchant: (state.merchant.setUp >= 1 ? (state.merchant.plan?.stall.tiles ?? []) : []).map(
       tileMiddle(tileSizePx),
     ),
+    atInn: eveningAtInn(state, config.inn.company, tileSizePx),
     campfire: evening === 'campfire' ? gathered : [],
     festival: evening === 'festival' ? gathered : [],
     // (Once a few are out on the water.)

@@ -205,6 +205,25 @@ const ART: Readonly<Record<Exclude<MomentId, 'northernLights' | 'newYear'>, Art>
       g: c('#7ab648'), b: c('#6cb4e4'),
     },
   },
+  inn: {
+    rows: [
+      '...s...s...s...',
+      '....s...s...s..',
+      '...s...s...s...',
+      '...............',
+      '..ooooooooooo..',
+      '.oyyllyyyyyyyo.',
+      'obooyyyyyyyoobo',
+      'olbboooooooobdo',
+      '.olbbbbbbbbbdo.',
+      '..obbbbbbbbdo..',
+      '...ooooooooo...',
+    ],
+    colours: {
+      o: c('#4a3226'), b: c('#b4886a'), l: c('#ffc060'), d: c('#7e5a46'),
+      y: c('#e8932c'), s: c('#c8d0dc'),
+    },
+  },
   campfire: {
     rows: [
       '.....o.....',

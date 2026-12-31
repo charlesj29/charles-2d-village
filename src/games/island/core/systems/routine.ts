@@ -127,6 +127,7 @@ const ACTIVITIES: readonly Activity[] = [
   'leave',
   'trade',
   'browse',
+  'inn',
 ];
 const isActivity = (name: string): name is Activity => (ACTIVITIES as string[]).includes(name);
 
@@ -530,8 +531,9 @@ export function errandFor(
     case 'leave':
     case 'trade':
     case 'browse':
+    case 'inn':
       // (the line to see to, the table, the bank by the rink, the cocoa stand, the blanket, the harvest table, the shore by the dock, the
-      // visitor's next sight and the shore to wait on, the merchant's stall: handed in by the game)
+      // visitor's next sight and the shore to wait on, the merchant's stall, the inn's door: handed in by the game)
       return null;
     case 'coopOpen':
     case 'coopClose':
@@ -782,6 +784,7 @@ export function updateRoutine(
     villager.activity === 'home' ||
     villager.activity === 'oven' ||
     villager.activity === 'shelter' ||
+    villager.activity === 'inn' ||
     villager.activity === 'laundry';
   villager.speedFactor = rain.raining && sheltering && !villager.atErrand ? rain.hurryFactor : 1;
   if (!errand || villager.talking) return;

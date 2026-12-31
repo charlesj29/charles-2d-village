@@ -6,10 +6,14 @@ import type { IslandConfig } from '../core/config';
 import { OBJECT_REGISTRY } from '../core/world/objects';
 import { VILLAGE_HOUSE_KINDS } from '../core/world/village';
 
-/** The village houses' window-light overlays (each house goes to bed in turn). */
+/** The village houses' window-light overlays (each house goes to bed in turn), and the inn's. */
 export const HOUSE_LIGHT_KEYS: ReadonlySet<string> = new Set(
-  VILLAGE_HOUSE_KINDS.map((kind) => lightsKey(OBJECT_REGISTRY[kind].spriteKey)),
+  [...VILLAGE_HOUSE_KINDS, 'inn' as const].map((kind) =>
+    lightsKey(OBJECT_REGISTRY[kind].spriteKey),
+  ),
 );
+/** The inn's: lit until its last guest has gone, whoever has gone to bed. */
+export const INN_LIGHTS_KEY = lightsKey(OBJECT_REGISTRY.inn.spriteKey);
 export const MARKET_STALL_KEY = OBJECT_REGISTRY.market_stall.spriteKey;
 
 type NightSettings = IslandConfig['villageNight'];

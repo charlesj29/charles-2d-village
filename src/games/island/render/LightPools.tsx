@@ -4,6 +4,7 @@ import type { Mesh } from 'three';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { LIGHT_POOL_KEYS } from '../assets/paintGround';
 import { ISLAND_CONFIG } from '../core/config';
+import { innOpen } from '../core/systems/innEvening';
 import { OBJECT_REGISTRY } from '../core/world/objects';
 import { VILLAGE_HOUSE_KINDS } from '../core/world/village';
 import type { World } from '../core/world/world';
@@ -65,6 +66,7 @@ export function LightPools({ world, atlas, lighting, sceneTime }: LightPoolsProp
         x: (o.x + width / 2) * tile,
         y: worldYFromMapPx((o.y + height) * tile + WINDOW_POOL_BELOW),
         order: order >= 0 ? order : null,
+        inn: o.kind === 'inn',
       };
     });
   }, [world, tile]);
@@ -100,7 +102,8 @@ export function LightPools({ world, atlas, lighting, sceneTime }: LightPoolsProp
       if (!mesh) return;
       const asleep =
         b.order !== null && isHouseAsleep(t, b.order, houseCount, ISLAND_CONFIG.villageNight);
-      mesh.visible = evening > 0 && !asleep;
+      const shut = b.inn && !innOpen(t, ISLAND_CONFIG.inn);
+      mesh.visible = evening > 0 && !asleep && !shut;
     });
   });
 

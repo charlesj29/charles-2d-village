@@ -40,6 +40,8 @@ function placeOf(id: HappeningId, state: GameState): TilePoint | null {
     case 'festival':
     case 'well':
       return places.well?.tile ?? null;
+    case 'inn':
+      return state.inn.visit?.goal ?? null;
     // (The beach where the fire is: a fine place to watch the waves glow from.)
     case 'glowingSea':
     case 'campfire':

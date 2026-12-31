@@ -79,7 +79,7 @@ src/
       #   dormer, stovepipe, gable, hayloft, brick chimney; paintDoorstepSeasons: wreaths and
       #   pumpkins, drawn by render/DoorstepSeasons), paintLights, paintUi,
       #   paintInterior (floor, walls, doormat), paintFurniture, paintStudio,
-      #   paintStudioFurniture; core/world/interiors.ts (rooms: cottage, studio, bakery)
+      #   paintStudioFurniture; core/world/interiors.ts (rooms: cottage, studio, bakery, inn)
       ui/                   # ControlsHint (fades after first walk), DebugOverlay (F3, top-right),
                             #   DayNightToggle, MusicToggle, AccessibilityMenu (reduce
                             #   motion, text size; accessibilityStorage remembers them),
@@ -830,6 +830,16 @@ flowchart LR
   windows are lit then too). The counter's `{ bun: true }` gives a bun (`bunSeconds`), which you can carry
   outdoors. Drawn by `render/BakeryLife` and `render/SnackInHand`; art `assets/paintBakery.ts`,
   `paintBakeryShop.ts`, `bakeryBreads.ts`; words `content/bakery.ts`.
+- **The inn:** `placeInn` (last before the spawn; optional) stands it by the village. The room, its seats and the
+  innkeeper's stations are in `core/world/inn.ts`. `core/systems/innEvening.ts` says who belongs there
+  (rain, music night, a late bowl): on the island that is an outing (activity `'inn'`) that ends hidden
+  at its door. In the room each has a double (`GameState.inn.doubles`, `core/game/innRoom.ts`): `innGuests.ts`
+  brings them in, seats them and sees them out, `innkeeper.ts` does the round (`waitingSeats` says
+  whose bowl is next, yours first), both walking with `roomWalk.ts`. While you are elsewhere, everyone
+  who is in simply sits at their place. What is said to a double counts for the villager (`residentOf`).
+  `eveningOf` returns `'inn'` for an evening with nothing on out of doors. Drawn by `render/InnLife` (with
+  `EveningMusic`'s `musician`); art `paintInn.ts`, `paintInnRoom.ts`, `paintInnFittings.ts`,
+  `innkeeperParts.ts`; words `content/inn.ts`.
 - `GameState` is created by `IslandGame` (one per world) and passed to both `GameCanvas`
   (which drives it) and the UI overlays (which read it).
 - Dev only: `window.__islandRenderer` exposes the WebGL renderer for performance and cleanup

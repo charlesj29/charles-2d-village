@@ -4,7 +4,8 @@
 // raincoat, but reads at home; Old Tom sees to his animals in his oilskin (milking
 // and brushing at their shelter); the postman delivers in his hood and the lumberjack
 // works in his rain jacket, but they have their lunch at home. Only the evening gathering is called off (home,
-// until it stops). Bedtime stays bedtime. Pure: the routine asks this instead of
+// until it stops). Where there is an inn, whatever the rain spoils is spent there instead
+// (innEvening.ts). Bedtime stays bedtime. Pure: the routine asks this instead of
 // the schedule while it rains.
 import type { Activity, Villager, VillagerRole } from '../entities/villager';
 
@@ -37,6 +38,7 @@ export function rainyActivity(
     case 'rancher':
     case 'visitor':
     case 'merchant':
+    case 'innkeeper':
       return scheduled;
   }
 }

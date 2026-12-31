@@ -38,6 +38,7 @@ import {
   villagerTalk,
   type Landmarks,
 } from '../systems/guidance';
+import { innOpen } from '../systems/innEvening';
 import {
   findInteractTarget,
   type Dialog,
@@ -79,6 +80,7 @@ import { kiteWeather } from '../systems/kite';
 import { startTalking, updateVillager, type Crowd, type ReadingSpot } from '../systems/wander';
 import type { Transition } from '../systems/doors';
 import { BAKERY_MAP } from '../world/bakery';
+import { INN_MAP } from '../world/inn';
 import { buildInteriorWorld, INTERIORS } from '../world/interiors';
 import {
   bakerGreeting,
@@ -90,6 +92,18 @@ import {
   takeBun,
   type BakeryRoom,
 } from './bakeryRoom';
+import {
+  behindBar,
+  createInnRoom,
+  innGreeting,
+  innOuting,
+  innPages,
+  innPeople,
+  innTileOf,
+  residentOf,
+  stepInn,
+  type InnRoom,
+} from './innRoom';
 import { checkDoors, doorLocked, ISLAND_MAP, stepTransition } from './mapTravel';
 import {
   applesRipe,
@@ -299,6 +313,8 @@ export interface GameState {
   readonly cocoa: Cocoa;
   /** Inside the bakery: the baker at work, and the bun you took. */
   readonly bakery: BakeryRoom;
+  /** Inside the inn: who is in, the innkeeper, and the bowls of soup. */
+  readonly inn: InnRoom;
   /** Old Tom's orchard, and the apple you picked there. */
   readonly orchard: Orchard;
   /** Sitting beside a villager who is sitting too: now and then they say something. */
@@ -513,11 +529,11 @@ function planMerchant(
   );
 }
 
-/** The people where the player is: the villagers out and about, or the baker in the bakery. */
+/** The people where the player is: the villagers out and about, or whoever is in that room. */
 function peopleHere(state: GameState): Villager[] {
   return onIsland(state)
     ? state.villagers.filter((villager) => !villager.hidden)
-    : bakeryPeople(state);
+    : [...bakeryPeople(state), ...innPeople(state)];
 }
 
 /** The season now, and how far the next has blended in. */
@@ -788,6 +804,7 @@ export function createGameState(
     lakeIce,
     cocoa,
     bakery: createBakeryRoom(world, maps.get(BAKERY_MAP), villagers, config),
+    inn: createInnRoom(world, maps.get(INN_MAP), villagers, config),
     orchard: createOrchard(world),
     picnic,
     harvest: createHarvest(harvest),
@@ -905,6 +922,7 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
   stepIdleTour(state, stepSeconds, config);
   stepVillagers(state, stepSeconds, config);
   stepBakery(state, stepSeconds, config);
+  stepInn(state, seasonShown(seasonOf(state, config)), stepSeconds, config);
   stepOrchard(state, stepSeconds);
   stepAnimals(state, stepSeconds, config);
   stepRabbits(state, stepSeconds, config);
@@ -1611,7 +1629,8 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
         stepSeconds,
         config.merchant,
       );
-    return look && { activity: 'browse', errand: look };
+    if (look) return { activity: 'browse', errand: look };
+    return innOuting(state, v, innFacts, config);
   };
   const playerTile = crowd.player
     ? { x: Math.floor(crowd.player.x / tileSizePx), y: Math.floor(crowd.player.y / tileSizePx) }
@@ -1645,6 +1664,15 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     ...config.villagerDay,
     ...(visitorToday ? {} : { visitor: AWAY_DAY }),
     ...(merchantToday ? {} : { merchant: AWAY_DAY }),
+  };
+  // In out of the rain, or for a late bowl of soup.
+  const innFacts = {
+    day: state.day,
+    time,
+    raining: rain.raining,
+    party: party || campfireEvening(state.day, config.campfire),
+    schedule,
+    comeBackFor: config.rainyDay.comeBackFor,
   };
   const places = lakeside
     ? { ...state.routinePlaces, gather: lakeside.shore }
@@ -1710,6 +1738,9 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     }
     if ((trader || villager.activity === 'browse') && !villager.atErrand) {
       villager.speedFactor = Math.max(villager.speedFactor, config.merchant.pace);
+    }
+    if (villager.activity === 'inn' && !villager.atErrand) {
+      villager.speedFactor = Math.max(villager.speedFactor, config.inn.pace);
     }
     if (villager.role === 'lumberjack' && LONG_WALKS.has(villager.activity) && !villager.atErrand) {
       villager.speedFactor = Math.max(villager.speedFactor, config.woodcutter.paceFactor);
@@ -1845,6 +1876,11 @@ function gossipFacts(state: GameState, villager: Villager, config: IslandConfig)
     pawPrints: state.foxTracks.prints.length > 0,
     picnic: picnicAhead(state, config),
     apples: state.orchard.planted && applesRipe(seasonShown(seasonOf(state, config))),
+    innInRain:
+      state.inn.visit !== null &&
+      state.rainSense.raining &&
+      villager.activity !== 'inn' &&
+      innOpen(villageTime(state), config.inn),
     cocoa: cocoaStandNow(state) !== null && cocoaIsHot(villageTime(state), config.cocoa),
   };
 }
@@ -1894,6 +1930,7 @@ export function noticeFacts(state: GameState, config: IslandConfig): NoticeFacts
     hasLanterns: state.lakeLanterns !== null,
     hasMerchant: state.merchant.plan !== null,
     hasHarvest: state.harvest.place !== null,
+    hasInn: state.inn.visit !== null,
     throughIce: state.lakeIce.frozen,
   };
 }
@@ -1923,13 +1960,20 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
       villagerTalk(
         villager.look,
         villager.timesTalked,
-        islandTileOf(state, villager, tile),
+        innTileOf(state, villager) ?? islandTileOf(state, villager, tile),
         state.landmarks.studio,
         hasLetterForYou(state, villager)
           ? LETTER_WAITING
           : (merchantGreeting(state, villager, villageTime(state), config) ??
               anglerGreeting(state, villager) ??
               bakerGreeting(state, villager, villageTime(state), config) ??
+              innGreeting(
+                state,
+                villager,
+                villageTime(state),
+                state.weather.intensity >= config.rainyDay.shelterAt,
+                config,
+              ) ??
               villagerGreeting(
                 villager.activity,
                 dayPhase(villageTime(state)),
@@ -1970,11 +2014,13 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
       const time = villageTime(state);
       const here =
         orchardPages(state, object, time, season) ??
-        bakeryPages(state, object, time, season, config);
+        bakeryPages(state, object, time, season, config) ??
+        innPages(object, time, season, config);
       if (here) return here;
       const line = state.laundry.find((l) => l.object === object);
       return line ? [LAUNDRY_LINES[line.stage]] : null;
     },
+    behindCounter: (object) => behindBar(state, object),
     animals: onIsland(state) ? animalsAbout(state).filter((a) => isGrazer(a.kind)) : [],
     findAt: (tile) => (onIsland(state) ? findAt(state.shore, tile) : null),
     picnicAt: (tile) => canJoinPicnic(state, tile, config),
@@ -2006,7 +2052,8 @@ function openDialog(state: GameState, config: IslandConfig): void {
   state.player.moving = false;
   state.autoWalk = null;
   if (target.kind === 'object' && target.sit) {
-    if (!sitOn(state.player, target.object, tileSizePx, state.villagers)) {
+    const others = onIsland(state) ? state.villagers : peopleHere(state);
+    if (!sitOn(state.player, target.object, tileSizePx, others)) {
       state.dialog = { pages: [SEATS_TAKEN], page: 0 };
     }
     return;
@@ -2066,22 +2113,23 @@ function openDialog(state: GameState, config: IslandConfig): void {
     toldTheAngler(state, target.villager);
     startTalking(target.villager, state.player);
     target.villager.timesTalked += 1;
+    residentOf(state, target.villager).timesTalked = target.villager.timesTalked;
   }
 }
 
 /**
- * Sitting beside a sitting villager (out on the island, nothing else open): now and then they say
+ * Sitting beside a sitting villager (out on the island or in the inn, nothing else open): now and then they say
  * something quiet, and give a smile.
  */
 function sitTogether(state: GameState, stepSeconds: number, config: IslandConfig): void {
-  const busy =
-    state.dialog !== null || state.panel !== null || state.overlayOpen || !onIsland(state);
+  const people = onIsland(state) ? state.villagers : innPeople(state);
+  const busy = state.dialog !== null || state.panel !== null || state.overlayOpen;
   const mate = busy
     ? null
     : updateCompany(
         state.company,
         state.player,
-        state.villagers,
+        people,
         stepSeconds,
         config.company,
         config.map.tileSizePx,
@@ -2103,7 +2151,7 @@ function closeDialog(state: GameState): void {
   state.dialog = null;
   state.fishing.landed = null;
   for (const villager of state.villagers) villager.talking = false;
-  if (state.bakery.shift) state.bakery.shift.baker.talking = false;
+  for (const villager of peopleHere(state)) villager.talking = false;
 }
 
 /** The UI closed the portfolio panel: play goes on, and the key that closed it must not reopen it. */

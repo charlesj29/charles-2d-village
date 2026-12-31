@@ -28,6 +28,13 @@ const at = (day: number, time: number, more?: Partial<ComingUpFacts>): ComingUp 
 const inSeason = (seasonStart: Season): Partial<ComingUpFacts> => ({ seasonStart });
 
 describe("what's coming up", () => {
+  it('has music night at the inn on a quiet evening, rain or shine, on past midnight', () => {
+    const inn = { hasInn: true, ...inSeason('autumn') };
+    expect(at(2, 0.72, inn)).toMatchObject({ id: 'inn', state: 'next' });
+    expect(at(2, 0.8, { ...inn, raining: true })).toMatchObject({ id: 'inn', state: 'on' });
+    expect(at(3, 0.02, inn)).toMatchObject({ id: 'inn', state: 'on' });
+  });
+
   it('goes through a first summer day: the boat, the campfire, then the next evening', () => {
     expect(at(0, 0.1)).toEqual({
       id: 'boat',

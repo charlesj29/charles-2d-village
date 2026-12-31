@@ -6,6 +6,7 @@ import { TileId } from '../../world/tiles';
 import { getDoorFrontTile, NO_OBJECT, type World, type WorldObject } from '../../world/world';
 import { runGenerationPipeline } from '../pipeline';
 import { generateValidWorld, validContext } from '../testUtils';
+import { INN_YARD } from './placeInn';
 
 const HOME = ISLAND_CONFIG.generation.authoringSeed;
 const SEEDS = [HOME, 1, 6, 8, 19];
@@ -17,6 +18,16 @@ const WITHOUT = {
 
 const laneOf = (objects: readonly WorldObject[]): WorldObject[] =>
   objects.filter((o) => o.kind === 'tree_blossom');
+
+/** Without the inn and what stands in its yard: it comes later, wherever the lane left room. */
+function withoutInn(objects: readonly WorldObject[]): WorldObject[] {
+  const inn = objects.find((o) => o.kind === 'inn');
+  if (!inn) return [...objects];
+  const yard = INN_YARD.map(({ kind, x, y }) => ({ kind, x: inn.x + x, y: inn.y + y }));
+  return objects.filter(
+    (o) => o !== inn && !yard.some((p) => p.kind === o.kind && p.x === o.x && p.y === o.y),
+  );
+}
 
 describe('the blossom lane', () => {
   it.each(SEEDS)('lines the way with trees that hide neither path nor place (seed %i)', (seed) => {
@@ -53,7 +64,7 @@ describe('the blossom lane', () => {
     const now = reach(world);
     // Everything people built stands where it did without the lane.
     const built = (objects: readonly WorldObject[]): string[] =>
-      objects
+      withoutInn(objects)
         .filter((o) => ['building', 'structure', 'prop'].includes(OBJECT_REGISTRY[o.kind].category))
         .map((o) => `${o.kind} ${String(o.x)},${String(o.y)}`);
     expect(built(world.objects)).toEqual(built(before.objects));

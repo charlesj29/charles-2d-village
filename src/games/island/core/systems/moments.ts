@@ -34,6 +34,8 @@ export interface MomentFacts {
   readonly skaters: readonly Point[];
   readonly visitor: readonly Point[];
   readonly merchant: readonly Point[];
+  /** Sitting in the inn with company (indoors, so not somewhere near). */
+  readonly atInn: boolean;
   readonly campfire: readonly Point[];
   readonly festival: readonly Point[];
   readonly lanterns: readonly Point[];
@@ -82,6 +84,7 @@ export function momentsInSight(facts: MomentFacts, seePx: number): MomentId[] {
     skating: near(facts.skaters),
     visitor: near(facts.visitor),
     merchant: near(facts.merchant),
+    inn: facts.atInn,
     campfire: near(facts.campfire),
     festival: near(facts.festival),
     lanterns: near(facts.lanterns),

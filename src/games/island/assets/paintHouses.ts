@@ -38,6 +38,7 @@ import {
   tones,
   wallLantern,
 } from './paintHouseTouches';
+import { inn } from './paintInn';
 import { postOffice } from './paintPostOffice';
 import { woodcutterCabin } from './paintWoodcutter';
 import { teaHouse, teaStool } from './paintTeaHouse';
@@ -376,6 +377,8 @@ const PAINTERS: Readonly<Record<string, () => Painted>> = {
   woodcutter_cabin: woodcutterCabin,
   // The village tea house (see paintTeaHouse.ts).
   tea_house: teaHouse,
+  // The village inn (see paintInn.ts).
+  inn,
 };
 
 /** Where smoke leaves each house's chimney (sprite pixels from the top-left). */

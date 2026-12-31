@@ -3,6 +3,7 @@ import { ISLAND_CONFIG, type IslandConfig } from '../config';
 import type { Villager } from '../entities/villager';
 import { createGameState, stepGame, type GameState } from '../game/gameState';
 import { generateValidWorld } from '../generation/testUtils';
+import { updateMarket } from './market';
 
 const STEP = 1 / 30;
 const TILE = ISLAND_CONFIG.map.tileSizePx;
@@ -40,7 +41,11 @@ describe('market morning', () => {
     let carried = false;
     for (let i = 0; i < (0.42 * 300) / STEP; i++) {
       stepGame(state, STEP, DRY);
-      const atCounter = state.villagers.filter((v) => !v.hidden && tileOf(v) === counter);
+      // (Not whoever has their bread and squeezes past the next one on the way out.)
+      const waiting = state.villagers.filter(
+        (v) => !v.hidden && state.market.served.get(v.id) !== 1,
+      );
+      const atCounter = waiting.filter((v) => tileOf(v) === counter);
       if (atCounter.length > 1) twoAtCounter = true;
       if (shoppers.some((v) => v.groceries)) carried = true;
     }
@@ -50,6 +55,30 @@ describe('market morning', () => {
     // By the evening the baskets are put away and the line is gone.
     for (const v of state.villagers) expect(v.groceries, v.role).toBe(false);
     expect(state.market.queue).toEqual([]);
+  });
+
+  it('whoever stands in the line steps up when the first is still on the way', () => {
+    const state = morning(7);
+    const spots = state.routinePlaces.market;
+    const [first, second] = [byRole(state, 'keeper'), byRole(state, 'owl')];
+    const behind = spots?.line[0]?.goal;
+    if (!spots || !behind) throw new Error('no market');
+    for (const v of [first, second]) v.activity = 'shop';
+    Object.assign(second, {
+      x: (behind.x + 0.5) * TILE,
+      y: (behind.y + 0.5) * TILE,
+      atErrand: true,
+    });
+    Object.assign(first, { x: (behind.x + 3.5) * TILE, y: second.y, atErrand: false });
+    state.market.queue.push(first.id, second.id);
+    updateMarket(state.market, spots, [first, second], 1, STEP, DRY.market, TILE);
+    expect(state.market.queue).toEqual([second.id, first.id]);
+    // On the last step to the counter, they aren't swapped back.
+    Object.assign(second, { atErrand: false });
+    Object.assign(first, { x: second.x, atErrand: true });
+    second.y -= TILE;
+    updateMarket(state.market, spots, [first, second], 1, STEP, DRY.market, TILE);
+    expect(state.market.queue).toEqual([second.id, first.id]);
   });
 
   it('nobody is served while the baker is away from the stall', () => {

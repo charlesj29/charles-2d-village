@@ -49,6 +49,8 @@ import { paintInteriorSprites } from './paintInterior';
 import { paintHotSpringSprites } from './paintHotSpring';
 import { paintStreamSprites } from './paintStream';
 import { paintHouseSprites } from './paintHouses';
+import { paintInnFittingSprites } from './paintInnFittings';
+import { paintInnRoomSprites } from './paintInnRoom';
 import { paintInsectSprites } from './paintInsects';
 import { paintBakerySprites } from './paintBakery';
 import { paintBakeryShopSprites } from './paintBakeryShop';
@@ -150,6 +152,8 @@ export function paintIslandSprites(): SpriteSource[] {
     ...paintKitchenSprites(),
     ...paintBakerySprites(),
     ...paintBakeryShopSprites(),
+    ...paintInnRoomSprites(),
+    ...paintInnFittingSprites(),
     ...paintFestivalSeasonSprites(),
     ...paintSnowmanSprites(),
     ...paintSeasonGroundSprites(),

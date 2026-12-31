@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { createAmbiencePlayer } from '@/shared/audio/ambiencePlayer';
 import { ISLAND_CONFIG } from '../core/config';
 import { seasonOf, snowingSeason, wetGround, type GameState } from '../core/game/gameState';
+import { innMusician, innVoices } from '../core/game/innRoom';
 import { seasonLife } from '../core/systems/seasons';
 import { cameraFocus } from '../core/game/idleTour';
 import { ISLAND_MAP } from '../core/game/mapTravel';
@@ -44,6 +45,7 @@ function soundSources(
     axe: chopper && !chopper.talking ? { x: chopper.x, y: chopper.y } : null,
     owl: night >= OWL_FROM_DARK ? owl : null,
     frogs: wetGround(game, ISLAND_CONFIG) >= FROGS_FROM_WET ? frogs : [],
+    voices: innVoices(game),
   };
 }
 
@@ -129,7 +131,7 @@ export function AmbientSound({ game }: { readonly game: GameState }): null {
         distances,
         settings,
         ISLAND_CONFIG.map.tileSizePx,
-        eveningMusician(game.villagers),
+        game.mapId === ISLAND_MAP ? eveningMusician(game.villagers) : innMusician(game),
         campfireLit(shownTime(mode, game.timeOfDay), ISLAND_CONFIG.campfire),
         soundSources(game, night, critters.owl, critters.frogs),
       );

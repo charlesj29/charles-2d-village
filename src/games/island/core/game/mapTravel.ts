@@ -2,6 +2,7 @@
 // running the fade-out → swap → fade-in transition on the fixed step.
 import type { IslandConfig } from '../config';
 import type { MovementIntent } from '../systems/controls';
+import { innOpen } from '../systems/innEvening';
 import { doorAhead, onDoormat, placePlayer, startTransition } from '../systems/doors';
 import { OBJECT_REGISTRY } from '../world/objects';
 import { getDoorFrontTile, type WorldObject } from '../world/world';
@@ -12,12 +13,14 @@ export const ISLAND_MAP = 'island';
 /** The Developer's Studio's interior id (its marker shows until the first visit). */
 export const STUDIO_MAP = 'studio';
 
-/** Locked just now, though you can walk in at other times (the bakery, at night). */
+/** Locked just now, though you can walk in at other times (the bakery and the inn, at night). */
 export const doorLocked = (
   state: GameState,
   building: WorldObject,
   config: IslandConfig,
-): boolean => building.kind === 'house_bakery' && !bakeryOpen(villageTime(state), config.bakery);
+): boolean =>
+  (building.kind === 'house_bakery' && !bakeryOpen(villageTime(state), config.bakery)) ||
+  (building.kind === 'inn' && !innOpen(villageTime(state), config.inn));
 
 /**
  * Starts a transition when the player walks up into an enterable door, or

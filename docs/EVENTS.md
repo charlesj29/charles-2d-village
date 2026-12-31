@@ -33,14 +33,14 @@ on tonight and tomorrow, and how long until the next season:
 
 It is nearly the same in every season, and starts at about 4:20 PM:
 
-| Day of the season | Evening                                                    |
-| ----------------- | ---------------------------------------------------------- |
-| 1st               | **Campfire** on the beach, with a guitar                   |
-| 2nd               | **Festival** on the plaza, with music, dancing, fireworks  |
-| 3rd               | A quiet evening **round the well** (New Year in its place) |
-| 3rd, in summer    | **Lanterns on the lake**, down by the dock                 |
+| Day of the season | Evening                                                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------- |
+| 1st               | **Campfire** on the beach, with a guitar                                                                            |
+| 2nd               | **Festival** on the plaza, with music, dancing, fireworks                                                           |
+| 3rd               | **Music night at the inn**, the Sleepy Fox (New Year in its place; an island without an inn gathers round the well) |
+| 3rd, in summer    | **Lanterns on the lake**, down by the dock                                                                          |
 
-## The 18 special moments
+## The 19 special moments
 
 These are the ones the journal (**J**) ticks off. You have to be close enough to see them. Places are
 for the home island, measured from the village well.
@@ -49,6 +49,7 @@ for the home island, measured from the village well.
 | --------------------------- | ---------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
 | **Campfire Evening**        | Any, 1st day                       | 4:20 PM to about 9 PM                                               | The beach, far south                                         | Not in the rain. The fire itself burns every night until 6 AM.                                                           |
 | **Festival Night**          | Any, 2nd day                       | Music 4:20 to 9 PM, fireworks 7 to 8:40 PM                          | The plaza round the well                                     | Not in the rain. Decorations go up at 2:25 PM and differ each season.                                                    |
+| **An Evening at the Inn**   | Any                                | Best on the 3rd day, from about 7 PM to 1 AM, and whenever it rains | The Sleepy Fox, the purple roof west of the well             | Sit down in there with at least two guests.                                                                              |
 | **Spring Picnic**           | Spring, 1st and 2nd day            | 12:45 to 5:15 PM (4:30 PM on the 1st day)                           | The grass just north of the well                             | Needs dry grass, not only dry sky. You can sit down with them.                                                           |
 | **Summer Storm**            | Summer                             | Any time                                                            | Anywhere outdoors                                            | A bit more than half of the summer showers turn stormy.                                                                  |
 | **Fireflies**               | Spring and summer                  | 8 PM to 4:50 AM                                                     | By the lake, in the west                                     | They hide in the rain.                                                                                                   |
@@ -154,7 +155,8 @@ two days ahead. No washing hangs out that day, and there is no tea at the tea ho
 | 1:10 to 5:15 PM     | The night owl soaks in the hot spring                                                                                                                 |
 | 2:25 to 6:45 PM     | **Golden hour**: warm light, and shadows stretching over the grass until sunset                                                                       |
 | 2:55 to 5:45 PM     | Tea at the tea house (not on a festival, picnic, harvest or lantern day)                                                                              |
-| 4:20 PM             | The evening begins: campfire, festival, the well or the lake                                                                                          |
+| 10:05 AM to 2:25 AM | The inn is open. In the rain the villagers wait there; late in the evening a few drop in for soup                                                     |
+| 4:20 PM             | The evening begins: campfire, festival, the inn or the lake                                                                                           |
 | 5 PM to 4:50 AM     | The lighthouse is open. Go in and climb up for the view                                                                                               |
 | Any time            | The sea: waves roll in and break on the beach. The sun glints white on them by day, gold at sunrise and sunset; rain makes them choppier              |
 | 6 to 7:35 PM        | The lamps light one by one from the well outwards: the lamp posts, and the little stone lanterns along the paths. They go out from about 5 to 6:25 AM |
@@ -209,25 +211,26 @@ Cast from the end of the dock, or through the ice in winter. For the fish, night
 
 ## There all the time
 
-| Feature                  | Where (home island)                 | Best time                                                                            |
-| ------------------------ | ----------------------------------- | ------------------------------------------------------------------------------------ |
-| **Village square**       | Round the well                      | New flowers each season                                                              |
-| **Flower arch**          | The west way into the village       | New flowers each season. Its lantern glows at night                                  |
-| **Blossom lane**         | The walk up to the arch, west       | Spring                                                                               |
-| **Tea house**            | Just east of the well               | 2:55 to 5:45 PM, with company                                                        |
-| **Bakery**               | The house southwest of the well     | Open 4:20 AM to 10:20 PM. The baker is in early, and mid-afternoon                   |
-| **Notice board**         | Just northwest of the well          | Any time                                                                             |
-| **Developer's Studio**   | South, past the cottage             | Any time. It holds the portfolio                                                     |
-| **Cottage**              | South of the village                | Tea at the table any time. The bed works from 4:50 PM to 5:15 AM                     |
-| **Mailbox**              | By the cottage                      | Once the postman has been: one letter a day                                          |
-| **Dock**                 | The lake, southwest                 | Fishing any time. Different fish by season, and by day or night                      |
-| **Beach**                | All round the shore                 | Five new shells or other finds wash up each day                                      |
-| **Hot spring**           | Southwest                           | Any time. Steams most in the morning and in winter                                   |
-| **Windmill**             | Southeast, by the farm              | Fastest in a shower                                                                  |
-| **Orchard and beehives** | Southeast, just below the farmhouse | Spring for blossom, spring and summer days for bees (not in rain), autumn for apples |
-| **Brook and footbridge** | Northwest, on the trail             | Icy edges in winter                                                                  |
-| **Stargazing lookout**   | Far northwest                       | Clear nights                                                                         |
-| **Lighthouse**           | Northwest, on the shore             | 5 PM to 4:50 AM                                                                      |
+| Feature                  | Where (home island)                  | Best time                                                                                                                                 |
+| ------------------------ | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| **Village square**       | Round the well                       | New flowers each season                                                                                                                   |
+| **Flower arch**          | The west way into the village        | New flowers each season. Its lantern glows at night                                                                                       |
+| **Blossom lane**         | The walk up to the arch, west        | Spring                                                                                                                                    |
+| **Tea house**            | Just east of the well                | 2:55 to 5:45 PM, with company                                                                                                             |
+| **Bakery**               | The house southwest of the well      | Open 4:20 AM to 10:20 PM. The baker is in early, and mid-afternoon                                                                        |
+| **The Sleepy Fox** (inn) | West of the well, by the flower arch | Open 10:05 AM to 2:25 AM. Fullest in the rain and on music night (3rd day, the owl plays from about 7 PM). Sit down and soup comes to you |
+| **Notice board**         | Just northwest of the well           | Any time                                                                                                                                  |
+| **Developer's Studio**   | South, past the cottage              | Any time. It holds the portfolio                                                                                                          |
+| **Cottage**              | South of the village                 | Tea at the table any time. The bed works from 4:50 PM to 5:15 AM                                                                          |
+| **Mailbox**              | By the cottage                       | Once the postman has been: one letter a day                                                                                               |
+| **Dock**                 | The lake, southwest                  | Fishing any time. Different fish by season, and by day or night                                                                           |
+| **Beach**                | All round the shore                  | Five new shells or other finds wash up each day                                                                                           |
+| **Hot spring**           | Southwest                            | Any time. Steams most in the morning and in winter                                                                                        |
+| **Windmill**             | Southeast, by the farm               | Fastest in a shower                                                                                                                       |
+| **Orchard and beehives** | Southeast, just below the farmhouse  | Spring for blossom, spring and summer days for bees (not in rain), autumn for apples                                                      |
+| **Brook and footbridge** | Northwest, on the trail              | Icy edges in winter                                                                                                                       |
+| **Stargazing lookout**   | Far northwest                        | Clear nights                                                                                                                              |
+| **Lighthouse**           | Northwest, on the shore              | 5 PM to 4:50 AM                                                                                                                           |
 
 **Buttons:** journal (**J**: fish, beach finds, moments), postcard (**P**: take and save a picture),
 sound (**M**), another island (**R** or the dice), day and night, accessibility (calmer motion, bigger

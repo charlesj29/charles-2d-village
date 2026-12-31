@@ -31,6 +31,7 @@ export type NoticeSettings = Pick<
   | 'visitor'
   | 'merchant'
   | 'harvest'
+  | 'inn'
 >;
 
 /** What the game knows right now. */
@@ -56,13 +57,15 @@ export interface NoticeFacts {
   readonly hasMerchant?: boolean;
   /** There is room on the grass for the harvest table. */
   readonly hasHarvest?: boolean;
+  /** There is an inn to walk into. */
+  readonly hasInn?: boolean;
 }
 
 /**
  * Where the village spends an evening: the festival, the campfire, or round the well (by the lake,
  * watching the fireworks, while the calendar says New Year; with lanterns on the last of summer).
  */
-export type Evening = 'festival' | 'campfire' | 'well' | 'newYear' | 'lanterns';
+export type Evening = 'festival' | 'campfire' | 'well' | 'newYear' | 'lanterns' | 'inn';
 
 export type BoatNews =
   /** Due at the dock today, mooring at `at` (island time). */
@@ -99,6 +102,8 @@ export interface Notices {
   readonly merchant: DayNews | null;
   /** The harvest table, on the same terms. */
   readonly harvest: DayNews | null;
+  /** The inn's hours (past midnight), if there is one. */
+  readonly inn: { readonly opens: number; readonly closes: number } | null;
   /** What bites at the dock (or through the ice) now, and (not yet biting) after dark or by day. */
   readonly bitingNow: readonly FishId[];
   readonly bitingLater: readonly FishId[];
@@ -152,15 +157,19 @@ const NOT_NEWS: ReadonlySet<FishId> = new Set(['boot']);
 export function eveningOf(
   day: number,
   settings: NoticeSettings,
-  facts: Pick<NoticeFacts, 'newYear' | 'hasLanterns'> & { readonly seasonStart?: Season } = {},
+  facts: Pick<NoticeFacts, 'newYear' | 'hasLanterns' | 'hasInn'> & {
+    readonly seasonStart?: Season;
+  } = {},
 ): Evening {
   if (festivalEvening(day, settings.festival)) return 'festival';
   if (campfireEvening(day, settings.campfire)) return 'campfire';
   if (facts.newYear === true) return 'newYear';
   const { hasLanterns, seasonStart } = facts;
-  return hasLanterns === true && seasonStart && lanternEvening(day, seasonStart, settings)
-    ? 'lanterns'
-    : 'well';
+  if (hasLanterns === true && seasonStart && lanternEvening(day, seasonStart, settings)) {
+    return 'lanterns';
+  }
+  // (Nothing on out of doors: music night at the inn, where there is one.)
+  return facts.hasInn === true ? 'inn' : 'well';
 }
 
 /** The season shown on a day (by midday), as the boat and the weather see it. */
@@ -234,7 +243,9 @@ export function noticesNow(facts: NoticeFacts, settings: NoticeSettings): Notice
     tomorrow,
     festivalInDays,
     raining: facts.raining,
-    rainCouldStopIt: facts.raining && tonight !== 'well',
+    rainCouldStopIt: facts.raining && tonight !== 'well' && tonight !== 'inn',
+    inn:
+      facts.hasInn === true ? { opens: settings.inn.open[0], closes: settings.inn.open[1] } : null,
     stall: facts.hasStall
       ? { opens: settings.villageNight.stallOpens, closes: settings.villageNight.stallCloses }
       : null,

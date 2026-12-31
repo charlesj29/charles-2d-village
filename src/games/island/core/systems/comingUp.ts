@@ -1,4 +1,4 @@
-// What's on now, or coming up next, for the little note under the clock: the evening's gathering, the
+// What's on now, or coming up next, for the little note under the clock: the evening's gathering (or music night at the inn), the
 // boat, the travelling merchant, the spring picnic, the harvest table, the skaters, a night of shooting stars, northern lights or a glowing sea. Worked out
 // from the same facts and schedules as the notice board (so they never disagree). Pure: which one
 // and when; the words are in content/comingUp.ts.
@@ -42,6 +42,7 @@ export type ComingUpSettings = Pick<
   | 'visitor'
   | 'merchant'
   | 'harvest'
+  | 'inn'
 >;
 
 /** What the board goes by, and what else the afternoons need. */
@@ -112,13 +113,15 @@ function happeningsOn(
     well: comingUp.evening[0],
     newYear: newYear.show[0],
     lanterns: lakeLanterns.setting[0],
+    inn: settings.inn.music[0],
   };
   const ends: Partial<Record<Evening, number>> = {
     newYear: newYear.show[1],
     // (They burn on after the last is set.)
     lanterns: lakeLanterns.setting[1] + LANTERNS_LINGER,
+    inn: settings.inn.music[1],
   };
-  add(evening, starts[evening], ends[evening] ?? comingUp.evening[1]);
+  add(evening, starts[evening], ends[evening] ?? comingUp.evening[1], evening !== 'inn');
   if (meteorShowerNight(day, settings.meteorShower)) add('meteors', ...settings.meteorShower.hours);
   if (auroraNight(day, facts.seasonStart, settings)) {
     add('northernLights', ...settings.aurora.hours);

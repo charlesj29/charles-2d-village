@@ -208,7 +208,8 @@ describe('afternoon tea at the tea house', () => {
     clearUp(state);
     for (let i = 0; i < 20 / STEP; i++) stepGame(state, STEP, STILL);
     for (const v of [tea.host, tea.guest, ...tea.others.map((o) => o.villager)]) {
-      expect(v.indoorsAt, v.role).toBeNull();
+      // (Some go straight on to the inn.)
+      expect(v.indoorsAt, v.role).not.toEqual(door);
     }
   });
 

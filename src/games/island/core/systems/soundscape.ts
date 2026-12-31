@@ -51,6 +51,8 @@ export interface SoundSources {
   readonly owl: Spot | null;
   /** The frogs on the lake shore (after rain). */
   readonly frogs: readonly Spot[];
+  /** Voices in the room you are in (0..1: the inn, by how full it is). */
+  readonly voices?: number;
 }
 
 export const NO_SOUND_SOURCES: SoundSources = { axe: null, owl: null, frogs: [] };
@@ -116,11 +118,12 @@ export interface Listener {
   readonly y: number;
 }
 
-/** A small fireplace sounds a little quieter than the cottage's big one (or the bakery's oven). */
+/** A small fireplace sounds a little quieter than the cottage's big one (or the bakery's oven, or the inn's hearth). */
 const FIRE_LOUDNESS: Readonly<Record<string, number>> = {
   fireplace: 1,
   fireplace_small: 0.7,
   brick_oven: 1,
+  inn_hearth: 1,
 };
 /** Across a room, a fire is still this loud. */
 const FIRE_FLOOR = 0.3;
@@ -219,6 +222,10 @@ export function soundscapeLevels(
   const day = 1 - night;
   const birds = day * (1 - rain);
   const crickets = night * (1 - 0.7 * rain);
+  const near = (spot: Spot | null, range: { nearTiles: number; farTiles: number }): number =>
+    spot
+      ? fadeByTiles(Math.hypot(spot.x - listener.x, spot.y - listener.y) / tileSizePx, range)
+      : 0;
   if (listener.world.indoor) {
     const damp = settings.indoorDamping;
     return {
@@ -228,10 +235,10 @@ export function soundscapeLevels(
       rain: clamp01(rain * damp * ROOF_RAIN),
       fire: fireLevel(listener, settings, tileSizePx),
       chimes: 0,
-      chatter: 0,
+      chatter: clamp01(sources.voices ?? 0),
       steps: 1,
       bell: damp,
-      guitar: 0,
+      guitar: near(musician, settings.guitar),
       spring: 0,
       rooster: 0,
       kettle: 1,
@@ -241,10 +248,6 @@ export function soundscapeLevels(
       brook: 0,
     };
   }
-  const near = (spot: Spot | null, range: { nearTiles: number; farTiles: number }): number =>
-    spot
-      ? fadeByTiles(Math.hypot(spot.x - listener.x, spot.y - listener.y) / tileSizePx, range)
-      : 0;
   const tx = Math.floor(listener.x / tileSizePx);
   const ty = Math.floor(listener.y / tileSizePx);
   const inside = tx >= 0 && ty >= 0 && tx < listener.world.width && ty < listener.world.height;

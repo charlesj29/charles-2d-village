@@ -14,6 +14,7 @@ import { villageTiles } from '../world/village';
 import { getDoorFrontTile, NO_OBJECT } from '../world/world';
 import { createInitialContext } from './context';
 import { GENERATION_STEPS, runGenerationPipeline } from './pipeline';
+import { INN_YARD } from './steps/placeInn';
 import { validContext } from './testUtils';
 
 /** The woods' trees, as scattered (the blossom lane's are planted along a path, after all this). */
@@ -193,8 +194,12 @@ describe('layPaths', () => {
 describe('house props', () => {
   it('furnish the yard on free grass inside the cabin area, never on the trail', () => {
     const context = validContext(13);
-    const props = context.objects.filter((o) =>
-      ['barrel', 'flower_pot', 'sign', 'wood_pile', 'stepping_stone'].includes(o.kind),
+    // (The inn has a barrel of its own.)
+    const inn = context.objects.find((o) => o.kind === 'inn');
+    const props = context.objects.filter(
+      (o) =>
+        ['barrel', 'flower_pot', 'sign', 'wood_pile', 'stepping_stone'].includes(o.kind) &&
+        !INN_YARD.some((p) => inn && p.x + inn.x === o.x && p.y + inn.y === o.y),
     );
     expect(props.length).toBeGreaterThan(2);
     for (const prop of props) {

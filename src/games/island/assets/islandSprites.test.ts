@@ -1,9 +1,11 @@
+import { INN_HEARTH_FRAME_COUNT, INN_ROOM_KEYS, SOUP_FRAMES, soupKey } from './paintInnRoom';
 import { MERCHANT_SETUP_FRAMES, MERCHANT_SETUP_KEY } from './paintMerchant';
 import { APPLE_FRAME_COUNT, BEE_FRAME_COUNT, ORCHARD_KEYS } from './paintOrchard';
 import { describe, expect, it } from 'vitest';
 import { OBJECT_KINDS, OBJECT_REGISTRY } from '../core/world/objects';
 import { TILE_DEFINITIONS } from '../core/world/tiles';
 import { cliffPieceKey } from './paintCliff';
+import { SEASONS } from '../core/systems/seasons';
 import { LANTERN_PAPERS } from '../core/systems/lakeLanterns';
 import { createIslandAtlas, paintIslandSprites } from './islandSprites';
 import {
@@ -120,7 +122,7 @@ describe('island sprites', () => {
     }
   });
 
-  it("animates only water, flowers, characters, the fire, animals, rabbits, the fox, ducks, butterflies, the cat, the broom, the washing, the sparkler, the owl, the frogs, the crab, the brook, the notice poster, the bakery's oven, dough and bun, the bees, the apple, the harvest table, the lake lanterns and footprints, paw prints and skate marks, each with its frame count", () => {
+  it("animates only water, flowers, characters, the fire, animals, rabbits, the fox, ducks, butterflies, the cat, the broom, the washing, the sparkler, the owl, the frogs, the crab, the brook, the notice poster, the bakery's oven, dough and bun, the inn's hearth and soup, the bees, the apple, the harvest table, the lake lanterns and footprints, paw prints and skate marks, each with its frame count", () => {
     for (const source of paintIslandSprites()) {
       const isWater = /^tile_(deep_sea|shallow_sea|lake_water|lake_shallow)\./.test(source.key);
       const isFlower = /^flower_(red|yellow|blue|white)$/.test(source.key);
@@ -131,17 +133,20 @@ describe('island sprites', () => {
       const isButterfly = source.key.startsWith('butterfly_');
       const isBird = source.key.startsWith('bird_');
       const isKid = source.key.startsWith('kid_');
-      const inBakery = new Map<string, number>([
+      const ownCount = new Map<string, number>([
         [BAKERY_KEYS.oven, OVEN_FRAME_COUNT],
         [lightsKey(BAKERY_KEYS.oven), OVEN_FRAME_COUNT],
+        [INN_ROOM_KEYS.hearth, INN_HEARTH_FRAME_COUNT],
+        [lightsKey(INN_ROOM_KEYS.hearth), INN_HEARTH_FRAME_COUNT],
+        ...SEASONS.map((season) => [soupKey(season), Object.keys(SOUP_FRAMES).length] as const),
         [BAKERY_KEYS.dough, DOUGH_FRAME_COUNT],
         [BAKERY_KEYS.bun, BUN_FRAME_COUNT],
         [MERCHANT_SETUP_KEY, MERCHANT_SETUP_FRAMES],
         [ORCHARD_KEYS.bee, BEE_FRAME_COUNT],
         [ORCHARD_KEYS.apple, APPLE_FRAME_COUNT],
       ]).get(source.key);
-      if (inBakery) {
-        expect(source.frames.length, source.key).toBe(inBakery);
+      if (ownCount) {
+        expect(source.frames.length, source.key).toBe(ownCount);
         continue;
       }
       const expected = isWater

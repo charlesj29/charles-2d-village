@@ -25,6 +25,9 @@ export const GOSSIP = {
     'The merchant is on the morning boat! There is always something new on that stall.',
   merchantHere: 'Have you seen the striped awning? The merchant is only here for the day!',
   goldenCarp: 'Word is you caught a golden carp! The whole village is talking about it.',
+  innTonight: "It's music night at the Sleepy Fox. Come early if you want the chair by the fire!",
+  innInRain:
+    'What weather! Half the village is at the Sleepy Fox by now. There is soup on the fire.',
   cocoa: 'Cold hands? There is hot cocoa by the rink. Go on, help yourself, everyone does!',
   harvestToday: "It's harvest table day! Come and sit with us, and bring an appetite.",
   harvestTomorrow: "Tomorrow we carry the long table out. I'm still deciding what to bring!",

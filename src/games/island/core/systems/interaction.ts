@@ -108,6 +108,8 @@ export interface InteractionSettings extends HitboxSize {
    * no pages: nothing just now (a door you can walk straight in at).
    */
   readonly livePages?: (object: WorldObject) => readonly string[] | null;
+  /** Who stands behind this counter just now, to talk to across it (the innkeeper). */
+  readonly behindCounter?: (object: WorldObject) => Villager | null;
   /** Animals you can look at (the pasture's, over its fence), and what you see. */
   readonly animals?: readonly Animal[];
   readonly animalPages?: (animal: Animal) => readonly string[];
@@ -187,6 +189,10 @@ export function findInteractTarget(
   // A building answers only at its door, not when you face one of its walls.
   const atDoor = !door || (tileX === object.x + door.x && tileY === object.y + door.y);
   if (!interaction || !atDoor) return null;
+  const server = settings.behindCounter?.(object);
+  if (server) {
+    return { kind: 'villager', villager: server, pages: settings.villagerPages(server) };
+  }
   const live = settings.livePages?.(object);
   if (live?.length === 0) return null;
   if ('bun' in interaction) return { kind: 'object', object, pages: live ?? [], bun: true };

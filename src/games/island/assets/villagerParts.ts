@@ -14,6 +14,7 @@ import {
 import { EMPTY_ROW, type Rows } from './playerPixels';
 import { ANGLER, ANGLER_IN_RAIN } from './anglerParts';
 import { COLOURED, withoutBackpack } from './characterTorsos';
+import { INNKEEPER_HEADS } from './innkeeperParts';
 import { LUMBERJACK, LUMBERJACK_IN_RAIN } from './lumberjackParts';
 import { MERCHANT } from './merchantParts';
 import { POSTMAN, POSTMAN_IN_RAIN } from './postmanParts';
@@ -317,6 +318,25 @@ export const VILLAGER_CHARACTERS: readonly VillagerCharacter[] = [
   VISITOR,
   // The travelling merchant (see merchantParts.ts).
   MERCHANT,
+  // The innkeeper (see innkeeperParts.ts).
+  {
+    name: 'innkeeper',
+    maps: buildCharacterMaps(character(INNKEEPER_HEADS, true)),
+    palette: {
+      ...BASE,
+      h: '#b0562e',
+      H: '#7e381c',
+      r: '#f4e2b0',
+      J: '#4f8a62',
+      j: '#356244',
+      b: '#4f8a62',
+      B: '#356244',
+      y: '#f4e2b0',
+      p: '#4f8a62',
+      P: '#356244',
+      k: '#4a3020',
+    },
+  },
 ];
 
 /**

@@ -43,6 +43,17 @@ describe('what the notice board says', () => {
     }
   });
 
+  it('has music night at the inn, where there is one, when nothing is on out of doors', () => {
+    for (let day = 0; day < 12; day++) {
+      const plain = noticesNow(facts({ day }), SETTINGS);
+      const n = noticesNow(facts({ day, hasInn: true, raining: true }), SETTINGS);
+      expect(n.tonight).toBe(plain.tonight === 'well' ? 'inn' : plain.tonight);
+      if (n.tonight === 'inn') expect(n.rainCouldStopIt).toBe(false);
+      expect(n.inn).not.toBeNull();
+      expect(plain.inn).toBeNull();
+    }
+  });
+
   it('counts down to the next festival when it is not tonight or tomorrow', () => {
     for (let day = 0; day < 12; day++) {
       const n = noticesNow(facts({ day }), SETTINGS);

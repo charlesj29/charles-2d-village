@@ -2,12 +2,14 @@
 // a sprite in the atlas); placement steps refer to kinds and categories.
 import { LIGHTHOUSE_DOOR, LIGHTHOUSE_FOOTPRINT, LIGHTHOUSE_RISES_TILES } from './lighthouse';
 import { LOOKOUT_DOOR, LOOKOUT_FOOTPRINT, LOOKOUT_RISES_TILES } from './lookout';
+import { INN_DOOR_TILE, INN_FOOTPRINT, INN_RISES_TILES } from './innHouse';
 import { NOTICE_BOARD_FOOTPRINT } from './noticeBoard';
 import { WINDMILL_DOOR, WINDMILL_FOOTPRINT, WINDMILL_RISES_TILES } from './windmill';
 import type { TilePoint } from '@/shared/engine/grid';
 import type { Direction } from '../entities/player';
 import type { PanelId } from '../content/portfolio';
 import { WINDMILL_LINES } from '../content/guidance';
+import { INN_CLOSED, INN_THINGS } from '../content/inn';
 import { HIVE_LOOK } from '../content/orchard';
 import { STUDIO_PANELS, type StudioPiece } from '../content/studio';
 
@@ -122,6 +124,20 @@ export const OBJECT_KINDS = [
   'big_pot',
   'tree_apple',
   'beehive',
+  'inn',
+  'inn_hearth',
+  'inn_stairs',
+  'inn_shelf',
+  'inn_bar',
+  'bar_stool',
+  'armchair_right',
+  'armchair_left',
+  'inn_low_table',
+  'inn_table',
+  'inn_table_draughts',
+  'inn_rug',
+  'key_rack',
+  'painting_fox',
 ] as const;
 
 export type ObjectKind = (typeof OBJECT_KINDS)[number];
@@ -696,6 +712,67 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
     '#2f7868',
     'The tea house. Tea on the terrace every afternoon, and inside when it rains.',
   ),
+  // The village inn: you can walk in from the morning until late (core/game/innRoom.ts), and what
+  // stands in there (core/world/inn.ts).
+  inn: {
+    ...house('inn', 'The Sleepy Fox', '#8c4a3c', INN_CLOSED),
+    footprint: INN_FOOTPRINT,
+    door: INN_DOOR_TILE,
+    risesTiles: INN_RISES_TILES,
+    interior: 'inn',
+  },
+  inn_hearth: {
+    ...solid('inn_hearth', 'Fireplace', 'structure', '#8c8c94', { width: 3, height: 1 }),
+    litAtNight: true,
+    interaction: says(INN_THINGS.hearth),
+  },
+  inn_stairs: {
+    ...solid('inn_stairs', 'Stairs', 'structure', '#8a5a30', { width: 3, height: 1 }),
+    interaction: says(INN_THINGS.stairs),
+  },
+  inn_shelf: {
+    ...solid('inn_shelf', 'Shelves', 'structure', '#7a4a28', { width: 4, height: 1 }),
+    interaction: says(INN_THINGS.shelf),
+  },
+  inn_bar: {
+    ...solid('inn_bar', 'Counter', 'structure', '#8a5a30', { width: 4, height: 1 }),
+    interaction: says(INN_THINGS.bar),
+  },
+  bar_stool: {
+    ...solid('bar_stool', 'Stool', 'structure', '#9a6436'),
+    interaction: { sit: true, faces: 'up' },
+  },
+  armchair_right: {
+    ...solid('armchair_right', 'Armchair', 'structure', '#a8484a'),
+    interaction: { sit: true, faces: 'right' },
+  },
+  armchair_left: {
+    ...solid('armchair_left', 'Armchair', 'structure', '#a8484a'),
+    interaction: { sit: true, faces: 'left' },
+  },
+  inn_low_table: solid('inn_low_table', 'Little table', 'structure', '#9a6436'),
+  inn_table: {
+    ...solid('inn_table', 'Table', 'structure', '#8a5a30', { width: 2, height: 1 }),
+    interaction: says(INN_THINGS.table),
+  },
+  inn_table_draughts: {
+    ...solid('inn_table_draughts', 'Table', 'structure', '#8a5a30', { width: 2, height: 1 }),
+    interaction: says(...INN_THINGS.draughts),
+  },
+  inn_rug: {
+    ...decoration('inn_rug', 'Rug', 'ground', '#8a3a44'),
+    footprint: { width: 5, height: 2 },
+  },
+  key_rack: {
+    ...solid('key_rack', 'Room keys', 'structure', '#a87038'),
+    wallMounted: true,
+    interaction: says(INN_THINGS.keys),
+  },
+  painting_fox: {
+    ...solid('painting_fox', 'Painting', 'structure', '#c8763a', { width: 2, height: 1 }),
+    wallMounted: true,
+    interaction: says(...INN_THINGS.painting),
+  },
   tea_table: {
     ...solid('tea_table', 'Tea table', 'structure', '#c84444'),
     spriteKey: 'chore_tea_table',

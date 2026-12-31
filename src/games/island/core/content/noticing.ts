@@ -83,6 +83,10 @@ const MOMENT_WORDS: Readonly<Record<MomentId, readonly string[]>> = {
     "You found the merchant's stall! I only meant to look, and look at me now.",
     "Did you see how that stall folds out of one pack? I still don't know how.",
   ],
+  inn: [
+    'Good to see you at the Sleepy Fox! That chair by the fire suits you.',
+    'You tried the soup at the inn? Then we have the same favourite now.',
+  ],
   campfire: [
     'It was good to see you at the campfire. My coat still smells of smoke.',
     'You came to the campfire! That guitar has been in my head ever since.',

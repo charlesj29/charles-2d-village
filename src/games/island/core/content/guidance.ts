@@ -42,6 +42,7 @@ export const ACTIVITY_GREETINGS: Readonly<Record<string, string>> = {
   lunch: 'Best bench on the island, and a cheese sandwich.',
   mail: 'Just seeing what is in the letterbox. Somebody has been writing!',
   coopClose: 'All in? One, two, three... good night, hens.',
+  inn: 'Off to the Sleepy Fox for a bowl of soup. Come along!',
   browse: 'Just looking, just looking. Well... maybe one little thing.',
   visit: 'Hello! I came over on the boat this morning. What a lovely little island!',
   leave: 'Waiting for the boat home. I will be sorry to go!',
@@ -83,6 +84,7 @@ export const RAIN_GREETINGS: Readonly<Record<string, string>> = {
   deliver: 'Rain or shine, the post goes out!',
   mail: 'The letters are dry. That is what the hood is for.',
   eggRun: 'Eggs do not mind the rain. Off to the stall!',
+  inn: 'Quick, in to the inn! There is soup on the fire.',
 };
 
 /** By the part of the day: for wandering villagers, and the night owl after dark. */
@@ -96,7 +98,7 @@ export const TIME_GREETINGS: Readonly<Record<string, string>> = {
 
 /**
  * Each villager's conversations, by look (farmer, the angler, baker, Old Tom, the postman, the lumberjack, the
- * visitor off the boat, the travelling merchant). Talking again
+ * visitor off the boat, the travelling merchant, the innkeeper). Talking again
  * moves on to the next one; each conversation is the pages of one message.
  */
 export const VILLAGER_TALKS: readonly (readonly (readonly string[])[])[] = [
@@ -209,6 +211,21 @@ export const VILLAGER_TALKS: readonly (readonly (readonly string[])[])[] = [
     ],
     ['Never in winter, no. The boat stays home, and so do my toes.'],
     ['The hat? A gift from an island where the parrots choose the hats.'],
+  ],
+  // The innkeeper.
+  [
+    [
+      'Three rooms upstairs, and never a bill. Where would the boat people sleep otherwise?',
+      "Charles's Workspace is {studio} of here, if you were looking. The light is on late there, too.",
+    ],
+    [
+      'A fox slept by that fire one whole winter. So the inn got its name, and I got a rug full of hair.',
+    ],
+    [
+      'When it rains, everybody ends up in here. I put the big pot on as soon as I smell it coming.',
+      'Late in the evening is nice too. One or two always stay for one more bowl.',
+    ],
+    ['The owl plays by the fire some nights. No bird. Our angler! You will see.'],
   ],
 ];
 

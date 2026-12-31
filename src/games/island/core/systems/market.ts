@@ -99,6 +99,26 @@ const shopping = (market: MarketState, v: Villager, day: number): boolean =>
   !v.hidden && v.activity === 'shop' && market.served.get(v.id) !== day;
 
 /**
+ * Whoever stands in the line already goes before somebody still on the way to the counter, if they
+ * are nearer to it (they would stand in each other's way for good: the line is the only way there).
+ */
+function stepUp(
+  market: MarketState,
+  spots: MarketSpots,
+  byId: ReadonlyMap<number, Villager>,
+  tileSizePx: number,
+): void {
+  const [first, second] = market.queue.map((id) => byId.get(id));
+  if (!first || !second || first.atErrand || !second.atErrand) return;
+  const { goal } = spots.counter;
+  const away = (v: Villager): number => {
+    const at = tileOf(v, tileSizePx);
+    return Math.abs(at.x - goal.x) + Math.abs(at.y - goal.y);
+  };
+  if (away(second) < away(first)) market.queue.splice(0, 2, second.id, first.id);
+}
+
+/**
  * One step of the market, before the routine moves anyone: the line, and serving whoever is at the
  * counter (when the baker is behind it). Nothing goes on while the one served talks.
  */
@@ -124,6 +144,7 @@ export function updateMarket(
     const near = Math.abs(at.x - end.goal.x) + Math.abs(at.y - end.goal.y) <= settings.joinTiles;
     if (near) market.queue.push(v.id);
   }
+  stepUp(market, spots, byId, tileSizePx);
   // Baskets go down at home (or once they have gone on to something else; to tea, they come along).
   for (const v of villagers) {
     if (!v.groceries) continue;

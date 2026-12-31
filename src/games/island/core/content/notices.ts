@@ -16,6 +16,7 @@ const TONIGHT: Readonly<Record<Evening, string>> = {
   well: 'the village gathers round the well after supper',
   newYear: 'New Year by the lake! Fireworks over the water after sunset',
   lanterns: 'lanterns on the lake! Come down to the shore as it gets dark',
+  inn: 'music night at the Sleepy Fox, the inn with the purple roof',
 };
 const TOMORROW: Readonly<Record<Evening, string>> = {
   festival: 'the festival in the plaza',
@@ -23,6 +24,7 @@ const TOMORROW: Readonly<Record<Evening, string>> = {
   well: 'an evening round the well',
   newYear: 'New Year by the lake',
   lanterns: 'lanterns on the lake',
+  inn: 'music night at the Sleepy Fox',
 };
 const GOLDEN_CARP = ' And a golden carp, they say!';
 
@@ -60,6 +62,14 @@ function aheadPage(n: Notices): string {
 function stallPage(n: Notices): string | null {
   if (!n.stall) return null;
   return `The market stall is open from ${noticeTime(n.stall.opens)} till ${noticeTime(n.stall.closes)}.`;
+}
+
+function innPage(n: Notices): string | null {
+  if (!n.inn) return null;
+  const hours = `from ${noticeTime(n.inn.opens)} till ${noticeTime(n.inn.closes)}`;
+  return n.raining
+    ? `Wet through? There is soup on the fire at the Sleepy Fox, ${hours}.`
+    : `The Sleepy Fox: soup and a warm seat, ${hours}.`;
 }
 
 function boatPage(n: Notices): string | null {
@@ -159,6 +169,7 @@ export function noticePages(n: Notices): string[] {
     glowingSeaPage(n),
     aheadPage(n),
     stallPage(n),
+    innPage(n),
     boatPage(n),
     fishPage(n),
     lighthousePage(n),

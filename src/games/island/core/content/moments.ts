@@ -14,6 +14,7 @@ export const MOMENT_IDS = [
   'skating',
   'visitor',
   'merchant',
+  'inn',
   'campfire',
   'festival',
   'lanterns',
@@ -87,6 +88,11 @@ export const MOMENTS: Readonly<Record<MomentId, Moment>> = {
     title: 'The Travelling Merchant',
     line: 'A striped awning in the village, and a whole stall out of one tall pack.',
     hint: 'One day each season, but never in winter. The notice board says when.',
+  },
+  inn: {
+    title: 'An Evening at the Inn',
+    line: 'A chair by the fire, a bowl of soup, and nobody in a hurry to go home.',
+    hint: 'When it rains, or late in the evening, at the Sleepy Fox. Take a seat.',
   },
   campfire: {
     title: 'Campfire Evening',

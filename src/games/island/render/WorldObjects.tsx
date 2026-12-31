@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, type JSX } from 'react';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { BAKERY_KEYS } from '../assets/paintBakery';
+import { INN_ROOM_KEYS } from '../assets/paintInnRoom';
 import { lightsKey } from '../assets/paintLights';
 import { roofSnowKey } from '../assets/paintRoofSnow';
 import { FIRE_FRAME_COUNT } from '../assets/paintFurniture';
@@ -35,6 +36,7 @@ const FIRE_SPRITE_KEYS: ReadonlySet<string> = new Set([
   'fireplace',
   'fireplace_small',
   BAKERY_KEYS.oven,
+  INN_ROOM_KEYS.hearth,
 ]);
 
 /** The sleeping cat breathes slowly (its strip is one long, calm loop). */

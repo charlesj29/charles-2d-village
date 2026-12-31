@@ -6,6 +6,7 @@ import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { GUITAR_GRIP, GUITAR_KEY, NOTE_KEYS } from '../assets/paintMusic';
 import { ISLAND_CONFIG } from '../core/config';
 import { playerFootY } from '../core/entities/player';
+import type { Villager } from '../core/entities/villager';
 import type { GameState } from '../core/game/gameState';
 import { eveningMusician } from '../core/systems/eveningMusic';
 import { festivalEvening } from '../core/systems/festival';
@@ -37,13 +38,25 @@ interface EveningMusicProps {
   readonly state: GameState;
   readonly atlas: SpriteAtlas;
   readonly lighting: LightingUniforms;
+  /** Who plays (default: at the evening gathering out on the island). */
+  readonly musician?: (state: GameState) => Villager | null;
+}
+
+function gatheringMusician(state: GameState): Villager | null {
+  const festival = festivalEvening(state.day, ISLAND_CONFIG.festival) && !state.rainSense.raining;
+  return eveningMusician(state.villagers, festival);
 }
 
 /**
  * The evening gathering's music: whoever plays holds a little guitar, and
- * notes float up from it, swaying as they rise (island only).
+ * notes float up from it, swaying as they rise.
  */
-export function EveningMusic({ state, atlas, lighting }: EveningMusicProps): JSX.Element {
+export function EveningMusic({
+  state,
+  atlas,
+  lighting,
+  musician = gatheringMusician,
+}: EveningMusicProps): JSX.Element {
   const guitarFrame = useMemo(() => atlas.frame(GUITAR_KEY), [atlas]);
   const noteFrames = useMemo(() => NOTE_KEYS.map((key) => atlas.frame(key)), [atlas]);
   const guitarGeometry = useMemo(() => createSpriteGeometry(guitarFrame), [guitarFrame]);
@@ -61,8 +74,7 @@ export function EveningMusic({ state, atlas, lighting }: EveningMusicProps): JSX
   const notes = useRef<(Mesh | null)[]>([]);
 
   useFrame(({ clock }) => {
-    const festival = festivalEvening(state.day, ISLAND_CONFIG.festival) && !state.rainSense.raining;
-    const player = eveningMusician(state.villagers, festival);
+    const player = musician(state);
     if (guitar.current) guitar.current.visible = player !== null;
     notes.current.forEach((mesh) => {
       if (mesh) mesh.visible = false;

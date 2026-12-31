@@ -176,6 +176,10 @@ export interface IslandConfig {
     readonly teaHouseHomesGapTiles: number;
     /** ...and stands at most this far from the village (further only if nothing fits). */
     readonly teaHouseReachTiles: number;
+    /** The inn keeps at least this many tiles from the cottage and the workspace... */
+    readonly innHomesGapTiles: number;
+    /** ...and stands at most this far from the village (none if nothing fits). */
+    readonly innReachTiles: number;
   };
   /** The village's animals: the chickens and the cat, and the pasture's cow, sheep and llama. */
   readonly animals: {
@@ -550,6 +554,43 @@ export interface IslandConfig {
     readonly glowByDay: number;
     readonly glowAtNight: number;
     readonly glowFlicker: number;
+  };
+  /**
+   * The inn you can walk into: the door is `open` between these times of day (past midnight). In the
+   * rain, everyone whose plans it spoils drops in. On a dry evening with nothing on out of doors,
+   * `lateGuests` villagers (by turns) come straight after work, from `lateFrom`, and the night owl
+   * plays there during `music`; after a campfire or a festival as many come for a late bowl. Each
+   * goes home at their `homeAt`. They walk there at `pace` against a stroll.
+   * The innkeeper, on their feet at `keeperPace`, spends `workSeconds` on each job; a bowl of soup
+   * lasts `bowlSeconds`, and whoever stays gets another `againAfterSeconds` after it. The night owl
+   * plays for `playSeconds` before the first bowl. Now and then somebody says something
+   * (`chatEverySeconds`, for `chatSeconds`). The hearth glows on the floor by day and at night
+   * (0..1), flickering by `glowFlicker`. `company`: this many guests sitting with you make an
+   * evening for the journal.
+   */
+  readonly inn: {
+    readonly open: readonly [from: number, to: number];
+    readonly lateFrom: number;
+    readonly lateGuests: number;
+    readonly music: readonly [from: number, to: number];
+    readonly homeAt: Readonly<
+      Record<
+        'baker' | 'rancher' | 'postman' | 'keeper' | 'lumberjack' | 'owl' | 'innkeeper',
+        number
+      >
+    >;
+    readonly pace: number;
+    readonly keeperPace: number;
+    readonly workSeconds: Readonly<Record<'counter' | 'stir' | 'ladle' | 'serve', number>>;
+    readonly bowlSeconds: number;
+    readonly againAfterSeconds: number;
+    readonly playSeconds: number;
+    readonly chatEverySeconds: Range;
+    readonly chatSeconds: number;
+    readonly glowByDay: number;
+    readonly glowAtNight: number;
+    readonly glowFlicker: number;
+    readonly company: number;
   };
   readonly cocoa: {
     readonly hours: readonly [from: number, to: number];
@@ -1055,7 +1096,15 @@ export interface IslandConfig {
   };
   readonly villagerDay: Readonly<
     Record<
-      'baker' | 'keeper' | 'owl' | 'rancher' | 'postman' | 'lumberjack' | 'visitor' | 'merchant',
+      | 'baker'
+      | 'keeper'
+      | 'owl'
+      | 'rancher'
+      | 'postman'
+      | 'lumberjack'
+      | 'visitor'
+      | 'merchant'
+      | 'innkeeper',
       readonly (readonly [start: number, activity: string])[]
     >
   >;
@@ -1550,6 +1599,8 @@ export const ISLAND_CONFIG: IslandConfig = {
     woodcutterReachTiles: 14,
     teaHouseHomesGapTiles: 5,
     teaHouseReachTiles: 5,
+    innHomesGapTiles: 5,
+    innReachTiles: 6,
   },
   animals: {
     enabled: true,
@@ -1770,6 +1821,33 @@ export const ISLAND_CONFIG: IslandConfig = {
     glowByDay: 0.45,
     glowAtNight: 0.95,
     glowFlicker: 0.12,
+  },
+  inn: {
+    open: [0.42, 0.1],
+    lateFrom: 0.72,
+    lateGuests: 3,
+    music: [0.76, 0.07],
+    homeAt: {
+      baker: 0,
+      rancher: 0.01,
+      postman: 0.02,
+      keeper: 0.03,
+      lumberjack: 0.05,
+      owl: 0.07,
+      innkeeper: 0.1,
+    },
+    pace: 1.5,
+    keeperPace: 2.1,
+    workSeconds: { counter: 12, stir: 6, ladle: 1.8, serve: 0.7 },
+    bowlSeconds: 45,
+    againAfterSeconds: 40,
+    playSeconds: 60,
+    chatEverySeconds: { min: 4, max: 10 },
+    chatSeconds: 2.4,
+    glowByDay: 0.4,
+    glowAtNight: 0.9,
+    glowFlicker: 0.12,
+    company: 2,
   },
   cocoa: { hours: [0.42, 0.94], from: 0.7, until: 0.84, cupSeconds: 45 },
   benchBirds: {
@@ -2088,6 +2166,8 @@ export const ISLAND_CONFIG: IslandConfig = {
       [0.315, 'trade'],
       [0.65, 'leave'],
     ],
+    // The innkeeper never leaves the inn (their work in there: `inn.workSeconds`).
+    innkeeper: [[0, 'wander']],
   },
   post: { paceFactor: 1.9, postSeconds: 3, waitSeconds: 8, giveUpSeconds: 45 },
   woodcutter: { paceFactor: 1.5 },

@@ -21,6 +21,8 @@ export interface GossipFacts {
   readonly pawPrints?: boolean;
   /** The cocoa stand is out by the rink, its pot hot. */
   readonly cocoa?: boolean;
+  /** It rains, and the inn is open. */
+  readonly innInRain?: boolean;
   /** There is a picnic this afternoon (not over yet). */
   readonly picnic?: boolean;
   /** The orchard's apples are ripe for picking. */
@@ -40,6 +42,7 @@ export function villageNews({
   fox,
   pawPrints,
   cocoa,
+  innInRain,
   picnic,
   apples,
 }: GossipFacts): string[] {
@@ -63,6 +66,8 @@ export function villageNews({
   if (picnic) news.push(GOSSIP.picnic);
   if (daytime && n.harvest?.kind === 'today') news.push(GOSSIP.harvestToday);
   if (n.harvest?.kind === 'soon' && n.harvest.inDays === 1) news.push(GOSSIP.harvestTomorrow);
+  if (n.tonight === 'inn' && !innInRain) news.push(GOSSIP.innTonight);
+  if (innInRain) news.push(GOSSIP.innInRain);
   if (cocoa) news.push(GOSSIP.cocoa);
   if (daytime && apples) news.push(GOSSIP.applesRipe);
   if (n.tomorrow === 'festival') news.push(GOSSIP.festivalTomorrow);

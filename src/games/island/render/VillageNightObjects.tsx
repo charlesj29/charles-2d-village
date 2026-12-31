@@ -6,10 +6,17 @@ import { MARKET_STALL_CLOSED_KEY } from '../assets/paintPlaza';
 import { roofSnowKey } from '../assets/paintRoofSnow';
 import { ISLAND_CONFIG } from '../core/config';
 import { bakeryOpen } from '../core/game/bakeryRoom';
+import { innOpen } from '../core/systems/innEvening';
 import type { SpriteInstance } from './objectSprites';
 import { createSpriteGeometry } from './spriteGeometry';
 import type { MistMaterial, SpriteMaterial } from './spriteMaterial';
-import { BAKERY_LIGHTS_KEY, isHouseAsleep, isStallOpen, MARKET_STALL_KEY } from './villageNight';
+import {
+  BAKERY_LIGHTS_KEY,
+  INN_LIGHTS_KEY,
+  isHouseAsleep,
+  isStallOpen,
+  MARKET_STALL_KEY,
+} from './villageNight';
 
 type Batch = readonly [key: string, instances: readonly SpriteInstance[]];
 
@@ -26,7 +33,7 @@ interface HouseLightsProps {
 /**
  * The village houses' windows: lit in the evening like every window, then dark
  * one house after another late at night (left to right), until dawn; the bakery's are lit while its
- * door is open (the baker is up long before the sun). One mesh
+ * door is open (the baker is up long before the sun), and so are the inn's. One mesh
  * per house, so each can go to bed on its own.
  */
 export function HouseLights({
@@ -39,7 +46,12 @@ export function HouseLights({
     () =>
       batches
         .flatMap(([key, instances]) => instances.map((instance) => ({ key, instance })))
-        .sort((a, b) => a.instance.x - b.instance.x),
+        // (The inn last: it takes no turn in going to bed.)
+        .sort(
+          (a, b) =>
+            Number(a.key === INN_LIGHTS_KEY) - Number(b.key === INN_LIGHTS_KEY) ||
+            a.instance.x - b.instance.x,
+        ),
     [batches],
   );
   const geometries = useMemo(
@@ -48,6 +60,7 @@ export function HouseLights({
   );
   useEffect(() => () => geometries.forEach((g) => g.dispose()), [geometries]);
   const meshes = useRef<(Mesh | null)[]>([]);
+  const homes = houses.filter(({ key }) => key !== INN_LIGHTS_KEY).length;
 
   useFrame(() => {
     const t = sceneTime();
@@ -57,7 +70,9 @@ export function HouseLights({
       mesh.visible =
         key === BAKERY_LIGHTS_KEY
           ? bakeryOpen(t, ISLAND_CONFIG.bakery)
-          : !isHouseAsleep(t, order, houses.length, ISLAND_CONFIG.villageNight);
+          : key === INN_LIGHTS_KEY
+            ? innOpen(t, ISLAND_CONFIG.inn)
+            : !isHouseAsleep(t, order, homes, ISLAND_CONFIG.villageNight);
     });
   });
 
