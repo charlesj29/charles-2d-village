@@ -8,10 +8,11 @@ import {
   type PixelCanvas,
   type Rgba,
 } from '@/shared/render/pixelCanvas';
-import { paintClumps, type Clump } from './foliage';
 import { TILE_PX } from './paint';
 import { paintTreeSprites, spriteVariants } from './paintTrees';
 import { PALETTE } from './palette';
+import { crack, paintStone, type Lump } from './stonework';
+import { rimAround } from './timber';
 
 /** Frames in every animated object strip (one counter drives them all). */
 export const FLOWER_FRAME_COUNT = 4;
@@ -20,23 +21,45 @@ const SWAY_OFFSETS = [0, 1, 0, -1] as const;
 
 const rngFor = (key: string): Rng => createRng(hashString(key));
 
-/** Jitters clump centres a little so variants of the same tree differ. */
-function jitter(clumps: readonly Clump[], rng: Rng, amount: number): Clump[] {
-  return clumps.map((clump) => ({
-    cx: clump.cx + rng.range(-amount, amount),
-    cy: clump.cy + rng.range(-amount, amount),
-    r: clump.r + rng.range(-amount / 2, amount / 2),
-  }));
-}
+/** A boulder, a big one with a small one, a low flat one, and a mossy one. */
+const ROCKS: readonly { readonly lumps: readonly Lump[]; readonly mossy: number }[] = [
+  {
+    lumps: [
+      { x: 10.6, y: 9.4, rx: 4.2, ry: 4.6 },
+      { x: 6.4, y: 10, rx: 5.2, ry: 4.8 },
+    ],
+    mossy: 0,
+  },
+  {
+    lumps: [
+      { x: 6.4, y: 8.4, rx: 5.2, ry: 5.8 },
+      { x: 11.8, y: 11.8, rx: 3.2, ry: 2.9 },
+    ],
+    mossy: 0,
+  },
+  {
+    lumps: [
+      { x: 10.8, y: 9.6, rx: 4, ry: 3.8 },
+      { x: 6, y: 11.2, rx: 4.8, ry: 3.6 },
+    ],
+    mossy: 0,
+  },
+  {
+    lumps: [
+      { x: 8.6, y: 9.4, rx: 6, ry: 5.2 },
+      { x: 4, y: 12.2, rx: 2.8, ry: 2.4 },
+    ],
+    mossy: 0.72,
+  },
+];
 
-function rock(rng: Rng): PixelCanvas {
+function rock(rng: Rng, variant: number): PixelCanvas {
   const canvas = createPixelCanvas(TILE_PX, TILE_PX);
-  const clumps: Clump[] = [
-    { cx: 6, cy: 9.5, r: 4.5 },
-    { cx: 10.5, cy: 10.5, r: 4.5 },
-    { cx: 8, cy: 8.5, r: 4.5 },
-  ];
-  paintClumps(canvas, jitter(clumps, rng, 0.5), PALETTE.rock);
+  const { lumps, mossy } = ROCKS[variant % ROCKS.length] ?? { lumps: [], mossy: 0 };
+  paintStone(canvas, lumps, PALETTE.rock, rng, mossy);
+  if (variant === 0) crack(canvas, 9, 7, [0, 1, 0, -1, 0], PALETTE.rock);
+  if (variant === 3) crack(canvas, 6, 10, [0, -1, 0], PALETTE.rock);
+  rimAround(canvas);
   return canvas;
 }
 
@@ -101,7 +124,7 @@ export function paintObjectSprites(): SpriteSource[] {
   const f = PALETTE.flowers;
   return [
     ...paintTreeSprites(),
-    ...spriteVariants('rock', 2, rock),
+    ...spriteVariants('rock', ROCKS.length, rock),
     flowers('flower_red', f.red, f.centerWarm),
     flowers('flower_yellow', f.yellow, f.centerDark),
     flowers('flower_blue', f.blue, PALETTE.foam.bright),

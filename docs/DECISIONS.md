@@ -1122,3 +1122,13 @@ _Superseded by D79._
 - **Consequences:** sprite keys, sizes and trunks are unchanged, so maps and collision are too. The palette's
   tree ramps keep their light tones above, and their dark ones below, the lightness where winter turns
   leaves to snow (`seasonColours.ts`); a test checks the snow.
+
+## D91 — Village things and rocks redrawn (user decision)
+
+- **Context:** after D90 the props (well, stall, benches, lamp posts, fences, barrels, rocks...) looked flat
+  and boxy beside the trees. Approved from a before/after picture.
+- **Decision:** two small painting kits, `timber.ts` and `stonework.ts`, instead of rectangles inside a
+  dark box; outlines are derived from the colour beside them. Four rock shapes instead of two.
+- **Consequences:** sizes, keys, night glow and snow rules are unchanged. The festival's strings tie
+  two pixels lower on the taller lantern. Not redrawn: fence gates, the notice board, fallen branches, log
+  seats, stone lanterns.

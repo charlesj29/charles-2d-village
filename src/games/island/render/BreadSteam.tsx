@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, type JSX } from 'react';
 import type { Mesh } from 'three';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
-import { STALL_LOAVES } from '../assets/paintPlaza';
+import { STALL_LOAVES } from '../assets/paintMarketStall';
 import { STEAM_KEYS } from '../assets/paintSmoke';
 import { ISLAND_CONFIG } from '../core/config';
 import type { GameState } from '../core/game/gameState';

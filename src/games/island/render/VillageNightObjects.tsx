@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, type JSX } from 'react';
 import type { Mesh } from 'three';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
-import { MARKET_STALL_CLOSED_KEY } from '../assets/paintPlaza';
+import { MARKET_STALL_CLOSED_KEY } from '../assets/paintMarketStall';
 import { roofSnowKey } from '../assets/paintRoofSnow';
 import { ISLAND_CONFIG } from '../core/config';
 import { bakeryOpen } from '../core/game/bakeryRoom';

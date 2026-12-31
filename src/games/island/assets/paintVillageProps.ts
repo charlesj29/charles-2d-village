@@ -1,4 +1,4 @@
-// Village decorations: the well, haystacks, crates, lamp posts (their lantern
+// Village decorations: the well (`paintWell.ts`), haystacks, crates, lamp posts (their lantern
 // glass glows at night, like windows) and vegetable-patch tiles.
 import { createRng, hashString, type Rng } from '@/shared/engine/random';
 import type { SpriteSource } from '@/shared/render/atlasLayout';
@@ -8,110 +8,119 @@ import {
   setPixel,
   type PixelCanvas,
 } from '@/shared/render/pixelCanvas';
-import { fillEllipse, fillShape, insideEllipse, TILE_PX } from './paint';
+import { fillShape, insideEllipse, TILE_PX } from './paint';
+import { paintWell } from './paintWell';
 import { PALETTE } from './palette';
+import { board, rimAround, upright } from './timber';
 
-/** 32×36 over a 2×1 footprint: a stone well with a little wooden roof and a bucket. */
-function well(): PixelCanvas {
-  const canvas = createPixelCanvas(32, 36);
-  const c = PALETTE.cottage;
-  const wood = PALETTE.bark;
-  // Stone drum with a rim seen slightly from above.
-  fillRect(canvas, 3, 24, 26, 12, PALETTE.wall.outline);
-  fillRect(canvas, 4, 25, 24, 10, c.stone);
-  for (let y = 25; y < 35; y++) {
-    for (let x = 4; x < 28; x++) {
-      const row = y - 25;
-      const shifted = x + (Math.floor(row / 3) % 2) * 3;
-      if (row % 3 === 2 || shifted % 6 === 0) setPixel(canvas, x, y, c.stoneDark);
-      else if (row % 3 === 0) setPixel(canvas, x, y, c.stoneLight);
-    }
-  }
-  fillShape(
-    canvas,
-    (x, y) => insideEllipse(x, y, 16, 24, 13, 3.5),
-    c.stoneLight,
-    PALETTE.wall.outline,
-  );
-  fillEllipse(canvas, 16, 24, 9.5, 2, PALETTE.lakeWater.outline);
-  // Posts, crossbar, rope and bucket.
-  for (const x of [5, 25]) {
-    fillRect(canvas, x, 7, 3, 18, wood.outline);
-    fillRect(canvas, x + 1, 8, 1, 16, wood.light);
-  }
-  fillRect(canvas, 6, 11, 21, 2, wood.outline);
-  fillRect(canvas, 7, 11, 19, 1, wood.base);
-  fillRect(canvas, 16, 13, 1, 5, PALETTE.fence.dark);
-  fillRect(canvas, 14, 18, 5, 4, wood.outline);
-  fillRect(canvas, 15, 18, 3, 3, wood.base);
-  // Roof.
-  for (let y = 1; y <= 8; y++) {
-    const inset = Math.max(0, 8 - y);
-    fillRect(canvas, 1 + inset, y, 30 - 2 * inset, 1, PALETTE.roof.outline);
-    if (y > 1 && y < 8) {
-      fillRect(
-        canvas,
-        2 + inset,
-        y,
-        28 - 2 * inset,
-        1,
-        y % 2 === 0 ? PALETTE.roof.base : PALETTE.roof.light,
-      );
-    }
-  }
-  return canvas;
-}
+const rngFor = (key: string): Rng => createRng(hashString(key));
 
-/** 16×20: a tall, domed haystack with straw strokes. */
+/** 16×20: a haystack, combed downwards, with loose straw round its foot. */
 function haystack(): PixelCanvas {
   const canvas = createPixelCanvas(TILE_PX, TILE_PX + 4);
   const straw = PALETTE.thatch;
-  const inside = (x: number, y: number): boolean => y <= 19 && insideEllipse(x, y, 8, 12, 7.5, 9);
-  fillShape(canvas, inside, straw.base, straw.outline);
-  for (let y = 4; y < 19; y++) {
-    for (let x = 2; x < 14; x++) {
-      if (!insideEllipse(x, y, 8, 12, 6.5, 8)) continue;
-      if ((x * 3 + y) % 5 === 0) setPixel(canvas, x, y, straw.dark);
-      else if (y < 9 && x < 9) setPixel(canvas, x, y, straw.light);
+  // A broad foot under a round top.
+  const inside = (x: number, y: number): boolean =>
+    y <= 18 && Math.abs(x + 0.5 - 8) <= 6.9 * Math.sqrt(Math.min(1, (y - 0.4) / 11));
+  for (let x = 1; x < 15; x++) {
+    for (let y = 1; y < 19; y++) {
+      if (!inside(x, y)) continue;
+      const light = 0.8 - (x - 2) / 14 - (y - 5) / 40;
+      // Straw hangs in short strokes, each row of them starting a little lower than the last one.
+      const stroke = (y + ((x * 7) % 5)) % 5;
+      const tone =
+        stroke === 0
+          ? light > 0.45
+            ? straw.base
+            : straw.dark
+          : stroke === 1 && light > 0.3
+            ? straw.highlight
+            : light > 0.36
+              ? straw.light
+              : straw.base;
+      setPixel(canvas, x, y, x > 11 && stroke < 3 ? straw.dark : tone);
     }
   }
-  fillRect(canvas, 1, 19, 14, 1, straw.outline);
-  setPixel(canvas, 5, 5, straw.highlight);
-  setPixel(canvas, 6, 4, straw.highlight);
+  // Raggedy at the foot, and what fell off.
+  for (const x of [3, 6, 7, 11, 13]) setPixel(canvas, x, 18, straw.dark);
+  rimAround(canvas);
+  for (const [x, y] of [
+    [0, 18],
+    [1, 19],
+    [14, 19],
+    [15, 18],
+    [4, 19],
+    [10, 19],
+  ] as const) {
+    setPixel(canvas, x, y, straw.light);
+  }
   return canvas;
 }
 
-/** A wooden crate: plank sides with a cross brace, the lid lit from above. */
+/** A wooden crate: boards in a nailed frame with a brace across, its lid lit from above. */
 function crate(): PixelCanvas {
   const canvas = createPixelCanvas(TILE_PX, TILE_PX);
   const wood = PALETTE.dock;
-  fillRect(canvas, 2, 3, 12, 13, wood.outline);
-  fillRect(canvas, 3, 4, 10, 3, wood.light); // lid
-  fillRect(canvas, 3, 7, 10, 8, wood.base);
-  for (const y of [9, 12]) fillRect(canvas, 3, y, 10, 1, wood.dark);
-  for (let i = 0; i < 8; i++) setPixel(canvas, 3 + Math.round((i * 9) / 7), 14 - i, wood.dark);
-  fillRect(canvas, 3, 7, 10, 1, wood.outline);
+  const rng = rngFor('crate');
+  for (const y of [2, 4]) board(canvas, 2, y, 12, 2, { ...wood, base: wood.light }, rng);
+  fillRect(canvas, 2, 6, 12, 9, wood.dark);
+  for (const y of [8, 10, 12]) fillRect(canvas, 4, y, 8, 1, wood.outline);
+  for (let i = 0; i < 6; i++) {
+    setPixel(canvas, 4 + i, 13 - i, wood.light);
+    setPixel(canvas, 5 + i, 13 - i, wood.base);
+    setPixel(canvas, 6 + i, 13 - i, wood.outline);
+  }
+  board(canvas, 2, 6, 12, 2, wood, rng);
+  board(canvas, 2, 13, 12, 2, wood, rng);
+  upright(canvas, 2, 6, 2, 9, { ...wood, dark: wood.base }, rng);
+  upright(canvas, 12, 6, 2, 9, wood, rng);
+  for (const [x, y] of [
+    [3, 7],
+    [12, 7],
+    [3, 13],
+    [12, 13],
+  ] as const) {
+    setPixel(canvas, x, y, wood.outline);
+  }
+  rimAround(canvas);
   return canvas;
 }
 
-/** 16×32: a wooden post with an iron lantern; its glass lights up at night. */
+/** 16×32: an iron lantern on a wooden post set in stone; its glass lights up at night. */
 function lampPost(): PixelCanvas {
   const canvas = createPixelCanvas(TILE_PX, TILE_PX * 2);
-  const wood = PALETTE.bark;
-  const iron = PALETTE.rock.outline;
-  fillRect(canvas, 6, 12, 4, 19, wood.outline);
-  fillRect(canvas, 7, 12, 1, 18, wood.light);
-  fillRect(canvas, 8, 12, 1, 18, wood.base);
-  fillRect(canvas, 4, 29, 8, 3, wood.outline);
-  fillRect(canvas, 5, 29, 6, 2, wood.base);
-  // Lantern: cap, glass panes (window glass, so it glows at night), base.
-  fillRect(canvas, 5, 1, 6, 2, iron);
-  fillRect(canvas, 4, 3, 8, 8, iron);
-  fillRect(canvas, 5, 4, 6, 6, PALETTE.cabin.glass);
-  fillRect(canvas, 7, 4, 2, 6, iron);
-  setPixel(canvas, 5, 4, PALETTE.cabin.shine);
-  setPixel(canvas, 9, 4, PALETTE.cabin.shine);
-  fillRect(canvas, 5, 11, 6, 1, iron);
+  const iron = PALETTE.charcoal;
+  const { stone, stoneLight, stoneDark } = PALETTE.cottage;
+  const { glass, shine } = PALETTE.cabin;
+  upright(canvas, 7, 14, 3, 15, PALETTE.bark, rngFor('lamp_post'));
+  fillRect(canvas, 7, 14, 3, 1, PALETTE.bark.outline);
+  // The stone it stands in.
+  fillRect(canvas, 5, 28, 7, 1, stoneLight);
+  fillRect(canvas, 5, 29, 7, 1, stone);
+  fillRect(canvas, 4, 30, 9, 1, stone);
+  fillRect(canvas, 10, 29, 2, 2, stoneDark);
+  // Curled brackets under the lantern.
+  for (const x of [5, 11]) setPixel(canvas, x, 14, iron.light);
+  fillRect(canvas, 5, 13, 7, 1, iron.base);
+  // The lantern: a knob, a hipped cap, four panes, a foot.
+  setPixel(canvas, 8, 0, iron.highlight);
+  fillRect(canvas, 7, 1, 3, 1, iron.light);
+  fillRect(canvas, 6, 2, 5, 1, iron.base);
+  fillRect(canvas, 6, 2, 2, 1, iron.highlight);
+  fillRect(canvas, 4, 3, 9, 1, iron.base);
+  fillRect(canvas, 4, 3, 3, 1, iron.light);
+  fillRect(canvas, 5, 4, 7, 9, iron.dark);
+  fillRect(canvas, 6, 5, 5, 7, glass);
+  fillRect(canvas, 8, 5, 1, 7, iron.dark);
+  for (const [x, y] of [
+    [6, 5],
+    [6, 6],
+    [9, 5],
+    [7, 5],
+  ] as const) {
+    setPixel(canvas, x, y, shine);
+  }
+  rimAround(canvas);
   return canvas;
 }
 
@@ -152,7 +161,7 @@ function crops(rng: Rng, cabbage: boolean): PixelCanvas {
 
 export function paintVillagePropSprites(): SpriteSource[] {
   return [
-    { key: 'well', frames: [well()] },
+    { key: 'well', frames: [paintWell()] },
     { key: 'haystack', frames: [haystack()] },
     { key: 'crate', frames: [crate()] },
     { key: 'lamp_post', frames: [lampPost()] },

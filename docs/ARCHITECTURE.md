@@ -888,6 +888,10 @@ flowchart LR
   with many small leaf clumps laid over them; pines in drooping tiers; bark with roots. Give a tree only
   palette-ramp colours (`PALETTE.oak`/`pine`/`leafy`): the seasons recolour those. The flower arch and
   beds use the older leaf clusters (`paintLeafCrown` in `assets/foliage.ts`).
+- **Wood, iron and stone:** the village's things are built from `assets/timber.ts` (boards and uprights
+  with grain; `rimAround` draws an outline that takes its colour from what it goes round, softer on
+  the lit side) and rocks from `assets/stonework.ts` (lumps cut into flat faces, moss). Lamp glass and the
+  stall's produce must keep the exact palette colours: night glow and the seasons look for them.
 - **Player frames:** 19 per direction in `PLAYER_FRAMES` order: stand, breath, blink, an
   8-frame walk and an 8-frame run cycle (`assets/playerFrames.ts` composes them from head,
   torso and leg parts with a 1 px body bob; run frames add pumping arms and an airborne frame).

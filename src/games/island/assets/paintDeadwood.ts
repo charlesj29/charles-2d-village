@@ -4,38 +4,64 @@ import { createRng, hashString, type Rng } from '@/shared/engine/random';
 import type { SpriteSource } from '@/shared/render/atlasLayout';
 import {
   createPixelCanvas,
+  fillRect,
   setPixel,
   type PixelCanvas,
   type Rgba,
 } from '@/shared/render/pixelCanvas';
-import { fillEllipse, fillShape, insideEllipse, TILE_PX } from './paint';
+import { fillEllipse, TILE_PX } from './paint';
 import { PALETTE } from './palette';
+import { rimAround } from './timber';
 
 const VARIANTS = 2;
 
-function stump(rng: Rng): PixelCanvas {
+function stump(rng: Rng, variant: number): PixelCanvas {
   const canvas = createPixelCanvas(TILE_PX, TILE_PX);
   const bark = PALETTE.bark;
   const wood = PALETTE.heartwood;
-  const flare = rng.int(0, 1);
-  // Trunk with roots spreading at the base.
-  const insideTrunk = (x: number, y: number): boolean => {
-    if (y < 8 || y > 15) return false;
-    const spread = y >= 14 ? 2 + flare : y >= 13 ? 1 : 0;
-    return x >= 4 - spread && x <= 11 + spread;
-  };
-  fillShape(canvas, insideTrunk, bark.base, bark.outline);
-  for (let y = 9; y <= 14; y++) {
-    setPixel(canvas, 5, y, bark.light);
-    setPixel(canvas, 10, y, bark.dark);
-    if ((y + flare) % 3 === 0) setPixel(canvas, 8, y, bark.dark);
+  // The trunk, ridged with bark, spreading into roots.
+  for (let y = 7; y <= 14; y++) {
+    const spread = y >= 14 ? 3 : y >= 13 ? 2 : y >= 11 ? 1 : 0;
+    const [from, to] = [4 - spread, 11 + spread - (variant === 1 ? 1 : 0)];
+    for (let x = from; x <= to; x++) {
+      const across = (x - from) / (to - from);
+      const lit = across < 0.3 ? bark.light : across < 0.66 ? bark.base : bark.dark;
+      setPixel(canvas, x, y, (x * 5 + variant) % 3 === 0 && y > 9 ? bark.dark : lit);
+    }
   }
-  // The cut, seen from above: pale wood with a ring and a darker heart.
-  fillShape(canvas, (x, y) => insideEllipse(x, y, 8, 7.5, 4.5, 2.6), wood.base, bark.outline);
-  fillShape(canvas, (x, y) => insideEllipse(x, y, 8, 7.5, 2.6, 1.4), wood.base, wood.dark);
-  setPixel(canvas, 7, 7, wood.dark);
-  setPixel(canvas, 5, 6, wood.highlight);
-  setPixel(canvas, 6, 6, wood.light);
+  // Between the roots, the ground's shade.
+  for (const x of variant === 0 ? [5, 10] : [4, 9]) setPixel(canvas, x, 14, bark.outline);
+  // The cut, seen from above: a rim of bark, then rings round the heart.
+  fillEllipse(canvas, 8, 6.5, 5, 3, bark.highlight);
+  fillEllipse(canvas, 8, 6.7, 4.4, 2.5, wood.base);
+  fillEllipse(canvas, 7.7, 6.5, 3.2, 1.8, wood.dark);
+  fillEllipse(canvas, 7.7, 6.5, 2.5, 1.3, wood.light);
+  setPixel(canvas, 7, 6, wood.dark);
+  setPixel(canvas, 5, 5, wood.highlight);
+  setPixel(canvas, 6, 5, wood.highlight);
+  // Moss on one, a pair of toadstools by the other.
+  if (variant === 0) {
+    for (const [x, y] of [
+      [10, 9],
+      [11, 9],
+      [11, 10],
+      [10, 10],
+      [12, 12],
+      [12, 13],
+    ] as const) {
+      setPixel(canvas, x, y, rng.chance(0.5) ? PALETTE.moss.light : PALETTE.moss.base);
+    }
+  }
+  rimAround(canvas);
+  if (variant === 1) {
+    const { quilt, paper } = PALETTE;
+    fillRect(canvas, 11, 10, 4, 1, quilt.light);
+    fillRect(canvas, 10, 11, 6, 1, quilt.base);
+    setPixel(canvas, 12, 10, paper.base);
+    setPixel(canvas, 14, 11, paper.base);
+    fillRect(canvas, 12, 12, 2, 3, paper.base);
+    fillRect(canvas, 13, 12, 1, 3, paper.line);
+  }
   return canvas;
 }
 
@@ -71,10 +97,10 @@ function branch(rng: Rng): PixelCanvas {
   return canvas;
 }
 
-function variants(key: string, paint: (rng: Rng) => PixelCanvas): SpriteSource[] {
+function variants(key: string, paint: (rng: Rng, variant: number) => PixelCanvas): SpriteSource[] {
   return Array.from({ length: VARIANTS }, (_, i) => {
     const variantKey = `${key}.${String(i)}`;
-    return { key: variantKey, frames: [paint(createRng(hashString(variantKey)))] };
+    return { key: variantKey, frames: [paint(createRng(hashString(variantKey)), i)] };
   });
 }
 

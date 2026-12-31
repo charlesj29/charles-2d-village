@@ -23,7 +23,7 @@ const NEAR_WELL = 14;
 const SPAN = { min: 48, max: 192, rise: 64 } as const;
 const MAX_STRINGS = 3;
 /** Where a string ties on a lamp post: just under the lamp, from the post's tile top-left. */
-const LAMP_TIE = { x: 8, y: -5 } as const;
+const LAMP_TIE = { x: 8, y: -3 } as const;
 /** ...and on the plaza's string-light posts (their sprite is 48 wide over three tiles). */
 const POST_TIES = [
   { x: 2, y: -14 },

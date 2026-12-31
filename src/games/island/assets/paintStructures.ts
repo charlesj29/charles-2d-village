@@ -1,5 +1,6 @@
 // Man-made bits around the cabin: a picket fence that connects to its
 // neighbours (one sprite per connection pattern) and a mailbox.
+import { createRng, hashString } from '@/shared/engine/random';
 import type { SpriteSource } from '@/shared/render/atlasLayout';
 import {
   createPixelCanvas,
@@ -9,6 +10,7 @@ import {
 } from '@/shared/render/pixelCanvas';
 import { TILE_PX } from './paint';
 import { PALETTE } from './palette';
+import { rimAround, upright } from './timber';
 
 /** Sprite key for a fence piece connected towards the given sides, e.g. `fence_ew`, `fence_ns`. */
 export function fenceSpriteKey(
@@ -21,45 +23,55 @@ export function fenceSpriteKey(
   return sides === '' ? 'fence' : `fence_${sides}`;
 }
 
-const POST_LEFT = 6;
-const POST_WIDTH = 4;
-const POST_TOP = 3;
-const POST_BOTTOM = 14;
-const RAIL_ROWS = [6, 10] as const;
+const POST = { left: 6, width: 4, top: 3, bottom: 14 } as const;
+const RAIL_ROWS = [5, 9] as const;
 
+/** Two rails across: a lit top edge, the round of the wood, and shade underneath. */
 function paintRailH(canvas: PixelCanvas, fromX: number, toX: number): void {
-  const { outline, base, light } = PALETTE.fence;
+  const { outline, dark, base, highlight } = PALETTE.fence;
   for (const y of RAIL_ROWS) {
-    fillRect(canvas, fromX, y - 1, toX - fromX, 1, outline);
-    fillRect(canvas, fromX, y, toX - fromX, 1, light);
+    fillRect(canvas, fromX, y, toX - fromX, 1, highlight);
     fillRect(canvas, fromX, y + 1, toX - fromX, 1, base);
     fillRect(canvas, fromX, y + 2, toX - fromX, 1, outline);
+    // Grain, clear of the ends so the pieces still join.
+    setPixel(canvas, fromX + 2, y + 1, dark);
+    setPixel(canvas, fromX + 3, y + 1, dark);
   }
 }
 
 function paintRailV(canvas: PixelCanvas, fromY: number, toY: number): void {
-  const { outline, base, light } = PALETTE.fence;
-  fillRect(canvas, POST_LEFT, fromY, 1, toY - fromY, outline);
-  fillRect(canvas, POST_LEFT + 1, fromY, 1, toY - fromY, light);
-  fillRect(canvas, POST_LEFT + 2, fromY, 1, toY - fromY, base);
-  fillRect(canvas, POST_LEFT + 3, fromY, 1, toY - fromY, outline);
+  const { outline, base, highlight } = PALETTE.fence;
+  fillRect(canvas, POST.left, fromY, 1, toY - fromY, PALETTE.fence.dark);
+  fillRect(canvas, POST.left + 1, fromY, 1, toY - fromY, highlight);
+  fillRect(canvas, POST.left + 2, fromY, 1, toY - fromY, base);
+  fillRect(canvas, POST.left + 3, fromY, 1, toY - fromY, outline);
 }
 
+/** A round post with a bevelled cap, darker where it goes into the ground. */
 function paintPost(canvas: PixelCanvas): void {
   const { outline, dark, base, light, highlight } = PALETTE.fence;
-  fillRect(canvas, POST_LEFT - 1, POST_TOP, POST_WIDTH + 2, POST_BOTTOM - POST_TOP + 2, outline);
-  fillRect(canvas, POST_LEFT, POST_TOP + 1, POST_WIDTH, POST_BOTTOM - POST_TOP, base);
-  fillRect(canvas, POST_LEFT, POST_TOP + 1, 1, POST_BOTTOM - POST_TOP, light);
-  fillRect(canvas, POST_LEFT + POST_WIDTH - 1, POST_TOP + 1, 1, POST_BOTTOM - POST_TOP, dark);
-  fillRect(canvas, POST_LEFT, POST_TOP + 1, POST_WIDTH, 1, highlight); // cap catches the light
+  const { left, width, top, bottom } = POST;
+  const right = left + width;
+  fillRect(canvas, left - 1, top + 1, 1, bottom - top, dark);
+  fillRect(canvas, right, top + 1, 1, bottom - top + 1, outline);
+  fillRect(canvas, left, bottom + 1, width, 1, outline);
+  fillRect(canvas, left, top, width, bottom - top + 1, base);
+  fillRect(canvas, left, top + 2, 1, bottom - top - 1, light);
+  fillRect(canvas, right - 1, top + 2, 1, bottom - top - 1, dark);
+  fillRect(canvas, left, top, width, 2, highlight);
+  fillRect(canvas, left, top + 2, width, 1, dark); // under the cap
+  fillRect(canvas, left, top - 1, width, 1, dark);
+  // Grain, and the damp foot.
+  fillRect(canvas, left + 2, top + 5, 1, 3, dark);
+  fillRect(canvas, left + 1, bottom, width - 1, 1, dark);
 }
 
 function fencePiece(north: boolean, east: boolean, south: boolean, west: boolean): PixelCanvas {
   const canvas = createPixelCanvas(TILE_PX, TILE_PX);
-  if (west) paintRailH(canvas, 0, POST_LEFT);
-  if (east) paintRailH(canvas, POST_LEFT + POST_WIDTH, TILE_PX);
-  if (north) paintRailV(canvas, 0, POST_TOP);
-  if (south) paintRailV(canvas, POST_BOTTOM + 1, TILE_PX);
+  if (west) paintRailH(canvas, 0, POST.left - 1);
+  if (east) paintRailH(canvas, POST.left + POST.width + 1, TILE_PX);
+  if (north) paintRailV(canvas, 0, POST.top - 1);
+  if (south) paintRailV(canvas, POST.bottom + 1, TILE_PX);
   paintPost(canvas);
   return canvas;
 }
@@ -74,24 +86,34 @@ export const MAILBOX_FULL_KEY = 'mailbox_full';
 function mailbox(hasLetter: boolean): PixelCanvas {
   const canvas = createPixelCanvas(TILE_PX, TILE_PX + 8);
   const { body, dark, light, flag } = PALETTE.mailbox;
-  const bark = PALETTE.bark;
-  fillRect(canvas, 6, 11, 4, 12, bark.outline);
-  fillRect(canvas, 7, 11, 2, 11, bark.base);
-  setPixel(canvas, 7, 11, bark.light);
-  fillRect(canvas, 2, 3, 12, 9, PALETTE.wall.outline);
-  fillRect(canvas, 3, 4, 10, 7, body);
+  const rng = createRng(hashString('mailbox'));
+  upright(canvas, 6, 12, 3, 12, PALETTE.bark, rng);
+  fillRect(canvas, 6, 12, 3, 1, PALETTE.bark.outline);
+  // A round-topped tin box: bright along the curve of its lid, darker towards its foot.
+  fillRect(canvas, 4, 3, 8, 1, light);
   fillRect(canvas, 3, 4, 10, 1, light);
-  fillRect(canvas, 3, 10, 10, 1, dark);
-  fillRect(canvas, 12, 4, 1, 7, dark);
+  fillRect(canvas, 2, 5, 12, 6, body);
+  fillRect(canvas, 2, 5, 11, 1, light);
+  fillRect(canvas, 2, 10, 12, 1, dark);
+  fillRect(canvas, 13, 5, 1, 6, dark);
+  fillRect(canvas, 5, 4, 4, 1, PALETTE.roof.highlight);
+  // Its little door, with a brass knob.
+  fillRect(canvas, 7, 5, 1, 5, dark);
+  setPixel(canvas, 6, 7, PALETTE.gold.light);
+  rimAround(canvas);
   if (hasLetter) {
-    fillRect(canvas, 4, 5, 5, 3, PALETTE.wall.outline);
-    fillRect(canvas, 4, 4, 5, 3, PALETTE.foam.bright);
-    fillRect(canvas, 13, 0, 2, 7, PALETTE.wall.outline);
+    fillRect(canvas, 2, 5, 5, 4, PALETTE.wall.outline);
+    fillRect(canvas, 1, 4, 5, 4, PALETTE.foam.bright);
+    fillRect(canvas, 1, 7, 5, 1, PALETTE.foam.soft);
+    setPixel(canvas, 4, 5, PALETTE.paper.seal);
+    fillRect(canvas, 11, 1, 1, 6, PALETTE.wall.outline);
     fillRect(canvas, 12, 0, 3, 3, flag);
+    fillRect(canvas, 12, 3, 3, 1, PALETTE.gold.dark);
   } else {
-    fillRect(canvas, 4, 6, 3, 2, dark); // slot
-    fillRect(canvas, 9, 7, 4, 1, PALETTE.wall.outline); // the flag, down
+    // The flag, down against its side.
+    fillRect(canvas, 9, 8, 3, 1, PALETTE.wall.outline);
     fillRect(canvas, 9, 6, 2, 2, flag);
+    setPixel(canvas, 10, 7, PALETTE.gold.dark);
   }
   return canvas;
 }
