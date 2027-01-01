@@ -43,7 +43,13 @@ function stone(c: PixelCanvas, x: number, y: number, w: number, h: number, warm:
 }
 
 /** Rows of stones filling a block. */
-function stonework(c: PixelCanvas, left: number, top: number, right: number, bottom: number): void {
+export function stonework(
+  c: PixelCanvas,
+  left: number,
+  top: number,
+  right: number,
+  bottom: number,
+): void {
   const rng = rngFor(`hearth${String(right)}`);
   for (let y = top; y <= bottom; y += 5) {
     let x = left;
@@ -81,7 +87,7 @@ function mouth(c: PixelCanvas, { cx, half, springsAt, floor }: Mouth): void {
 }
 
 /** The oak beam, on two brackets, with its shade on the stones below. */
-function mantel(c: PixelCanvas, y: number, height: number): void {
+export function mantel(c: PixelCanvas, y: number, height: number): void {
   const wide = c.width - 2;
   board(c, 1, y, wide, height, ROOM.oak, rngFor(`mantel${String(wide)}`));
   fillRect(c, 1, y + height, wide, 1, ROOM.oak.outline);

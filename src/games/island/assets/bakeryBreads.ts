@@ -1,19 +1,21 @@
-// What the bakery bakes, as little stamps with their own dark outline: for its shelves, its counter
-// and the baker's tray.
+// What the bakery bakes, as little stamps: for its shelves, its counter and the baker's tray. Each has
+// a soft rim the colour of its own crust or cream, lit from the top-left.
 import { hexToRgba } from '@/shared/render/pixelCanvas';
 
 export const BREAD_COLOURS = {
-  o: hexToRgba('#5e3418'), // outline
-  d: hexToRgba('#a5622a'), // crust, shaded
-  b: hexToRgba('#cb8a42'), // crust
-  l: hexToRgba('#e8b264'), // crust, lit
-  h: hexToRgba('#fae0a4'), // a floury top
+  o: hexToRgba('#7a431d'), // a crust's rim
+  d: hexToRgba('#a9632b'), // crust, shaded
+  b: hexToRgba('#cf8d42'), // crust
+  l: hexToRgba('#ecb868'), // crust, lit
+  h: hexToRgba('#fde6b0'), // a floury top
   r: hexToRgba('#c23a40'), // cherries, jam
-  R: hexToRgba('#ee7a70'),
-  w: hexToRgba('#fff4e0'), // cream
-  W: hexToRgba('#e4d0b4'),
+  R: hexToRgba('#f08a7c'),
+  w: hexToRgba('#fff6e6'), // cream
+  W: hexToRgba('#e8d3b6'),
+  e: hexToRgba('#a98a70'), // cream's rim
   p: hexToRgba('#6b4028'), // chocolate
-  P: hexToRgba('#8f5a38'),
+  P: hexToRgba('#96603c'),
+  k: hexToRgba('#46261a'), // chocolate's rim
   g: hexToRgba('#6fa04e'), // a leaf
 } as const;
 
@@ -23,72 +25,72 @@ export const BREADS = {
   round: [
     '..ooooo..',
     '.ollhllo.',
-    'olhblhblo',
-    'obblbblbo',
-    'odbbbbbdo',
+    'olbhlbhbo',
+    'obhbbhbdo',
+    'obbbbbddo',
     '.ooooooo.',
   ],
   /** A tin loaf. */
   tin: [
     '.oooooo.',
-    'olhllhlo',
-    'oblbblbo',
-    'odbbbbdo',
-    'oddddddo',
+    'ollllllo',
+    'olhhhhbo',
+    'obddddbo',
+    'obbbbbdo',
     '.oooooo.',
   ],
   bun: [
     '.ooo.',
-    'olhlo',
-    'obbbo',
+    'ohlbo',
+    'olbdo',
     '.ooo.',
   ],
   croissant: [
     '..oooo..',
-    '.olblbo.',
-    'olbdbdlo',
-    'obo..obo',
+    '.ohdlbo.',
+    'olhdldbo',
+    'obo..odo',
     '.o....o.',
   ],
   /** A pie with a lattice top. */
   pie: [
     '..oooooo..',
-    '.olrlRlro.',
-    'olRlrlrRlo',
-    'ollllllllo',
-    '.odbbbbdo.',
+    '.olRlrlro.',
+    'olRlrlrlbo',
+    'ohllllbbdo',
+    '.obWbWbdo.',
     '..oooooo..',
   ],
   /** A cream cake with cherries. */
   cake: [
-    '...oo..oo..',
-    '..orRoorRo.',
-    '.owwwwwwwwo',
-    '.owWwWwwWWo',
-    '.orrrrrrrro',
-    '.owwwwwwWWo',
-    '.oppppppppo',
-    '..oooooooo.',
+    '...rr..rr..',
+    '..eRreeRre.',
+    '.ewwwwwwwWe',
+    '.ewwwwwwWWe',
+    '.errRrrrrre',
+    '.ewwwwwwWWe',
+    '.kPpppppppk',
+    '..kkkkkkkk.',
   ],
   tart: [
     '.oooo.',
     'orRgro',
-    'olllbo',
+    'ohlbdo',
     '.oooo.',
   ],
   /** Baguettes standing on end (for the basket). */
   baguette: [
     '.oo.',
-    'olho',
+    'ohlo',
     'olbo',
-    'ohbo',
+    'odho',
+    'ohlo',
     'olbo',
-    'olho',
+    'odho',
+    'ohlo',
     'olbo',
-    'obbo',
-    'ohbo',
+    'odho',
     'olbo',
-    'obdo',
     'obdo',
   ],
 } as const;

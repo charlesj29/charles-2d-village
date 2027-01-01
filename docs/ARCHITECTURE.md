@@ -834,7 +834,7 @@ flowchart LR
   talking and taps. The door keeps hours (config `bakery.open`; `doorLocked` for keys and taps; its
   windows are lit then too). The counter's `{ bun: true }` gives a bun (`bunSeconds`), which you can carry
   outdoors. Drawn by `render/BakeryLife` and `render/SnackInHand`; art `assets/paintBakery.ts`,
-  `paintBakeryShop.ts`, `bakeryBreads.ts`; words `content/bakery.ts`.
+  `paintOven.ts`, `paintBakeryShop.ts`, `paintBakeryWall.ts`, `bakeryBreads.ts`; words `content/bakery.ts`.
 - **The inn:** `placeInn` (last before the spawn; optional) stands it by the village. The room, its seats and the
   innkeeper's stations are in `core/world/inn.ts`. `core/systems/innEvening.ts` says who belongs there
   (rain, music night, a late bowl): on the island that is an outing (activity `'inn'`) that ends hidden
@@ -843,7 +843,7 @@ flowchart LR
   whose bowl is next, yours first), both walking with `roomWalk.ts`. While you are elsewhere, everyone
   who is in simply sits at their place. What is said to a double counts for the villager (`residentOf`).
   `eveningOf` returns `'inn'` for an evening with nothing on out of doors. Drawn by `render/InnLife` (with
-  `EveningMusic`'s `musician`); art `paintInn.ts`, `paintInnRoom.ts`, `paintInnFittings.ts`,
+  `EveningMusic`'s `musician`); art `paintInn.ts`, `paintInnRoom.ts`, `paintInnHearth.ts`, `paintInnSeating.ts`, `paintInnFittings.ts`, `paintInnStairs.ts`,
   `innkeeperParts.ts`; words `content/inn.ts`.
 - `GameState` is created by `IslandGame` (one per world) and passed to both `GameCanvas`
   (which drives it) and the UI overlays (which read it).
@@ -923,7 +923,10 @@ flowchart LR
   and its soft outline from `timber.ts`. The floor, walls, chairs, lamp and plants are shared with the inn and
   the bakery. Lamp shades, flames and window glass must keep the exact palette colours (night glow), and
   nothing else may use them; the panes must stay under `WINDOW_NIGHT_KEY`; the table's ends stay clear for
-  the tea (`render/CottageTea`). `paintRooms.test.ts` checks the colours and the panes.
+  the tea (`render/CottageTea`). `paintRooms.test.ts` checks the colours and the panes. The inn's hearth and
+  the baker's oven share their flames (`assets/paintFlames.ts`), and the hearth its stones and beam with the
+  cottage's (`paintHearths.ts`). Bowls of soup must land on a table or the counter, and the loaves that steam
+  on the baker's counter stand at `COUNTER_LOAVES` (`paintInnAndBakery.test.ts` checks both).
 - **Player frames:** 19 per direction in `PLAYER_FRAMES` order: stand, breath, blink, an
   8-frame walk and an 8-frame run cycle (`assets/playerFrames.ts` composes them from head,
   torso and leg parts with a 1 px body bob; run frames add pumping arms and an airborne frame).

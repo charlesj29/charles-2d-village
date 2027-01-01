@@ -1,5 +1,5 @@
 // Inside the bakery, the shop half: the tall shelves of bread, a basket of baguettes, the counter with
-// its glass front full of cakes, the chalkboard and the copper pans on the wall.
+// its glass front full of cakes. (What hangs on the walls is in paintBakeryWall.ts.)
 import type { SpriteSource } from '@/shared/render/atlasLayout';
 import {
   createPixelCanvas,
@@ -9,18 +9,24 @@ import {
   type PixelCanvas,
 } from '@/shared/render/pixelCanvas';
 import { BREAD_COLOURS, BREADS, type Bread } from './bakeryBreads';
-import { fillShape, insideEllipse, stamp } from './paint';
+import { fillShape, stamp } from './paint';
 import { PALETTE } from './palette';
+import { dab, INSIDE, lit, ROOM, rngFor } from './roomTones';
+import { board, rimAround, upright } from './timber';
 
-const O = PALETTE.wall.outline;
-const WOOD = PALETTE.dock;
-const SHADE = hexToRgba('#2a180c');
-const CLOTH = { red: PALETTE.quilt.base, white: PALETTE.paper.base } as const;
+const { oak, walnut, linen } = ROOM;
+const CLOTH = {
+  red: hexToRgba('#c04a4c'),
+  dark: hexToRgba('#933640'),
+  white: linen.light,
+} as const;
+const BRASS = PALETTE.gold;
 /** (Not the window glass: that would light up at night like a house's windows.) */
 const CASE = {
-  back: hexToRgba('#4a2c22'),
-  glint: hexToRgba('#c4e2ea'),
-  edge: hexToRgba('#7fa6b4'),
+  back: hexToRgba('#5a382a'),
+  low: hexToRgba('#6e4936'),
+  glint: hexToRgba('#d4ecf0'),
+  edge: hexToRgba('#8fb6c0'),
 } as const;
 /** Where the warm loaves stand on the counter (px from its sprite's left and top): they steam. */
 export const COUNTER_LOAVES = { xs: [7, 16], top: 4 } as const;
@@ -31,184 +37,142 @@ const put = (c: PixelCanvas, bread: Bread, x: number, foot: number): void =>
 /** A red and white checked cloth hanging over an edge, scalloped below. */
 function gingham(c: PixelCanvas, x: number, y: number, width: number): void {
   for (let dx = 0; dx < width; dx++) {
-    const red = Math.floor(dx / 3) % 2 === 0;
+    const red = Math.floor(dx / 2) % 2 === 0;
     setPixel(c, x + dx, y, red ? CLOTH.red : CLOTH.white);
     setPixel(c, x + dx, y + 1, red ? CLOTH.white : CLOTH.red);
-    if (dx % 3 === 1) setPixel(c, x + dx, y + 2, red ? CLOTH.red : CLOTH.white);
+    if (dx % 4 === 1 || dx % 4 === 2) setPixel(c, x + dx, y + 2, CLOTH.dark);
   }
 }
 
 /** The carved board along the top of the shelves. */
 const SHELF_CREST = 7;
+const SHELF_ROWS: readonly {
+  readonly floor: number;
+  readonly breads: readonly (readonly [Bread, number])[];
+}[] = [
+  { floor: 13, breads: [['round', 5], ['round', 14], ['tin', 25], ['tin', 34]] }, // prettier-ignore
+  { floor: 25, breads: [['croissant', 5], ['croissant', 13], ['bun', 22], ['bun', 27], ['round', 33]] }, // prettier-ignore
+  { floor: 37, breads: [['tin', 5], ['tin', 13], ['pie', 22], ['pie', 32]] }, // prettier-ignore
+];
 
 /** 48×47 over 3×1: three shelves of bread, cloths along the boards, an ear of wheat carved on top. */
 function breadShelf(): PixelCanvas {
   const c = createPixelCanvas(48, SHELF_CREST + 40);
-  fillRect(c, 0, 1, 48, SHELF_CREST + 39, O);
-  fillRect(c, 14, 0, 20, 1, O);
-  fillRect(c, 1, 2, 46, SHELF_CREST + 37, WOOD.base);
-  fillRect(c, 15, 1, 18, 1, WOOD.light);
-  fillRect(c, 1, 2, 46, 1, WOOD.light);
-  fillRect(c, 1, 2, 1, SHELF_CREST + 37, WOOD.light);
-  fillRect(c, 1, SHELF_CREST, 46, 1, WOOD.dark);
-  // prettier-ignore
-  stamp(c, 17, 3, ['..g..g..g..g..', 'g..gg.gg.gg.gg', '..g..g..g..g..'], { g: PALETTE.gold.base });
-  const rows: readonly (readonly [floor: number, breads: readonly (readonly [Bread, number])[]])[] =
-    [
-      [
-        13,
-        [
-          ['round', 4],
-          ['round', 14],
-          ['tin', 25],
-          ['tin', 35],
-        ],
-      ],
-      [
-        25,
-        [
-          ['croissant', 4],
-          ['croissant', 13],
-          ['bun', 23],
-          ['bun', 28],
-          ['round', 35],
-        ],
-      ],
-      [
-        37,
-        [
-          ['tin', 4],
-          ['tin', 13],
-          ['pie', 23],
-          ['pie', 34],
-        ],
-      ],
-    ];
-  for (const [shelf, breads] of rows) {
-    const floor = SHELF_CREST + shelf;
-    fillRect(c, 2, floor - 10, 44, 10, PALETTE.bark.outline);
-    fillRect(c, 2, floor - 10, 44, 2, SHADE);
-    for (const [bread, x] of breads) put(c, bread, x, floor);
-    fillRect(c, 1, floor, 46, 1, WOOD.light);
-    if (shelf < 37) gingham(c, 3, floor, 42);
+  const rng = rngFor('bread shelf');
+  fillRect(c, 2, SHELF_CREST, 44, 38, INSIDE.case);
+  for (let x = 9; x < 44; x += 7) fillRect(c, x, SHELF_CREST, 1, 38, lit(INSIDE.case, 0.72));
+  for (const x of [1, 44]) upright(c, x, SHELF_CREST - 2, 3, 41, oak, rng);
+  // The crest: an arched board with its edge lit, two ears of wheat meeting in the middle.
+  const inCrest = (x: number, y: number): boolean =>
+    x >= 1 && x <= 46 && y < SHELF_CREST && y >= 4 - 3.2 * Math.cos((x - 23.5) / 10) * (Math.abs(x - 23.5) < 16 ? 1 : 0); // prettier-ignore
+  fillShape(c, inCrest, oak.base);
+  for (let x = 1; x < 47; x++) {
+    for (let y = 1; y < SHELF_CREST; y++) {
+      if (!inCrest(x, y)) continue;
+      setPixel(c, x, y, oak.highlight);
+      setPixel(c, x, y + 1, oak.light);
+      break;
+    }
   }
+  fillRect(c, 1, SHELF_CREST - 1, 46, 1, oak.dark);
+  // prettier-ignore
+  stamp(c, 16, 3, ['..w.w.w..w.w.w..', 'wwwwwwwwwwwwwwww', '..w.w.w..w.w.w..'], { w: BRASS.base });
+  dab(c, [[18, 3], [20, 3], [22, 3]], BRASS.highlight); // prettier-ignore
+  for (const { floor, breads } of SHELF_ROWS) {
+    const y = SHELF_CREST + floor;
+    fillRect(c, 4, y - 1, 40, 1, lit(INSIDE.case, 0.6));
+    for (const [bread, x] of breads) put(c, bread, x, y);
+    board(c, 4, y, 40, 2, oak, rng);
+    if (floor < 37) gingham(c, 4, y, 40);
+  }
+  rimAround(c);
   return c;
 }
 
-/** 16×28 over 1×1: baguettes standing in a wicker basket. */
+/** 16×28 over 1×1: baguettes standing in a wicker basket, a cloth folded over its rim. */
 function baguetteBasket(): PixelCanvas {
   const c = createPixelCanvas(16, 28);
   for (const [x, foot] of [
-    [6, 15],
-    [2, 17],
-    [10, 17],
-    [6, 19],
+    [6, 14],
+    [2, 16],
+    [10, 16],
+    [4, 18],
+    [8, 18],
   ] as const) {
+    // prettier-ignore
     put(c, 'baguette', x, foot);
   }
   const wicker = PALETTE.thatch;
-  fillRect(c, 1, 14, 14, 13, O);
-  fillRect(c, 2, 27, 12, 1, O);
-  for (let y = 15; y < 27; y++) {
-    for (let x = 2; x < 14; x++) {
-      const over = (Math.floor(x / 2) + Math.floor(y / 2)) % 2 === 0;
-      setPixel(c, x, y, over ? wicker.light : wicker.dark);
+  for (let y = 16; y < 27; y++) {
+    const half = 6.9 - (y - 16) * 0.14;
+    for (let x = 0; x < 16; x++) {
+      const at = (x + 0.5 - 8) / half;
+      if (Math.abs(at) > 1) continue;
+      const over = (Math.floor(x / 2) + Math.floor((y - 16) / 2)) % 2 === 0;
+      const tone = over ? (at < -0.3 ? wicker.highlight : at > 0.6 ? wicker.base : wicker.light) : at > 0.5 ? wicker.outline : wicker.dark; // prettier-ignore
+      setPixel(c, x, y, tone);
     }
   }
-  fillRect(c, 0, 13, 16, 3, O);
-  fillRect(c, 1, 14, 14, 1, wicker.highlight);
+  fillRect(c, 1, 14, 14, 2, wicker.light);
+  for (let x = 1; x < 15; x += 2) setPixel(c, x, 15, wicker.dark);
+  // The cloth's corner hanging over the front.
+  gingham(c, 4, 14, 8);
+  // prettier-ignore
+  stamp(c, 5, 16, ['rwrwrw', '.wrwr.', '..rw..'], { r: CLOTH.red, w: CLOTH.white });
+  rimAround(c);
   return c;
+}
+
+/** One glass case in the counter's front: its cakes on paper doilies, light lying on the glass. */
+function glassCase(
+  c: PixelCanvas,
+  left: number,
+  cakes: readonly (readonly [Bread, number])[],
+): void {
+  fillRect(c, left, 14, 28, 14, walnut.outline);
+  fillRect(c, left + 1, 15, 26, 12, CASE.back);
+  fillRect(c, left + 1, 21, 26, 6, CASE.low);
+  fillRect(c, left + 1, 26, 26, 1, linen.light);
+  for (let x = left + 2; x < left + 27; x += 2) setPixel(c, x, 26, linen.dark);
+  for (const [cake, x] of cakes) put(c, cake, x, 26);
+  fillRect(c, left + 1, 15, 26, 1, CASE.edge);
+  for (let i = 0; i < 4; i++) {
+    setPixel(c, left + 5 - i, 16 + i, CASE.glint);
+    setPixel(c, left + 26 - i, 18 + i, CASE.glint);
+    setPixel(c, left + 26 - i, 20 + i, CASE.glint);
+  }
 }
 
 /** 64×32 over 4×1: the counter: loaves and a cake on top, more cakes behind the glass below. */
 function counter(): PixelCanvas {
   const c = createPixelCanvas(64, 32);
+  const rng = rngFor('bakery counter');
   const top = 8;
-  fillRect(c, 0, top, 64, 24, O);
-  fillRect(c, 1, top + 1, 62, 4, WOOD.light);
-  fillRect(c, 1, top + 1, 62, 1, WOOD.highlight);
-  fillRect(c, 1, top + 5, 62, 1, WOOD.dark);
-  fillRect(c, 1, top + 6, 62, 17, WOOD.base);
-  fillRect(c, 1, 29, 62, 2, WOOD.dark); // the plinth
-  // The glass front, in two panes.
-  for (const left of [3, 33]) {
-    fillRect(c, left, 14, 28, 14, O);
-    fillRect(c, left + 1, 15, 26, 12, CASE.back);
-    fillRect(c, left + 1, 26, 26, 1, CLOTH.white);
-  }
-  put(c, 'cake', 4, 26);
-  put(c, 'tart', 16, 26);
-  put(c, 'tart', 23, 26);
-  put(c, 'pie', 35, 26);
-  put(c, 'croissant', 46, 26);
-  put(c, 'bun', 54, 26);
-  for (const left of [3, 33]) {
-    fillRect(c, left + 1, 15, 26, 1, CASE.edge);
-    for (let i = 0; i < 4; i++) {
-      setPixel(c, left + 5 - i, 16 + i, CASE.glint);
-      setPixel(c, left + 26 - i, 20 + i, CASE.glint);
-    }
-  }
-  // On top: warm loaves on a board, the bell, and a cake on its stand.
-  fillRect(c, 4, top, 24, 3, O);
-  fillRect(c, 5, top + 1, 22, 1, PALETTE.heartwood.light);
+  fillRect(c, 2, 13, 60, 16, oak.base);
+  for (const x of [1, 31, 61]) upright(c, x, 13, 2, 16, oak, rng);
+  board(c, 1, 28, 62, 3, walnut, rng); // the plinth
+  glassCase(c, 3, [['cake', 4], ['tart', 16], ['tart', 23]]); // prettier-ignore
+  glassCase(c, 33, [['pie', 35], ['croissant', 46], ['bun', 54]]); // prettier-ignore
+  board(c, 1, top, 62, 3, oak, rng);
+  fillRect(c, 1, top, 62, 1, oak.highlight);
+  fillRect(c, 1, top + 3, 62, 1, oak.base);
+  fillRect(c, 1, top + 4, 62, 1, walnut.outline);
+  // On top: a bread board, a brass bell, and a cake on its stand.
+  fillRect(c, 5, top, 22, 1, PALETTE.heartwood.light);
+  fillRect(c, 5, top + 1, 22, 1, PALETTE.heartwood.dark);
+  stamp(c, 34, 4, ['..k..', '.hbd.', 'hbbbd', 'kkkkk'], {
+    h: BRASS.highlight,
+    b: BRASS.base,
+    d: BRASS.dark,
+    k: BRASS.outline,
+  });
+  fillRect(c, 47, top - 1, 12, 1, linen.highlight);
+  fillRect(c, 48, top, 10, 1, linen.dark);
+  fillRect(c, 52, top + 1, 3, 1, linen.base);
+  rimAround(c);
   put(c, 'round', COUNTER_LOAVES.xs[0] - 2, top + 1);
   put(c, 'round', COUNTER_LOAVES.xs[1] - 1, top + 1);
-  const gold = PALETTE.gold;
-  fillRect(c, 34, 5, 6, 5, O);
-  fillRect(c, 35, 6, 4, 3, gold.base);
-  setPixel(c, 35, 6, gold.highlight);
-  fillRect(c, 36, 4, 2, 1, O);
-  put(c, 'cake', 47, top + 1);
-  fillRect(c, 46, top + 1, 14, 2, O);
-  fillRect(c, 47, top + 1, 12, 1, CLOTH.white);
-  return c;
-}
-
-/** 32×32 over the 2×1 wall tiles: a chalkboard: a loaf, the day's prices, a little heart. */
-function menuBoard(): PixelCanvas {
-  const c = createPixelCanvas(32, 32);
-  const chalk = PALETTE.paper;
-  fillRect(c, 1, 3, 30, 23, O);
-  fillRect(c, 2, 4, 28, 21, WOOD.light);
-  fillRect(c, 3, 24, 26, 1, WOOD.dark);
-  fillRect(c, 3, 5, 26, 18, O);
-  fillRect(c, 4, 6, 24, 16, hexToRgba('#33463e'));
-  // prettier-ignore
-  stamp(c, 6, 8, ['.www.', 'w.w.w', 'w...w', 'wwwww'], { w: chalk.base });
-  stamp(c, 14, 9, ['ww.www.w.ww'], { w: chalk.base });
-  stamp(c, 14, 11, ['wwwww.ww'], { w: chalk.line });
-  for (const [y, length] of [
-    [15, 9],
-    [18, 12],
-  ] as const) {
-    for (let x = 0; x < length; x++) if (x % 4 !== 3) setPixel(c, 6 + x, y, chalk.line);
-    fillRect(c, 21, y, 2, 1, PALETTE.gold.light);
-  }
-  // prettier-ignore
-  stamp(c, 23, 15, ['r.r', 'rrr', '.r.'], { r: PALETTE.mailbox.light });
-  return c;
-}
-
-/** 32×28 over the 2×1 wall tiles: copper pans and a whisk hung from a rail. */
-function copperPans(): PixelCanvas {
-  const c = createPixelCanvas(32, 28);
-  fillRect(c, 0, 4, 32, 3, O);
-  fillRect(c, 1, 5, 30, 1, WOOD.light);
-  const copper = PALETTE.terracotta;
-  const pan = (cx: number, r: number, drop: number): void => {
-    fillRect(c, cx - 1, 7, 2, drop, O);
-    const cy = 7 + drop + r - 1;
-    fillShape(c, (x, y) => insideEllipse(x, y, cx, cy, r, r), copper.base, O);
-    fillShape(c, (x, y) => insideEllipse(x, y, cx - 1, cy - 1, r - 2.4, r - 2.4), copper.light);
-    setPixel(c, cx - 2, cy - 2, copper.highlight);
-  };
-  pan(6, 5, 4);
-  pan(18, 4, 3);
-  // The whisk.
-  fillRect(c, 26, 7, 2, 6, O);
-  // prettier-ignore
-  stamp(c, 24, 12, ['.gggg.', 'g.gg.g', 'g.gg.g', 'g.gg.g', '.gggg.', '..gg..'], { g: PALETTE.rock.light });
+  put(c, 'cake', 47, top);
   return c;
 }
 
@@ -217,7 +181,5 @@ export function paintBakeryShopSprites(): SpriteSource[] {
     { key: 'bread_shelf', frames: [breadShelf()] },
     { key: 'baguette_basket', frames: [baguetteBasket()] },
     { key: 'bakery_counter', frames: [counter()] },
-    { key: 'menu_board', frames: [menuBoard()] },
-    { key: 'copper_pans', frames: [copperPans()] },
   ];
 }

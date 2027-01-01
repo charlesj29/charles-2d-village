@@ -1212,3 +1212,14 @@ _Superseded by D79._
   window and stone doorway became `paintTowerParts.ts`, used by the lighthouse too; the dock's tiles moved to
   `paintDock.ts`. The lighthouse has one tower window instead of two: a curved red band took the other's place.
 - **Consequences:** sizes, places, night glow and snow are unchanged (`paintShore.test.ts` checks them).
+
+## D100 — Inside the inn and the bakery redrawn (user decision)
+
+- **Context:** both rooms already had the new floor, walls, chairs and lamp (D95), but their own furniture was
+  still flat, with hard outlines.
+- **Decision:** repaint it with the rooms' kit (`roomTones`, `timber`, `masonry`, `paintHearths`). Tables that
+  stood in the floor's own brown are now walnut (the inn) and scrubbed beech (the baker's), so they stand out.
+  The long files were split: `paintInnHearth`, `paintInnSeating`, `paintInnStairs`, `paintOven`,
+  `paintBakeryWall`, and `paintFlames` for both fires.
+- **Consequences:** sizes, places, the night glow, where soup and dough are set down and where steam rises are
+  unchanged (`paintInnAndBakery.test.ts` checks them). The bread outdoors (the bun in your hand) changes too.

@@ -73,8 +73,9 @@
   cottage and studio ✅ (D95) 2027-01-01, pushed. The houses ✅ (D96) 2027-01-01,
   pushed. The brook ✅ (D97) 2027-01-01, pushed. The farm
   buildings ✅ (D98) 2027-01-01, pushed. The shore and
-  lookout ✅ (D99) 2027-01-01, pushed. **Next:** the inn and bakery
-  furniture, or the fish and small things; show a before/after picture first.
+  lookout ✅ (D99) 2027-01-01, pushed. Inside the inn and
+  the bakery ✅ (D100) 2027-01-01, pushed. **Next:** the fish and small
+  things (picnic, festival and harvest food); show a before/after picture first.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 
