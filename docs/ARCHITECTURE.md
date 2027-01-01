@@ -37,7 +37,7 @@ src/
   main.tsx                  # Entry: mounts <App/>
   app/                      # App shell: router (HydrateFallback, catch-all redirect), global.css
   pages/                    # WorldPage (/, ?seed= → IslandGame, navigation), RedirectToIslandPage,
-                            #   RouteLoadingPage, RouteErrorPage
+                            #   RouteLoadingPage, BackupPage (no island: the whole portfolio as a page, D107)
   shared/
     engine/                 # Pure TS: math, random, noise, grid, pathfinding (A*)
     render/                 # pixelCanvas, atlasLayout, spriteAtlas, pixelPerfect, PixelPerfectCamera
@@ -48,6 +48,8 @@ src/
   games/
     island/
       index.ts              # Public API: IslandGame
+      portfolio.ts          # Second, light public entry (first script): the portfolio without the game
+      linkStart.ts          # Direct links: open before the island is there, then hand over to it
       IslandGame.tsx        # Loads the world, creates GameState; composes render + UI overlays
       loadWorld.ts          # Baked home island, or a generated one for ?seed=; never throws
       state.ts              # zustand store, UI-facing only: debug overlay, has-walked, music muted
@@ -848,7 +850,9 @@ flowchart LR
   the bar on the walk). Words `content/quickTour.ts`, config `quickTour`. First visit: `isFirstVisit` in
   `ui/visitStorage.ts` (`island.quickTourOffered`).
 - **Direct links (D104):** `content/openLinks.ts` (`parseOpenLink`): `/?open=` any `PanelId`, `resume` or
-  `tour`; `WorldPage` reads it and `IslandGame` opens it.
+  `tour`; `main.tsx` opens its page before the first render (`linkStart.ts`; the cards are in
+  `ui/PortfolioLayer`, outside the game, so they stay put as the island arrives behind them, D107); `IslandGame` takes
+  over from there, and starts the tour.
 - **Friends with the animals (D103):** `core/game/petting.ts` (`GameState.petting`: the counts, the hearts, how
   long the cat stays). `findInteractTarget` offers `'pet'` (the village cat, the puppy) and `'crumbs'`
   (`crumbWater`: lake water ahead that the ducks can reach). `callDucks` in `core/systems/ducks.ts` brings the

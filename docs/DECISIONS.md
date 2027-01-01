@@ -1288,3 +1288,19 @@ _Superseded by D79._
 - **Consequences:** each picture names its own size in `portfolio.ts` (a test compares it with the file), so the page
   doesn't jump when it loads. While the full-size picture is up it keeps the keys to itself, or the card
   underneath would turn its page. Sites that showed the old link picture may keep it for a while.
+
+## D107 — The portfolio before, and without, the island (user decision)
+
+- **Context:** a browser without WebGL (some locked-down office computers) showed only "Something went wrong"; a
+  direct link (`/?open=projects`) on a slow phone (1.6 Mbit/s, a 4× slower CPU) showed its page after ~9.6 s, as the
+  whole island came first. The live site also showed the FPS.
+- **Decision:** the portfolio's cards stand outside the game (`ui/PortfolioLayer`, next to the router in `App`), from a light
+  second entry of the island, `@/games/island/portfolio`, in the first script (+6 kB gzip). `main.tsx` opens a link's page
+  before the first render (`linkStart.ts`); the island takes over whatever page the visitor is on by then, or nothing
+  if they have closed it. `pages/BackupPage`: the Résumé as a plain page, when WebGL 2 is missing (checked before the
+  island is fetched, `shared/render/webglSupport.ts`) and, with a button to try again, when anything else fails on the way.
+  `debug.alwaysShowFps` is off (F3 on the dev server still shows it).
+- **Consequences:** a link's page is there after ~2 s on the same slow phone, its screenshots after ~3.3 s. zustand and
+  use-sync-external-store moved from the `three` file to the `react` one. With only zustand moved, the two files needed each other and the
+  built site didn't start, though every test passed: the build now fails if the first script needs the Three.js file.
+  The quick tour still waits for the island, which it needs.

@@ -35,7 +35,8 @@ export function GameLoop({ state, atlas }: GameLoopProps): null {
   });
   const shownMap = useRef(state.mapId);
   const shownDark = useRef(false);
-  const shownPanel = useRef(false);
+  // (A direct link's page is up before the first frame.)
+  const shownPanel = useRef(state.panel !== null);
   const shownOverlay = useRef(false);
   const shownCalm = useRef<CalmMode>(null);
   const shownHeld = useRef<number | null>(null);

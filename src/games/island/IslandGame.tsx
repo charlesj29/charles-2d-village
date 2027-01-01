@@ -10,6 +10,7 @@ import { createGameState } from './core/game/gameState';
 import { offerQuickTour, startQuickTour } from './core/game/quickTour';
 import { isNewYear } from '@/shared/engine/calendar';
 import { calendarSeason } from './core/systems/seasons';
+import { linkStart } from './linkStart';
 import { loadWorld } from './loadWorld';
 import { GameCanvas } from './render/GameCanvas';
 import { fishPictures } from './render/fishPictures';
@@ -28,9 +29,8 @@ import { DevSeedBadge } from './ui/DevSeedBadge';
 import { DialogBox } from './ui/DialogBox';
 import { IslandSwitcher } from './ui/IslandSwitcher';
 import { MusicToggle } from './ui/MusicToggle';
-import { PortfolioPanel } from './ui/PortfolioPanel';
 import { QuickTour } from './ui/QuickTour';
-import { ResumeButton, ResumeView } from './ui/ResumeView';
+import { ResumeButton } from './ui/ResumeView';
 import { FishJournalButton, FishJournalView } from './ui/FishJournal';
 import { MomentNote } from './ui/MomentNote';
 import { ScreenFade } from './ui/ScreenFade';
@@ -86,7 +86,7 @@ export function IslandGame({
     else if (open) {
       // (Straight to what the link is for: no word of welcome in the way.)
       state.dialog = null;
-      if (open !== 'resume') state.panel = { id: open, page: 0 };
+      state.panel = linkStart(open, useIslandUiStore.getState()).panel;
     } else if (isFirstVisit()) offerQuickTour(state, ISLAND_CONFIG);
     return state;
   }, [result, seed, open]);
@@ -101,8 +101,10 @@ export function IslandGame({
     const ui = useIslandUiStore.getState();
     ui.setMap(game?.mapId ?? 'island');
     ui.setDialog(null);
-    ui.closePanel();
-    ui.setResumeOpen(open === 'resume');
+    // (A link's page may be open since before the island was there: it stays as it is.)
+    if (!game?.panel) ui.closePanel();
+    else if (ui.panel === null) ui.openPanel(game.panel);
+    ui.setResumeOpen(linkStart(open, ui).resume);
     ui.setQuickTour(null);
     ui.setJournalOpen(false);
     ui.setScreenDark(false);
@@ -174,7 +176,6 @@ export function IslandGame({
         </HudMenu>
         {import.meta.env.DEV && seed !== undefined && <DevSeedBadge seed={seed} />}
       </div>
-      <ResumeView />
       <FishJournalView
         game={game}
         pictures={pictures}
@@ -182,8 +183,6 @@ export function IslandGame({
         momentPictures={seenPictures}
       />
       <PostcardView game={game} seed={seed} />
-      {/* Last, so it covers the buttons too while open. */}
-      <PortfolioPanel />
     </>
   );
 }

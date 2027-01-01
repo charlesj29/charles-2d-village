@@ -6,8 +6,8 @@
 - **What works:** opening the site (`/`, tab title "Charles Jonathan · Flutter Engineer" with a cottage icon) shows a "Cooking…" loading
   screen, then drops you in front of the cabin on the baked 96×96 island, full screen with
   no site chrome. Walk with WASD/arrows, run with Shift, zoom with +/− (starts three steps out,
-  the user's preferred view). The controls hint fades after your first steps. The FPS shows
-  under the clock (`debug.alwaysShowFps`); F3 (dev server only) adds your tile and the camera. R
+  the user's preferred view). The controls hint fades after your first steps. F3 (dev
+  server only) shows the FPS under the clock. R
   or the dice button visits a random generated island (`/?seed=N`, shareable); Home returns to
   the default island. On phones: a quick tap walks there, a held finger steers (the player
   follows it), a small interact button, + / − zoom buttons, a settings gear and a closer camera.
@@ -84,7 +84,8 @@
 - **Portfolio features (agreed 2027-01-01; for recruiters, "strong Flutter engineer, creative and careful",
   stories without numbers, no online service):** 1. quick tour and direct links ✅ (D104) 2027-01-01,
   pushed. The message box made more game-like ✅ (D105) 2027-01-01, pushed. First impressions for recruiters ✅ (D106: share picture, screenshots shown
-  first, tab title, GitHub page) 2027-01-01, pushed. **Next:** 2. project stories (waiting for the user's notes:
+  first, tab title, GitHub page) 2027-01-01, pushed. Links that open before the island, a backup page without it, no FPS on the live
+  site ✅ (D107) 2027-01-01, pushed. **Next:** 2. project stories (waiting for the user's notes:
   Tokoplas and Poly first), 3. a small Flutter app, written by the user, on a studio phone.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.

@@ -1,18 +1,7 @@
 import { useEffect, type JSX, type MouseEvent } from 'react';
-import { PORTFOLIO, type PanelId } from '../core/content/portfolio';
 import { useIslandUiStore } from '../state';
-import { PortfolioPageView } from './PortfolioPageView';
+import { ResumePages } from './ResumePages';
 import './resume.css';
-
-/** Contact right after the introduction: busy visitors look for it first. */
-const SECTIONS: readonly PanelId[] = [
-  'contact',
-  'projects',
-  'experience',
-  'skills',
-  'highlights',
-  'education',
-];
 
 function ResumeIcon(): JSX.Element {
   return (
@@ -61,7 +50,6 @@ export function ResumeView(): JSX.Element | null {
   }, [isOpen]);
 
   if (!isOpen) return null;
-  const [intro] = PORTFOLIO.about.pages;
   const close = (event: MouseEvent<HTMLButtonElement>): void => {
     event.currentTarget.blur();
     useIslandUiStore.getState().setResumeOpen(false);
@@ -73,19 +61,7 @@ export function ResumeView(): JSX.Element | null {
         <button type="button" className="resume-close" onClick={close} aria-label="Close">
           ×
         </button>
-        {intro && (
-          <header className="resume-intro">
-            <PortfolioPageView page={intro} />
-          </header>
-        )}
-        {SECTIONS.map((id) => (
-          <section key={id} className="resume-section" aria-label={PORTFOLIO[id].heading}>
-            <h2 className="resume-heading">{PORTFOLIO[id].heading}</h2>
-            {PORTFOLIO[id].pages.map((page) => (
-              <PortfolioPageView key={page.title} page={page} />
-            ))}
-          </section>
-        ))}
+        <ResumePages />
         <p className="resume-footer">Close this page to keep exploring the island.</p>
       </div>
     </div>

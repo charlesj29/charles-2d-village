@@ -69,6 +69,17 @@ function preloadWorld(): Plugin {
         );
         if (!entry || !world)
           throw new Error('preload-world: the entry or the world chunk is missing');
+        // The first script opens the portfolio for direct links, so it must not wait for Three.js (nor
+        // may the two files need each other: the site would then not start at all).
+        const first = new Set<string>();
+        const collect = (file: string): void => {
+          if (first.has(file)) return;
+          first.add(file);
+          byFile.get(file)?.imports.forEach(collect);
+        };
+        collect(entry.fileName);
+        if ([...first].some((file) => byFile.get(file)?.name === 'three'))
+          throw new Error('preload-world: the first script needs the Three.js file');
         // The world chunk and what it imports, less what the first script brings anyway.
         const loaded = new Set([entry.fileName, ...entry.imports]);
         const files: string[] = [];
@@ -156,13 +167,18 @@ export default defineConfig({
             // React on its own too: the first script and Three.js's file both use it, and if it
             // lived in the first script (which names the game's files, so changes with every
             // deploy), Three.js's file would change with it.
-            { name: 'react', test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+            // (With zustand and its helper: the portfolio opens with the first script, and its state
+            // lives there. Nothing in this file may need Three.js's, or the two wait for each other.)
+            {
+              name: 'react',
+              test: /[\\/]node_modules[\\/](react|react-dom|scheduler|zustand|use-sync-external-store)[\\/]/,
+            },
             // Three.js and React Three Fiber (with the packages they use) change only when
             // they're upgraded: in a file of their own, a returning visitor keeps them cached
             // across deploys of the game.
             {
               name: 'three',
-              test: /[\\/]node_modules[\\/](three|@react-three|its-fine|react-use-measure|suspend-react|zustand|use-sync-external-store|@babel[\\/]runtime)[\\/]/,
+              test: /[\\/]node_modules[\\/](three|@react-three|its-fine|react-use-measure|suspend-react|@babel[\\/]runtime)[\\/]/,
             },
           ],
         },

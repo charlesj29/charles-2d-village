@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { DAY_NIGHT_MODES, type DayNightMode } from './core/systems/dayNight';
+import type { OpenLink } from './core/content/openLinks';
 import type { QuickTourPhase } from './core/game/quickTour';
 import type { PanelOpen } from './core/systems/interaction';
 
@@ -72,6 +73,8 @@ export interface IslandUiState {
   readonly camera: CameraInfo | null;
   /** The Résumé page is open over the game. */
   readonly isResumeOpen: boolean;
+  /** The direct link whose page has been opened already, ahead of the island (or null). */
+  readonly openedLink: OpenLink | null;
   /** The quick tour's stage (mirrored from the game state by the loop), or null. */
   readonly quickTour: QuickTourPhase | null;
   /** The face of whoever shows the way on it. */
@@ -108,6 +111,8 @@ export interface IslandUiState {
   /** One or more zoom steps (+ closer); ignored until the camera has set a default. */
   zoomBy: (steps: number) => void;
   setResumeOpen: (open: boolean) => void;
+  /** Opens a direct link's page (the Résumé or a part of the portfolio). */
+  openFromLink: (link: Exclude<OpenLink, 'tour'>) => void;
   setJournalOpen: (open: boolean) => void;
   setQuickTour: (phase: QuickTourPhase | null, face?: DialogPicture | null) => void;
   setCamera: (camera: CameraInfo) => void;
@@ -132,6 +137,7 @@ export const useIslandUiStore = create<IslandUiState>()((set) => ({
   hasVisitedStudio: false,
   zoomOffset: null,
   isResumeOpen: false,
+  openedLink: null,
   quickTour: null,
   quickTourFace: null,
   isJournalOpen: false,
@@ -186,6 +192,13 @@ export const useIslandUiStore = create<IslandUiState>()((set) => ({
   },
   setResumeOpen: (open) => {
     set({ isResumeOpen: open });
+  },
+  openFromLink: (link) => {
+    set(
+      link === 'resume'
+        ? { openedLink: link, isResumeOpen: true }
+        : { openedLink: link, panel: { id: link, page: 0 } },
+    );
   },
   setJournalOpen: (open) => {
     set({ isJournalOpen: open });

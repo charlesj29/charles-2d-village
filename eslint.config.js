@@ -39,7 +39,8 @@ const NO_GAMES = {
   message: 'Shared code must not depend on a specific game.',
 };
 const ONLY_GAME_PUBLIC_API = {
-  regex: '(^|/)games/[^/]+/.+',
+  // (`/portfolio` is the island's second, small entry: the portfolio without the game.)
+  regex: '(^|/)games/[^/]+/(?!portfolio$).+',
   message: "Import a game only through its public API, e.g. '@/games/island'.",
 };
 

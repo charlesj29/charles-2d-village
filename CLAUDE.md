@@ -35,7 +35,9 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
 - `src/games/*/core/**` and `src/shared/engine/**`: pure TS. No React, Three.js, R3F,
   react-router; no imports from render/assets/ui/app/pages or the zustand `state` file.
 - `src/shared/**` never imports from `src/games/**`.
-- app/pages import a game only via its public API (`@/games/<name>`), plus `@/games/catalog`.
+- app/pages import a game only via its public API (`@/games/<name>`), plus `@/games/catalog` and
+  the island's light second entry `@/games/island/portfolio` (the portfolio without the game: loaded with the first
+  script, so it may never import the game, Three.js or `core/config`).
 - Game state lives in plain mutable objects updated by a fixed-timestep loop; zustand
   (`state.ts`) holds UI-facing state only. React must not re-render per frame.
 - Tiles/objects are data-driven registries. Rendering asks the sprite atlas for sprites by key.

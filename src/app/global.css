@@ -34,12 +34,6 @@ a {
   color: var(--color-accent);
 }
 
-.page {
-  max-width: 60rem;
-  margin: 0 auto;
-  padding: 2rem 1.25rem;
-}
-
 /* Taps on the island are the game's: no page scrolling or pinch zoom there. */
 .world-page canvas {
   touch-action: none;
@@ -162,6 +156,37 @@ a {
 
 .loading-screen.is-autumn {
   background: linear-gradient(180deg, #fcecd8 0%, #f6d6b0 60%, #f0c494 100%);
+}
+
+/* No island to show: the cottage, a word of why, and the whole portfolio on one page. */
+.backup-page {
+  justify-content: flex-start;
+  padding: 2rem 1rem;
+  overflow-y: auto;
+  letter-spacing: normal;
+}
+
+.backup-page > * {
+  flex: none;
+}
+
+.backup-page .loading-cottage {
+  margin-top: 1rem;
+}
+
+.backup-page__note {
+  max-width: 34rem;
+  text-align: center;
+}
+
+.backup-page__note h1 {
+  margin: 0;
+  font-family: var(--game-font);
+  font-size: 1.5rem;
+}
+
+.backup-page__note p {
+  margin: 0.5rem 0 1rem;
 }
 
 /* Snowflakes, petals or leaves: one cottage pixel each, drifting down past the house. */

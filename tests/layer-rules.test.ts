@@ -82,6 +82,13 @@ describe('layer import rules', () => {
 
   it('pages may only import a game through its public API', async () => {
     expect(await restrictedImportCount(PAGE_FILE, "import { x } from '@/games/island';")).toBe(0);
+    // The island's second entry, and only that.
+    expect(
+      await restrictedImportCount(PAGE_FILE, "import { x } from '@/games/island/portfolio';"),
+    ).toBe(0);
+    expect(
+      await restrictedImportCount(PAGE_FILE, "import { x } from '@/games/island/portfolio/x';"),
+    ).toBe(1);
     expect(
       await restrictedImportCount(
         PAGE_FILE,

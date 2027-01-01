@@ -2386,7 +2386,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     overlayRefreshMs: 250,
     showClock: true,
     fpsOnly: true,
-    alwaysShowFps: true,
+    alwaysShowFps: false,
   },
   render: {
     targetTilesAcross: 20,
