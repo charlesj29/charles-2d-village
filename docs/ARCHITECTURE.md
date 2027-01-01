@@ -24,7 +24,7 @@ imports a game. All of this is enforced by `no-restricted-imports` blocks in
 | `/`           | **The island**, full screen, no site chrome (lazy; a cosy loading screen on first load: the pixel cottage, dressed for the calendar's season, with chimney smoke and gentle village lines). `?seed=N`: a generated island (R / dice button; Home goes back to `/`) |
 | anything else | Redirects to `/`, keeping the query string                                                                                                                                                                                                                         |
 
-The browser tab title is "Slow Living · Charles", with a pixel-art cottage icon (`index.html`;
+The browser tab title is "Charles Jonathan · Flutter Engineer" (D106), with a pixel-art cottage icon (`index.html`;
 `public/favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`). Outside summer `app/seasonalIcon.ts`
 swaps in the season's cottage (`pages/cottageArt.ts`, shared with the loading screen, which the build
 also writes into index.html so it shows before any script: `pages/loadingScreenHtml.ts`, D89; the season from
@@ -94,7 +94,7 @@ src/
                             #   WorldErrorPanel,
                             #   IslandSwitcher (dice / R / Home, fades then asks the page),
                             #   StudioVisitMemory (remembers the first studio visit),
-                            #   PortfolioPanel + PortfolioPageView (the portfolio card)
+                            #   PortfolioPanel + PortfolioPageView + PortfolioShot (the portfolio card)
 tests/                      # Cross-cutting tests (architecture rules)
 scripts/
   bake-island-map.mjs       # npm run bake:island [-- seed]: generator -> data/island.map.json

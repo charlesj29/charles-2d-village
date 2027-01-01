@@ -21,6 +21,9 @@ export type PortfolioLink =
 export interface PortfolioImage {
   readonly src: string;
   readonly alt: string;
+  /** The file's own size in pixels: keeps its place on the page until it has loaded. */
+  readonly width: number;
+  readonly height: number;
 }
 
 /** One page of a panel. */
@@ -79,6 +82,8 @@ export const PORTFOLIO: Readonly<Record<PanelId, PortfolioPanel>> = {
         image: {
           src: 'portfolio/tokoplas-app.webp',
           alt: 'Three screens of the Tokoplas app: the home page, the cart and the loyalty rewards',
+          width: 1008,
+          height: 667,
         },
         links: [
           {
@@ -104,6 +109,8 @@ export const PORTFOLIO: Readonly<Record<PanelId, PortfolioPanel>> = {
         image: {
           src: 'portfolio/poly.webp',
           alt: 'Poly answering a question about the polyethylene market with a summary of recent prices',
+          width: 595,
+          height: 1173,
         },
       },
       {
@@ -115,6 +122,8 @@ export const PORTFOLIO: Readonly<Record<PanelId, PortfolioPanel>> = {
         image: {
           src: 'portfolio/seller-app.webp',
           alt: 'Three screens of the Seller app: the dashboard, the orders list and the store profile',
+          width: 1008,
+          height: 667,
         },
       },
       {
@@ -126,6 +135,8 @@ export const PORTFOLIO: Readonly<Record<PanelId, PortfolioPanel>> = {
         image: {
           src: 'portfolio/driver-app.webp',
           alt: 'Three screens of the Driver app: the day’s tasks, the delivery history and a delivery’s details',
+          width: 1008,
+          height: 667,
         },
       },
       {
@@ -141,7 +152,9 @@ export const PORTFOLIO: Readonly<Record<PanelId, PortfolioPanel>> = {
         tags: ['React', 'TypeScript', 'Three.js', 'AI-generated'],
         image: {
           src: 'portfolio/island.webp',
-          alt: 'A festival evening in the village: lanterns strung over the plaza, everyone gathered round the well, a firework bursting over the rooftops',
+          alt: 'A spring festival evening in the village: lights strung over the plaza, villagers making music by the well, the lamps and windows glowing',
+          width: 800,
+          height: 525,
         },
       },
     ],

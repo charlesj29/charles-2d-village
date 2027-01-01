@@ -1,0 +1,100 @@
+/* A page's screenshots, and the same picture at full size over everything. */
+.portfolio-shot {
+  display: block;
+  width: fit-content; /* the frame hugs the picture */
+  max-width: 100%;
+  margin: 1rem auto 0;
+  padding: 0;
+  border: 2px solid #d9c39a;
+  border-radius: 0.375rem;
+  overflow: hidden;
+  background: #fff;
+  cursor: zoom-in;
+}
+
+.portfolio-shot:hover,
+.portfolio-shot:focus-visible {
+  border-color: #3a2416;
+}
+
+.portfolio-shot img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: min(20rem, 32vh); /* so the buttons below still fit on a laptop */
+}
+
+/* A long chat: the question and the start of the answer, at a size that can be read. */
+.portfolio-shot.is-tall {
+  width: min(28rem, 100%);
+}
+
+.portfolio-shot.is-tall img {
+  width: 100%;
+  object-fit: cover;
+  object-position: 0 18%;
+}
+
+.portfolio-full {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-out;
+}
+
+.portfolio-full::backdrop {
+  background: rgb(20 12 6 / 85%);
+}
+
+/* As tall as the screen allows; on a phone that is wider than the screen, so it scrolls sideways
+   from one app screen to the next. */
+.portfolio-full-scroll {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 3.5rem 1rem 1rem;
+  overflow: auto;
+}
+
+.portfolio-full-scroll img {
+  flex: none;
+  width: auto;
+  max-width: none;
+  height: auto;
+  max-height: 100%;
+  margin: auto;
+  border-radius: 0.375rem;
+  background: #fff;
+}
+
+.portfolio-full-scroll.is-tall img {
+  max-width: 100%;
+  max-height: none;
+}
+
+.portfolio-full-close {
+  position: fixed;
+  top: 0.5rem;
+  right: 0.75rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 2px solid #3a2416;
+  border-radius: 0.375rem;
+  background: #fff6e0;
+  color: #3a2416;
+  font-family: var(--game-font);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.portfolio-full-close:hover,
+.portfolio-full-close:focus-visible {
+  background: #f0e2c0;
+}

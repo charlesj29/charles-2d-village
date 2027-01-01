@@ -15,6 +15,20 @@ const PUBLISHED = new Set(
     (path) => path.replace('/public/', ''),
   ),
 );
+// The pictures' bytes, to compare the sizes named in the content with the files themselves.
+const PICTURES = import.meta.glob<string>('/public/portfolio/*.webp', {
+  query: '?inline',
+  import: 'default',
+  eager: true,
+});
+/** Width and height from a WebP file's header (ours are all in the extended format, VP8X). */
+function webpSize(src: string): { readonly width: number; readonly height: number } {
+  const bytes = atob((PICTURES[`/public/${src}`] ?? '').split(',')[1] ?? '');
+  expect(bytes.slice(12, 16), src).toBe('VP8X');
+  const read = (at: number): number =>
+    bytes.charCodeAt(at) + bytes.charCodeAt(at + 1) * 256 + bytes.charCodeAt(at + 2) * 65536 + 1;
+  return { width: read(24), height: read(27) };
+}
 const published = (file: string): boolean => PUBLISHED.has(file);
 const allPages: PortfolioPage[] = Object.values(PORTFOLIO).flatMap((panel) => [...panel.pages]);
 const TILE = ISLAND_CONFIG.map.tileSizePx;
@@ -45,6 +59,13 @@ describe('portfolio content', () => {
       }
       if (page.image) expect(page.image.alt.length).toBeGreaterThan(10);
     }
+  });
+
+  it("names every picture's real size, so the page keeps its place for it", () => {
+    const images = allPages.flatMap((page) => (page.image ? [page.image] : []));
+    expect(images.length).toBeGreaterThan(0);
+    for (const { src, width, height } of images)
+      expect({ width, height }, src).toEqual(webpSize(src));
   });
 
   it('contact: Email copies the address, WhatsApp opens a chat; no LinkedIn anywhere', () => {

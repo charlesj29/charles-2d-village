@@ -1274,3 +1274,17 @@ _Superseded by D79._
   signposts, and the tour's question in the same style. Talking sounds were left out (recruiters may be at work).
 - **Consequences:** the game, not the UI, counts the letters, so a press can never skip a page unread. With reduce
   motion on a page is there at once and nothing moves. The portfolio's own pages are unchanged, quick to read.
+
+## D106 — First impressions for recruiters (user decision)
+
+- **Context:** links shared on WhatsApp or LinkedIn still showed the island of November, without a name; the
+  project pages hid their screenshots behind a button (the user's wish of 2026-11-21); the tab said "Slow Living ·
+  Charles"; the README had no picture and no link to the site.
+- **Decision:** a new `public/og-image.jpg` (1200×630: a spring festival evening at golden hour, drawn at exactly two
+  screen pixels per art pixel, with a signboard: name and "Flutter Engineer") and a new `portfolio/island.webp`. Screenshots are
+  on the page from the start (`ui/PortfolioShot`), and a click shows them full size in a native `<dialog>`; a tall
+  picture (Poly's chat) shows its beginning and scrolls. Tab and link title: "Charles Jonathan · Flutter Engineer".
+  The README opens with the picture, the live site and the direct links, and says plainly that the code is AI-generated.
+- **Consequences:** each picture names its own size in `portfolio.ts` (a test compares it with the file), so the page
+  doesn't jump when it loads. While the full-size picture is up it keeps the keys to itself, or the card
+  underneath would turn its page. Sites that showed the old link picture may keep it for a while.

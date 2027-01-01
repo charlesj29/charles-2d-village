@@ -1,5 +1,6 @@
 import { useEffect, useState, type JSX, type MouseEvent } from 'react';
 import type { PortfolioLink, PortfolioPage } from '../core/content/portfolio';
+import { PortfolioShot } from './PortfolioShot';
 
 /** How long the "copied" notice stays up. */
 const NOTICE_MS = 2000;
@@ -62,10 +63,9 @@ function LinkButton({
   );
 }
 
-/** One page of a portfolio panel: title, details, screenshot and links. */
+/** One page of a portfolio panel: title, screenshots, details and links. */
 export function PortfolioPageView({ page }: { readonly page: PortfolioPage }): JSX.Element {
   const [notice, setNotice] = useState<string | null>(null);
-  const [shotsOpen, setShotsOpen] = useState(false);
   useEffect(() => {
     if (notice === null) return;
     const timer = window.setTimeout(() => setNotice(null), NOTICE_MS);
@@ -82,39 +82,13 @@ export function PortfolioPageView({ page }: { readonly page: PortfolioPage }): J
         </p>
       )}
       {page.body && <p className="portfolio-body">{page.body}</p>}
+      {page.image && <PortfolioShot image={page.image} src={resolveHref(page.image.src)} />}
       {page.bullets && (
         <ul className="portfolio-bullets">
           {page.bullets.map((bullet) => (
             <li key={bullet}>{bullet}</li>
           ))}
         </ul>
-      )}
-      {page.image && (
-        // Collapsed at first: the text comes first, the screenshot on request
-        // (and it only downloads once opened).
-        <details
-          className="portfolio-shot-toggle"
-          onToggle={(event) => {
-            setShotsOpen(event.currentTarget.open);
-          }}
-        >
-          <summary
-            onClick={(event) => {
-              event.currentTarget.blur(); // or Space would press it again
-            }}
-          >
-            {shotsOpen ? 'Hide screenshots' : 'Show screenshots'}
-          </summary>
-          <a
-            className="portfolio-shot"
-            href={resolveHref(page.image.src)}
-            target="_blank"
-            rel="noopener noreferrer"
-            title="Open the full-size image"
-          >
-            <img src={resolveHref(page.image.src)} alt={page.image.alt} loading="lazy" />
-          </a>
-        </details>
       )}
       {page.tags && (
         <ul className="portfolio-tags" aria-label="Technologies">

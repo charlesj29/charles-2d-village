@@ -106,21 +106,6 @@
   margin-top: 0.3rem;
 }
 
-.portfolio-shot {
-  display: block;
-  border: 2px solid #d9c39a;
-  border-radius: 0.375rem;
-  overflow: hidden;
-  background: #fff;
-}
-
-.portfolio-shot img {
-  display: block;
-  width: 100%;
-  max-height: 22rem;
-  object-fit: contain;
-}
-
 .portfolio-tags {
   display: flex;
   flex-wrap: wrap;
@@ -249,51 +234,6 @@ button.portfolio-link {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-}
-
-/* The screenshot toggle: collapsed at first, a small button with a turning arrow. */
-.portfolio-shot-toggle {
-  margin-top: 1rem;
-}
-
-.portfolio-shot-toggle > summary {
-  display: inline-flex;
-  gap: 0.45rem;
-  align-items: center;
-  padding: 0.35rem 0.8rem;
-  border: 2px solid #d9c39a;
-  border-radius: 0.375rem;
-  color: #6c4a2c;
-  font-weight: 600;
-  list-style: none;
-  cursor: pointer;
-  user-select: none;
-  font-family: var(--game-font);
-}
-
-.portfolio-shot-toggle > summary::-webkit-details-marker {
-  display: none;
-}
-
-.portfolio-shot-toggle > summary::before {
-  content: '';
-  border-top: 0.3rem solid transparent;
-  border-bottom: 0.3rem solid transparent;
-  border-left: 0.4rem solid currentcolor;
-  transition: transform 0.15s ease;
-}
-
-.portfolio-shot-toggle[open] > summary::before {
-  transform: rotate(90deg);
-}
-
-.portfolio-shot-toggle > summary:hover,
-.portfolio-shot-toggle > summary:focus-visible {
-  background: #f0e2c0;
-}
-
-.portfolio-shot-toggle[open] > .portfolio-shot {
-  margin-top: 0.6rem;
 }
 
 /* On the quick tour: on to the contact page, from any project. */

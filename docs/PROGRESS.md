@@ -3,7 +3,7 @@
 ## Current status
 
 - **Milestone:** M4 — Polish & handover ✅ complete. **All milestones (M0–M4) delivered.**
-- **What works:** opening the site (`/`, tab title "Slow Living · Charles" with a cottage icon) shows a "Cooking…" loading
+- **What works:** opening the site (`/`, tab title "Charles Jonathan · Flutter Engineer" with a cottage icon) shows a "Cooking…" loading
   screen, then drops you in front of the cabin on the baked 96×96 island, full screen with
   no site chrome. Walk with WASD/arrows, run with Shift, zoom with +/− (starts three steps out,
   the user's preferred view). The controls hint fades after your first steps. The FPS shows
@@ -83,7 +83,8 @@
   2027-01-01, pushed. **Next:** see the portfolio plan below.
 - **Portfolio features (agreed 2027-01-01; for recruiters, "strong Flutter engineer, creative and careful",
   stories without numbers, no online service):** 1. quick tour and direct links ✅ (D104) 2027-01-01,
-  pushed. The message box made more game-like ✅ (D105) 2027-01-01, pushed. **Next:** 2. project stories (waiting for the user's notes:
+  pushed. The message box made more game-like ✅ (D105) 2027-01-01, pushed. First impressions for recruiters ✅ (D106: share picture, screenshots shown
+  first, tab title, GitHub page) 2027-01-01, pushed. **Next:** 2. project stories (waiting for the user's notes:
   Tokoplas and Poly first), 3. a small Flutter app, written by the user, on a studio phone.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
