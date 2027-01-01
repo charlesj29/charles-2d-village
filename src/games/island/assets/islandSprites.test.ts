@@ -116,7 +116,7 @@ describe('island sprites', () => {
       const isAnimal = source.key.startsWith('animal_');
       const isRabbit = source.key.startsWith('rabbit_');
       const isButterfly = source.key.startsWith('butterfly_');
-      const isBird = source.key.startsWith('bird_');
+      const isBird = source.key.startsWith('bird_') && !source.key.startsWith('bird_bath');
       const isKid = source.key.startsWith('kid_');
       const ownCount = new Map<string, number>([
         [BAKERY_KEYS.oven, OVEN_FRAME_COUNT],

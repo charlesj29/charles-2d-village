@@ -10,7 +10,7 @@ import { createInitialContext, type GenerationContext } from '../context';
 import { attemptSeed, generateWorld } from '../generateWorld';
 import { GENERATION_STEPS } from '../pipeline';
 import { clearsForGlade, makesWay } from '../quietSpots';
-import { generateValidWorld } from '../testUtils';
+import { generateValidWorld, isGardenThing } from '../testUtils';
 import { placeInn, INN_MARGIN, INN_YARD } from './placeInn';
 
 const SEEDS = [1, 3, 4, 7, ISLAND_CONFIG.generation.authoringSeed];
@@ -88,6 +88,7 @@ describe('the inn', () => {
           const inside =
             x >= house.x && x < house.x + width && y >= house.y && y < house.y + height;
           if (inside || yard.has(`${String(x - house.x)},${String(y - house.y)}`)) continue;
+          if (isGardenThing(world, x, y)) continue; // (its garden came later)
           expect(reached[toIndex(world, x, y)], `${String(x)},${String(y)}`).toBe(1);
         }
       }

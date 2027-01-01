@@ -1537,6 +1537,15 @@ export interface IslandConfig {
       readonly sun: readonly [r: number, g: number, b: number];
       readonly ditherSpread: number;
     };
+    /**
+     * Flagstones on the paths: how much of a village lane is stone (0..1; 0: bare earth), and how many
+     * tiles outside the village, and from any other door, the last ones lie.
+     */
+    readonly stoneLanes: {
+      readonly village: number;
+      readonly fadeTiles: number;
+      readonly doorstepTiles: number;
+    };
     /** The lake: how many tiles out it gets deep, and how far its beach reaches over its tiles' edge. */
     readonly lake: { readonly deepensTiles: number; readonly shoreTiles: number };
     /**
@@ -2435,6 +2444,7 @@ export const ISLAND_CONFIG: IslandConfig = {
       sun: [1.07, 1.035, 0.96],
       ditherSpread: 0.14,
     },
+    stoneLanes: { village: 0.94, fadeTiles: 5, doorstepTiles: 4 },
     lake: { deepensTiles: 2.3, shoreTiles: 0.56 },
     sea: {
       deepensTiles: 6,

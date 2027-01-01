@@ -28,6 +28,25 @@ describe('objectSpriteKey', () => {
     expect(objectSpriteKey(layout(objects), objects[0] as WorldObject, atlas)).toBe('fence');
   });
 
+  it('joins a hedge to the hedges beside it, and to nothing else', () => {
+    const hedge = (id: number, x: number, y: number): WorldObject => ({ id, kind: 'hedge', x, y });
+    const objects = [hedge(0, 1, 0), hedge(1, 1, 1), hedge(2, 2, 1), fence(3, 0, 1)];
+    const world = layout(objects);
+    const keys = objects.map((object) => objectSpriteKey(world, object, atlas));
+    expect(keys.slice(0, 3)).toEqual(['hedge_s', 'hedge_ne', 'hedge_w']);
+  });
+
+  it('draws flowers at the foot of a house as a garden border', () => {
+    const house: WorldObject = { id: 0, kind: 'house_stone', x: 0, y: 0 };
+    const flower = (id: number, x: number, y: number): WorldObject => {
+      return { id, kind: 'flower_red', x, y };
+    };
+    const [under, away] = [flower(1, 0, 1), flower(2, 2, 2)];
+    const world = layout([house, under, away]);
+    expect(objectSpriteKey(world, under, atlas)).toMatch(/^garden_border/);
+    expect(objectSpriteKey(world, away, atlas)).not.toMatch(/^garden_border/);
+  });
+
   it('picks a stable variant for other objects', () => {
     const rock: WorldObject = { id: 0, kind: 'rock', x: 3, y: 2 };
     const world = layout([rock]);

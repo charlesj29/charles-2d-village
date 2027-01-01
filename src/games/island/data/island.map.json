@@ -206,7 +206,12 @@
         ["notice_board",23,30],
         ["tree_blossom",13,30],
         ["tree_blossom",16,30],
-        ["tree_blossom",19,30]
+        ["tree_blossom",19,30],
+        ["flower_yellow",14,26],
+        ["flower_blue",15,26],
+        ["flower_red",17,26],
+        ["flower_yellow",18,26],
+        ["parcel_cart",12,26]
       ]
     },
     {
@@ -602,7 +607,30 @@
         ["tree_apple",29,27],
         ["inn",2,0],
         ["bench",6,3],
-        ["barrel",2,3]
+        ["barrel",2,3],
+        ["flower_yellow",5,3],
+        ["watering_can",17,21],
+        ["hedge",24,20],
+        ["hedge",24,19],
+        ["hedge",24,18],
+        ["hedge",18,3],
+        ["hedge",18,2],
+        ["hedge",18,1],
+        ["bird_bath",29,11],
+        ["hedge",29,10],
+        ["hedge",29,9],
+        ["hedge",23,10],
+        ["hedge",23,9],
+        ["hedge",20,11],
+        ["hedge",20,10],
+        ["hedge",20,9],
+        ["hedge",14,10],
+        ["hedge",14,9],
+        ["milk_churns",30,19],
+        ["hedge",30,18],
+        ["hedge",30,17],
+        ["hedge",8,3],
+        ["hedge",8,2]
       ]
     },
     {
@@ -756,7 +784,14 @@
         ["tree_apple",0,27],
         ["beehive",2,27],
         ["beehive",3,27],
-        ["beehive",4,27]
+        ["beehive",4,27],
+        ["flower_white",2,20],
+        ["flower_red",3,20],
+        ["flower_blue",7,6],
+        ["flower_white",8,6],
+        ["big_pot",9,5],
+        ["hedge",3,5],
+        ["hedge",3,4]
       ]
     },
     {
@@ -971,7 +1006,18 @@
         ["log_bench",30,3],
         ["log_stool_right",30,5],
         ["campfire",31,5],
-        ["stump_seat_up",31,7]
+        ["stump_seat_up",31,7],
+        ["flower_yellow",13,4],
+        ["flower_blue",14,4],
+        ["flower_white",15,4],
+        ["hedge",12,5],
+        ["hedge",12,4],
+        ["hedge",12,3],
+        ["hedge",12,2],
+        ["hedge",12,1],
+        ["hedge",12,0],
+        ["hedge",13,5],
+        ["hedge",14,5]
       ]
     },
     {

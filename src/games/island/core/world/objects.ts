@@ -9,6 +9,7 @@ import type { TilePoint } from '@/shared/engine/grid';
 import type { Direction } from '../entities/player';
 import type { PanelId } from '../content/portfolio';
 import { WINDMILL_LINES } from '../content/guidance';
+import { GARDEN_LOOK } from '../content/gardens';
 import { INN_CLOSED, INN_THINGS } from '../content/inn';
 import { KEEPSAKES_BARE } from '../content/keepsakes';
 import { HIVE_LOOK } from '../content/orchard';
@@ -143,6 +144,13 @@ export const OBJECT_KINDS = [
   'inn_rug',
   'key_rack',
   'painting_fox',
+  'hedge',
+  'bicycle',
+  'flower_barrow',
+  'bird_bath',
+  'parcel_cart',
+  'watering_can',
+  'milk_churns',
 ] as const;
 
 export type ObjectKind = (typeof OBJECT_KINDS)[number];
@@ -796,6 +804,36 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
     ...solid('painting_fox', 'Painting', 'structure', '#c8763a', { width: 2, height: 1 }),
     wallMounted: true,
     interaction: says(...INN_THINGS.painting),
+  },
+  // The gardens (generation/steps/dressGardens.ts). A hedge's pieces join up (objectSpriteKeys).
+  hedge: {
+    ...solid('hedge', 'Hedge', 'structure', '#459548'),
+    spriteKey: 'hedge_',
+    interaction: says(GARDEN_LOOK.hedge),
+  },
+  bicycle: {
+    ...solid('bicycle', "Baker's bicycle", 'structure', '#c44434', { width: 2, height: 1 }),
+    interaction: says(GARDEN_LOOK.bicycle),
+  },
+  flower_barrow: {
+    ...solid('flower_barrow', 'Wheelbarrow', 'structure', '#a48c6e', { width: 2, height: 1 }),
+    interaction: says(GARDEN_LOOK.flowerBarrow),
+  },
+  bird_bath: {
+    ...solid('bird_bath', 'Bird bath', 'structure', '#918a82'),
+    interaction: says(GARDEN_LOOK.birdBath),
+  },
+  parcel_cart: {
+    ...solid('parcel_cart', 'Post cart', 'structure', '#a87038', { width: 2, height: 1 }),
+    interaction: says(GARDEN_LOOK.parcelCart),
+  },
+  watering_can: {
+    ...solid('watering_can', 'Watering can', 'structure', '#a8a6ac'),
+    interaction: says(GARDEN_LOOK.wateringCan),
+  },
+  milk_churns: {
+    ...solid('milk_churns', 'Milk churns', 'structure', '#cfcdd2'),
+    interaction: says(GARDEN_LOOK.milkChurns),
   },
   tea_table: {
     ...solid('tea_table', 'Tea table', 'structure', '#c84444'),

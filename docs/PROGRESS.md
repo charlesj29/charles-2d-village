@@ -89,6 +89,8 @@
   Tokoplas and Poly first), 3. a small Flutter app, written by the user, on a studio phone.
 - **A finer village (agreed 2027-01-01, built directly):** curved shores, soft paths and a path to every door ✅ (D108),
   and real lamplight at night ✅ (D109), 2027-01-01, pushed.
+  Then, also built directly: a cosier village centre with stone lanes, hedges and gardens ✅ (D110), 2027-01-01,
+  pushed.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 

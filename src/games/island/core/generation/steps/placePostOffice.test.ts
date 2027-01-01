@@ -9,7 +9,7 @@ import { createInitialContext, type GenerationContext } from '../context';
 import { attemptSeed, generateWorld } from '../generateWorld';
 import { GENERATION_STEPS } from '../pipeline';
 import { clearsForGlade, makesWay } from '../quietSpots';
-import { generateValidWorld } from '../testUtils';
+import { generateValidWorld, isGardenThing } from '../testUtils';
 import { validateGeneration } from '../validate';
 import { placePostOffice, POST_OFFICE_MARGIN } from './placePostOffice';
 
@@ -54,7 +54,10 @@ describe('the post office', () => {
           expect(world.blocked[i]).toBe(1);
           expect(world.terrain[i]).toBe(TileId.Grass);
           expect(village.has(i)).toBe(false);
-        } else expect(reached[i], `${String(x)},${String(y)}`).toBe(1);
+        } else if (!isGardenThing(world, x, y)) {
+          // (Its garden came later.)
+          expect(reached[i], `${String(x)},${String(y)}`).toBe(1);
+        }
       }
     }
   });

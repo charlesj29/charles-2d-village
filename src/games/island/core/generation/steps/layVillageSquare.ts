@@ -1,15 +1,15 @@
 import { CARDINAL_DIRECTIONS, forEachNeighbor, isInBounds, toIndex } from '@/shared/engine/grid';
-import { routinePlaces, roamTiles, type RoutinePlaces } from '../../systems/routine';
-import { computeBlockedMask } from '../../world/collision';
+import type { RoutinePlaces } from '../../systems/routine';
 import { OBJECT_REGISTRY, type ObjectKind } from '../../world/objects';
 import { squareShape, squareTiles, villageSquare, type VillageSquare } from '../../world/square';
 import { TileId } from '../../world/tiles';
 import { villageTiles } from '../../world/village';
-import { getDoorFrontTile, type World, type WorldObject } from '../../world/world';
+import { getDoorFrontTile, type WorldObject } from '../../world/world';
 import type { GenerationContext, GenerationStep } from '../context';
 import { addObject, objectLayerWithout } from '../objectLayer';
 import { makesWay, reachedFromCabin, staysConnected } from '../quietSpots';
 import { validateMap } from '../validate';
+import { placesOn } from '../villagePlaces';
 import { canClear, objectAt, reachesInto } from '../villageWay';
 
 /** What may stand on the paving (it is laid under them; round anything else it stops). */
@@ -52,25 +52,6 @@ const POT_SPOTS = [
   [-5, 0],
   [5, 0],
 ] as const;
-
-/** The island as it stands, as the game would see it (to ask where everyone would go). */
-function asWorld(context: GenerationContext, spawn: World['spawn']): World | null {
-  const { size, seed, terrain, objects, occupancy, cabin, village } = context;
-  if (!cabin) return null;
-  return {
-    seed,
-    generationSeed: seed,
-    width: size.width,
-    height: size.height,
-    terrain,
-    objects,
-    occupancy,
-    blocked: computeBlockedMask(size, terrain, objects),
-    cabin,
-    spawn,
-    village,
-  };
-}
 
 const inLot = (o: WorldObject, x: number, y: number): boolean => {
   const { category, footprint } = OBJECT_REGISTRY[o.kind];
@@ -193,12 +174,8 @@ export const layVillageSquare: GenerationStep = (context) => {
   const issues = (island: GenerationContext): string[] =>
     validateMap({ ...island, spawn }, config.validation).map((found) => found.code);
   const before = new Set(issues(context));
-  const placesOn = (island: GenerationContext): RoutinePlaces | null => {
-    const world = asWorld(island, spawn);
-    return world && routinePlaces(world, roamTiles(world));
-  };
   let island = pave(context, square);
-  const places = placesOn(island);
+  const places = placesOn(island, spawn);
   if (!places) return context;
   const inUse = placesInUse(island, places);
   // (The paths as they came in, before the paving: the ways people walk.)
@@ -221,7 +198,7 @@ export const layVillageSquare: GenerationStep = (context) => {
       const layer = objectLayerWithout(island, (o) => reachesInto(o, x, y, x + width - 1, y));
       addObject(layer, kind, x, y);
       const next = { ...island, objects: layer.objects, occupancy: layer.occupancy };
-      const after = placesOn(next);
+      const after = placesOn(next, spawn);
       if (!after || !asGood(places, after)) continue;
       island = next;
       for (const i of own) closed.add(i);

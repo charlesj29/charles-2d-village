@@ -226,22 +226,27 @@ export function groundReach(fields: GroundFields, tileX: number, tileY: number):
 }
 
 /**
- * Land in red, grass in green, paths in blue. Texture row 0 is the map's top row (the shader flips
+ * Land in red, grass in green, paths in blue, and in alpha how thickly a path is laid with flagstones
+ * (`stones`: 0..1 per tile, see `stoneLanes`). Texture row 0 is the map's top row (the shader flips
  * world y to match). Caller disposes it.
  */
-export function createGroundTexture({
-  width,
-  height,
-  land,
-  grass,
-  path,
-}: GroundFields): DataTexture {
+export function createGroundTexture(
+  { width, height, land, grass, path }: GroundFields,
+  stones: Float32Array,
+): DataTexture {
   const data = new Uint16Array(width * height * 4);
   [land, grass, path].forEach((field, channel) =>
     field.forEach((px, i) => {
       data[i * 4 + channel] = DataUtils.toHalfFloat(px);
     }),
   );
+  const n = GROUND_SAMPLES_PER_TILE;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const tile = Math.floor(y / n) * (width / n) + Math.floor(x / n);
+      data[(y * width + x) * 4 + 3] = DataUtils.toHalfFloat(stones[tile] ?? 0);
+    }
+  }
   const texture = new DataTexture(data, width, height, RGBAFormat, HalfFloatType);
   texture.magFilter = LinearFilter;
   texture.minFilter = LinearFilter;

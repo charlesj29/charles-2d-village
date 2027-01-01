@@ -1,5 +1,5 @@
 // What turns with the seasons by exact colours: the flower arch, the blossom lane's trees, the beds and
-// pots round the village square (leaves and flowers, each painted colour to the season's own), and in
+// pots round the village square and the gardens' borders (leaves and flowers, each painted colour to the season's own), and in
 // winter the square's cobbles. Kept as tables, so each season looks just as it was drawn. Pure.
 import type { Season } from '../core/systems/seasons';
 import { BLOSSOM_CHERRY } from './paintBlossomTree';
@@ -12,7 +12,7 @@ import { PALETTE, type Ramp } from './palette';
 const ARCH = /^arch_(left|top|right)$/;
 const BLOSSOM = /^tree_blossom/;
 const APPLE = /^tree_apple/;
-const BED = /^(flower_bed|big_pot)/;
+const BED = /^(flower_bed|big_pot|garden_border|flower_barrow$|watering_can$)/;
 const SQUARE = /^square_/;
 
 type RampHex = Readonly<Record<keyof Ramp, string>>;

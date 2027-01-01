@@ -6,6 +6,7 @@ import { TileId } from '../../world/tiles';
 import { getDoorFrontTile, NO_OBJECT, type World, type WorldObject } from '../../world/world';
 import { runGenerationPipeline } from '../pipeline';
 import { generateValidWorld, validContext } from '../testUtils';
+import { GARDEN_KINDS } from './dressGardens';
 import { INN_YARD } from './placeInn';
 
 const HOME = ISLAND_CONFIG.generation.authoringSeed;
@@ -62,9 +63,10 @@ describe('the blossom lane', () => {
       return floodFill(w, [toIndex(w, door.x, door.y)], (i) => w.blocked[i] === 0);
     };
     const now = reach(world);
-    // Everything people built stands where it did without the lane.
+    // Everything people built stands where it did without the lane (the gardens come later too).
     const built = (objects: readonly WorldObject[]): string[] =>
       withoutInn(objects)
+        .filter((o) => !GARDEN_KINDS.has(o.kind))
         .filter((o) => ['building', 'structure', 'prop'].includes(OBJECT_REGISTRY[o.kind].category))
         .map((o) => `${o.kind} ${String(o.x)},${String(o.y)}`);
     expect(built(world.objects)).toEqual(built(before.objects));

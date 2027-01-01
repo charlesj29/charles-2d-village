@@ -18,6 +18,7 @@ import { createLakeUniforms, updateLake } from './lakeShader';
 import { createWaterDepthTexture } from './seaDepth';
 import type { SeaMood } from './seaMood';
 import { createSeaUniforms, updateSea } from './seaShader';
+import { stoneLanes } from './stoneLanes';
 import { showAnimationFrameAt } from './spriteMaterial';
 import { createTilemapMaterial } from './tilemapMaterial';
 import type { LightingUniforms } from './lighting';
@@ -121,7 +122,10 @@ export function Tilemap(props: TilemapProps): JSX.Element {
     [world],
   );
   const depthTexture = useMemo(() => createWaterDepthTexture(world, brookTilesOf(world)), [world]);
-  const groundTexture = useMemo(() => createGroundTexture(fields), [fields]);
+  const groundTexture = useMemo(
+    () => createGroundTexture(fields, stoneLanes(world, ISLAND_CONFIG.render.stoneLanes)),
+    [fields, world],
+  );
   const material = useMemo(
     () =>
       createTilemapMaterial(

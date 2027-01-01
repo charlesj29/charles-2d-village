@@ -1332,3 +1332,18 @@ _Superseded by D79._
   (they lighten the air, not the things).
 - **Consequences:** the painted pools (`glow_*_pool`, `glow_lantern`, `glow_campfire`) and `LightPools` are gone. The glow in the air round
   the lighthouse's lamp and under the lake lanterns stay. No shadows are cast by lamps. The frame rate is unchanged (about 240 FPS here).
+
+## D110 — A cosier village centre: gardens and stone lanes (user decision)
+
+- **Context:** with the new ground and light in place, the plain lawn between the houses was the village's weakest part.
+- **Decision:** the lanes are laid with flagstones, drawn by the ground shader (`render/stoneLanes.ts` says how thickly: all through the
+  village, thinning out to bare earth outside it, and a few at every other door). `dressGardens`, now the last step of
+  generation, gives each house flowers along its front, clipped hedges down its sides, and something of whoever
+  lives there: the baker's bicycle, the postman's cart, a bird bath, milk churns. It takes no randomness and moves nothing.
+  The home island was baked again with it.
+- **Kept safe:** a hedge or a cart is only put where everyone's places (`routinePlaces`) and the kids' field stay exactly as they
+  were, every way stays open, and validation finds nothing new. It keeps clear of doors, of tree crowns (which would hide it) and of the
+  windmill's walkway.
+- **Consequences:** about 50 ms more to make an island. The walkway round the inn, the tea house and the post office may now hold
+  a hedge; their tests allow garden things there (`isGardenThing`) and nothing else. The picnic or the merchant may stand
+  a little differently than before, but every island keeps them.

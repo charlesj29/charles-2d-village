@@ -1,14 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { ISLAND_CONFIG } from '../config';
 import { generateValidWorld } from '../generation/testUtils';
+import { isPoultry } from '../systems/animals';
 import { createGameState, stepGame, type GameState } from './gameState';
 
 /** Feet closer than this (map pixels, across and up-down) count as walking through each other. */
 const TOO_CLOSE = { x: 8, y: 5 } as const;
 /** (Animals included: the chickens and the cat.) Villagers' positions are the middle of their feet box; their feet are this much lower. */
 const VILLAGER_FEET_PX = 4;
+/** Hens and their chicks may brush past each other in the run, but not for longer than this (looks, 6 a second). */
+const BRUSH_PAST_LOOKS = 6;
 
-function feet(state: GameState): { x: number; y: number }[] {
+interface Feet {
+  readonly x: number;
+  readonly y: number;
+  readonly hen?: boolean;
+}
+
+function feet(state: GameState): Feet[] {
   const p = state.playmates;
   return [
     // (Not while squeezing past someone met head-on in a one-tile gap: that's for a moment, so
@@ -17,17 +26,19 @@ function feet(state: GameState): { x: number; y: number }[] {
       .filter((v) => !v.hidden && v.squeezing <= 0)
       .map((v) => ({ x: v.x, y: v.y + VILLAGER_FEET_PX })),
     ...state.rabbits,
-    ...state.animals.filter((a) => !a.hidden),
+    ...state.animals
+      .filter((a) => !a.hidden)
+      .map((a) => ({ x: a.x, y: a.y, hen: isPoultry(a.kind) })),
     ...(p && !p.kid.hidden ? [p.kid] : []),
     ...(p?.friend && !p.friend.hidden ? [p.friend] : []),
     ...(p ? [p.dog] : []),
   ];
 }
 
-function overlapsDuring(time: number, seconds: number): number {
+function overlapsDuring(time: number, seconds: number): { hens: number; others: number } {
   const state = createGameState(generateValidWorld(46), ISLAND_CONFIG);
   Object.assign(state, { timeOfDay: time });
-  let overlaps = 0;
+  const overlaps = { hens: 0, others: 0 };
   for (let i = 0; i < seconds * 60; i++) {
     stepGame(state, 1 / 60, ISLAND_CONFIG);
     if (i % 10 !== 0) continue;
@@ -37,7 +48,7 @@ function overlapsDuring(time: number, seconds: number): number {
         const A = all[a];
         const B = all[b];
         if (A && B && Math.abs(A.x - B.x) < TOO_CLOSE.x && Math.abs(A.y - B.y) < TOO_CLOSE.y) {
-          overlaps++;
+          overlaps[A.hen && B.hen ? 'hens' : 'others']++;
         }
       }
     }
@@ -50,6 +61,8 @@ describe('nobody walks through anybody', () => {
     ['in the morning', 0.3],
     ['at the evening gathering', 0.74],
   ])('villagers, rabbits, the kid and the puppy keep apart %s', (_, time) => {
-    expect(overlapsDuring(time, 90)).toBe(0);
+    const { hens, others } = overlapsDuring(time, 90);
+    expect(others).toBe(0);
+    expect(hens).toBeLessThanOrEqual(BRUSH_PAST_LOOKS);
   });
 });

@@ -8,6 +8,7 @@ import { villageTiles } from '../../world/village';
 import { getDoorFrontTile, NO_OBJECT, type World, type WorldObject } from '../../world/world';
 import { runGenerationPipeline } from '../pipeline';
 import { generateValidWorld } from '../testUtils';
+import { GARDEN_KINDS } from './dressGardens';
 
 const HOME = ISLAND_CONFIG.generation.authoringSeed;
 const SEEDS = [HOME, 1, 2, 7, 13];
@@ -72,13 +73,13 @@ describe('the orchard', () => {
       for (const o of [...treesOf(world.objects), ...hivesOf(world.objects)]) {
         expect(now[toIndex(world, o.x, o.y + 1)]).toBe(1);
       }
-      // Only wild growth made way.
+      // Only wild growth made way (the gardens, which come later, lie a little differently).
       const kept = (objects: readonly WorldObject[]): string[] =>
         objects
           .filter((o) =>
             ['building', 'structure', 'water'].includes(OBJECT_REGISTRY[o.kind].category),
           )
-          .filter((o) => o.kind !== 'beehive')
+          .filter((o) => o.kind !== 'beehive' && !GARDEN_KINDS.has(o.kind))
           .map((o) => `${o.kind} ${String(o.x)},${String(o.y)}`);
       expect(kept(world.objects)).toEqual(kept(before.objects));
     },

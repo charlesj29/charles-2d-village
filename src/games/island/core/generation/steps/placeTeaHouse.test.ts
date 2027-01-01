@@ -10,7 +10,7 @@ import { createInitialContext, type GenerationContext } from '../context';
 import { attemptSeed, generateWorld } from '../generateWorld';
 import { GENERATION_STEPS } from '../pipeline';
 import { clearsForGlade, makesWay } from '../quietSpots';
-import { generateValidWorld } from '../testUtils';
+import { generateValidWorld, isGardenThing } from '../testUtils';
 import { placeTeaHouse, TEA_HOUSE_MARGIN, TEA_HOUSE_TERRACE } from './placeTeaHouse';
 
 const SEEDS = [46, 1, 2, 3, 7, ISLAND_CONFIG.generation.authoringSeed];
@@ -78,6 +78,7 @@ describe('the tea house', () => {
       for (let x = house.x - m.left; x < house.x + width + m.right; x++) {
         const inside = x >= house.x && x < house.x + width && y >= house.y && y < house.y + height;
         if (inside || terrace.has(`${String(x - house.x)},${String(y - house.y)}`)) continue;
+        if (isGardenThing(world, x, y)) continue; // (its garden came later)
         expect(reached[toIndex(world, x, y)], `${String(x)},${String(y)}`).toBe(1);
       }
     }

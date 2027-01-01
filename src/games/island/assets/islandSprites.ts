@@ -26,7 +26,9 @@ import { paintFlowerArchSprites } from './paintFlowerArch';
 import { paintFlowerBedSprites } from './paintFlowerBeds';
 import { paintSquareSprites } from './paintSquare';
 import { paintFestivalSprites } from './paintFestival';
+import { paintGardenSprites } from './paintGarden';
 import { paintGroundSprites } from './paintGround';
+import { paintHedgeSprites } from './paintHedge';
 import { paintShoreSprites } from './paintShore';
 import { paintShoreFindSprites } from './paintShoreFinds';
 import { paintBoatSprites } from './paintBoat';
@@ -116,6 +118,8 @@ export function paintIslandSprites(): SpriteSource[] {
     ...paintPlazaSprites(),
     ...paintFlowerArchSprites(),
     ...paintFlowerBedSprites(),
+    ...paintGardenSprites(),
+    ...paintHedgeSprites(),
     ...paintSquareSprites(),
     ...paintBlossomTreeSprites(),
     ...paintOrchardSprites(),

@@ -7,6 +7,7 @@ import { hangLaundry } from './steps/hangLaundry';
 import { buildChickenCoop } from './steps/buildChickenCoop';
 import { carveStream } from './steps/carveStream';
 import { decorateCabin } from './steps/decorateCabin';
+import { dressGardens } from './steps/dressGardens';
 import { layDoorPaths } from './steps/layDoorPaths';
 import { layPaths } from './steps/layPaths';
 import { layVillageSquare } from './steps/layVillageSquare';
@@ -78,6 +79,7 @@ export const GENERATION_STEPS: readonly GenerationStep[] = [
   plantOrchard,
   placeInn,
   layDoorPaths,
+  dressGardens,
   chooseSpawn,
 ];
 

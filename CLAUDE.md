@@ -54,7 +54,8 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
   (`carveStream`) and the tea house (`placeTeaHouse`) (and the flower arch, `placeFlowerArch`, and the blossom lane, `plantBlossomLane`, and the orchard, `plantOrchard`, and the inn, `placeInn`) are the optional places: a seed without room
   for one has none (tea is then on a neighbour's doorstep), and a brook meets `validateStream.ts`. The lighthouse (`placeLighthouse`) is on every island: its search
   loosens until a shore spot fits, and validation rejects an island without one.
-  Every door has a path to it (`layDoorPaths`, last before `chooseSpawn`).
+  Every door has a path to it (`layDoorPaths`). The gardens (`dressGardens`: hedges, flowers along the walls, a bicycle…) come after that, last before
+  `chooseSpawn`, and only where they change nobody's places; the flagstones on the lanes are drawn, not on the map (`render/stoneLanes.ts`).
   A village has its notice board and a farm its windmill (both checked by validation).
   `bakedIsland.test.ts` must stay green.
 - World grids are flat typed arrays, row-major (`y * width + x`), **y grows downwards**;
@@ -91,7 +92,7 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
   villagers say when you sit beside them. `keepsakes.ts`: what the cottage's keepsakes say (bare or filled). `quickTour.ts`: the quick tour's question, buttons and last word. `speakers.ts`: the message box's name tags. `openLinks.ts`: what `/?open=` links open. `petting.ts`: what you read when you stroke the cat or the puppy, or feed the ducks. `fish.ts`: what bites at the dock or through the winter ice (season, day or night,
   how often), the catch messages and the fish journal's words (`JOURNAL`). `gossip.ts`: the day's news villagers pass on after hello. `noticing.ts`: what they say about what you've been doing. `notices.ts`: the notice board's wording (the facts come from
   `core/systems/noticeBoard.ts`). `welcome.ts`: the welcome back when the visit is remembered
-  (`ui/visitStorage.ts` keeps it in localStorage). `postcard.ts`: the postcard's words. `cocoa.ts`: the cocoa stand's words. `bakery.ts`: the words inside the bakery (counter, chalkboard, the baker at work). `inn.ts`: the inn's words (soups by season, the innkeeper, the guests). `merchant.ts`: the travelling merchant's goods by season and hellos. `orchard.ts`: the apple trees' and beehives' words by season. `shore.ts`: the beach's finds (the journal's Shore page). `moments.ts`: the journal's Moments
+  (`ui/visitStorage.ts` keeps it in localStorage). `postcard.ts`: the postcard's words. `cocoa.ts`: the cocoa stand's words. `bakery.ts`: the words inside the bakery (counter, chalkboard, the baker at work). `inn.ts`: the inn's words (soups by season, the innkeeper, the guests). `merchant.ts`: the travelling merchant's goods by season and hellos. `orchard.ts`: the apple trees' and beehives' words by season. `gardens.ts`: the words by the hedges and the things beside the houses. `shore.ts`: the beach's finds (the journal's Shore page). `moments.ts`: the journal's Moments
   page (what counts is in `core/systems/moments.ts`).
 
 ## UI conventions

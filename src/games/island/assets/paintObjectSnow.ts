@@ -15,6 +15,7 @@ import {
 } from '@/shared/render/pixelCanvas';
 import { roofSnowKey } from './paintRoofSnow';
 import { PALETTE, type Ramp } from './palette';
+import { HEDGE_TOP, HEDGE_TOP_ROWS } from './paintHedge';
 import { LOOKOUT_FLOOR_ROWS } from './paintStargazing';
 
 /** How deep the snow lies on each kind of thing (pixels); rounded, heavy things hold more. */
@@ -31,19 +32,22 @@ const UNDER_ROOF: readonly (readonly [match: RegExp, topShare: number])[] = [
 const SNOW_DEPTHS: readonly (readonly [match: RegExp, depth: number])[] = [
   [/^(rock|stump|haystack|beehive)/, DEEP],
   [
-    /^(fence|bench|log_bench|log_stool|well$|lamp_post$|mailbox|sign$|wood_pile|barrel$|crate$|stone_lantern$|path_lantern$|chopping_block$|flower_pot$|feed_trough$|pasture_trough$|market_stall|notice_board$|pasture_gate$|pasture_swung_gate$|lookout_(left|up|right)$|hot_spring$)/,
+    /^(fence|bench|log_bench|log_stool|well$|lamp_post$|mailbox|sign$|wood_pile|barrel$|crate$|stone_lantern$|path_lantern$|chopping_block$|flower_pot$|feed_trough$|pasture_trough$|market_stall|notice_board$|pasture_gate$|pasture_swung_gate$|lookout_(left|up|right)$|hot_spring$|hedge_|bicycle$|flower_barrow$|bird_bath$|parcel_cart$|watering_can$|milk_churns$)/,
     SHALLOW,
   ],
 ];
 
 const SNOW = [hexToRgba('#ffffff'), hexToRgba('#e6eef8'), hexToRgba('#cfdbea')] as const;
 
-/** Floors open to the sky: the boards' colours, and the rows the floor spans (top to bottom). */
+/** Floors open to the sky, and the hedges' clipped tops: the boards' (or leaves') colours, and the rows the floor spans (top to bottom). */
 const OPEN_FLOORS: readonly (readonly [
   match: RegExp,
   boards: Ramp,
   rows: { readonly from: number; readonly to: number },
-])[] = [[/^lookout_(left|up|right)$/, PALETTE.dock, LOOKOUT_FLOOR_ROWS]];
+])[] = [
+  [/^lookout_(left|up|right)$/, PALETTE.dock, LOOKOUT_FLOOR_ROWS],
+  [/^hedge_/, HEDGE_TOP, HEDGE_TOP_ROWS],
+];
 
 const sameColour = (a: readonly number[], b: readonly number[]): boolean =>
   a[0] === b[0] && a[1] === b[1] && a[2] === b[2];

@@ -1,5 +1,6 @@
 // Where each object's sprite goes: grouped by sprite key so each group can be
 // one instanced mesh. Pure, so depth ordering is unit-tested.
+import { GARDEN_BORDER_KEY } from '../assets/paintGarden';
 import { OBJECT_REGISTRY } from '../core/world/objects';
 import type { WorldObject } from '../core/world/world';
 import { BROOK_Z, GROUND_DECAL_Z, standingSpriteZ, worldYFromMapPx } from './worldSpace';
@@ -16,6 +17,7 @@ export interface SpriteSize {
   readonly height: number;
 }
 
+/** (But a garden border grows up against the wall behind it.) */
 const FLAT_CATEGORIES = new Set(['flower', 'grass', 'ground', 'water']);
 
 /**
@@ -42,7 +44,10 @@ export function placeObjectSprites(
       y: definition.centredOnTile
         ? worldYFromMapPx((object.y + definition.footprint.height / 2) * tileSizePx)
         : worldYFromMapPx(footMapYPx) + size.height / 2,
-      z: FLAT_CATEGORIES.has(definition.category) ? flatZ : standingSpriteZ(footMapYPx),
+      z:
+        FLAT_CATEGORIES.has(definition.category) && !key.startsWith(GARDEN_BORDER_KEY)
+          ? flatZ
+          : standingSpriteZ(footMapYPx),
     };
     const group = groups.get(key) ?? [];
     group.push(instance);
