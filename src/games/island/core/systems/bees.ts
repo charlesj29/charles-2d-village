@@ -51,6 +51,14 @@ export function beesOut(season: Season, time: number, raining: boolean): boolean
   return phase === 'morning' || phase === 'afternoon';
 }
 
+/**
+ * Whether one bee is out on its trips now: it changes its mind only inside the hive, so rain or
+ * evening sends each one home first, and nobody vanishes in the air. (`was` null: the first look.)
+ */
+export function beeKeepsOut(was: boolean | null, out: boolean, inHive: boolean): boolean {
+  return was === null || inHive ? out : was;
+}
+
 const doorway = (hive: WorldObject, tile: number): AirPoint => ({
   x: (hive.x + 0.5) * tile,
   groundY: (hive.y + 1) * tile,

@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, type JSX } from 'react';
-import type { Group, Mesh } from 'three';
+import type { Mesh } from 'three';
 import type { TilePoint } from '@/shared/engine/grid';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { DRAGONFLY_COLORS, dragonflyKey } from '../assets/paintInsects';
@@ -8,10 +8,11 @@ import { ISLAND_CONFIG } from '../core/config';
 import { dragonflySpots } from '../core/systems/critterSpots';
 import type { World } from '../core/world/world';
 import { dragonflyPose } from './dragonflyMotion';
+import { createFlyer, flightOff, stepFlyer } from './comeAndGo';
 import type { LightingUniforms } from './lighting';
 import { createSpriteGeometry } from './spriteGeometry';
 import { createSpriteMaterial, setAnimationFrame } from './spriteMaterial';
-import { standingSpriteZ, worldYFromMapPx } from './worldSpace';
+import { FLYING_Z, standingSpriteZ, worldYFromMapPx } from './worldSpace';
 
 /** Out while the lamps are off (as the butterflies are). */
 const LIGHTS_ON = 0.5;
@@ -19,11 +20,13 @@ const LIGHTS_ON = 0.5;
 interface DragonflyProps {
   readonly spot: TilePoint;
   readonly index: number;
+  /** Is it out now? (If not, it flies off; see `comeAndGo.ts`.) */
+  readonly about: () => boolean;
   readonly atlas: SpriteAtlas;
   readonly lighting: LightingUniforms;
 }
 
-function Dragonfly({ spot, index, atlas, lighting }: DragonflyProps): JSX.Element {
+function Dragonfly({ spot, index, about, atlas, lighting }: DragonflyProps): JSX.Element {
   const meshRef = useRef<Mesh>(null);
   const color = DRAGONFLY_COLORS[index % DRAGONFLY_COLORS.length] ?? 'blue';
   const frame = atlas.frame(dragonflyKey(color));
@@ -33,9 +36,15 @@ function Dragonfly({ spot, index, atlas, lighting }: DragonflyProps): JSX.Elemen
   useEffect(() => () => geometry.dispose(), [geometry]);
   useEffect(() => () => material.dispose(), [material]);
 
-  useFrame(({ clock }) => {
+  const flyer = useMemo(() => createFlyer(), []);
+
+  useFrame(({ clock }, delta) => {
     const mesh = meshRef.current;
     if (!mesh) return;
+    stepFlyer(flyer, about(), delta, index);
+    const off = flightOff(flyer, index);
+    mesh.visible = off.visible;
+    if (!off.visible) return;
     const pose = dragonflyPose(
       spot,
       index,
@@ -47,11 +56,11 @@ function Dragonfly({ spot, index, atlas, lighting }: DragonflyProps): JSX.Elemen
     // Drawn head to the right; mirrored to face left.
     mesh.scale.x = pose.facing === 'left' ? -1 : 1;
     const groundY = Math.round(pose.groundY);
-    const top = groundY - Math.round(pose.lift) - frame.height;
+    const top = groundY - Math.round(pose.lift + off.lift) - frame.height;
     mesh.position.set(
-      Math.round(pose.x),
+      Math.round(pose.x + off.dx),
       worldYFromMapPx(top) - frame.height / 2,
-      standingSpriteZ(groundY),
+      off.flying ? FLYING_Z : standingSpriteZ(groundY),
     );
   });
 
@@ -76,22 +85,17 @@ export function Dragonflies({
   raining,
   inSeason,
 }: DragonfliesProps): JSX.Element {
-  const groupRef = useRef<Group>(null);
   const spots = useMemo(() => {
     const { count, minSpacingTiles } = ISLAND_CONFIG.dragonflies;
     return dragonflySpots(world, count, minSpacingTiles);
   }, [world]);
 
-  useFrame(() => {
-    if (groupRef.current) {
-      groupRef.current.visible = lighting.uLightsOn.value < LIGHTS_ON && !raining() && inSeason();
-    }
-  });
+  const about = (): boolean => lighting.uLightsOn.value < LIGHTS_ON && !raining() && inSeason();
 
   return (
-    <group ref={groupRef}>
+    <group>
       {spots.map((spot, i) => (
-        <Dragonfly key={i} spot={spot} index={i} atlas={atlas} lighting={lighting} />
+        <Dragonfly key={i} spot={spot} index={i} about={about} atlas={atlas} lighting={lighting} />
       ))}
     </group>
   );

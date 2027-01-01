@@ -96,6 +96,10 @@ const ARRIVE_PX = 0.75;
 /** Brushing past somebody who gives way: at least this much of a body apart. */
 const BRUSH_PAST = 0.85;
 const FLEE_TRIES = 10;
+/** Birds nearer than this (in body sizes) stand in a clump. */
+const CLUMP_GAP = 2;
+/** Blocked this many times in a row in a clump, a bird nudges past. */
+const CLUMP_TRIES = 4;
 /** On the way home, wait this long for someone in the way before going round them (seconds). */
 const GO_ROUND_SECONDS = 1;
 /** A run is never bigger than this (tiles): stops the search if a fence ever had a gap. */
@@ -666,9 +670,28 @@ export function updateAnimal(
   }
   const pace = answering ? settings.grazerCalledFactor : 1;
   const step = Math.min(distance, speedOf(animal, settings) * pace * tileSizePx * stepSeconds);
-  const nextX = animal.x + (dx / distance) * step;
-  const nextY = animal.y + (dy / distance) * step;
   const here = indexOf(world, animal.x, animal.y, tileSizePx);
+  // Birds standing close together (after a shower, by the hen house) have somebody on every tile
+  // round them and in every straight line: going by those none of them could ever leave. There only
+  // bodies count, and who finds the straight way taken sidles along one side.
+  const inClump =
+    isPoultry(animal.kind) &&
+    rest === 'free' &&
+    nearby.some((other) => bodyGap(other, animal) < CLUMP_GAP);
+  const ways = [
+    { x: animal.x + (dx / distance) * step, y: animal.y + (dy / distance) * step },
+    { x: animal.x + Math.sign(dx) * Math.min(step, Math.abs(dx)), y: animal.y },
+    { x: animal.x, y: animal.y + Math.sign(dy) * Math.min(step, Math.abs(dy)) },
+  ] as const;
+  const roomAt = (at: Spot): boolean =>
+    (at.x !== animal.x || at.y !== animal.y) &&
+    world.blocked[indexOf(world, at.x, at.y, tileSizePx)] === 0 &&
+    nearby.every((other) => {
+      const gap = bodyGap(other, at);
+      return gap >= 1 || gap >= bodyGap(other, animal);
+    });
+  const way = (inClump ? ways.find(roomAt) : undefined) ?? ways[0];
+  const { x: nextX, y: nextY } = way;
   const tile = indexOf(world, nextX, nextY, tileSizePx);
   // Somebody in the way (their tile, or right beside the next step): wait for them (on the
   // way home), or give up and rest (wandering).
@@ -682,14 +705,25 @@ export function updateAnimal(
     yielding.some((other) => tooNear(other, BRUSH_PAST));
   // Stuck for a while on the way somewhere that matters: it squeezes past (never past the player).
   const hurrying = answering || (rest !== 'free' && !animal.fleeing);
-  animal.squeezing = hurrying ? Math.max(0, animal.squeezing - stepSeconds) : 0;
+  // (A hen boxed into a corner by her own chicks, too: see below.)
+  const mayNudge = hurrying || (inClump && !leader && !animal.fleeing);
+  animal.squeezing = mayNudge ? Math.max(0, animal.squeezing - stepSeconds) : 0;
   const squeezing = animal.squeezing > 0 && !(player && tooNear(player, 1));
-  if (!squeezing && ((tile !== here && occupied.has(tile)) || crowding)) {
+  const tileTaken = tile !== here && occupied.has(tile) && !inClump;
+  if (!squeezing && (tileTaken || crowding)) {
     if (hurrying) {
       animal.jammed += stepSeconds;
       if (animal.jammed >= SQUEEZE_AFTER_SECONDS) {
         animal.jammed = 0;
         animal.squeezing = SQUEEZE_SECONDS;
+      }
+    } else if (mayNudge) {
+      // It gives up and rests after each try; after a few in a row it nudges its way out.
+      animal.jammed += SQUEEZE_AFTER_SECONDS / CLUMP_TRIES;
+      if (animal.jammed >= SQUEEZE_AFTER_SECONDS) {
+        animal.jammed = 0;
+        animal.squeezing = SQUEEZE_SECONDS;
+        return;
       }
     }
     // (Called by Old Tom: it waits its turn.)

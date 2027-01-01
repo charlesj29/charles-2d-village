@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ISLAND_CONFIG } from '../config';
 import { loadBakedIsland } from '../world/bakedIsland';
-import { beePose, beesOut, createBees } from './bees';
+import { beeKeepsOut, beePose, beesOut, createBees } from './bees';
 
 const settings = ISLAND_CONFIG.orchard;
 const TILE = ISLAND_CONFIG.map.tileSizePx;
@@ -45,6 +45,27 @@ describe('the bees', () => {
       }
       expect(rested).toBeCloseTo(settings.beeRestSeconds, 0);
     }
+  });
+
+  it('finish their trip and go in when it rains, and come out again from the hive', () => {
+    const bee = bees[0];
+    if (!bee) throw new Error('no bees');
+    let about: boolean | null = null;
+    let wasSeen = false;
+    for (let t = 0; t < ROUND * 6; t += 1 / 60) {
+      const raining = t > ROUND * 2 && t < ROUND * 4;
+      const pose = beePose(bee, t, settings);
+      about = beeKeepsOut(about, !raining, pose === null);
+      const seen = about && pose !== null;
+      // Coming or going: always at the doorway, where its trips begin and end.
+      if (t > 0 && seen !== wasSeen) {
+        const at = pose ?? beePose(bee, t - 1 / 60, settings);
+        expect(Math.abs((at?.x ?? 0) - bee.hive.x)).toBeLessThan(2);
+      }
+      if (t > ROUND * 3 && raining) expect(seen).toBe(false);
+      wasSeen = seen;
+    }
+    expect(about).toBe(true);
   });
 
   it('are out by day in spring and summer, and stay in for rain, night and the cold', () => {

@@ -34,6 +34,12 @@ const PERCH_FOLD_SECONDS = 0.5;
 const FLUTTER_BOBS = 7;
 const FLUTTER_PX = 1.5;
 
+/** The wing beat at `seconds` (for one on the wing). */
+export function butterflyFlap(seconds: number, flapFrameSeconds: number): number {
+  const beat = Math.floor(seconds / flapFrameSeconds) % FLAP_CYCLE.length;
+  return FLAP_CYCLE[beat] ?? BUTTERFLY_FRAMES.open;
+}
+
 const smoothstep = (t: number): number => t * t * (3 - 2 * t);
 const TAU = Math.PI * 2;
 
@@ -74,8 +80,7 @@ export function butterflyPose(
     away * settings.wanderPx * 0.6 * Math.sin(TAU * 2.1 * u + swirl * 1.7);
   const lift =
     PERCH_LIFT_PX + away * settings.heightPx + away * FLUTTER_PX * Math.sin(TAU * FLUTTER_BOBS * u);
-  const frame = FLAP_CYCLE[Math.floor(seconds / settings.flapFrameSeconds) % FLAP_CYCLE.length];
-  return { x, groundY, lift, frame: frame ?? BUTTERFLY_FRAMES.open };
+  return { x, groundY, lift, frame: butterflyFlap(seconds, settings.flapFrameSeconds) };
 }
 
 /** One firefly's own rhythm, fixed when the swarm is made. */

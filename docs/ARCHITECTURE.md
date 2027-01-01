@@ -308,7 +308,8 @@ flowchart LR
   `core/systems/animals.ts`: hens, a rooster and chicks (`isPoultry`); chicks keep
   `followOffset` from their mother (`follows`) and go to bed a little earlier; hens and the rooster
   take `chores` (beside the trough and dish, `choreChance`) and face them; a bird whose rain spot
-  is taken picks another free one, and settled birds are always gone round.
+  is taken picks another free one, and settled birds are always gone round. Birds standing in a clump go by
+  bodies, not tiles, and sidle round each other, so a flock that huddled in the rain can part again.
   `core/systems/rooster.ts`: `crowTimes`; `render/RoosterCrow` floats notes, `ui/AmbientSound`
   plays `crow` (layer `rooster`, by distance to the hen house). The hen house says what the hens
   are up to (`livePages`, `HEN_HOUSE_LINES`). Rabbits never hop into the tile another is landing on.
@@ -745,7 +746,9 @@ flowchart LR
   `render/insectMotion.ts` gives a pose for a time, `render/ambientSpots.ts` picks their
   flowers and swarm spots. Dragonflies too: `dragonflySpots` (`core/systems/critterSpots.ts`: lake
   shallows by the shore, away from the dock), `render/dragonflyMotion.ts` (hover, then dart to the next
-  hashed point), `render/Dragonflies` (summer days, not in the rain).
+  hashed point), `render/Dragonflies` (summer days, not in the rain). Small flyers are never switched off in
+  view: `render/comeAndGo.ts` (pure) flies butterflies, dragonflies, the little birds and the seagulls up out
+  of the picture and back; fireflies change only between blinks, bees only inside the hive (`beeKeepsOut`).
 - **Guidance (D60):** `GameState.landmarks` (studio door, village gate, cottage door) feed the
   villager hints and signposts: a `sign` (registry `signpost`) answers with one line per
   landmark that isn't right next to it ("The Developer's Studio: east"). Signs stand by the

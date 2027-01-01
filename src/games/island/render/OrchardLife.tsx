@@ -1,12 +1,12 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, type JSX } from 'react';
-import type { Group, Mesh } from 'three';
+import type { Mesh } from 'three';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { BEE_FRAME_COUNT, ORCHARD_KEYS } from '../assets/paintOrchard';
 import { ISLAND_CONFIG } from '../core/config';
 import { seasonOf, type GameState } from '../core/game/gameState';
 import { applesRipe } from '../core/game/orchardLife';
-import { beePose, beesOut, createBees } from '../core/systems/bees';
+import { beeKeepsOut, beePose, beesOut, createBees } from '../core/systems/bees';
 import { seasonShown } from '../core/systems/seasons';
 import type { World } from '../core/world/world';
 import type { LightingUniforms } from './lighting';
@@ -60,16 +60,14 @@ export function OrchardLife({ world, state, atlas, lighting }: OrchardLifeProps)
   );
   // By the first tree of the front row, the last one planted: nothing stands before it.
   const tree = useMemo(() => world.objects.filter((o) => o.kind === 'tree_apple').at(-1), [world]);
-  const swarm = useRef<Group>(null);
   const meshes = useRef<(Mesh | null)[]>([]);
+  const about = useRef<boolean[]>([]);
   const basket = useRef<Mesh>(null);
 
   useFrame(({ clock }) => {
     const season = seasonShown(seasonOf(state, ISLAND_CONFIG));
     if (basket.current) basket.current.visible = applesRipe(season);
-    if (!swarm.current) return;
-    swarm.current.visible = beesOut(season, state.timeOfDay, state.rainSense.raining);
-    if (!swarm.current.visible) return;
+    const out = beesOut(season, state.timeOfDay, state.rainSense.raining);
     const seconds = clock.elapsedTime;
     const still = useIslandUiStore.getState().reduceMotion;
     setAnimationFrame(
@@ -80,8 +78,10 @@ export function OrchardLife({ world, state, atlas, lighting }: OrchardLifeProps)
       const mesh = meshes.current[i];
       if (!mesh) return;
       const pose = beePose(bee, seconds, ISLAND_CONFIG.orchard);
-      mesh.visible = pose !== null;
-      if (!pose) return;
+      const flying = beeKeepsOut(about.current[i] ?? null, out, pose === null);
+      about.current[i] = flying;
+      mesh.visible = flying && pose !== null;
+      if (!pose || !flying) return;
       const top = Math.round(pose.groundY - pose.lift);
       mesh.position.set(
         Math.round(pose.x) + 0.5,
@@ -93,18 +93,17 @@ export function OrchardLife({ world, state, atlas, lighting }: OrchardLifeProps)
 
   return (
     <group>
-      <group ref={swarm} visible={false}>
-        {bees.map((_, i) => (
-          <mesh
-            key={i}
-            ref={(mesh) => {
-              meshes.current[i] = mesh;
-            }}
-            geometry={geometries.bee}
-            material={materials.bee}
-          />
-        ))}
-      </group>
+      {bees.map((_, i) => (
+        <mesh
+          key={i}
+          visible={false}
+          ref={(mesh) => {
+            meshes.current[i] = mesh;
+          }}
+          geometry={geometries.bee}
+          material={materials.bee}
+        />
+      ))}
       {tree && (
         <mesh
           ref={basket}

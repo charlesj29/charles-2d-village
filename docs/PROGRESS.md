@@ -152,6 +152,21 @@
 
 ## Session log
 
+### 2027-01-01 — A hunt for hidden bugs (user request)
+
+- **Hens stuck after rain:** they huddle by the hen house in a shower, and afterwards each one had somebody on
+  every tile round it, so the whole flock could stand frozen for hours. Close together only bodies count
+  now, a blocked bird sidles along one side, and one boxed into a corner nudges its way out
+  (`core/systems/animals.ts`). They also stand on each other far less than before.
+- **Vanishing in one frame:** butterflies, dragonflies, the little birds and the seagulls now fly up and away when
+  their hour, weather or season ends, and back down again (`render/comeAndGo.ts`). Fireflies go between two
+  blinks, and each bee finishes its trip and goes into the hive (`beeKeepsOut`).
+- **Small animals and frogs:** rabbits, the cat and the puppy could sit on a frog; now it leaps off for them too.
+- **Left as it is:** the ducks still go in one frame when the lake freezes (once each winter), and so does the
+  owl at nightfall and dawn; both would need flying pictures.
+- **Checked by:** running whole days in all four seasons and 28 generated islands; `hensAfterRain.test.ts`,
+  `comeAndGo.test.ts`, `bees.test.ts`; the browser. Pushed.
+
 ### 2027-01-01 — Frogs and crabs leave properly (bug found by the user)
 
 - **Was wrong:** a frog by the lake was simply hidden when you came within 1.6 tiles, so it vanished in

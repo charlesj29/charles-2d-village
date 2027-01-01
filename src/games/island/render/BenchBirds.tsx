@@ -10,10 +10,8 @@ import type { PerchBird } from '../core/systems/benchBirds';
 import type { LightingUniforms } from './lighting';
 import { createSpriteGeometry } from './spriteGeometry';
 import { createShadowMaterial, createSpriteMaterial, setAnimationFrame } from './spriteMaterial';
-import { SHADOW_Z, standingSpriteZ, worldYFromMapPx } from './worldSpace';
+import { FLYING_Z, SHADOW_Z, standingSpriteZ, worldYFromMapPx } from './worldSpace';
 
-/** Flying in or off, above the roofs and trees (as the other little birds). */
-const FLYING_Z = 42;
 /** Wing beats in flight; pecks and blinks on the ground. */
 const FLAP_SECONDS = 0.09;
 const PECK_SECONDS = 0.28;

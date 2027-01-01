@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, type JSX } from 'react';
-import type { Group, Mesh } from 'three';
+import type { Mesh } from 'three';
 import { createRng } from '@/shared/engine/random';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { FIREFLY_KEYS } from '../assets/paintInsects';
@@ -38,7 +38,6 @@ export function Fireflies({
   raining,
   inSeason = () => true,
 }: FirefliesProps): JSX.Element {
-  const groupRef = useRef<Group>(null);
   const flies = useMemo(() => {
     const settings = ISLAND_CONFIG.fireflies;
     const swarms = fireflySwarms(world, settings, ISLAND_CONFIG.map.tileSizePx);
@@ -63,15 +62,19 @@ export function Fireflies({
   useEffect(() => () => material.dispose(), [material]);
   const meshes = useRef<(Mesh | null)[]>([]);
 
+  // Each one goes (or comes back) between two blinks, while it is dark anyway.
+  const about = useRef<boolean[]>([]);
+
   useFrame(({ clock }) => {
-    if (groupRef.current) groupRef.current.visible = !raining() && inSeason();
+    const out = !raining() && inSeason();
     const drift = ISLAND_CONFIG.fireflies.driftPx;
     flies.forEach((fly, i) => {
       const mesh = meshes.current[i];
       if (!mesh) return;
       const pose = fireflyPose(fly, clock.elapsedTime, drift);
-      mesh.visible = pose.glow !== 'off';
-      if (pose.glow === 'off') return;
+      if (pose.glow === 'off') about.current[i] = out;
+      mesh.visible = pose.glow !== 'off' && about.current[i] === true;
+      if (pose.glow === 'off' || !mesh.visible) return;
       const geometry = geometries[pose.glow];
       if (mesh.geometry !== geometry) mesh.geometry = geometry;
       const groundY = Math.round(pose.groundY);
@@ -85,7 +88,7 @@ export function Fireflies({
   });
 
   return (
-    <group ref={groupRef}>
+    <group>
       {flies.map((_, i) => (
         <mesh
           key={i}

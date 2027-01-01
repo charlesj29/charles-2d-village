@@ -10,14 +10,14 @@ import { seasonOf, type GameState } from '../core/game/gameState';
 import { seasonLife } from '../core/systems/seasons';
 import type { Bird } from '../core/systems/birds';
 import { gullPose, gullSpots } from './gullFlight';
+import { createFlyer, flightOff, stepFlyer } from './comeAndGo';
 import type { LightingUniforms } from './lighting';
 import { createSpriteGeometry } from './spriteGeometry';
 import { createShadowMaterial, createSpriteMaterial, setAnimationFrame } from './spriteMaterial';
 import { within } from './waterLights';
-import { SHADOW_Z, standingSpriteZ, worldYFromMapPx } from './worldSpace';
+import { FLYING_Z, SHADOW_Z, standingSpriteZ, worldYFromMapPx } from './worldSpace';
 
-/** Above roofs and trees while flying; seagulls higher still (below the mist and clouds). */
-const FLYING_Z = 42;
+/** Seagulls fly above the little birds (`FLYING_Z`), below the mist and clouds. */
 const GULL_Z = 45;
 /** Seagulls fly high: their shadow falls this far below them on the water. */
 const GULL_SHADOW_DROP_PX = 22;
@@ -31,8 +31,8 @@ const PECK_SECONDS = 0.28;
 const BLINK_EVERY_SECONDS = 3.1;
 const BLINK_SECONDS = 0.14;
 
-function birdFrame(bird: Bird, seconds: number): number {
-  if (bird.flight?.kind === 'fly') {
+function birdFrame(bird: Bird, seconds: number, flyingOff: boolean): number {
+  if (flyingOff || bird.flight?.kind === 'fly') {
     return Math.floor(seconds / FLAP_SECONDS) % 2 === 0
       ? BIRD_FRAMES.wingsUp
       : BIRD_FRAMES.wingsDown;
@@ -80,17 +80,21 @@ function BirdSprite({ bird, state, atlas, lighting, awake }: BirdSpriteProps): J
   useEffect(() => () => songGeometry.dispose(), [songGeometry]);
   useEffect(() => () => songMaterial.dispose(), [songMaterial]);
 
-  useFrame(({ clock }) => {
+  const flyer = useMemo(() => createFlyer(), []);
+
+  useFrame(({ clock }, delta) => {
     const mesh = meshRef.current;
     const shadow = shadowRef.current;
     const song = songRef.current;
     if (!mesh || !shadow || !song) return;
-    const shown = awake();
-    mesh.visible = shown;
-    shadow.visible = shown;
-    song.visible = shown && bird.song > 0;
-    if (!shown) return;
-    setAnimationFrame(material, birdFrame(bird, clock.elapsedTime));
+    // (Off to its roost at dusk, back in the morning.)
+    stepFlyer(flyer, awake(), delta, bird.id);
+    const off = flightOff(flyer, bird.id);
+    mesh.visible = off.visible;
+    shadow.visible = !off.flying;
+    song.visible = !off.flying && bird.song > 0;
+    if (!off.visible) return;
+    setAnimationFrame(material, birdFrame(bird, clock.elapsedTime, off.flying));
     const t = state.interpolation;
     const x = Math.round(bird.previousX + (bird.x - bird.previousX) * t);
     const footY = Math.round(bird.previousY + (bird.y - bird.previousY) * t);
@@ -98,9 +102,9 @@ function BirdSprite({ bird, state, atlas, lighting, awake }: BirdSpriteProps): J
     const lift = flight ? Math.round(Math.sin(Math.PI * flight.t) * flight.height) : 0;
     mesh.scale.x = bird.facing === 'right' ? -1 : 1;
     mesh.position.set(
-      x,
-      worldYFromMapPx(footY - lift) + frame.height / 2,
-      flight?.kind === 'fly' ? FLYING_Z : standingSpriteZ(footY),
+      Math.round(x + off.dx),
+      worldYFromMapPx(footY - lift - Math.round(off.lift)) + frame.height / 2,
+      off.flying || flight?.kind === 'fly' ? FLYING_Z : standingSpriteZ(footY),
     );
     shadow.position.set(x, worldYFromMapPx(footY), SHADOW_Z);
     // Singing, coming out from shelter after rain: a note balloon over its head.
@@ -149,20 +153,25 @@ function Seagulls({ state, atlas, lighting, awake }: SeagullsProps): JSX.Element
   // Two meshes per gull: its shadow, then the gull.
   const meshes = useRef<(Mesh | null)[]>([]);
 
-  useFrame(({ clock }) => {
-    const shown = awake();
+  const flyers = useMemo(() => spots.map(() => createFlyer()), [spots]);
+
+  useFrame(({ clock }, delta) => {
+    const about = awake();
     spots.forEach((spot, i) => {
       const shadow = meshes.current[i * 2];
       const gull = meshes.current[i * 2 + 1];
-      if (!shadow || !gull) return;
-      shadow.visible = shown;
-      gull.visible = shown;
-      if (!shown) return;
+      const flyer = flyers[i];
+      if (!shadow || !gull || !flyer) return;
+      stepFlyer(flyer, about, delta, i);
+      const off = flightOff(flyer, i);
+      shadow.visible = !off.flying;
+      gull.visible = off.visible;
+      if (!off.visible) return;
       const pose = gullPose(spot, clock.elapsedTime, settings);
       const geometry = pose.flapping ? geometries.flap : geometries.glide;
       if (gull.geometry !== geometry) gull.geometry = geometry;
-      const x = Math.round(pose.x);
-      const y = Math.round(pose.y);
+      const x = Math.round(pose.x + off.dx);
+      const y = Math.round(pose.y - off.lift);
       gull.position.set(x + 0.5, worldYFromMapPx(y) - 0.5, GULL_Z);
       shadow.position.set(x + 4, worldYFromMapPx(y + GULL_SHADOW_DROP_PX), SHADOW_Z);
     });

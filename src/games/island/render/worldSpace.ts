@@ -42,3 +42,6 @@ export function worldYFromMapPx(mapYPx: number): number {
 export function standingSpriteZ(footMapYPx: number): number {
   return SORTED_BASE_Z + footMapYPx * DEPTH_PER_PIXEL;
 }
+
+/** Above roofs and trees: birds on the wing, and small flyers on their way off. */
+export const FLYING_Z = 42;
