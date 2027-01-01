@@ -81,6 +81,8 @@ export const PALETTE = {
   lakeIcePaint: [c('#a8c9de'), c('#c4dcea')],
   foam: { bright: c('#ffffff'), soft: c('#d4eefc') },
   dock: ramp('#4a2c14', '#7c5028', '#a87038', '#c48c4c', '#dcaa6c'),
+  /** Boards and shakes silvered by the weather (the pasture's shelter). */
+  weathered: ramp('#4a3c30', '#7c6852', '#a48c6e', '#c2aa88', '#dcc8a6'),
   bark: ramp('#3a2410', '#5c3a1c', '#80542c', '#a06c3c', '#b8844c'),
   /** A birch's pale bark. */
   birch: ramp('#4c463e', '#a39a8c', '#d8d0c0', '#f2ecdf', '#fffaf0'),

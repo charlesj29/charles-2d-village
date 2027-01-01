@@ -652,7 +652,8 @@ flowchart LR
 - **The windmill:** placed by `placeWindmill`; `core/world/windmill.ts` holds its measures (hub, sail
   reach and frames, `risesTiles`). A `building` with a `door` (only the door answers: `WINDMILL_LINES`, plus
   `WINDMILL_BLUSTERY` in a shower via `livePages`), `litAtNight` (two windows; a light pool at the door).
-  `assets/paintWindmill.ts` paints the tower (thatched cap in `ROOF_RAMPS`, so it gathers snow) and the
+  `assets/paintWindmill.ts` paints the tower (thatched cap in `ROOF_RAMPS`, so it gathers snow) and
+  `assets/paintWindmillSails.ts` the
   sails, one frame per step of a quarter turn (four sails repeat every quarter). `render/WindmillSails`
   turns them: `windmill.sailTurnsPerSecond × windStrength()` (`render/breeze.ts`, the wind the trees sway
   to), a frame per step, just in front of the tower. `render/WindmillLife` adds, by day and when
@@ -907,6 +908,8 @@ flowchart LR
   shaded along its lower right, and the outline is a darker shade of the fur, wool or feathers it goes
   round. They are drawn chubby (round bellies, short legs, big heads); `paintCreature.test.ts` checks that,
   and that nothing is cut off at the edge of its picture. Eyes, noses and beaks are `details` (unlit).
+- **Farm:** the shelter, hen house and windmill (`paintPasture`, `paintCoop`, `paintWindmill`) use the houses'
+  roofing and stones. The windmill's four sails must look alike: the frames cover one quarter turn and repeat.
 - **Houses:** roofs are laid tile by tile with `assets/roofing.ts` (`layRoof`, only in the roof's own
   `roofTones`, so the winter snow finds them), stone and brick with `assets/masonry.ts` (`chimney` has three
   builds), straw with `assets/paintThatch.ts`. Window and lantern glass keeps the exact palette colours

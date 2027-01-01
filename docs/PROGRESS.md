@@ -71,7 +71,8 @@
   You, the villagers and the kids ✅ (D93) 2026-12-31, pushed. The animals, chubby as the user likes
   them ✅ (D94) 2026-12-31, pushed. The inside of the
   cottage and studio ✅ (D95) 2027-01-01, pushed. The houses ✅ (D96) 2027-01-01,
-  pushed. The brook ✅ (D97) 2027-01-01, pushed. **Next:** the farm buildings; show a before/after picture first.
+  pushed. The brook ✅ (D97) 2027-01-01, pushed. The farm
+  buildings ✅ (D98) 2027-01-01, pushed. **Next:** the shore and lookout; show a before/after picture first.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 

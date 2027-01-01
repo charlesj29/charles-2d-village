@@ -1,8 +1,8 @@
-// Old Tom's windmill (core/world/windmill.ts has its measures): a whitewashed tower, tapering, on
-// a stone footing, an arched door with flour sacks beside it, two small windows (their glass lights
-// up at night, see paintLights.ts) and a thatched cap (it gathers snow in winter, see
-// paintRoofSnow.ts). Lit from the top left. The sails are painted apart, one frame per step of a
-// quarter turn, so render/WindmillSails can turn them.
+// Old Tom's windmill (core/world/windmill.ts has its measures): a round, limewashed tower on a footing of
+// field stones, ivy climbing its sunny side, an arched door with flour sacks
+// beside it, two small windows (their glass lights up at night, see paintLights.ts) and a cap of thick
+// thatch (it gathers snow in winter, see paintRoofSnow.ts). Lit from the top left. The sails are painted
+// apart (paintWindmillSails.ts), so render/WindmillSails can turn them.
 import type { SpriteSource } from '@/shared/render/atlasLayout';
 import {
   createPixelCanvas,
@@ -12,262 +12,193 @@ import {
   type PixelCanvas,
   type Rgba,
 } from '@/shared/render/pixelCanvas';
-import {
-  WINDMILL_HUB_AT,
-  WINDMILL_SAIL_FRAMES,
-  WINDMILL_SAIL_REACH,
-  WINDMILL_SAILS_SIZE,
-  WINDMILL_SPRITE,
-} from '../core/world/windmill';
+import { WINDMILL_HUB_AT, WINDMILL_SPRITE } from '../core/world/windmill';
+import { stoneBase } from './masonry';
 import { stamp } from './paint';
 import { PALETTE } from './palette';
+import { softenEdge } from './paintHouseParts';
+import { eaveShadow, ivy } from './paintHouseTouches';
+import { paintSailSprites } from './paintWindmillSails';
+import { roofTones } from './roofing';
+import { rngFor } from './roomTones';
 
-const c = hexToRgba;
-/** Whitewash over the stones (a warm white, like the cottage's plaster). */
-const PLASTER = {
-  outline: c('#6a5844'),
-  dark: c('#d6c29a'),
-  base: PALETTE.cottage.plaster,
-  light: PALETTE.cottage.plasterLight,
-  highlight: c('#fffaf0'),
-};
-/** The cap is roofing: only it is thatch-coloured, so only it gathers snow. */
-const THATCH = PALETTE.thatch;
-const STONE = PALETTE.cottage;
+const O = PALETTE.wall.outline;
+/** Limewash, from the lit side round to the shaded one. */
+const LIME = ['#f6ead0', '#fffaee', '#fdf2dc', '#f4e6c8', '#e6d4b0', '#d2bc94', '#b89e78'].map(
+  (c) => hexToRgba(c),
+);
 const WOOD = PALETTE.dock;
 const SACK = PALETTE.fence;
-const GLASS = PALETTE.cabin.glass;
-const SHINE = PALETTE.cabin.shine;
 const GOLD = PALETTE.gold;
+/** The cap is roofing: only it is thatch-coloured, so only it gathers snow. */
+const THATCH = PALETTE.thatch;
 
-/** Atlas keys of the sail frames (a quarter turn, in order). */
-export const WINDMILL_SAIL_KEYS: readonly string[] = Array.from(
-  { length: WINDMILL_SAIL_FRAMES },
-  (_, i) => `windmill_sails_${String(i)}`,
-);
+const CX = WINDMILL_HUB_AT.x;
+const FOOTING = { top: 68, bottom: 76, half: 19 } as const;
+const TOWER_TOP = 27;
+const CAP = { top: 6, bottom: 28, half: 15 } as const;
+const COAT_PX = 6;
 
-interface Ramp {
-  readonly outline: Rgba;
-  readonly dark: Rgba;
-  readonly base: Rgba;
-  readonly light: Rgba;
-  readonly highlight: Rgba;
-}
+/** Half the tower's width at a row: it tapers, flaring a little at its foot. */
+const towerHalf = (y: number): number => {
+  const down = (y - TOWER_TOP) / (FOOTING.top - TOWER_TOP);
+  return Math.round(11 + 4.4 * down + 1.8 * down ** 4);
+};
 
-/** A shaded row of a round, lit-from-the-left body from x left to right (outlined ends). */
-function roundRow(k: PixelCanvas, y: number, left: number, right: number, ramp: Ramp): void {
-  const w = Math.max(1, right - left);
-  for (let x = left; x <= right; x++) {
-    const f = (x - left) / w;
-    const colour =
-      x === left || x === right
-        ? ramp.outline
-        : f < 0.14
-          ? ramp.highlight
-          : f < 0.32
-            ? ramp.light
-            : f > 0.76
-              ? ramp.dark
-              : ramp.base;
-    setPixel(k, x, y, colour);
-  }
-}
-
-/** A small arched window: glass behind a cross of glazing bars, a glint in its top-left pane. */
-function window(k: PixelCanvas, x: number, y: number): void {
-  stamp(k, x, y, ['.oooo.', 'oggggo', 'oggggo', 'oooooo', 'oggggo', 'oggggo', 'oooooo', 'ssssss'], {
-    o: PLASTER.outline,
-    g: GLASS,
-    s: STONE.stoneDark,
-  });
-  fillRect(k, x + 3, y + 1, 1, 5, PLASTER.outline);
-  setPixel(k, x + 1, y + 1, SHINE);
-}
-
-function paintTower(): PixelCanvas {
-  const { width, height } = WINDMILL_SPRITE;
-  const k = createPixelCanvas(width, height);
-  const cx = WINDMILL_HUB_AT.x;
-  const footingBottom = height - 4;
-  const footingTop = footingBottom - 8;
-  const towerTop = 27;
-  const capTop = 6;
-  const eaves = towerTop + 1;
-
-  // The tower: tapering, whitewashed, lit from the left.
-  for (let y = towerTop; y < footingTop; y++) {
-    const t = (y - towerTop) / (footingTop - towerTop);
-    const half = Math.round(11 + 6 * t);
-    roundRow(k, y, cx - half, cx + half - 1, PLASTER);
-  }
-  // A few stones showing through the whitewash.
-  for (const [x, y] of [
-    [cx - 9, 46],
-    [cx + 8, 38],
-    [cx - 6, 34],
-    [cx + 11, 55],
-  ] as const) {
-    fillRect(k, x, y, 3, 1, PLASTER.dark);
-  }
-  // The stone footing, a little wider than the tower.
-  for (let y = footingTop; y <= footingBottom; y++) {
-    const left = cx - 19;
-    const right = cx + 18;
-    const row = y - footingTop;
-    for (let x = left; x <= right; x++) {
-      const mortar = row % 3 === 0 || (x + (Math.floor(row / 3) % 2) * 3) % 6 === 0;
-      const edge = x === left || x === right || y === footingBottom;
-      const lit = x < cx - 8;
-      setPixel(
-        k,
-        x,
-        y,
-        edge ? STONE.stoneDark : mortar ? STONE.stone : lit ? STONE.stoneLight : STONE.stone,
-      );
+function tower(c: PixelCanvas): void {
+  const rng = rngFor('windmill');
+  for (let y = TOWER_TOP; y < FOOTING.top; y++) {
+    const half = towerHalf(y);
+    for (let x = CX - half; x < CX + half; x++) {
+      const across = (x + 0.5 - (CX - half)) / (2 * half);
+      // Round: brightest a third of the way in; the bands' edges broken up like brushed lime.
+      const brushed = (((x * 5 + y * 3) % 4) - 1.5) * 0.018;
+      const band = Math.min(6, Math.max(0, Math.floor((across + brushed) * 7.2)));
+      setPixel(c, x, y, x === CX - half || x === CX + half - 1 ? O : (LIME[band] ?? O));
     }
   }
-  fillRect(k, cx - 19, footingTop, 38, 1, STONE.stoneDark);
-  // The door: arched, planked, an iron latch; a worn step before it.
+  // Trowel marks.
+  for (let i = 0; i < 16; i++) {
+    const y = rng.int(31, 65);
+    const x = CX + rng.int(-towerHalf(y) + 3, towerHalf(y) - 7);
+    fillRect(c, x, y, rng.int(2, 3), 1, LIME[x < CX ? 3 : 5] ?? O);
+  }
+  eaveShadow(c, CX - 10, CX + 9, CAP.bottom + 1);
+}
+
+/** A small arched window in a wooden frame, on a stone sill: glass behind glazing bars, a glint in it. */
+function window(c: PixelCanvas, x: number, y: number): void {
+  stamp(c, x - 1, y - 1, ['..oooo..', '.owwwwo.', 'owgbggdo', 'owgbggdo', 'owbbbbdo', 'owgbggdo', 'owgbggdo', 'llllllls', '.oooooo.'], {
+    o: O,
+    w: WOOD.light,
+    b: WOOD.base,
+    d: WOOD.dark,
+    g: PALETTE.cabin.glass,
+    l: PALETTE.rock.highlight,
+    s: PALETTE.rock.base,
+  }); // prettier-ignore
+  setPixel(c, x + 1, y + 1, PALETTE.cabin.shine);
+}
+
+/** The door: arched boards on iron hinges, in a ring of stones. */
+function door(c: PixelCanvas): void {
+  const { top, bottom } = { top: FOOTING.bottom - 17, bottom: FOOTING.bottom };
+  const { highlight, light, base, dark, outline } = PALETTE.rock;
+  for (let y = top - 3; y <= bottom; y++) {
+    for (let x = CX - 9; x < CX + 9; x++) {
+      const dx = x + 0.5 - CX;
+      const out = Math.hypot(dx, Math.min(0, y + 0.5 - (top + 6)));
+      if (out > 8.6) continue;
+      const turn = y < top + 6 ? Math.floor(((Math.atan2(y + 0.5 - top - 6, dx) + Math.PI) / Math.PI) * 7) : Math.floor(y / 4) + (dx < 0 ? 0 : 1); // prettier-ignore
+      if (out > 7.7) setPixel(c, x, y, outline);
+      else if (out > 5.6)
+        setPixel(c, x, y, turn % 2 === 0 ? (dx < 0 ? highlight : light) : dx < 0 ? light : base); // prettier-ignore
+      else if (out > 4.9) setPixel(c, x, y, O);
+      else {
+        const seam = (x - CX + 9) % 3 === 0;
+        setPixel(c, x, y, seam ? PALETTE.cabin.doorDark : x < CX ? WOOD.base : WOOD.dark);
+      }
+    }
+  }
+  fillRect(c, CX - 7, top + 10, 2, 1, dark);
+  for (const y of [top + 7, bottom - 4]) {
+    fillRect(c, CX - 4, y, 5, 1, PALETTE.charcoal.dark);
+    setPixel(c, CX - 3, y, PALETTE.charcoal.highlight);
+  }
+  setPixel(c, CX + 3, top + 11, GOLD.light);
+  // A worn step before it.
+  fillRect(c, CX - 8, bottom + 1, 16, 3, outline);
+  fillRect(c, CX - 7, bottom + 1, 14, 1, highlight);
+  fillRect(c, CX - 7, bottom + 2, 14, 1, base);
+}
+
+/** Flour sacks by the door, tied at the neck, one slumped against the other. */
+function sacks(c: PixelCanvas): void {
+  const colours = { o: SACK.outline, h: SACK.highlight, l: SACK.light, b: SACK.base, d: SACK.dark, t: PALETTE.roof.base }; // prettier-ignore
+  const sack = [
+    '..ohlo..',
+    '...tt...',
+    '.ohllbo.',
+    'ohhllbbo',
+    'ohllllbo',
+    'olllbbdo',
+    'obbbbddo',
+    '.oooooo.',
+  ];
   stamp(
-    k,
-    cx - 5,
-    footingBottom - 15,
-    [
-      '...oooo...',
-      '.oodddddo.',
-      'oddbbbbddo',
-      'odbbobbbdo',
-      'odbbobbbdo',
-      'odbbobbbdo',
-      'odbbobbbdo',
-      'odbbobbido',
-      'odbbobbbdo',
-      'odbbobbbdo',
-      'odbbobbbdo',
-      'odbbobbbdo',
-      'odbbobbbdo',
-      'odbbobbbdo',
-      'odbbobbbdo',
-      'oooooooooo',
-    ],
-    {
-      o: PALETTE.cabin.doorDark,
-      d: PALETTE.cabin.door,
-      b: PALETTE.wall.dark,
-      i: PALETTE.charcoal.light,
-    },
+    c,
+    CX + 14,
+    FOOTING.bottom - 6,
+    sack.map((row) => row),
+    colours,
   );
-  fillRect(k, cx - 6, footingBottom + 1, 12, 3, STONE.stoneDark);
-  fillRect(k, cx - 5, footingBottom + 1, 10, 1, STONE.stoneLight);
-  fillRect(k, cx - 5, footingBottom + 2, 10, 1, STONE.stone);
-  // Windows: one high up, one lower down to the right.
-  window(k, cx - 3, 33);
-  window(k, cx + 4, 47);
-  // Flour sacks by the door, slumped against the footing.
-  const sack = ['.oo.', 'ohlo', 'ollbo', 'olbbo', 'olbdo', '.ooo.'];
-  const sackColours = {
-    o: SACK.outline,
-    h: SACK.highlight,
-    l: SACK.light,
-    b: SACK.base,
-    d: SACK.dark,
-  };
-  stamp(k, cx + 8, footingBottom - 3, sack, sackColours);
-  stamp(k, cx + 12, footingBottom - 2, sack.slice(1), sackColours);
-  // The thatched cap: a rounded hood wider than the tower, courses of straw, a finial on top.
-  for (let y = capTop; y <= eaves; y++) {
-    const t = (y - capTop) / (eaves - capTop);
-    const half = Math.max(2, Math.round(14 * Math.sqrt(1 - (1 - t) ** 2)));
-    roundRow(k, y, cx - half, cx + half - 1, THATCH);
-    if (y === capTop) fillRect(k, cx - half, y, half * 2, 1, THATCH.outline);
-    // Straw: streaks down the courses, a lighter edge along each.
-    for (let x = cx - half + 1; x < cx + half - 1; x++) {
-      if ((y - capTop) % 5 === 4) setPixel(k, x, y, THATCH.dark);
-      else if ((x * 3 + y) % 7 === 0) setPixel(k, x, y, THATCH.dark);
-      else if ((y - capTop) % 5 === 0 && x < cx + half - 4) setPixel(k, x, y, THATCH.light);
+  stamp(c, CX + 9, FOOTING.bottom - 4, sack, colours);
+}
+
+/** The cap: a dome of thatch laid in ragged coats, a stitched band round its crown, a gilded finial. */
+function cap(c: PixelCanvas): void {
+  const tones = roofTones(THATCH);
+  const at = (level: number): Rgba =>
+    tones[Math.min(6, Math.max(0, Math.round(level)))] ?? THATCH.base;
+  const rng = rngFor('windmill cap');
+  const straws = Array.from(
+    { length: 2 * CAP.half },
+    () => [rng.range(-1, 1), rng.int(0, 2)] as const,
+  );
+  for (let y = CAP.top; y <= CAP.bottom; y++) {
+    const down = (y - CAP.top) / (CAP.bottom - CAP.top);
+    const half = Math.max(3, Math.round(CAP.half * Math.sqrt(1 - (1 - down) ** 2.2)));
+    for (let x = CX - half; x < CX + half; x++) {
+      const out = (x + 0.5 - CX) / half;
+      if (y === CAP.top || x === CX - half || x === CX + half - 1) {
+        setPixel(c, x, y, THATCH.outline);
+        continue;
+      }
+      const [own, ragged] = straws[x - CX + CAP.half] ?? [0, 0];
+      const along = y - CAP.top + ragged - Math.round(out * out * 3);
+      const v = ((along % COAT_PX) + COAT_PX) % COAT_PX;
+      let level = 3.3 - out * 1.9 - down * 0.7 + own * 0.8;
+      if (v === 0) level = 0.6;
+      else if (v === COAT_PX - 1) level += 1;
+      // The band stitched round the crown.
+      if (along >= 5 && along <= 7) level = along === 6 && (x + y) % 3 === 0 ? 0 : 4.6 - out * 1.8;
+      setPixel(c, x, y, at(level));
     }
   }
-  fillRect(k, cx - 14, eaves, 28, 1, THATCH.outline);
-  fillRect(k, cx - 1, capTop - 4, 2, 4, WOOD.outline);
-  stamp(k, cx - 2, capTop - 6, ['.oo.', 'ohgo', '.oo.'], {
-    o: GOLD.outline,
-    h: GOLD.highlight,
-    g: GOLD.base,
-  });
-  // Where the sails' shaft comes out of the cap.
-  stamp(
-    k,
-    cx - 3,
-    WINDMILL_HUB_AT.y - 3,
-    ['.ooooo.', 'oddddbo', 'odbbbbo', 'odbbbbo', 'oddbbbo', '.ooooo.'],
-    {
-      o: WOOD.outline,
-      d: WOOD.dark,
-      b: WOOD.base,
-    },
-  );
-  return k;
-}
-
-/** Where a pixel lies on a sail: along its stock (from the hub) and across it. */
-interface OnSail {
-  readonly along: number;
-  readonly across: number;
-}
-
-/** The sail (if any) under a point `dx`, `dy` from the hub, with the sails turned by `angle`. */
-function onSail(dx: number, dy: number, angle: number): OnSail | null {
-  for (let blade = 0; blade < 4; blade++) {
-    const a = angle + (blade * Math.PI) / 2;
-    const along = dx * Math.cos(a) + dy * Math.sin(a);
-    const across = -dx * Math.sin(a) + dy * Math.cos(a);
-    if (along < 0 || along > WINDMILL_SAIL_REACH) continue;
-    // The stock runs from the hub to the tip; the lattice hangs off one side of it.
-    if (Math.abs(across) <= 1.1) return { along, across };
-    if (along >= 7 && across > 0 && across <= 7.5) return { along, across };
-  }
-  return null;
-}
-
-/** Colour of a sail pixel: the stock, the lattice's frame and bars, or the cloth between. */
-function sailColour({ along, across }: OnSail): Rgba {
-  if (Math.abs(across) <= 1.1) return across < 0 ? WOOD.light : WOOD.base;
-  const bar = along % 5.5 < 1 || across > 6.5 || along > WINDMILL_SAIL_REACH - 1;
-  if (bar) return WOOD.dark;
-  return across < 3.5 ? SACK.highlight : SACK.light;
-}
-
-/** One frame of the four sails, turned `angle` from upright-and-across (hub in the middle). */
-function paintSails(angle: number): PixelCanvas {
-  const size = WINDMILL_SAILS_SIZE;
-  const k = createPixelCanvas(size, size);
-  const middle = size / 2;
-  const sail = (x: number, y: number): OnSail | null =>
-    onSail(x + 0.5 - middle, y + 0.5 - middle, angle);
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const here = sail(x, y);
-      if (!here) continue;
-      const rim = !sail(x - 1, y) || !sail(x + 1, y) || !sail(x, y - 1) || !sail(x, y + 1);
-      setPixel(k, x, y, rim ? WOOD.outline : sailColour(here));
-    }
-  }
-  // The hub: a round wooden boss where the four stocks cross.
-  stamp(k, middle - 3, middle - 3, ['.oooo.', 'ohlbbo', 'olbbdo', 'olbbdo', 'obdddo', '.oooo.'], {
+  // The eave, thick and cut straight, a few straws hanging below it.
+  fillRect(c, CX - CAP.half, CAP.bottom - 1, CAP.half * 2, 1, at(1));
+  fillRect(c, CX - CAP.half, CAP.bottom, CAP.half * 2, 1, THATCH.outline);
+  for (const x of [-15, 14]) setPixel(c, CX + x, CAP.bottom - 1, THATCH.outline);
+  fillRect(c, CX - 1, CAP.top - 3, 2, 4, WOOD.outline);
+  stamp(c, CX - 2, CAP.top - 6, ['.oo.', 'ohgo', '.oo.'], { o: GOLD.outline, h: GOLD.highlight, g: GOLD.base }); // prettier-ignore
+  // Where the sails' shaft comes out of the cap: a boarded housing.
+  stamp(c, CX - 5, WINDMILL_HUB_AT.y - 5, ['..oooooo..', '.ohhhllbo.', 'ohlbbbbbdo', 'olbooooddo', 'olboooobdo', 'olboooobdo', 'olbbbbbbdo', 'oddddddddo', '.oooooooo.'], {
     o: WOOD.outline,
     h: WOOD.highlight,
     l: WOOD.light,
     b: WOOD.base,
     d: WOOD.dark,
-  });
-  return k;
+  }); // prettier-ignore
+}
+
+function paintTower(): PixelCanvas {
+  const c = createPixelCanvas(WINDMILL_SPRITE.width, WINDMILL_SPRITE.height);
+  tower(c);
+  const { top, bottom, half } = FOOTING;
+  fillRect(c, CX - half, top - 1, half * 2, bottom - top + 2, O);
+  stoneBase(c, CX - half + 1, CX + half - 2, top, bottom - 1, CX);
+  // Shade round the footing's far side.
+  eaveShadow(c, CX + 12, CX + half - 2, top, 3);
+  ivy(c, CX - 15, top, 19);
+  window(c, CX - 3, 33);
+  window(c, CX + 5, 46);
+  door(c);
+  sacks(c);
+  cap(c);
+  softenEdge(c);
+  return c;
 }
 
 export function paintWindmillSprites(): SpriteSource[] {
-  // (Turning anticlockwise, as most mills do: each frame a step further round.)
-  const step = Math.PI / 2 / WINDMILL_SAIL_FRAMES;
-  return [
-    { key: 'windmill', frames: [paintTower()] },
-    ...WINDMILL_SAIL_KEYS.map((key, i) => ({ key, frames: [paintSails(-step * i - 0.35)] })),
-  ];
+  return [{ key: 'windmill', frames: [paintTower()] }, ...paintSailSprites()];
 }

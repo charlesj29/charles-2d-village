@@ -10,14 +10,15 @@ import {
   setPixel,
   type PixelCanvas,
 } from '@/shared/render/pixelCanvas';
-import { fillShape, insideEllipse } from './paint';
+import { insideEllipse } from './paint';
 import { PALETTE } from './palette';
-import { rimAround, upright } from './timber';
+import { board, rimAround, upright } from './timber';
 
 export const PASTURE_GATE_KEY = 'pasture_gate';
 export const PASTURE_GATE_OPEN_KEY = 'pasture_swung_gate';
 
 const GRAIN = hexToRgba('#e8c46a');
+const GRAIN_LIGHT = hexToRgba('#fbe6a0');
 const GRAIN_DARK = hexToRgba('#b8903e');
 
 /** The gate's two posts, capped like the fence's (their backs to the tile's sides). */
@@ -67,66 +68,56 @@ function gateOpen(): PixelCanvas {
   return c;
 }
 
-/** A low wooden trough heaped with grain (seen from above, a little from the front). */
+/** A low trough of boards on two feet, heaped with grain, a few grains spilled in front. */
 function feedTrough(): PixelCanvas {
   const c = createPixelCanvas(16, 16);
+  const rng = createRng(hashString('feed trough'));
   const wood = PALETTE.dock;
-  fillRect(c, 1, 6, 14, 7, wood.outline);
-  fillRect(c, 2, 7, 12, 5, wood.base);
-  fillRect(c, 2, 11, 12, 1, wood.dark);
-  fillRect(c, 3, 7, 10, 3, GRAIN);
-  for (const [x, y] of [
-    [4, 8],
-    [7, 7],
-    [9, 9],
-    [11, 8],
-  ] as const) {
-    setPixel(c, x, y, GRAIN_DARK);
+  fillRect(c, 2, 6, 12, 1, wood.dark);
+  for (let x = 2; x < 14; x++) {
+    const heap = Math.round(Math.sin(((x - 1.5) / 12) * Math.PI) * 2);
+    fillRect(c, x, 7 - heap, 1, heap + 2, GRAIN);
+    if (x % 3 !== 0) setPixel(c, x, 8 - rng.int(0, heap + 1), GRAIN_DARK);
+    if (x % 4 === 0) setPixel(c, x, 7 - heap, GRAIN_LIGHT);
   }
-  // A few grains spilled on the ground in front.
-  for (const [x, y] of [
-    [3, 14],
-    [8, 14],
-    [12, 13],
-  ] as const) {
-    setPixel(c, x, y, GRAIN);
-  }
+  board(c, 1, 9, 14, 3, wood, rng);
+  for (const x of [1, 13]) fillRect(c, x, 6, 2, 7, wood.light);
+  for (const x of [2, 14]) fillRect(c, x, 7, 1, 6, wood.dark);
+  rimAround(c);
+  for (const [x, y] of [[4, 14], [9, 14], [12, 15]] as const) setPixel(c, x, y, GRAIN); // prettier-ignore
   return c;
 }
 
-/** A round stone dish of water with a glint. */
+/** A round stone bowl of water, its brim worn smooth, a glint on the water. */
 function waterDish(): PixelCanvas {
   const c = createPixelCanvas(16, 16);
   const stone = PALETTE.rock;
-  fillShape(c, (x, y) => insideEllipse(x, y, 8, 10, 6, 4), stone.base, stone.outline);
-  fillShape(c, (x, y) => insideEllipse(x, y, 8, 9.6, 4.4, 2.6), PALETTE.lakeShallow.base);
-  setPixel(c, 6, 9, PALETTE.lakeShallow.highlight);
-  setPixel(c, 7, 9, PALETTE.lakeShallow.light);
-  fillRect(c, 4, 13, 8, 1, stone.dark);
+  const water = PALETTE.lakeShallow;
+  for (let y = 4; y < 15; y++) {
+    for (let x = 1; x < 15; x++) {
+      if (insideEllipse(x, y, 7.5, 10, 6, 4)) setPixel(c, x, y, x > 10 ? stone.dark : stone.base);
+      if (!insideEllipse(x, y, 7.5, 8.6, 6, 3.3)) continue;
+      setPixel(c, x, y, x + y < 14 ? stone.highlight : stone.light);
+      if (insideEllipse(x, y, 7.5, 8.7, 4.4, 2)) setPixel(c, x, y, y < 8 ? water.dark : water.base);
+    }
+  }
+  fillRect(c, 5, 8, 3, 1, water.highlight);
+  setPixel(c, 9, 9, water.light);
+  rimAround(c);
   return c;
 }
 
-/** Loose straw scattered on the ground. */
+/** Loose straw scattered on the ground, thickest in the middle. */
 function strawPatch(): PixelCanvas {
   const c = createPixelCanvas(16, 16);
+  const rng = createRng(hashString('straw patch'));
   const straw = PALETTE.thatch;
-  const strands: readonly (readonly [number, number, number, number])[] = [
-    [2, 6, 4, 1],
-    [6, 4, 3, 1],
-    [9, 7, 5, 1],
-    [3, 10, 5, 1],
-    [8, 11, 4, 1],
-    [11, 4, 3, 1],
-    [5, 13, 4, 1],
-  ];
-  strands.forEach(([x, y, w, h], i) => fillRect(c, x, y, w, h, i % 2 ? straw.base : straw.light));
-  for (const [x, y] of [
-    [5, 7],
-    [12, 9],
-    [7, 9],
-    [10, 13],
-  ] as const) {
-    setPixel(c, x, y, straw.dark);
+  for (let i = 0; i < 26; i++) {
+    const x = 1 + Math.floor((rng.int(0, 11) + rng.int(0, 11)) / 2);
+    const y = 3 + Math.floor((rng.int(0, 10) + rng.int(0, 10)) / 2);
+    const colour = rng.pick([straw.dark, straw.base, straw.light, straw.light, straw.highlight]);
+    const rise = rng.pick([-1, 0, 0, 1]);
+    for (let n = 0; n < 4; n++) setPixel(c, x + n, y + (n > 1 ? rise : 0), colour);
   }
   return c;
 }

@@ -42,7 +42,8 @@ export const ROOF_RAMPS: Readonly<Record<string, readonly RoofRamp[]>> = {
   // (with its cushions of moss)
   woodcutter_cabin: [SHAKES, PALETTE.moss],
   chicken_coop: [PALETTE.roof],
-  shelter_front: [PALETTE.bark],
+  // (with its cushions of moss)
+  shelter_front: [PALETTE.weathered, PALETTE.moss],
   // (its dome; the tower's red bands are a shade apart)
   lighthouse: [PALETTE.roof],
   // (its thatched cap)

@@ -1194,3 +1194,12 @@ _Superseded by D79._
 - **Consequences:** the map, where you can walk and the sound are unchanged. `paintBrook.test.ts` checks, on the
   baked and generated islands, that the water runs through every brook tile and strays at most 3 px outside them.
   The old brook tiles and `render.brookFrameSeconds` are gone.
+
+## D98 — The farm buildings redrawn (user decision)
+
+- **Context:** the animal shelter, hen house and windmill still had flat colours and hard outlines beside the
+  redrawn houses, fences and animals.
+- **Decision:** repaint them with the shared kits (`roofing`, `masonry`, `timber`): silvered shakes with moss
+  (`PALETTE.weathered`), deep straw, a tiled hen house with a nesting box, a round limewashed tower with a stone
+  door arch, and cloth sails with red hems. The sails have their own file, `paintWindmillSails.ts`.
+- **Consequences:** sizes, places, night glow and roof snow are unchanged (`paintFarm.test.ts` checks them).

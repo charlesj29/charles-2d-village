@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, type JSX } from 'react';
 import type { Mesh } from 'three';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
-import { WINDMILL_SAIL_KEYS } from '../assets/paintWindmill';
+import { WINDMILL_SAIL_KEYS } from '../assets/paintWindmillSails';
 import { ISLAND_CONFIG } from '../core/config';
 import { OBJECT_REGISTRY } from '../core/world/objects';
 import { WINDMILL_HUB_AT, WINDMILL_SPRITE } from '../core/world/windmill';
