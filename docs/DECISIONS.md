@@ -1203,3 +1203,12 @@ _Superseded by D79._
   (`PALETTE.weathered`), deep straw, a tiled hen house with a nesting box, a round limewashed tower with a stone
   door arch, and cloth sails with red hems. The sails have their own file, `paintWindmillSails.ts`.
 - **Consequences:** sizes, places, night glow and roof snow are unchanged (`paintFarm.test.ts` checks them).
+
+## D99 — The shore and lookout redrawn (user decision)
+
+- **Context:** the lighthouse, the lookout, the dock, the boat and the campfire were the last big outdoor things
+  in the old flat style.
+- **Decision:** repaint them with the shared kits (`timber`, `stonework`, `masonry`). The windmill's round walls,
+  window and stone doorway became `paintTowerParts.ts`, used by the lighthouse too; the dock's tiles moved to
+  `paintDock.ts`. The lighthouse has one tower window instead of two: a curved red band took the other's place.
+- **Consequences:** sizes, places, night glow and snow are unchanged (`paintShore.test.ts` checks them).

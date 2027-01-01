@@ -1,215 +1,166 @@
-// The lighthouse on the shore (core/world/lighthouse.ts has its measures): a white tower,
-// tapering, two red bands, an arched door on a stone plinth, an iron gallery with a railing, the
-// lamp room (window glass and a lamp-shade lamp: both light up at night, see paintLights.ts) and
-// a red dome with a gold ball on top. Lit from the top left. Also its lamp's soft glow.
+// The lighthouse on the shore (core/world/lighthouse.ts has its measures): a round white tower, tapering,
+// with two red bands curving round it, a blue door in a ring of stones on a footing of field stones, mossy
+// boulders at its foot, an iron gallery, the lamp room (window glass and a lamp-shade lamp: both light up at
+// night, see paintLights.ts) and a ribbed red dome with a gold ball on top. Lit from the top left. Also its
+// lamp's soft glow.
 import type { SpriteSource } from '@/shared/render/atlasLayout';
 import {
   createPixelCanvas,
   fillRect,
+  getPixel,
   hexToRgba,
+  isOpaqueAt,
   setPixel,
   type PixelCanvas,
   type Rgba,
 } from '@/shared/render/pixelCanvas';
 import { LIGHTHOUSE_SPRITE } from '../core/world/lighthouse';
+import { stoneBase } from './masonry';
+import { stamp } from './paint';
+import { softenEdge } from './paintHouseParts';
+import { eaveShadow, tones } from './paintHouseTouches';
+import { roundRow, stoneDoor, towerWindow } from './paintTowerParts';
 import { PALETTE } from './palette';
+import { roofTones } from './roofing';
+import { rngFor } from './roomTones';
+import { paintStone, type Lump } from './stonework';
+import { rimAround } from './timber';
 
-const c = hexToRgba;
-const WHITE = {
-  outline: c('#4a4656'),
-  dark: c('#b4b2c4'),
-  base: c('#e4e2ec'),
-  light: c('#f6f6fa'),
-  highlight: c('#ffffff'),
-};
-/** The dome is roofing (it gathers snow in winter, see paintRoofSnow.ts)... */
+const ramp = (...hexes: readonly string[]): readonly Rgba[] => hexes.map((hex) => hexToRgba(hex));
+/** Whitewash and red paint, from the lit side round to the shaded one. */
+const WHITE = ramp('#eceaf2', '#ffffff', '#fbfafd', '#efedf4', '#dedae8', '#c6c2d4', '#a8a4ba');
+/** (A shade apart from the dome's tiles, which gather snow in winter: see paintRoofSnow.ts.) */
+const BAND = ramp('#dc6a56', '#ee8c76', '#e07260', '#ce5240', '#b64234', '#9a3428', '#7e2a20');
+const OUTLINE = hexToRgba('#4a4656');
+const BLUE = tones('#4a8cae', '#33708f', '#1f4c66');
 const RED = PALETTE.roof;
-/** ...the tower's painted bands a shade apart from it, so they stay bare. */
-const BAND = {
-  outline: RED.outline,
-  dark: c('#8e2e24'),
-  base: c('#c24636'),
-  light: c('#de6652'),
-  highlight: c('#f2967e'),
-};
 const IRON = PALETTE.charcoal;
-const ROCK = PALETTE.rock;
 const GOLD = PALETTE.gold;
-const STONE = PALETTE.cottage;
 const GLASS = PALETTE.cabin.glass;
 const SHINE = PALETTE.cabin.shine;
 
-/** Atlas keys: the lighthouse, and the glow round its lamp at night. */
+/** Atlas key of the glow round its lamp at night. */
 export const LIGHTHOUSE_GLOW_KEY = 'glow_lighthouse';
 
-function stamp(
-  canvas: PixelCanvas,
-  x: number,
-  y: number,
-  rows: readonly string[],
-  colours: Readonly<Record<string, Rgba>>,
-): void {
-  rows.forEach((row, dy) =>
-    [...row].forEach((k, dx) => {
-      const colour = colours[k];
-      if (colour) setPixel(canvas, x + dx, y + dy, colour);
-    }),
-  );
+const CX = 24;
+const FOOT = { top: 81, bottom: 89, half: 18 } as const;
+const TOWER_TOP = 33;
+const GALLERY_Y = 30;
+const LANTERN_TOP = 18;
+const DOME = { top: 10, rows: 8, half: 12 } as const;
+/** The bands: where each starts, and how deep they are. */
+const BANDS = { from: [41, 65], deep: 9, bulge: 2.6 } as const;
+
+function tower(c: PixelCanvas): void {
+  const rng = rngFor('lighthouse');
+  for (let y = TOWER_TOP; y < FOOT.top; y++) {
+    const down = (y - TOWER_TOP) / (FOOT.top - TOWER_TOP);
+    const half = Math.round(10 + 3.4 * down + 1.2 * down ** 4);
+    // The bands go round the tower: lowest in the middle, where it is nearest.
+    const painted = (across: number): readonly Rgba[] => {
+      const at = y - BANDS.bulge * (1 - (2 * across - 1) ** 2);
+      return BANDS.from.some((from) => at >= from - 1 && at < from - 1 + BANDS.deep) ? BAND : WHITE;
+    };
+    roundRow(c, CX, y, half, painted, OUTLINE);
+  }
+  // Salt and weather: a few worn marks.
+  for (let i = 0; i < 12; i++) {
+    const [x, y] = [CX + rng.int(-7, 5), rng.int(52, 62)];
+    fillRect(c, x, y, rng.int(1, 3), 1, WHITE[x < CX ? 3 : 5] ?? OUTLINE);
+  }
+  eaveShadow(c, CX - 9, CX + 8, GALLERY_Y + 4);
 }
 
-const ROCKS: Readonly<Record<string, Rgba>> = {
-  o: ROCK.outline,
-  h: ROCK.highlight,
-  l: ROCK.light,
-  b: ROCK.base,
-  d: ROCK.dark,
-};
-const BIG_ROCK = [
-  '...ooooo..',
-  '.oohhllboo',
-  'ohhllllbbo',
-  'ohlllllbbo',
-  'olllllbbdo',
-  'olllbbbddo',
-  '.oobbbddo.',
-  '...ooooo..',
-];
-const ROCK_ = ['..oooo..', '.ohllbo.', 'ohlllbbo', 'olllbbdo', 'olbbbddo', '.oobddo.', '...ooo..'];
-const PEBBLE = ['.ooo.', 'ohlbo', 'olbdo', '.ooo.'];
+/** Boulders round its foot, the nearest in front, moss on some (not before the door). */
+function rocks(c: PixelCanvas): void {
+  const stones: readonly (readonly [lumps: readonly Lump[], mossy: number])[] = [
+    [[{ x: 4, y: 79, rx: 3, ry: 2.6 }], 0],
+    [[{ x: 6, y: 87, rx: 5.2, ry: 4.6 }, { x: 11.5, y: 90, rx: 3, ry: 2.4 }], 0.5],
+    [[{ x: 43, y: 86, rx: 4.6, ry: 4.6 }, { x: 36.5, y: 89.5, rx: 4, ry: 3.2 }], 0.4],
+  ]; // prettier-ignore
+  stones.forEach(([lumps, mossy], i) => {
+    const layer = createPixelCanvas(c.width, c.height);
+    paintStone(layer, lumps, PALETTE.rock, rngFor(`lighthouse rocks ${i}`), mossy);
+    rimAround(layer);
+    for (let y = 0; y < c.height; y++) {
+      for (let x = 0; x < c.width; x++) {
+        if (isOpaqueAt(layer, x, y)) setPixel(c, x, y, getPixel(layer, x, y));
+      }
+    }
+  });
+}
 
-/** A shaded row of a round, lit-from-the-left body (tower, dome) from x left to right. */
-function shadedRow(
-  k: PixelCanvas,
-  y: number,
-  left: number,
-  right: number,
-  ramp: typeof WHITE,
-  outline: Rgba,
-): void {
-  const w = right - left;
-  for (let x = left; x <= right; x++) {
-    const f = (x - left) / w;
-    const colour =
-      x === left || x === right
-        ? outline
-        : f < 0.14
-          ? ramp.highlight
-          : f < 0.3
-            ? ramp.light
-            : f > 0.78
-              ? ramp.dark
-              : ramp.base;
-    setPixel(k, x, y, colour);
+/** The gallery: an iron deck on brackets round the lamp room, a railing with balusters. */
+function gallery(c: PixelCanvas): void {
+  const y = GALLERY_Y;
+  for (const [x, dx] of [[CX - 12, 1], [CX + 11, -1]] as const) for (let i = 0; i < 3; i++) setPixel(c, x + i * dx, y + 4 + i, IRON.base); // prettier-ignore
+  fillRect(c, CX - 15, y, 30, 4, IRON.outline);
+  fillRect(c, CX - 14, y, 28, 1, IRON.highlight);
+  fillRect(c, CX - 14, y + 1, 28, 1, IRON.light);
+  fillRect(c, CX - 14, y + 2, 28, 1, IRON.base);
+  for (let x = CX - 15; x <= CX + 14; x += 1) {
+    const post = (x - CX + 15) % 29 === 0;
+    if (post || (x - CX + 15) % 4 === 0) fillRect(c, x, y - 5, 1, 5, post ? IRON.dark : IRON.base);
   }
+  fillRect(c, CX - 15, y - 6, 30, 1, IRON.highlight);
+  fillRect(c, CX - 15, y - 5, 30, 1, IRON.base);
+}
+
+/** The lamp room: glass between iron posts, the lamp burning on its stand. */
+function lampRoom(c: PixelCanvas): void {
+  const top = LANTERN_TOP;
+  fillRect(c, CX - 8, top, 16, 12, IRON.outline);
+  fillRect(c, CX - 7, top + 1, 14, 10, GLASS);
+  for (const x of [CX - 4, CX + 3]) fillRect(c, x, top + 1, 1, 10, IRON.base);
+  stamp(c, CX - 3, top + 2, ['.gggg.', 'gllllg', '.llll.', '.llll.', '.llll.', '.llll.', 'gllllg', '.gkkg.', '.kkkk.'], {
+    g: GOLD.base,
+    l: PALETTE.lampShade,
+    k: IRON.dark,
+  }); // prettier-ignore
+  for (const [x, y] of [[-7, 2], [-6, 2], [-7, 3], [5, 2]] as const) setPixel(c, CX + x, top + y, SHINE); // prettier-ignore
+}
+
+/** The dome: ribbed red tiles, wider than the lamp room under it, a gold ball on a spike. */
+function dome(c: PixelCanvas): void {
+  const shades = roofTones(RED);
+  for (let r = 0; r < DOME.rows; r++) {
+    const y = DOME.top + r;
+    const half = Math.max(
+      3,
+      Math.round(DOME.half * Math.sqrt(1 - ((DOME.rows - 1 - r) / DOME.rows) ** 2)),
+    );
+    for (let x = CX - half; x < CX + half; x++) {
+      const out = (x + 0.5 - CX) / half;
+      // (The ribs run down from the top, bunching together towards the sides.)
+      const rib = Math.floor((Math.asin(out) / Math.PI + 0.5) * 7 + 0.5);
+      const nextRib = Math.floor(
+        (Math.asin(Math.min(1, out + 1 / half)) / Math.PI + 0.5) * 7 + 0.5,
+      );
+      const level = nextRib !== rib ? 0 : 3.6 - out * 2.2 - (r / DOME.rows) * 1.1;
+      const edge = r === 0 || x === CX - half || x === CX + half - 1;
+      setPixel(c, x, y, edge ? RED.outline : (shades[Math.max(0, Math.min(6, Math.round(level)))] ?? RED.base)); // prettier-ignore
+    }
+  }
+  fillRect(c, CX - DOME.half, DOME.top + DOME.rows, DOME.half * 2, 1, RED.outline);
+  fillRect(c, CX - 1, DOME.top - 1, 2, 1, IRON.dark);
+  stamp(c, CX - 3, DOME.top - 6, ['..oo..', '.ohgo.', 'ohggdo', 'oggddo', '.oooo.'], { o: GOLD.outline, h: GOLD.highlight, g: GOLD.base, d: GOLD.dark }); // prettier-ignore
 }
 
 function paintLighthouse(): PixelCanvas {
-  const { width, height } = LIGHTHOUSE_SPRITE;
-  const k = createPixelCanvas(width, height);
-  const cx = 24;
-  const plinthBottom = height - 5;
-  const plinthTop = plinthBottom - 8;
-  const towerBottom = plinthTop;
-  const towerTop = towerBottom - 48;
-  const galleryY = towerTop - 3;
-  const lanternTop = galleryY - 12;
-  const domeTop = lanternTop - 8;
-
-  // The tower: tapering, lit from the left, two red bands.
-  for (let y = towerTop; y <= towerBottom; y++) {
-    const t = (y - towerTop) / (towerBottom - towerTop);
-    const half = Math.round(10 + 4 * t);
-    const band = (y - towerTop) % 24;
-    const ramp = band >= 8 && band < 16 ? BAND : WHITE;
-    shadedRow(k, y, cx - half, cx + half - 1, ramp, WHITE.outline);
-  }
-  // Windows up the tower.
-  for (const wy of [towerTop + 2, towerTop + 26]) {
-    fillRect(k, cx - 3, wy, 6, 6, WHITE.outline);
-    fillRect(k, cx - 2, wy + 1, 4, 4, GLASS);
-    fillRect(k, cx - 2, wy + 3, 4, 1, WHITE.outline);
-    setPixel(k, cx - 2, wy + 1, SHINE);
-  }
-  // The stone plinth.
-  for (let y = plinthTop; y <= plinthBottom; y++) {
-    const left = cx - 18;
-    const right = cx + 17;
-    for (let x = left; x <= right; x++) {
-      const row = y - plinthTop;
-      const mortar = row % 3 === 0 || (x + (Math.floor(row / 3) % 2) * 3) % 6 === 0;
-      const edge = x === left || x === right || y === plinthBottom || y === plinthTop;
-      setPixel(
-        k,
-        x,
-        y,
-        edge ? STONE.stoneDark : mortar ? STONE.stone : x < cx - 6 ? STONE.stoneLight : STONE.stone,
-      );
-    }
-  }
-  // The door: arched, planked, a brass handle, a step before it.
-  stamp(
-    k,
-    cx - 5,
-    plinthTop - 6,
-    [
-      '...oooo...',
-      '.oodddd oo',
-      'oddbbbbddo',
-      'odbbobbbdo',
-      'odbbobbbdo',
-      'odbbobbbdo',
-      'odbbobbydo',
-      'odbbobbbdo',
-      'odbbobbbdo',
-      'odbbobbbdo',
-      'odbbobbbdo',
-      'odbbobbbdo',
-      'odbbobbbdo',
-      'oooooooooo',
-    ].map((r) => r.replace(' ', 'o')),
-    { o: PALETTE.cabin.doorDark, d: PALETTE.cabin.door, b: PALETTE.wall.dark, y: GOLD.light },
-  );
-  fillRect(k, cx - 6, plinthBottom + 1, 12, 3, STONE.stoneDark);
-  fillRect(k, cx - 5, plinthBottom + 1, 10, 1, STONE.stoneLight);
-  fillRect(k, cx - 5, plinthBottom + 2, 10, 1, STONE.stone);
-  // Rocks round its foot (not before the door).
-  stamp(k, 0, height - 10, BIG_ROCK, ROCKS);
-  stamp(k, 9, height - 6, PEBBLE, ROCKS);
-  stamp(k, 38, height - 11, BIG_ROCK, ROCKS);
-  stamp(k, 31, height - 7, ROCK_, ROCKS);
-  stamp(k, 2, height - 17, PEBBLE, ROCKS);
-
-  // The gallery: an iron deck round the lantern, a railing on posts.
-  fillRect(k, cx - 15, galleryY, 30, 4, IRON.outline);
-  fillRect(k, cx - 14, galleryY + 1, 28, 1, IRON.light);
-  fillRect(k, cx - 14, galleryY + 2, 28, 1, IRON.base);
-  fillRect(k, cx - 15, galleryY - 5, 30, 1, IRON.light);
-  for (let x = cx - 15; x <= cx + 14; x += 3) fillRect(k, x, galleryY - 5, 1, 5, IRON.dark);
-  fillRect(k, cx + 14, galleryY - 5, 1, 5, IRON.dark);
-  // The lantern room: glass between iron posts, the lamp inside.
-  fillRect(k, cx - 8, lanternTop, 16, 12, IRON.outline);
-  fillRect(k, cx - 7, lanternTop + 1, 14, 10, GLASS);
-  for (const x of [cx - 3, cx + 2]) fillRect(k, x, lanternTop + 1, 1, 10, IRON.base);
-  fillRect(k, cx - 2, lanternTop + 3, 4, 6, GOLD.light);
-  fillRect(k, cx - 1, lanternTop + 4, 2, 3, PALETTE.lampShade);
-  fillRect(k, cx - 2, lanternTop + 9, 4, 1, IRON.base);
-  setPixel(k, cx - 6, lanternTop + 2, SHINE);
-  setPixel(k, cx - 6, lanternTop + 3, SHINE);
-  setPixel(k, cx - 5, lanternTop + 2, SHINE);
-  // The red dome (eaves wider than the lantern), a ball on top.
-  const domeRows = 7;
-  for (let r = 0; r < domeRows; r++) {
-    const half = Math.max(2, Math.round(11 * Math.sqrt(1 - ((domeRows - 1 - r) / domeRows) ** 2)));
-    shadedRow(k, domeTop + r, cx - half, cx + half - 1, RED, RED.outline);
-    if (r === 0) fillRect(k, cx - half, domeTop, half * 2, 1, RED.outline);
-  }
-  fillRect(k, cx - 12, domeTop + domeRows, 24, 1, RED.outline);
-  stamp(k, cx - 2, domeTop - 4, ['.oo.', 'ohgo', 'oggo', '.oo.'], {
-    o: GOLD.outline,
-    h: GOLD.highlight,
-    g: GOLD.base,
-  });
-  return k;
+  const c = createPixelCanvas(LIGHTHOUSE_SPRITE.width, LIGHTHOUSE_SPRITE.height);
+  tower(c);
+  const { top, bottom, half } = FOOT;
+  fillRect(c, CX - half, top - 1, half * 2, bottom - top + 2, PALETTE.rock.outline);
+  stoneBase(c, CX - half + 1, CX + half - 2, top, bottom - 1, CX);
+  eaveShadow(c, CX + 12, CX + half - 2, top, 3);
+  towerWindow(c, CX - 3, 53);
+  stoneDoor(c, CX, bottom, BLUE);
+  gallery(c);
+  lampRoom(c);
+  dome(c);
+  rocks(c);
+  softenEdge(c);
+  return c;
 }
 
 /** Where the lamp is in the sprite (px from its top left): the glow is centred there. */

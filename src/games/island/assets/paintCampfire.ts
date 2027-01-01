@@ -13,8 +13,8 @@ import {
 } from '@/shared/render/pixelCanvas';
 import { createRng, hashString } from '@/shared/engine/random';
 import { fillShape, insideEllipse } from './paint';
-import { paintClumps, type Clump } from './foliage';
 import { PALETTE } from './palette';
+import { paintStone, type Lump } from './stonework';
 import { rimAround } from './timber';
 
 export const CAMPFIRE_KEY = 'campfire';
@@ -37,72 +37,106 @@ const W = 32;
 const H = 32;
 /** The fire bed inside the ring. */
 const BED = { cx: 16, cy: 22, rx: 9, ry: 5.5 } as const;
-const RING = { rx: 12.5, ry: 8, stones: 11 } as const;
+const RING = { rx: 11.4, ry: 6.5, stones: 11 } as const;
 
-const ASH = hexToRgba('#4a3c34');
-const CHAR = hexToRgba('#2c2420');
+const ASH = { light: hexToRgba('#7a6a5e'), base: hexToRgba('#5a4a40'), dark: hexToRgba('#3a2e28') };
+const CHAR = hexToRgba('#241c1a');
 
+/** Three logs leaning in over the ashes, charred black where they meet, embers glowing between them. */
+function fireBed(c: PixelCanvas): void {
+  const rng = createRng(hashString('fire bed'));
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      if (!insideEllipse(x, y, BED.cx, BED.cy, BED.rx, BED.ry)) continue;
+      setPixel(c, x, y, y < BED.cy - 2 ? ASH.dark : rng.chance(0.2) ? ASH.light : ASH.base);
+    }
+  }
+  const { light, base, dark, outline, highlight } = PALETTE.bark;
+  for (const [x0, y0, x1, y1] of [
+    [22, 18, 15, 22],
+    [9, 19, 17, 22],
+    [13, 27, 16, 21],
+  ] as const) {
+    const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+    for (let i = 0; i <= steps; i++) {
+      const x = Math.round(x0 + ((x1 - x0) * i) / steps);
+      const y = Math.round(y0 + ((y1 - y0) * i) / steps);
+      const burnt = i / steps > 0.6;
+      setPixel(c, x, y - 1, burnt ? ASH.dark : i === 0 ? highlight : light);
+      setPixel(c, x, y, burnt ? CHAR : i === 0 ? PALETTE.heartwood.base : base);
+      setPixel(c, x, y + 1, burnt ? CHAR : dark);
+      setPixel(c, x, y + 2, outline);
+    }
+  }
+  for (const [x, y, colour] of [
+    [14, 23, PALETTE.fire.deep],
+    [17, 23, PALETTE.fire.mid],
+    [18, 24, PALETTE.fire.deep],
+    [12, 22, PALETTE.fire.deep],
+    [19, 21, PALETTE.fire.deep],
+  ] as const) {
+    setPixel(c, x, y, colour);
+  }
+}
+
+/** The ring: round stones from the beach, each its own size, sooty on the side towards the fire. */
 function fireRing(): PixelCanvas {
   const c = createPixelCanvas(W, H);
   const rng = createRng(hashString(CAMPFIRE_KEY));
-  const stones: Clump[] = Array.from({ length: RING.stones }, (_, i) => {
-    const angle = (i / RING.stones) * Math.PI * 2 + rng.range(-0.1, 0.1);
-    return {
-      cx: BED.cx + Math.cos(angle) * RING.rx,
-      cy: BED.cy + Math.sin(angle) * RING.ry,
-      r: rng.range(2.8, 3.6),
-    };
-  }).sort((a, b) => a.cy - b.cy);
-  paintClumps(c, stones, PALETTE.rock);
-  // The bed of ash, two charred logs crossed on it, and a few embers.
-  fillShape(c, (x, y) => insideEllipse(x, y, BED.cx, BED.cy, BED.rx, BED.ry), ASH);
-  for (let i = 0; i < 9; i++) {
-    setPixel(c, 10 + i, 20 + Math.floor(i / 3), CHAR);
-    setPixel(c, 10 + i, 21 + Math.floor(i / 3), PALETTE.bark.dark);
-    setPixel(c, 21 - i, 20 + Math.floor(i / 3), CHAR);
-    setPixel(c, 21 - i, 21 + Math.floor(i / 3), PALETTE.bark.base);
-  }
-  for (const [x, y] of [
-    [13, 23],
-    [18, 22],
-    [16, 24],
-  ] as const) {
-    setPixel(c, x, y, PALETTE.fire.deep);
-  }
+  const stones: Lump[] = Array.from({ length: RING.stones }, (_, i) => {
+    const angle = (i / RING.stones) * Math.PI * 2 + rng.range(-0.08, 0.08);
+    const rx = rng.range(2.9, 3.5);
+    return { x: BED.cx + Math.cos(angle) * RING.rx, y: BED.cy + Math.sin(angle) * RING.ry, rx, ry: rx * 0.82 }; // prettier-ignore
+  }).sort((a, b) => a.y - b.y);
+  const far = stones.filter((stone) => stone.y < BED.cy);
+  const near = stones.filter((stone) => stone.y >= BED.cy);
+  paintStone(c, far, PALETTE.rock, rng);
+  fireBed(c);
+  paintStone(c, near, PALETTE.rock, rng);
+  rimAround(c);
   return c;
 }
 
-/** Heights of the three tongues of flame per frame (left, middle, right). */
-const FLAME_HEIGHTS: readonly (readonly [number, number, number])[] = [
-  [7, 13, 8],
-  [9, 11, 6],
-  [6, 14, 9],
-  [8, 12, 7],
-];
+/** The tongues of flame per frame: how tall each stands, and which way its tip leans (px). */
+const TONGUES: readonly (readonly (readonly [tall: number, lean: number])[])[] = [
+  [[9, -1], [16, 1], [8, 1]],
+  [[11, -1.5], [14, -1], [10, 2]],
+  [[8, 0], [17, -1.5], [7, 1]],
+  [[10, 1], [15, 0.5], [11, 1.5]],
+]; // prettier-ignore
+/** Where each tongue stands, and how wide it is at its broadest. */
+const TONGUE_AT = [
+  { x: 4.4, half: 2.9 },
+  { x: 8, half: 4 },
+  { x: 11.6, half: 2.9 },
+] as const;
+/** From the outside in: how much of the flame each colour fills. */
+const HEARTS = [
+  [PALETTE.fire.deep, 1],
+  [PALETTE.fire.mid, 0.74],
+  [PALETTE.fire.bright, 0.46],
+  [hexToRgba('#fff3b8'), 0.22],
+] as const;
 
-/** 16×18: three tongues of flame over a glowing heart; the foot is the middle of the bottom row. */
+/** 16×18: three tongues of flame, broad at the foot, curling to a point; the foot is the bottom row's middle. */
 function flame(frame: number): PixelCanvas {
   const c = createPixelCanvas(16, 18);
-  const fire = PALETTE.fire;
-  const heights = FLAME_HEIGHTS[frame % FLAME_HEIGHTS.length] ?? [8, 12, 8];
-  heights.forEach((height, i) => {
-    const cx = 4.5 + i * 3.5;
-    const sway = frame % 2 === 0 ? 0 : i === 1 ? 0.5 : -0.5;
-    fillShape(
-      c,
-      (x, y) => insideEllipse(x, y, cx + sway, 17 - height / 2, 2.4, height / 2 + 0.5),
-      fire.deep,
-    );
-  });
-  heights.forEach((height, i) => {
-    const cx = 4.5 + i * 3.5;
-    fillShape(
-      c,
-      (x, y) => insideEllipse(x, y, cx, 17 - height / 3, 1.4, height / 3 + 0.5),
-      fire.mid,
-    );
-  });
-  fillShape(c, (x, y) => insideEllipse(x, y, 8, 15.5, 2.5, 2.5), fire.bright);
+  const tongues = TONGUES[frame % TONGUES.length] ?? [];
+  for (const [colour, share] of HEARTS) {
+    tongues.forEach(([tall, lean], i) => {
+      const at = TONGUE_AT[i];
+      if (!at) return;
+      const height = tall * (0.35 + 0.65 * share);
+      for (let up = 0; up < height; up++) {
+        const rise = up / height;
+        const half = at.half * share * Math.sin(Math.PI * (0.2 + 0.8 * rise) ** 0.9);
+        const middle = at.x + lean * rise ** 2;
+        for (let x = Math.ceil(middle - half - 0.5); x <= Math.floor(middle + half - 0.5); x++) {
+          if (x >= 0 && x < 16) setPixel(c, x, 17 - up, colour);
+        }
+      }
+    });
+  }
   return c;
 }
 

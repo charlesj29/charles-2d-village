@@ -614,7 +614,8 @@ flowchart LR
 - **Stargazing lookout:** `generation/steps/placeStargazing.ts` (after the campfire, before the spawn)
   scores spots by how much sea is round them and how near a corner of the map they are; the kind
   (`lookout_left` / `_up` / `_right`) is where the sea is (the telescope points there).
-  `core/world/lookout.ts` holds its measures, shared by the art (`paintStargazing.ts`) and the walk up.
+  `core/world/lookout.ts` holds its measures, shared by the art (`paintStargazing.ts`, with the
+  telescope, lantern and bench in `paintLookoutFittings.ts`) and the walk up.
   It is solid with a `door`, so only its steps answer and taps walk there. `seat.ts`: `startClimb` /
   `stepClimb` (`Sitting.climb`); `CharacterSprite` draws a climber in front of it. `core/systems/sky.ts`:
   `updateSky` (`GameState.sky`) and, pure, what is up there (`skyLook`, stars, constellations, shooting
@@ -870,7 +871,7 @@ flowchart LR
 - **Atlas:** sprites are painted in code into `PixelCanvas` buffers (`assets/`), packed by
   `layoutAtlas` (power-of-two, 1 px extruded borders) and uploaded as one nearest-filtered
   `DataTexture`. Keys: `tile_<tile key>.N` (variants), `edge_<material>_<n|e|s|w>`,
-  `corner_<material>_<ne|se|sw|nw>`, `tile_dock_h|v`, `tile_cliff[_<w><e>].N` (ledge pieces by
+  `corner_<material>_<ne|se|sw|nw>`, `tile_dock_h|v` (`paintDock.ts`), `tile_cliff[_<w><e>].N` (ledge pieces by
   what is beside them: c ledge, g grass, s sand), `<object spriteKey>[.N]`, `cabin`.
   Variants are picked per position with `hashCoords`, so the same spot always looks the same.
 - **Terrain:** `tileLayersAt` returns the sprites for a tile, bottom to top: base (the
@@ -910,6 +911,10 @@ flowchart LR
   and that nothing is cut off at the edge of its picture. Eyes, noses and beaks are `details` (unlit).
 - **Farm:** the shelter, hen house and windmill (`paintPasture`, `paintCoop`, `paintWindmill`) use the houses'
   roofing and stones. The windmill's four sails must look alike: the frames cover one quarter turn and repeat.
+- **Shore:** the lighthouse and the windmill share their round walls, tower windows and stone doorways
+  (`assets/paintTowerParts.ts`). The lookout's floor keeps exactly the `PALETTE.dock` tones and the lighthouse's
+  dome the `PALETTE.roof` ones, because the winter snow finds them by those; the tower's red bands use other
+  reds. Lamps are `lampShade` (night glow). `paintShore.test.ts` checks these.
 - **Houses:** roofs are laid tile by tile with `assets/roofing.ts` (`layRoof`, only in the roof's own
   `roofTones`, so the winter snow finds them), stone and brick with `assets/masonry.ts` (`chimney` has three
   builds), straw with `assets/paintThatch.ts`. Window and lantern glass keeps the exact palette colours

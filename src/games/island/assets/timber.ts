@@ -60,7 +60,14 @@ export function board(
   if (width > 8) fillRect(canvas, x + rng.int(2, 4), y, rng.int(2, 4), 1, tones.highlight);
   for (let row = y + 1; row < y + height - 1; row++) {
     for (let at = x + rng.int(1, 5); at < x + width - 2; at += rng.int(5, 9)) {
-      fillRect(canvas, at, row, rng.int(1, 3), 1, rng.chance(0.65) ? tones.dark : tones.light);
+      fillRect(
+        canvas,
+        at,
+        row,
+        Math.min(rng.int(1, 3), x + width - at),
+        1,
+        rng.chance(0.65) ? tones.dark : tones.light,
+      );
     }
   }
 }

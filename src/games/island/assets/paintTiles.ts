@@ -5,11 +5,11 @@ import type { SpriteSource } from '@/shared/render/atlasLayout';
 import {
   createPixelCanvas,
   fillRect,
-  rotate90,
   setPixel,
   type PixelCanvas,
 } from '@/shared/render/pixelCanvas';
 import { fill, TILE_PX, wrappedLine } from './paint';
+import { paintDockSprites } from './paintDock';
 import { PALETTE, type Ramp } from './palette';
 
 /** Every animated terrain sprite shares this frame count (one frame counter drives all water). */
@@ -166,27 +166,6 @@ function waterFrames(tones: Ramp, rng: Rng): PixelCanvas[] {
   });
 }
 
-/** Painted for a dock running north–south (boards across); rotated for east–west. */
-function dockTile(horizontal: boolean): PixelCanvas {
-  const tile = createPixelCanvas(TILE_PX, TILE_PX);
-  const { outline, dark, base, light } = PALETTE.dock;
-  const left = 3;
-  const width = TILE_PX - 6;
-  for (let y = 0; y < TILE_PX; y++) {
-    const row = y % 4;
-    const tone = row === 3 ? outline : row === 0 ? light : row === 2 ? dark : base;
-    fillRect(tile, left, y, width, 1, tone);
-  }
-  fillRect(tile, left - 1, 0, 1, TILE_PX, outline);
-  fillRect(tile, left + width, 0, 1, TILE_PX, outline);
-  // Posts beside the planks.
-  for (const x of [left - 2, left + width + 1]) {
-    fillRect(tile, x, 5, 1, 4, PALETTE.bark.outline);
-    setPixel(tile, x, 5, PALETTE.bark.light);
-  }
-  return horizontal ? rotate90(tile) : tile;
-}
-
 function variants(
   key: string,
   count: number,
@@ -210,7 +189,6 @@ export function paintTileSprites(): SpriteSource[] {
     ...variants('tile_lake_shallow', WATER_VARIANTS, (rng) =>
       waterFrames(PALETTE.lakeShallow, rng),
     ),
-    { key: 'tile_dock_v', frames: [dockTile(false)] },
-    { key: 'tile_dock_h', frames: [dockTile(true)] },
+    ...paintDockSprites(),
   ];
 }
