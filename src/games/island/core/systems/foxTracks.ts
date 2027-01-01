@@ -5,8 +5,8 @@ import type { IslandConfig } from '../config';
 import { takesPrints } from '../world/snowGround';
 import type { World } from '../world/world';
 import { tileUnder } from './bodies';
-import { foxInView, type FoxVisit } from './fox';
 import type { FoxPlaces, SniffedKind } from './foxWays';
+import { visitInView, type Visit } from './shyVisitor';
 
 type TrackSettings = IslandConfig['fox']['tracks'];
 
@@ -33,7 +33,7 @@ export interface FoxTracks {
   /** Prints ever made (left and right in turn, and how the drawing spots a new one). */
   made: number;
   /** The visit being followed, and how far along it (its stride) the last print was. */
-  visit: FoxVisit | null;
+  visit: Visit | null;
   lastPrintPx: number;
   news: FoxNews | null;
 }
@@ -66,7 +66,7 @@ export const printAge = (tracks: FoxTracks, print: PawPrint): number =>
 /** One fixed step: old prints fill in, and the fox (if it's out) leaves new ones. */
 export function updateFoxTracks(
   tracks: FoxTracks,
-  visit: FoxVisit | null,
+  visit: Visit | null,
   ground: TrackGround,
   stepSeconds: number,
   settings: TrackSettings,
@@ -90,7 +90,7 @@ export function updateFoxTracks(
 
 function leavePrint(
   tracks: FoxTracks,
-  visit: FoxVisit,
+  visit: Visit,
   { world, snowLies }: TrackGround,
   settings: TrackSettings,
   tileSizePx: number,
@@ -112,11 +112,11 @@ function leavePrint(
 /** The village notices in the morning that it was about, and what it sniffed at (the first thing). */
 function noteNews(
   tracks: FoxTracks,
-  visit: FoxVisit,
+  visit: Visit,
   { world, places, day, time }: TrackGround,
   tileSizePx: number,
 ): void {
-  if (!foxInView(visit, tileSizePx)) return;
+  if (!visitInView(visit, tileSizePx)) return;
   const morning = time >= NOON ? day + 1 : day;
   if (tracks.news?.morning !== morning) tracks.news = { morning, sniffedAt: null };
   if (tracks.news.sniffedAt === null && visit.pause?.kind === 'sniff') {

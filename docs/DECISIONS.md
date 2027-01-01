@@ -1368,3 +1368,13 @@ _Superseded by D79._
   on the light alone, so its flight is drawing only (`render/owlFlight.ts`, timed by `comeAndGo.ts`).
 - **Consequences:** a flight once begun is flown to its end, and crumbs are finished first. Their day goes on unseen while
   they are away, so the island's shared dice fall as before. Coming in mid-winter you find no ducks, and see no flight.
+
+## D113 — Animals in the woods (user decision)
+
+- **Context:** the deeper forest (D111) was lovely but almost empty. The user wants animals in a soft, rounded, cute style with
+  their natural shapes, "not too forced to be chubby": a slim deer, a light squirrel with a great tail, a round hedgehog.
+- **Decision:** the fox's way of coming and going became `shyVisitor.ts`, shared by the fox, the deer and the hedgehog. The
+  squirrels got a system of their own, since they live in a place and climb. All have dice of their own, so nothing else changes.
+- **Never vanishing:** the deer and hedgehog hide behind a crown, the squirrels climb into the leaves; no animal is taken away in view.
+- **Consequences:** the deer and the hedgehog come only where the player is, or hardly anybody would see them. An island without a
+  great tree to hide behind would have no deer. They are not journal moments: the cottage's photo board holds the 19 there are.

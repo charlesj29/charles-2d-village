@@ -236,6 +236,20 @@ Cast from the end of the dock, or through the ice in winter. For the fish, night
 | Golden carp (very rare) | Any               | Day or night |
 | An old boot             | Any               | Day or night |
 
+## The animals of the woods
+
+They keep to themselves: watch, and keep still. Dry weather only. Nobody ever vanishes: they come out from behind a tree
+or down a trunk, and go the same way.
+
+| Animal        | Season     | When                                               | Where                                                                 | If you come near                                                      |
+| ------------- | ---------- | -------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| **Squirrels** | Any        | 6 AM to 6 PM                                       | By the trees, all over the island. One lives close to where you start | They dash up the nearest trunk. Stand still and they come much closer |
+| **Shy deer**  | Any        | 4:35 to 9:20 AM, and some evenings 5:15 to 8:10 PM | At the edge of the woods, near where you are                          | It looks at you, then bounds away. Keep still and it goes on grazing  |
+| **Hedgehog**  | Not winter | 6:15 PM to 4:50 AM                                 | Under the trees and on the grass beside them, near where you are      | It curls up, peeps out, and walks on once you've gone                 |
+
+The squirrels dig for nuts, nibble them sitting up, or carry them up a tree. The deer and the hedgehog don't come every
+time: wait near the trees for a while.
+
 ## There all the time
 
 | Feature                  | Where (home island)                  | Best time                                                                                                                                 |

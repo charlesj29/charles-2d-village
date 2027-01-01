@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ISLAND_CONFIG } from '../config';
 import { generateValidWorld } from '../generation/testUtils';
 import { isPoultry } from '../systems/animals';
+import { forestBodies } from './forestLife';
 import { createGameState, stepGame, type GameState } from './gameState';
 
 /** Feet closer than this (map pixels, across and up-down) count as walking through each other. */
@@ -32,6 +33,8 @@ function feet(state: GameState): Feet[] {
     ...(p && !p.kid.hidden ? [p.kid] : []),
     ...(p?.friend && !p.friend.hidden ? [p.friend] : []),
     ...(p ? [p.dog] : []),
+    // (The squirrels, the hedgehog and the deer, out on the ground.)
+    ...forestBodies(state.forestLife, ISLAND_CONFIG.map.tileSizePx),
   ];
 }
 

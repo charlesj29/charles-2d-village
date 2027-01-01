@@ -91,6 +91,7 @@
   and real lamplight at night ✅ (D109), 2027-01-01, pushed.
   Then, also built directly: a cosier village centre with stone lanes, hedges and gardens ✅ (D110), and a
   deeper forest ✅ (D111), and ducks and an owl that fly in and out ✅ (D112), 2027-01-01, pushed.
+  Animals in the woods: squirrels, a shy deer and a hedgehog ✅ (D113) 2027-01-01, pushed.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 
@@ -155,6 +156,15 @@
   brook (2026-12-07) rises from a spring inland and only runs into the lake, never near the sea.
 
 ## Session log
+
+### 2027-01-01 — Animals in the woods (user request)
+
+- **Done:** squirrels by day (seven homes; digging, nibbling, carrying nuts up a tree), a shy deer grazing at the edge of the woods
+  at dawn and some evenings, and a hedgehog after dark that curls up when anyone is near. Natural shapes in the soft style (D113).
+- **Fixed on the way:** the deer walked over a squirrel, and a squirrel dashed through the postman; the animals now wait for
+  each other or go round (the fox too).
+- **Checked by:** `forestLife.test.ts`, `forestAnimals.test.ts`, `nobodyOverlaps.test.ts`, overlaps on six islands at three hours; the
+  browser (all seasons, dawn to night, phone size, a generated island, ~240 FPS, no console messages).
 
 ### 2027-01-01 — A hunt for hidden bugs (user request)
 

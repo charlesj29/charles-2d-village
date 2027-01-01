@@ -111,6 +111,8 @@ import {
   stepInn,
   type InnRoom,
 } from './innRoom';
+import { eventGround } from './eventGround';
+import { createForestLife, forestBodies, stepForestLife, type ForestLife } from './forestLife';
 import { keepsakePages } from './keepsakes';
 import {
   createPetting,
@@ -266,9 +268,10 @@ import { tourStops, type PixelPoint, type Tour, type TourReturn } from '../syste
 import { createWeather, updateWeather, type Weather } from '../systems/weather';
 import { createThunder, updateThunder, type Thunder } from '../systems/thunder';
 import { createGeese, updateGeese, type Geese } from '../systems/geese';
-import { createFox, updateFox, type Fox } from '../systems/fox';
+import { FOX_HABITS } from '../systems/fox';
 import { createFoxTracks, updateFoxTracks, type FoxTracks } from '../systems/foxTracks';
 import { foxPlaces, type FoxPlaces } from '../systems/foxWays';
+import { createVisitor, updateVisitor, type ShyVisitor } from '../systems/shyVisitor';
 import {
   createDeeds,
   deedLine,
@@ -446,10 +449,12 @@ export interface GameState {
   /** Geese flying south over the island in autumn. */
   readonly geese: Geese;
   /** The shy fox that crosses the village on some nights, and where it hides and stops. */
-  readonly fox: Fox;
+  readonly fox: ShyVisitor;
   readonly foxPlaces: FoxPlaces;
   /** Its paw prints in the snow, and what the village makes of it in the morning. */
   readonly foxTracks: FoxTracks;
+  /** The animals of the woods: the shy deer, the hedgehog and the squirrels. */
+  readonly forestLife: ForestLife;
   /** The special things you've been there to see (the journal's Moments page). */
   readonly moments: Moments;
   /** What you've been up to lately, for the villagers to bring up. */
@@ -801,7 +806,7 @@ export function createGameState(
   for (const definition of Object.values(INTERIORS)) {
     maps.set(definition.id, buildInteriorWorld(definition));
   }
-  return {
+  const state: Omit<GameState, 'forestLife'> = {
     world,
     mapId: ISLAND_MAP,
     maps,
@@ -894,7 +899,7 @@ export function createGameState(
     thunder: createThunder(),
     thunderRng: createRng(weatherSeed ^ THUNDER_SEED_SALT),
     geese: createGeese(),
-    fox: createFox(),
+    fox: createVisitor(),
     foxPlaces: foxPlaces(world, config.fox.denTiles, config.map.tileSizePx),
     foxTracks: createFoxTracks(),
     moments: createMoments(),
@@ -905,6 +910,7 @@ export function createGameState(
     tourStops: tourStops(world, landmarks, config.map.tileSizePx),
     landmarks,
   };
+  return { ...state, forestLife: createForestLife(world, eventGround(state), config) };
 }
 
 /**
@@ -1053,6 +1059,7 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
           ...playmateSpots(state),
           ...animalsAbout(state),
           ...standingThings(state, config),
+          ...forestBodies(state.forestLife, tileSizePx),
         ]
       : [];
     const lanternFeet = onIsland(state)
@@ -1089,6 +1096,7 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
   stepBenchBirds(state, stepSeconds, config);
   updateSky(state.sky, player, stepSeconds, config.stargazing);
   stepFox(state, stepSeconds, config);
+  stepWoods(state, stepSeconds, config);
   updatePlayerAnimation(player, stepSeconds, config.player, tileSizePx);
   const { notes } = state.moments;
   watchMoments(
@@ -1148,10 +1156,9 @@ function stepFox(state: GameState, stepSeconds: number, config: IslandConfig): v
     places: state.foxPlaces,
     day: state.day,
     time: state.timeOfDay,
-    shownTime: villageTime(state),
-    dry: state.weather.intensity <= 0,
+    isTime: state.weather.intensity <= 0 && duringTimes(villageTime(state), config.fox.hours),
     player: onIsland(state) ? state.player : null,
-    villagers: villagersAbout(state),
+    others: villagersAbout(state),
     taken: () =>
       tilesUnder(
         [
@@ -1164,7 +1171,7 @@ function stepFox(state: GameState, stepSeconds: number, config: IslandConfig): v
         tileSizePx,
       ),
   };
-  updateFox(state.fox, night, stepSeconds, config.fox, tileSizePx);
+  updateVisitor(state.fox, night, FOX_HABITS, stepSeconds, config.fox, tileSizePx);
   const ground = {
     world,
     places: state.foxPlaces,
@@ -1181,6 +1188,22 @@ function stepFox(state: GameState, stepSeconds: number, config: IslandConfig): v
     config.fox.tracks,
     tileSizePx,
   );
+}
+
+/** The deer, the hedgehog and the squirrels, by where everybody is now. */
+function stepWoods(state: GameState, stepSeconds: number, config: IslandConfig): void {
+  const scene = {
+    day: state.day,
+    time: state.timeOfDay,
+    shownTime: villageTime(state),
+    dry: state.weather.intensity <= 0,
+    winter: winterAmount(seasonOf(state, config)),
+    player: onIsland(state) ? state.player : null,
+    people: [...villagersAbout(state), ...playmateSpots(state)],
+    animals: [...state.rabbits, ...animalsAbout(state)],
+    things: () => standingThings(state, config),
+  };
+  stepForestLife(state.forestLife, scene, stepSeconds, config);
 }
 
 /** What is going on just now, for the journal's Moments. */
@@ -1283,6 +1306,7 @@ function stepRabbits(state: GameState, stepSeconds: number, config: IslandConfig
     ...playmateSpots(state),
     ...animalsAbout(state),
     ...standingThings(state, config),
+    ...forestBodies(state.forestLife, config.map.tileSizePx),
   ];
   for (const rabbit of state.rabbits) {
     const mates = state.rabbits.filter((r) => r !== rabbit);
@@ -1602,7 +1626,12 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
   const crowd = {
     player: onIsland(state) ? state.player : null,
     villagers: out,
-    others: [...state.rabbits, ...playmateSpots(state), ...animalsAbout(state)],
+    others: [
+      ...state.rabbits,
+      ...playmateSpots(state),
+      ...animalsAbout(state),
+      ...forestBodies(state.forestLife, tileSizePx),
+    ],
     solid: standingThings(state, config, false),
   };
   const island = state.maps.get(ISLAND_MAP) ?? state.world;

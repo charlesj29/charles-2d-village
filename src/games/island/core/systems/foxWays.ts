@@ -1,5 +1,5 @@
-// The fox's ways about the island: over open ground in eight directions, hopping a fence where one
-// is in its way, and keeping clear of anybody about. And its places: the dens (behind the trunk of
+// The fox's ways about the island (the deer's and the hedgehog's too): over open ground in eight directions, hopping a
+// fence where one is in its way, and keeping clear of anybody about. And the fox's places: the dens (behind the trunk of
 // a big tree near the village, where the crown hides it whole) and the spots in the village where
 // it may stop for a sniff. Pure.
 import { isInBounds, toIndex, type TilePoint } from '@/shared/engine/grid';
@@ -79,7 +79,7 @@ const STEPS = [
   [-1, -1],
 ] as const;
 
-const isOpen = (world: World, x: number, y: number): boolean => {
+export const isOpen = (world: World, x: number, y: number): boolean => {
   if (!isInBounds(world, x, y)) return false;
   const tile = toIndex(world, x, y);
   return world.blocked[tile] === 0 && isLandTile(world.terrain[tile] ?? 0);
@@ -89,6 +89,24 @@ const isFence = (world: World, x: number, y: number): boolean =>
   isInBounds(world, x, y) &&
   world.objects[world.occupancy[toIndex(world, x, y)] ?? -1]?.kind === 'fence';
 
+/** The dens an island has: behind every big leafy tree with open ground there. */
+export function densBehindTrees(world: World, tileSizePx: number): Den[] {
+  const dens: Den[] = [];
+  for (const { kind, x, y } of world.objects) {
+    if (!DEN_TREES.has(kind)) continue;
+    const behind = y - 1;
+    // (Both tiles behind the trunk open: it stands in the middle, across the two of them.)
+    if (!isOpen(world, x, behind) || !isOpen(world, x + 1, behind)) continue;
+    const { width } = OBJECT_REGISTRY[kind].footprint;
+    dens.push({
+      tile: toIndex(world, x, behind),
+      x: (x + width / 2) * tileSizePx,
+      y: y * tileSizePx - DEN_FOOT_PX,
+    });
+  }
+  return dens;
+}
+
 /** Where the fox hides and where it stops, `denTiles` (from, to) tiles outside the village. */
 export function foxPlaces(
   world: World,
@@ -97,21 +115,11 @@ export function foxPlaces(
 ): FoxPlaces {
   if (!world.village) return { dens: [], stops: [], sniffs: new Map() };
   const village = villageTiles(world.village, world).map((tile) => pointOf(world, tile));
-  const dens: Den[] = [];
-  for (const { kind, x, y } of world.objects) {
-    if (!DEN_TREES.has(kind)) continue;
-    const behind = y - 1;
-    // (Both tiles behind the trunk open: it stands in the middle, across the two of them.)
-    if (!isOpen(world, x, behind) || !isOpen(world, x + 1, behind)) continue;
-    const away = Math.min(...village.map((v) => Math.hypot(v.x - x, v.y - y)));
-    if (away < denTiles.min || away > denTiles.max) continue;
-    const { width } = OBJECT_REGISTRY[kind].footprint;
-    dens.push({
-      tile: toIndex(world, x, behind),
-      x: (x + width / 2) * tileSizePx,
-      y: y * tileSizePx - DEN_FOOT_PX,
-    });
-  }
+  const dens = densBehindTrees(world, tileSizePx).filter((den) => {
+    const { x, y } = pointOf(world, den.tile);
+    const away = Math.min(...village.map((v) => Math.hypot(v.x - x, v.y - y - 1)));
+    return away >= denTiles.min && away <= denTiles.max;
+  });
   // (In plain view: nothing solid right in front of it.)
   const stops = wanderTiles(world).filter((tile) => {
     const { x, y } = pointOf(world, tile);

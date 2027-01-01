@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { ISLAND_CONFIG, type IslandConfig } from '../config';
 import { generateValidWorld } from '../generation/testUtils';
-import type { FoxVisit } from '../systems/fox';
+import type { Visit } from '../systems/shyVisitor';
 import type { World } from '../world/world';
 import { createGameState, stepGame, type GameState } from './gameState';
 
@@ -26,7 +26,7 @@ function evening(seed: number, config = FOXY, day = 2): GameState {
 }
 
 /** Steps on until the fox is out in the open (its visit), or gives up after a night. */
-function untilFoxOut(state: GameState): FoxVisit {
+function untilFoxOut(state: GameState): Visit {
   for (let i = 0; i < 110 / STEP; i++) {
     stepGame(state, STEP, FOXY);
     const { visit } = state.fox;
@@ -47,7 +47,7 @@ describe('the shy fox', () => {
       const { world } = state;
       const dens = state.foxPlaces.dens.map((den) => `${String(den.x)},${String(den.y)}`);
       let visits = 0;
-      let last: FoxVisit | null = null;
+      let last: Visit | null = null;
       for (let i = 0; i < 150 / STEP; i++) {
         stepGame(state, STEP, FOXY);
         const { visit } = state.fox;

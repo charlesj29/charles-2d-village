@@ -306,6 +306,79 @@ export interface IslandConfig {
     };
   };
   /**
+   * The shy deer at the edge of the woods: dry days at `dawn` and sometimes `dusk`. It comes only where you
+   * are (`nearYouTiles`: its den and its stops), to spots `stopsFromDepth` under the trees (0 the open, 1 the thick of
+   * the forest). The rest is as the fox's.
+   */
+  readonly deer: {
+    readonly dawn: readonly [from: number, to: number];
+    readonly dusk: readonly [from: number, to: number];
+    readonly stopsFromDepth: number;
+    readonly slotsPerDay: number;
+    readonly chance: number;
+    readonly nearYouTiles: { readonly den: number; readonly stop: number };
+    readonly stops: Range;
+    readonly pauseSeconds: { readonly min: number; readonly max: number };
+    readonly sniffChance: number;
+    readonly trotTilesPerSecond: number;
+    readonly boltTilesPerSecond: number;
+    readonly noticeTiles: number;
+    readonly shyTiles: number;
+    readonly stillShyTiles: number;
+    readonly stillSeconds: number;
+    readonly villagerShyTiles: number;
+  };
+  /**
+   * The hedgehog on the forest floor, on dry evenings and nights (`hours`), asleep once winter is
+   * `sleepsFromWinter` in. As the fox's, but it never bolts: anybody too near and it curls up until they
+   * have been gone for `curlSeconds`.
+   */
+  readonly hedgehog: {
+    readonly hours: readonly [from: number, to: number];
+    readonly sleepsFromWinter: number;
+    readonly stopsFromDepth: number;
+    readonly slotsPerDay: number;
+    readonly chance: number;
+    readonly nearYouTiles: { readonly den: number; readonly stop: number };
+    readonly stops: Range;
+    readonly pauseSeconds: { readonly min: number; readonly max: number };
+    readonly sniffChance: number;
+    readonly trotTilesPerSecond: number;
+    readonly boltTilesPerSecond: number;
+    readonly noticeTiles: number;
+    readonly shyTiles: number;
+    readonly stillShyTiles: number;
+    readonly stillSeconds: number;
+    readonly villagerShyTiles: number;
+    readonly curlSeconds: number;
+  };
+  /**
+   * The squirrels in the woods, out by day (`hours`) in dry weather: `count` homes at least `gapTiles` apart, each
+   * squirrel within `roamTiles` of its own. It makes `stops` stops of `pauseSeconds`, in dashes of `dashTiles`, and digging
+   * turns up a nut by `nutChance` (eaten there by `nibbleChance`, else carried up a tree); then it stays among the leaves for
+   * `hiddenSeconds`. It runs up a tree from you within `shyTiles` (`stillShyTiles` once you've kept still for
+   * `stillSeconds`), from people within `peopleShyTiles` and from other animals within `animalShyTiles`.
+   */
+  readonly squirrels: {
+    readonly count: number;
+    readonly hours: readonly [from: number, to: number];
+    readonly gapTiles: number;
+    readonly roamTiles: number;
+    readonly stops: Range;
+    readonly dashTiles: { readonly min: number; readonly max: number };
+    readonly pauseSeconds: { readonly min: number; readonly max: number };
+    readonly hiddenSeconds: { readonly min: number; readonly max: number };
+    readonly nutChance: number;
+    readonly nibbleChance: number;
+    readonly dashTilesPerSecond: number;
+    readonly climbPxPerSecond: number;
+    readonly shyTiles: number;
+    readonly stillShyTiles: number;
+    readonly stillSeconds: number;
+    readonly peopleShyTiles: number;
+    readonly animalShyTiles: number;
+  };
+  /**
    * Geese flying south in autumn (once it is `fromAutumn` in), by day (`hours`, the scene's time)
    * and only when it's dry. The day is cut into `slotsPerDay` stretches; each brings a flock by
    * `chance` (one at a time). A flock of `flockSize` flies a V (`spacingBackPx` behind and
@@ -1789,6 +1862,62 @@ export const ISLAND_CONFIG: IslandConfig = {
       fadeSeconds: 330,
       snowingFadeFactor: 8,
     },
+  },
+  deer: {
+    dawn: [0.19, 0.39],
+    dusk: [0.72, 0.84],
+    stopsFromDepth: 0.02,
+    slotsPerDay: 30,
+    chance: 0.4,
+    nearYouTiles: { den: 26, stop: 15 },
+    stops: { min: 2, max: 4 },
+    pauseSeconds: { min: 3, max: 7 },
+    sniffChance: 0,
+    trotTilesPerSecond: 2.2,
+    boltTilesPerSecond: 9,
+    noticeTiles: 8.5,
+    shyTiles: 5,
+    stillShyTiles: 2.5,
+    stillSeconds: 2,
+    villagerShyTiles: 4,
+  },
+  hedgehog: {
+    hours: [0.76, 0.2],
+    sleepsFromWinter: 0.5,
+    stopsFromDepth: 0.02,
+    slotsPerDay: 20,
+    chance: 0.5,
+    nearYouTiles: { den: 16, stop: 12 },
+    stops: { min: 2, max: 4 },
+    pauseSeconds: { min: 2, max: 5 },
+    sniffChance: 0,
+    trotTilesPerSecond: 0.9,
+    boltTilesPerSecond: 0.9,
+    noticeTiles: 0,
+    shyTiles: 2.6,
+    stillShyTiles: 1.4,
+    stillSeconds: 2.5,
+    villagerShyTiles: 1.6,
+    curlSeconds: 2.4,
+  },
+  squirrels: {
+    count: 7,
+    hours: [0.25, 0.75],
+    gapTiles: 11,
+    roamTiles: 5,
+    stops: { min: 3, max: 6 },
+    dashTiles: { min: 1.2, max: 4.5 },
+    pauseSeconds: { min: 1, max: 3 },
+    hiddenSeconds: { min: 4, max: 14 },
+    nutChance: 0.65,
+    nibbleChance: 0.5,
+    dashTilesPerSecond: 6,
+    climbPxPerSecond: 26,
+    shyTiles: 3.4,
+    stillShyTiles: 1.8,
+    stillSeconds: 1.5,
+    peopleShyTiles: 2.6,
+    animalShyTiles: 1.4,
   },
   geese: {
     fromAutumn: 0.5,

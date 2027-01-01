@@ -79,6 +79,9 @@ import { paintStargazingSprites } from './paintStargazing';
 import { paintPlayerSprites } from './paintPlayer';
 import { paintPlazaSprites } from './paintPlaza';
 import { paintFoxSprites } from './paintFox';
+import { paintDeerSprites } from './paintDeer';
+import { paintHedgehogSprites } from './paintHedgehog';
+import { paintSquirrelSprites } from './paintSquirrel';
 import { paintRabbitSprites } from './paintRabbits';
 import { paintRunPropSprites } from './paintRunProps';
 import { paintPropSprites } from './paintProps';
@@ -136,6 +139,9 @@ export function paintIslandSprites(): SpriteSource[] {
     ...paintGrazerSprites(),
     ...paintRabbitSprites(),
     ...paintFoxSprites(),
+    ...paintDeerSprites(),
+    ...paintHedgehogSprites(),
+    ...paintSquirrelSprites(),
     ...paintDuckSprites(),
     ...paintInsectSprites(),
     ...paintBirdSprites(),

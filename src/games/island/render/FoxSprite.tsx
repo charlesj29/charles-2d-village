@@ -5,7 +5,7 @@ import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { FOX_FRAMES, foxEyesKey, foxKey, type FoxView } from '../assets/paintFox';
 import { SHADOW_KEYS } from '../assets/paintShadows';
 import type { GameState } from '../core/game/gameState';
-import type { FoxVisit } from '../core/systems/fox';
+import type { Visit } from '../core/systems/shyVisitor';
 import { DAYLIGHT, type LightingUniforms } from './lighting';
 import { createSpriteGeometry } from './spriteGeometry';
 import { createShadowMaterial, createSpriteMaterial, setAnimationFrame } from './spriteMaterial';
@@ -31,7 +31,7 @@ const WARM = new Color(1, 0.94, 0.84);
 /** The feet are this far above the sprite's bottom edge. */
 const FOOT_INSET_PX = 1;
 
-function viewOf(visit: FoxVisit): FoxView {
+function viewOf(visit: Visit): FoxView {
   return visit.facing === 'up' ? 'back' : visit.facing === 'down' ? 'front' : 'side';
 }
 
@@ -39,7 +39,7 @@ const during = (seconds: number, { every, for: lasts }: typeof FLICK | typeof LO
   seconds % every < lasts;
 
 /** Which frame of its strip it shows now. */
-function foxFrame(visit: FoxVisit, seconds: number): number {
+function foxFrame(visit: Visit, seconds: number): number {
   if (visit.lift > 0) return FOX_FRAMES.run[0];
   if (visit.pause) {
     if (visit.pause.kind === 'sit') return FOX_FRAMES.sit[during(seconds, FLICK) ? 1 : 0];

@@ -8,7 +8,7 @@ import { auroraAmount } from '../systems/aurora';
 import { campfireEvening, campfireLit } from '../systems/campfire';
 import { dayPhase, duringTimes } from '../systems/dayNight';
 import { festivalEvening } from '../systems/festival';
-import { foxInView } from '../systems/fox';
+import { visitInView } from '../systems/shyVisitor';
 import { geesePlaces } from '../systems/geese';
 import { glowingSeaAmount } from '../systems/glowingSea';
 import { lanternPose } from '../systems/lakeLanterns';
@@ -85,7 +85,7 @@ export function momentFacts(
     seaNear:
       player !== null &&
       tileWithin(state.world, player, config.moments.seeTiles, tileSizePx, isSeaTile),
-    fox: fox && foxInView(fox, tileSizePx) ? [{ x: fox.x, y: fox.y }] : [],
+    fox: fox && visitInView(fox, tileSizePx) ? [{ x: fox.x, y: fox.y }] : [],
     kite:
       kite && !kite.kid.hidden && kite.kite.height >= KITE_UP_FROM
         ? [{ x: kite.kid.x, y: kite.kid.y }]

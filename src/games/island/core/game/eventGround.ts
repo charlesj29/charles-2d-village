@@ -11,7 +11,7 @@ import { ISLAND_MAP } from './mapTravel';
 /** Kept clear round each of these places (tiles). */
 const ROUND = 1;
 
-export function eventGround(state: GameState): Set<number> {
+export function eventGround(state: Omit<GameState, 'forestLife'>): Set<number> {
   const world = state.maps.get(ISLAND_MAP) ?? state.world;
   const ground = new Set<number>(state.playmates?.playground ?? []);
   for (const puddle of state.puddles) ground.add(puddle);

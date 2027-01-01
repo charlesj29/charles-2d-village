@@ -6,6 +6,9 @@ import { paintBirdSprites } from './paintBirds';
 import { paintCatSprites } from './paintCat';
 import { paintCreature } from './paintCreature';
 import { paintDuckSprites } from './paintDucks';
+import { paintDeerSprites } from './paintDeer';
+import { paintHedgehogSprites } from './paintHedgehog';
+import { paintSquirrelSprites } from './paintSquirrel';
 import { paintFoxSprites } from './paintFox';
 import { paintGrazerSprites } from './paintGrazers';
 import { paintPuppySprites } from './paintPuppy';
@@ -33,6 +36,9 @@ const PAINTERS: Readonly<Record<string, () => SpriteSource[]>> = {
   ducks: paintDuckSprites,
   birds: paintBirdSprites,
   cottageCat: paintCatSprites,
+  deer: paintDeerSprites,
+  hedgehog: paintHedgehogSprites,
+  squirrel: paintSquirrelSprites,
 };
 
 /** The painted part's width and height. */

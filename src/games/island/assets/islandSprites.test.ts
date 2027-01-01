@@ -19,6 +19,15 @@ import { ANIMAL_FRAME_COUNT } from './paintAnimals';
 import { BAKERY_KEYS, BUN_FRAME_COUNT, DOUGH_FRAME_COUNT, OVEN_FRAME_COUNT } from './paintBakery';
 import { lightsKey } from './paintLights';
 import { FOX_FRAME_COUNT } from './paintFox';
+import { DEER_FRAME_COUNT, DEER_VIEWS, deerKey } from './paintDeer';
+import { HEDGEHOG_FRAME_COUNT, HEDGEHOG_VIEWS, hedgehogKey } from './paintHedgehog';
+import {
+  SQUIRREL_CLIMB_FRAMES,
+  SQUIRREL_CLIMB_KEY,
+  SQUIRREL_FRAME_COUNT,
+  SQUIRREL_VIEWS,
+  squirrelKey,
+} from './paintSquirrel';
 import { RABBIT_FRAME_COUNT } from './paintRabbits';
 import {
   DUCK_FLY_FRAME_COUNT,
@@ -139,6 +148,10 @@ describe('island sprites', () => {
         [CRITTER_KEYS.owlFlying, Object.keys(OWL_FLYING_FRAMES).length],
         [CRITTER_KEYS.owlFlyingEyes, Object.keys(OWL_FLYING_FRAMES).length],
         [HEART_KEY, Object.keys(HEART_FRAMES).length],
+        ...DEER_VIEWS.map((view) => [deerKey(view), DEER_FRAME_COUNT] as const),
+        ...HEDGEHOG_VIEWS.map((view) => [hedgehogKey(view), HEDGEHOG_FRAME_COUNT] as const),
+        ...SQUIRREL_VIEWS.map((view) => [squirrelKey(view), SQUIRREL_FRAME_COUNT] as const),
+        [SQUIRREL_CLIMB_KEY, SQUIRREL_CLIMB_FRAMES],
       ]).get(source.key);
       if (ownCount) {
         expect(source.frames.length, source.key).toBe(ownCount);

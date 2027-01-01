@@ -806,8 +806,8 @@ flowchart LR
   (`tapAt`). `render/ShoreFinds.tsx` draws them at `GROUND_DECAL_Z` with a glint (not with reduce
   motion); `assets/paintShoreFinds.ts` paints them. The journal's Shore page:
   `core/systems/shoreJournal.ts`, pictures from `render/shorePictures.ts`.
-- **The shy fox:** `core/systems/fox.ts` (pure; `GameState.fox`, `updateFox`, called by `stepFox` after
-  everybody has moved). On dry nights (`fox.hours`) each stretch of the day (`fox.slotsPerDay`) may
+- **The shy fox:** `core/systems/shyVisitor.ts` (pure; shared with the deer and the hedgehog; `core/systems/fox.ts` holds only its own
+  habits; `GameState.fox`, `updateVisitor`, called by `stepFox` after everybody has moved). On dry nights (`fox.hours`) each stretch of the day (`fox.slotsPerDay`) may
   bring it, chosen by a hash of the island and the stretch (its own dice, so nothing else changes).
   `core/systems/foxWays.ts`: `foxPlaces` finds its dens (right behind an oak's or a great tree's
   trunk near the village, where the crown hides it whole, so it never pops in or out) and the
@@ -822,6 +822,15 @@ flowchart LR
   snows; `render/FoxTrail` redraws its three batches only when one is made or fades a stage), and
   `news` for the next day's gossip (`GOSSIP.foxAbout`, `FOX_SNIFFED`, `GOSSIP.foxPrints`).
   `FoxPlaces.sniffs` are the stops beside something villagers can name.
+- **The animals of the woods (D113):** `core/game/forestLife.ts` (`GameState.forestLife`, stepped by `stepWoods` after the fox).
+  The deer and the hedgehog are `shyVisitor.ts` visitors with places and hours of their own
+  (`core/systems/forestVisitors.ts`): they come only near you (`nearYouTiles`), and the hedgehog curls up (`curlSeconds`)
+  instead of bolting. A deer's den is behind a great tree, whose crown hides it whole (`render/forestAnimals.test.ts` holds the
+  pictures to it). Visitors wait for an animal in their way, then go round. The squirrels have their own system
+  (`core/systems/squirrels.ts`): `squirrelTrees.ts` picks their homes and only those stops that have a straight clear dash to some
+  trunk, so fleeing is always one dash and a climb. On the trunk the strip `squirrel_climb` is cut off row by row where the
+  leaves begin. `forestBodies` gives everyone else the ones on the ground to keep off. `render/ForestAnimals.tsx` draws them,
+  `render/forestAnimalFrames.ts` picks the frames (art: `assets/paintDeer.ts`, `paintHedgehog.ts`, `paintSquirrel.ts`).
 - **Moments:** `core/systems/moments.ts` (pure): every `moments.checkEverySeconds` `watchMoments` asks
   for `MomentFacts` (built by `core/game/momentFacts.ts` from `GameState`, with the season, the shown
   time and whether you're outdoors handed in by `stepGame`, so no import cycle) and `momentsInSight`
