@@ -55,7 +55,7 @@ npm run dev      # then open http://localhost:5173/ — stop with Ctrl+C
 | F3 (dev server only) | Show / hide your tile position and the camera      |
 
 On phones: tap somewhere to walk there (or up to a villager, sign or door to use it); drag
-anywhere and a joystick comes up under your thumb (drag further to run); the round button
+anywhere and a joystick comes up under your thumb (push it to the edge of the ring to run); the round button
 interacts; the gear holds the settings.
 
 ## Commands

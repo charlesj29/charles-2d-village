@@ -257,6 +257,16 @@ function detour(
   if (villager.stuckTime > settings.giveUpSeconds) rest(villager, rng, settings);
 }
 
+/** Half way between two tiles they would be out of reach from the tile beside them. */
+const inTileMiddle = ({ x, y }: Spot, tileSizePx: number): boolean =>
+  [x, y].every((at) => Math.abs(((at / tileSizePx) % 1) - 0.5) * tileSizePx < ARRIVE_PX / 2);
+
+const wayTo = (from: Spot, to: Spot): Direction => {
+  const [dx, dy] = [to.x - from.x, to.y - from.y];
+  if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? 'right' : 'left';
+  return dy > 0 ? 'down' : 'up';
+};
+
 export function updateVillager(
   villager: Villager,
   world: World,
@@ -273,6 +283,10 @@ export function updateVillager(
   villager.moving = false;
   villager.squeezing = Math.max(0, villager.squeezing - stepSeconds);
   if (villager.talking || villager.chat) return;
+  if (villager.awaited && inTileMiddle(villager, tileSizePx)) {
+    if (crowd.player) villager.facing = wayTo(villager, crowd.player);
+    return;
+  }
   if (villager.pauseTime > 0) {
     villager.pauseTime -= stepSeconds;
     return;

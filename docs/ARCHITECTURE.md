@@ -787,10 +787,16 @@ flowchart LR
   `tapAt`; `core/systems/tapToWalk.ts` plans the route (`planTap`) and `followWalk` turns it
   into movement intents each step (keys cancel it). A tap on the tiles a tall sprite rises over (registry
   `risesTiles`: the lighthouse's tower, the lookout's deck) counts as a tap on it. A press that hardly moves is a tap, however long. On phones
-  a drag brings up the floating joystick (D79): its ring where the finger came down, the knob
+  a drag brings up the floating joystick (D79, D117): its ring where the finger came down, the knob
   towards the finger (sprites drawn untinted at `STICK_Z`); `core/systems/stick.ts` turns the drag
-  into an eight-way intent (dead zone, run further out, the side view on diagonals) handed to the
-  game with `setStick` and read by the step instead of the keys (it also stands a sitter up). Sound starts on the first `pointerup` (a touch only counts as a gesture then). `GameState.overlayOpen` (the Résumé or the fish journal, via
+  into an eight-way intent (dead zone, run at the ring's edge, the side view on diagonals) handed to the
+  game with `setStick` and read by the step instead of the keys (it also stands a sitter up). `render/presses.ts`
+  keeps every finger apart: one steers, the others still tap; pulled past its edge the ring comes along (`ringMiddle`).
+- **What a tap is for (D117):** `core/game/tapping.ts`: `aimTap` picks who or what it means (somebody under the
+  finger, the thing it is exactly on, the nearest within `touch.tapSlackPx`, else the ground; the boxes are in
+  `core/systems/tapAim.ts`), `markFor` the mark it leaves (`GameState.tapMark`, drawn by `render/TapMarks`), and
+  `keepAfter` plans the way again each time a tapped villager or pet walks on; a villager stands still
+  (`Villager.awaited`) once you are near. `goRound` plans a tapped walk again round whoever stands in its way. `ui/ActionButton` acts as a finger comes down and swallows a press that is a moment late. Sound starts on the first `pointerup` (a touch only counts as a gesture then). `GameState.overlayOpen` (the Résumé or the fish journal, via
   `setOverlayOpen` from `GameLoop`) pauses the player. `device.ts` (`isTouchFirst`) picks the
   phone camera framing (`render.touchTargetTilesAcross`) and phone-only UI.
 - **Fish journal:** `core/systems/fishJournal.ts` (`fishJournal`, pure) lists every kind with this

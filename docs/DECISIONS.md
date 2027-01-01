@@ -1411,3 +1411,20 @@ _Superseded by D79._
 - **Also:** the outlines of the ground, the water's depths, the brook's picture and the lake's shore are worked out once per world and kept
   (`render/perWorld.ts`, a WeakMap), which takes about two thirds off the wait.
 - **Consequences:** whatever else is slow to work out from a world belongs in `perWorld` too. The results are shared: never change them.
+
+## D117 — Better controls on phones (user decision)
+
+- **Context:** tried with simulated fingers at phone size: the button did nothing while the other thumb steered, turning round after a
+  long drag took as long a drag back, running began far outside the ring, a villager who walked on was missed, and a tile is only
+  about 24 CSS px wide under a fingertip.
+- **Decision:** seven changes, all agreed: every finger counts on its own; the ring comes along with the thumb; a bigger ring whose edge
+  means run (it turns gold); a tapped villager is followed and waits; a near miss counts for the nearest thing; a tap leaves a mark;
+  and a bigger, opaque button. The joystick still comes up where the thumb lands: a fixed one was tried and felt awkward (D79).
+- **The button acts as the finger comes down,** and calls off the click after it: a second finger makes no click, and a late one closed
+  the page the press had just opened. For 0.6 s after nothing is in reach it fades and still catches the press, which used to go
+  through to the island and send the player walking.
+- **Found while testing:** about one tapped walk in ten through the village gave up because somebody stood in the way. It is planned
+  again round them now (with a step back first when too close to turn), and nearly all arrive.
+- **Left alone:** mouse and keys. Clicks have no slack: a mouse points exactly.
+- **Consequences:** `touch.runPx` became `reachPx` and `runFrom`; new: `tapSlackPx`, `waitTiles`. Anything new that can be tapped and isn't an
+  object on the map goes into `aimTap`. Tried only with simulated fingers, not on a real phone.

@@ -9,6 +9,7 @@ import type { Spot } from './bodies';
 import { OBJECT_REGISTRY } from '../world/objects';
 import { NO_OBJECT, type World, type WorldObject } from '../world/world';
 import type { MovementIntent } from './controls';
+import type { Box, Tappable } from './tapAim';
 
 /** The most any sprite rises above its footprint (see `risesTiles`). */
 const MOST_RISEN_TILES = Math.max(
@@ -32,6 +33,11 @@ export interface AutoWalk {
   /** Where the player was at the last step, to notice being stuck. */
   lastX: number;
   lastY: number;
+  /** Somebody who may be walking: the way is planned again as they go (`aimedAt`: the tile it leads to). */
+  readonly after?: { readonly who: Spot; readonly aimedAt: TilePoint };
+  /** The tile that was tapped for it, and how often it has been planned again round somebody in the way. */
+  readonly tapped?: TilePoint;
+  readonly rounds?: number;
   /** At a walk however far it is (the quick tour: nobody runs ahead of the keeper). */
   readonly strolls?: boolean;
 }
@@ -60,7 +66,7 @@ const NEIGHBOURS: readonly (TilePoint & { readonly facing: Direction })[] = [
   { x: 1, y: 0, facing: 'left' },
 ];
 
-function tileOf(player: Spot, tileSizePx: number): TilePoint {
+export function tileOf(player: Spot, tileSizePx: number): TilePoint {
   return { x: Math.floor(player.x / tileSizePx), y: Math.floor(player.y / tileSizePx) };
 }
 
@@ -154,6 +160,61 @@ function thingAt(
   return object && OBJECT_REGISTRY[object.kind].blocksMovement ? { kind: 'object', object } : null;
 }
 
+/** The things to read or use near a point (not buildings), for a tap that just misses them. */
+export function usableNear(world: World, point: Spot, tileSizePx: number): Tappable[] {
+  const at = tileOf(point, tileSizePx);
+  const near = new Set<WorldObject>();
+  for (let y = at.y - NEAR_TILES; y <= at.y + NEAR_TILES; y++) {
+    for (let x = at.x - NEAR_TILES; x <= at.x + NEAR_TILES; x++) {
+      const thing = thingAt(world, [], { x, y }, tileSizePx);
+      if (thing?.kind === 'object' && isSmallInteractive(thing)) near.add(thing.object);
+    }
+  }
+  return [...near].map((object) => {
+    const box = objectBox(object, tileSizePx);
+    // (Each of a wide thing's tiles may open something of its own: the one under the finger.)
+    const { footprint } = OBJECT_REGISTRY[object.kind];
+    const tile = {
+      x: Math.min(object.x + footprint.width - 1, Math.max(object.x, at.x)),
+      y: Math.min(object.y + footprint.height - 1, Math.max(object.y, at.y)),
+    };
+    return { box, tile };
+  });
+}
+
+/** How far round a tap to look (a fingertip is never further off than this). */
+const NEAR_TILES = 2;
+/** Small things rise about this much above the ground they stand on. */
+const RISE_PX = 8;
+const DOOR_RISE_PX = 6;
+
+/** What you see of a thing you tapped: a building's door, or the whole of anything else. */
+export function objectBox(object: WorldObject, tileSizePx: number): Box {
+  const { footprint, door } = OBJECT_REGISTRY[object.kind];
+  const left = (object.x + (door?.x ?? 0)) * tileSizePx;
+  const top = (object.y + (door?.y ?? 0)) * tileSizePx;
+  const [width, height] = door ? [1, 1] : [footprint.width, footprint.height];
+  return {
+    left,
+    top: top - (door ? DOOR_RISE_PX : RISE_PX),
+    right: left + width * tileSizePx,
+    bottom: top + height * tileSizePx,
+  };
+}
+
+/** The thing with a use (a building's door too) that a tap on `tile` is exactly on, if any. */
+export function usableObjectAt(
+  world: World,
+  tile: TilePoint,
+  tileSizePx: number,
+): WorldObject | null {
+  const thing = tappedThing(world, [], tile, tileSizePx, []);
+  if (thing?.kind !== 'object') return null;
+  const definition = OBJECT_REGISTRY[thing.object.kind];
+  const isUsable = definition.door ?? definition.interaction ?? definition.signpost;
+  return isUsable ? thing.object : null;
+}
+
 /** People and small things you can talk to or read (not buildings). */
 function isSmallInteractive(thing: Thing): boolean {
   if (!thing) return false;
@@ -222,7 +283,7 @@ function withRoom(goals: Goal[], villagers: readonly Spot[], tileSizePx: number)
 /** Turns a tap on `tile` into a walk, or null if there's nowhere to go. */
 export function planTap(
   world: World,
-  player: Player,
+  player: Spot,
   /** Everybody you can walk up to: villagers, and the cat and the puppy. */
   villagers: readonly Spot[],
   tile: TilePoint,
@@ -233,11 +294,13 @@ export function planTap(
   isLocked: (building: WorldObject) => boolean = () => false,
   /** One big thing put up for a day, to walk up to from any side (the harvest table and its benches). */
   table: readonly TilePoint[] = [],
+  /** Tiles to keep off: somebody stands there. */
+  avoid: readonly TilePoint[] = [],
 ): AutoWalk | null {
   if (!isInBounds(world, tile.x, tile.y)) return null;
   const from = tileOf(player, tileSizePx);
   // (What is put up for a season isn't in the world's own ground: round it, like everything else.)
-  const ground = withStands(world, [...stands, ...table]);
+  const ground = withStands(world, [...stands, ...table, ...avoid]);
   let goals: Goal[];
   let arrival: Arrival = 'stop';
   const thing = tappedThing(world, villagers, tile, tileSizePx, stands);

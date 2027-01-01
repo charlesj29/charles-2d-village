@@ -99,6 +99,7 @@ import { windStrength } from './breeze';
 import { shownTime } from '../core/systems/dayNight';
 import { seaMood } from './seaMood';
 import { StudioMarker } from './StudioMarker';
+import { TapMarks } from './TapMarks';
 import { TapToWalk } from './TapToWalk';
 import { createLightingUniforms } from './lighting';
 import { Meadows } from './Meadows';
@@ -357,6 +358,7 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
         <BreadSteam world={world} state={game} atlas={atlas} lighting={lighting} />
       )}
       <InteractPrompt state={game} atlas={atlas} />
+      <TapMarks state={game} atlas={atlas} />
       {mapId === ISLAND_MAP && <AnimalSprites state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && (
         <>

@@ -1563,8 +1563,16 @@ export interface IslandConfig {
     readonly controls: boolean;
     /** A drag shorter than this (CSS pixels) from where the finger came down does not move. */
     readonly deadZonePx: number;
-    /** A drag at least this long (CSS pixels) runs. */
-    readonly runPx: number;
+    /**
+     * How far the joystick's knob goes (CSS pixels): pulled further, the ring comes along under the
+     * thumb. Out past `runFrom` of it (0..1) the player runs, and the ring lights up.
+     */
+    readonly reachPx: number;
+    readonly runFrom: number;
+    /** A tap this near (CSS pixels) somebody, or something to use, counts for them. */
+    readonly tapSlackPx: number;
+    /** A villager you tapped waits for you once you are this near (tiles). */
+    readonly waitTiles: number;
   };
   /** Clicking the screen to walk there (and on things, to walk up and use them). */
   readonly pointer: {
@@ -2612,7 +2620,14 @@ export const ISLAND_CONFIG: IslandConfig = {
     mellowVolume: 0.7,
     mellowSeconds: 2.5,
   },
-  touch: { controls: true, deadZonePx: 10, runPx: 64 },
+  touch: {
+    controls: true,
+    deadZonePx: 10,
+    reachPx: 40,
+    runFrom: 0.85,
+    tapSlackPx: 12,
+    waitTiles: 4,
+  },
   pointer: { clickToWalk: false },
   comingUp: { enabled: true, nearTiles: 8, evening: [0.68, 0.88] },
   debug: {

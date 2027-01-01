@@ -9,8 +9,8 @@
   the user's preferred view). The controls hint fades after your first steps. F3 (dev
   server only) shows the FPS under the clock. R
   or the dice button visits a random generated island (`/?seed=N`, shareable); Home returns to
-  the default island. On phones: a quick tap walks there, a held finger steers (the player
-  follows it), a small interact button, + / − zoom buttons, a settings gear and a closer camera.
+  the default island. On phones: a tap walks there, a drag brings up a joystick under the
+  thumb, a round interact button, + / − zoom buttons, a settings gear and a closer camera.
   Every other address redirects to `/`. Production console is empty; ~240 FPS on GPU (headless, uncapped);
   renderer memory stays flat across regenerations. Smooth character animation (walk, run,
   breathing, blinking) and looping chill music composed in code (top-left mute button / M).
@@ -95,6 +95,7 @@
   The lake as a mirror: trees, ducks, people and the sky in the water ✅ (D114) 2027-01-01, pushed.
   The views from the lookout and the lighthouse redrawn: sky, sea and railings ✅ (D115) 2027-01-02, pushed.
   No more flash of the room when you leave a house ✅ (D116) 2027-01-02, pushed.
+  Better controls on phones: two thumbs, a joystick that comes along, marks, taps that forgive ✅ (D117) 2027-01-02, pushed.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 

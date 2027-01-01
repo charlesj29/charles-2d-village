@@ -16,7 +16,7 @@ describe('the floating joystick', () => {
     expect(stickIntent(near, 0, settings)).toMatchObject({ dx: 1, dy: 0, run: false });
     expect(stickIntent(0, -near, settings)).toMatchObject({ dx: 0, dy: -1, facing: 'up' });
     expect(stickIntent(near, near, settings)).toMatchObject({ dx: 1, dy: 1 });
-    expect(stickIntent(-settings.runPx, 0, settings)).toMatchObject({ dx: -1, run: true });
+    expect(stickIntent(-settings.reachPx, 0, settings)).toMatchObject({ dx: -1, run: true });
   });
 
   it('on a diagonal shows the side view (left or right)', () => {

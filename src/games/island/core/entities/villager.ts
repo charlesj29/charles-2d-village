@@ -121,6 +121,8 @@ export interface Villager extends Player {
   squeezing: number;
   /** Seconds to wait before trying a blocked way again. */
   pauseTime: number;
+  /** Tapped, and the player is nearly there: stops on the next tile and waits for them. */
+  awaited?: boolean;
   /** Talking with the player: stands still, facing them. */
   talking: boolean;
   /** How many times the player has talked to them (their conversations take turns). */

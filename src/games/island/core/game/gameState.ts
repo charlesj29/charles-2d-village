@@ -68,6 +68,8 @@ import { bumpsIntoSmall, tilesUnder, type Spot } from '../systems/bodies';
 import { createBirds, updateBird, type Bird } from '../systems/birds';
 import { createDuckFamily, duckWater, updateDuckFamily, type DuckFamily } from '../systems/ducks';
 import { followWalk, planTap, walkLeftPx, type AutoWalk } from '../systems/tapToWalk';
+import { stepTapMark, type TapMark } from '../systems/tapMark';
+import { aimTap, goRound, keepAfter, markFor } from './tapping';
 import { cocoaErrand, cocoaGuests, cocoaIsHot, cocoaStand } from '../systems/cocoaStand';
 import { browseErrand, createLookers, merchantStall, type MerchantPlan } from '../systems/merchant';
 import { harvestPlace, harvestTiles } from '../systems/harvest';
@@ -356,6 +358,10 @@ export interface GameState {
   overlayOpen: boolean;
   /** Walking to a tapped spot (touch or mouse), if any; keys take over at once. */
   autoWalk: AutoWalk | null;
+  /** The mark the last tap left (drawn by `render/TapMarks`). */
+  tapMark: TapMark | null;
+  /** The villager standing still for the player who tapped them and is nearly there. */
+  awaiting: Villager | null;
   /** The floating joystick on phones, while a finger drags it: the way to walk (else null). */
   stick: MovementIntent | null;
   /** The washing lines and how much hangs on each (the keeper sees to them). */
@@ -829,6 +835,8 @@ export function createGameState(
     // (Per visit, like the weather: another visit, other fish.)
     fishing: createDockFishing(createRng(weatherSeed ^ FISH_SEED_SALT)),
     autoWalk: null,
+    tapMark: null,
+    awaiting: null,
     stick: null,
     timeOfDay: config.dayNight.startTime,
     day: 0,
@@ -957,6 +965,13 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
     config.geese,
   );
   stepIdleTour(state, stepSeconds, config);
+  keepAfter(state, peopleHere(state), (tile) => walkToTile(state, tile, config), config);
+  goRound(
+    state,
+    [...peopleHere(state), ...smallOnesHere(state, config)],
+    (tile, avoid, from) => walkToTile(state, tile, config, avoid, from),
+    config.map.tileSizePx,
+  );
   stepVillagers(state, stepSeconds, config);
   stepBakery(state, stepSeconds, config);
   stepInn(state, seasonShown(seasonOf(state, config)), stepSeconds, config);
@@ -992,6 +1007,9 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
   }
   stepQuickTour(state, stepSeconds, config);
   stepReveal(state.reveal, state.dialog, stepSeconds);
+  state.tapMark = state.dialog
+    ? null
+    : stepTapMark(state.tapMark, state.autoWalk !== null, stepSeconds);
   if (state.transition) {
     stepTransition(state, stepSeconds, config);
     player.moving = false;
@@ -1053,15 +1071,7 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
     if (intent.facing) player.facing = intent.facing;
     movePlayerOver(state, intent, walkLeft, stepSeconds, config);
     const villagersHere = peopleHere(state);
-    const smallHere = onIsland(state)
-      ? [
-          ...state.rabbits,
-          ...playmateSpots(state),
-          ...animalsAbout(state),
-          ...standingThings(state, config),
-          ...forestBodies(state.forestLife, tileSizePx),
-        ]
-      : [];
+    const smallHere = smallOnesHere(state, config);
     const lanternFeet = onIsland(state)
       ? state.pathLanterns.map((lantern) => lanternFoot(lantern, tileSizePx))
       : [];
@@ -2311,6 +2321,8 @@ export function tapAt(
   point: { readonly x: number; readonly y: number },
   config: IslandConfig,
   canWalk = true,
+  /** How far off a tap may be and still count for somebody or something (map pixels). */
+  slackPx = 0,
 ): void {
   if (state.transition || state.panel || state.overlayOpen) return;
   if (state.quickTour) {
@@ -2338,27 +2350,69 @@ export function tapAt(
     return;
   }
   const tileSizePx = config.map.tileSizePx;
-  const tile = { x: Math.floor(point.x / tileSizePx), y: Math.floor(point.y / tileSizePx) };
-  const villagers = peopleHere(state);
-  // (Onto the ice too, while the lake is frozen.)
-  const cocoa = onIsland(state) ? cocoaStandNow(state) : null;
-  const wares = onIsland(state) ? merchantStallNow(state) : null;
-  const table = onIsland(state) ? harvestThings(state, true) : [];
-  const walk = planTap(
-    groundUnderfoot(state),
-    state.player,
-    [...villagers, ...petsAbout(state).map(({ at }) => at)],
-    tile,
+  const ground = groundUnderfoot(state);
+  const aim = aimTap(
+    state,
+    ground,
+    point,
+    peopleHere(state),
+    standsHere(state),
+    slackPx,
     tileSizePx,
-    [...(cocoa ? [cocoa.tile] : []), ...(wares?.tiles ?? [])],
+  );
+  const tile = { x: Math.floor(point.x / tileSizePx), y: Math.floor(point.y / tileSizePx) };
+  // (Somebody you can't get up to, behind a counter say: then to what is under the finger.)
+  const toThem = walkToTile(state, aim.tile, config);
+  const walk = toThem ?? walkToTile(state, tile, config);
+  const after = toThem && aim.who ? { who: aim.who, aimedAt: aim.tile } : undefined;
+  state.autoWalk = walk && { ...walk, tapped: toThem ? aim.tile : tile, after };
+  state.tapMark = markFor(aim, walk, point, state.player, tileSizePx);
+}
+
+/** Animals, children and small things you walk round, on the island. */
+function smallOnesHere(state: GameState, config: IslandConfig): Spot[] {
+  if (!onIsland(state)) return [];
+  return [
+    ...state.rabbits,
+    ...playmateSpots(state),
+    ...animalsAbout(state),
+    ...standingThings(state, config),
+    ...forestBodies(state.forestLife, config.map.tileSizePx),
+  ];
+}
+
+/** The tiles of what is put up for a season and can be used: the cocoa stand, the merchant's stall. */
+function standsHere(state: GameState): TilePoint[] {
+  if (!onIsland(state)) return [];
+  const cocoa = cocoaStandNow(state);
+  return [...(cocoa ? [cocoa.tile] : []), ...(merchantStallNow(state)?.tiles ?? [])];
+}
+
+/** The way to a tapped tile, and what to do there; null if there is none. */
+function walkToTile(
+  state: GameState,
+  tile: TilePoint,
+  config: IslandConfig,
+  avoid: readonly TilePoint[] = [],
+  from: Spot = state.player,
+): AutoWalk | null {
+  const walk = planTap(
+    // (Onto the ice too, while the lake is frozen.)
+    groundUnderfoot(state),
+    from,
+    [...peopleHere(state), ...petsAbout(state).map(({ at }) => at)],
+    tile,
+    config.map.tileSizePx,
+    standsHere(state),
     (building) => doorLocked(state, building, config),
-    table,
+    onIsland(state) ? harvestThings(state, true) : [],
+    avoid,
   );
   // A tap on something on the beach: walk onto it and pick it up.
   const onFind = onIsland(state) && findAt(state.shore, tile) !== null;
   // Or on the picnic blanket: over to it, and sit down with them.
   const toPicnic = canJoinPicnic(state, tile, config);
-  state.autoWalk = walk && (onFind || toPicnic) ? { ...walk, arrival: 'interact' } : walk;
+  return walk && (onFind || toPicnic) ? { ...walk, arrival: 'interact' } : walk;
 }
 
 /** A page over the game (the Résumé) opened or closed; the game waits while it is open. */
