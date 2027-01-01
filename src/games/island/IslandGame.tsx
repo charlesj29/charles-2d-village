@@ -5,7 +5,9 @@ import { DAWN_TUNE } from './assets/dawnTune';
 import { FESTIVE_TUNE } from './assets/festiveTune';
 import { NIGHT_TUNE } from './assets/nightTune';
 import { ISLAND_CONFIG } from './core/config';
+import type { OpenLink } from './core/content/openLinks';
 import { createGameState } from './core/game/gameState';
+import { offerQuickTour, startQuickTour } from './core/game/quickTour';
 import { isNewYear } from '@/shared/engine/calendar';
 import { calendarSeason } from './core/systems/seasons';
 import { loadWorld } from './loadWorld';
@@ -27,6 +29,7 @@ import { DialogBox } from './ui/DialogBox';
 import { IslandSwitcher } from './ui/IslandSwitcher';
 import { MusicToggle } from './ui/MusicToggle';
 import { PortfolioPanel } from './ui/PortfolioPanel';
+import { QuickTour } from './ui/QuickTour';
 import { ResumeButton, ResumeView } from './ui/ResumeView';
 import { FishJournalButton, FishJournalView } from './ui/FishJournal';
 import { MomentNote } from './ui/MomentNote';
@@ -34,7 +37,7 @@ import { ScreenFade } from './ui/ScreenFade';
 import { SkyView } from './ui/SkyView';
 import { StudioVisitMemory } from './ui/StudioVisitMemory';
 import { VisitMemory } from './ui/VisitMemory';
-import { restoreVisit } from './ui/visitStorage';
+import { isFirstVisit, restoreVisit } from './ui/visitStorage';
 import { WorldErrorPanel } from './ui/WorldErrorPanel';
 import { ZoomButtons } from './ui/ZoomButtons';
 import { HudMenu } from './ui/HudMenu';
@@ -44,6 +47,8 @@ import { isTouchFirst } from './device';
 export interface IslandGameProps {
   /** A generated island for this seed; undefined = the baked home island. */
   readonly seed?: number;
+  /** What the link asked to open at once: a part of the portfolio, the Résumé or the quick tour. */
+  readonly open?: OpenLink | null;
   /** Asked for another island (dice button or R); the page picks a seed. */
   readonly onNewIsland: () => void;
   /** Asked to go back to the home island. */
@@ -51,7 +56,12 @@ export interface IslandGameProps {
 }
 
 /** Loads the world, creates the simulation, and composes the render layer (canvas) and UI overlays. */
-export function IslandGame({ seed, onNewIsland, onHome }: IslandGameProps): JSX.Element {
+export function IslandGame({
+  seed,
+  open = null,
+  onNewIsland,
+  onHome,
+}: IslandGameProps): JSX.Element {
   // Loading is synchronous and fast (parse a few ms, generating a seed ~40 ms).
   const result = useMemo(() => loadWorld(seed), [seed]);
   // The simulation lives in a plain mutable object, created once per world and
@@ -72,8 +82,14 @@ export function IslandGame({ seed, onNewIsland, onHome }: IslandGameProps): JSX.
     state.newYear = isNewYear(today.getMonth(), today.getDate());
     // Back again: your journal, and on the home island where you were (see VisitMemory).
     restoreVisit(state, seed === undefined);
+    if (open === 'tour') startQuickTour(state, ISLAND_CONFIG);
+    else if (open) {
+      // (Straight to what the link is for: no word of welcome in the way.)
+      state.dialog = null;
+      if (open !== 'resume') state.panel = { id: open, page: 0 };
+    } else if (isFirstVisit()) offerQuickTour(state, ISLAND_CONFIG);
     return state;
-  }, [result, seed]);
+  }, [result, seed, open]);
 
   // The catches', finds' and moments' pictures for the journal (painted once).
   const pictures = useMemo(() => fishPictures(), []);
@@ -86,11 +102,12 @@ export function IslandGame({ seed, onNewIsland, onHome }: IslandGameProps): JSX.
     ui.setMap(game?.mapId ?? 'island');
     ui.setDialogMessage(null);
     ui.closePanel();
-    ui.setResumeOpen(false);
+    ui.setResumeOpen(open === 'resume');
+    ui.setQuickTour(null);
     ui.setJournalOpen(false);
     ui.setScreenDark(false);
     ui.setCalmMode(null);
-  }, [game]);
+  }, [game, open]);
 
   const switcher = (
     <IslandSwitcher
@@ -127,6 +144,7 @@ export function IslandGame({ seed, onNewIsland, onHome }: IslandGameProps): JSX.
       <StudioVisitMemory />
       <VisitMemory game={game} isHome={seed === undefined} />
       <DialogBox />
+      <QuickTour game={game} />
       <MomentNote game={game} pictures={seenPictures} />
       {/* Phones get the D-pad and interact button; otherwise the controls list. */}
       {showTouchControls ? (

@@ -20,6 +20,8 @@ export const SHORE_KEY = 'island.shoreFinds';
 export const MOMENTS_KEY = 'island.moments';
 export const ORCHARD_KEY = 'island.orchard';
 export const FRIENDS_KEY = 'island.animalFriends';
+/** The keeper has offered the quick tour, and had an answer. */
+export const TOUR_KEY = 'island.quickTourOffered';
 
 function readStored(key: string): unknown {
   try {
@@ -37,6 +39,10 @@ export function store(key: string, value: unknown): void {
     // Not remembering is fine.
   }
 }
+
+/** Never been here before (nor been asked yet): the keeper offers the quick tour. */
+export const isFirstVisit = (): boolean =>
+  readStored(PLACE_KEY) === null && readStored(TOUR_KEY) === null;
 
 /**
  * Picks the visit up where it was left: your journal on any island, and on the home island

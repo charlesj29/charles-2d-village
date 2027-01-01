@@ -1,17 +1,19 @@
 import { useCallback, type JSX } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { IslandGame } from '@/games/island';
+import { IslandGame, parseOpenLink } from '@/games/island';
 import { createRandomSeed, parseSeed } from '@/shared/engine/random';
 
 /**
  * The landing page: visitors arrive straight in the island, full screen, with
  * no site chrome. `/` is the home island; `/?seed=N` is a generated one, so an
- * island someone liked can be shared as a link.
+ * island someone liked can be shared as a link. `/?open=projects` (or contact, resume, tour…)
+ * opens that part of the portfolio at once.
  */
 export function WorldPage(): JSX.Element {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const seed = parseSeed(searchParams.get('seed')) ?? undefined;
+  const open = parseOpenLink(searchParams.get('open'));
 
   const visitNewIsland = useCallback(() => {
     void navigate(`/?seed=${String(createRandomSeed())}`);
@@ -22,7 +24,7 @@ export function WorldPage(): JSX.Element {
 
   return (
     <div className="world-page">
-      <IslandGame seed={seed} onNewIsland={visitNewIsland} onHome={goHome} />
+      <IslandGame seed={seed} open={open} onNewIsland={visitNewIsland} onHome={goHome} />
     </div>
   );
 }

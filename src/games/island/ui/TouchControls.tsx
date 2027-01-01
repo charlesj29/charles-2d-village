@@ -17,7 +17,9 @@ export function TouchControls({ game }: { readonly game: GameState }): JSX.Eleme
   const isPanelOpen = useIslandUiStore((state) => state.panel !== null);
   const isResumeOpen = useIslandUiStore((state) => state.isResumeOpen);
   const isJournalOpen = useIslandUiStore((state) => state.isJournalOpen);
-  const covered = isPanelOpen || isResumeOpen || isJournalOpen || calmMode === 'touring';
+  const isTouring = useIslandUiStore((state) => state.quickTour !== null);
+  const covered =
+    isTouring || isPanelOpen || isResumeOpen || isJournalOpen || calmMode === 'touring';
   return (
     <div className="island-touch-controls">
       <ActionButton game={game} hidden={covered || isMessageOpen} />

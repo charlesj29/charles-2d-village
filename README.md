@@ -53,6 +53,8 @@ interacts; the gear holds the settings.
 
 - `/` — the island, full screen, the same island on every visit
 - Any other address redirects to `/` (keeping the query string)
+- `/?open=projects` — opens one part of the portfolio at once: `about`, `projects`, `skills`, `experience`,
+  `highlights`, `education`, `contact`, `resume`, or `tour` for the one-minute tour
 - Dev only: `/?seed=1234` (or a word, e.g. `?seed=palm`) previews a freshly generated island
 
 ## The island map

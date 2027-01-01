@@ -295,3 +295,22 @@ button.portfolio-link {
 .portfolio-shot-toggle[open] > .portfolio-shot {
   margin-top: 0.6rem;
 }
+
+/* On the quick tour: on to the contact page, from any project. */
+.portfolio-onward {
+  margin: 0 0.75rem 0.75rem;
+  padding: 0.6rem;
+  border: 2px solid #3a2416;
+  border-radius: 0.375rem;
+  background: #f8c040;
+  color: #3a2416;
+  font: inherit;
+  font-family: var(--game-font);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.portfolio-onward:hover,
+.portfolio-onward:focus-visible {
+  background: #ffd65a;
+}

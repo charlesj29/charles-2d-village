@@ -195,6 +195,14 @@ fond of you, and they remember you on your next visit.
   They paddle over for the crumbs, and once fond of you they aren't shy any more. Not in winter, when the lake
   is frozen.
 
+## The quick tour and direct links
+
+On a **first visit** the keeper asks whether you are short on time. "Show me the work" walks you to the
+studio, shows the projects and then the contact page, in about a minute. Space or a tap skips the walk.
+
+To see it again, open the site with `?open=tour` at the end of the address. Other endings open one part at
+once: `?open=projects`, `?open=contact`, `?open=resume`, `?open=experience`, `?open=skills`.
+
 ## When it rains
 
 - Villagers hurry home, and some put up an umbrella. Tea moves indoors.

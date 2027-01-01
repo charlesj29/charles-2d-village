@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, type JSX, type MouseEvent } from 'react';
 import { PORTFOLIO } from '../core/content/portfolio';
+import { QUICK_TOUR } from '../core/content/quickTour';
 import { useIslandUiStore } from '../state';
 import { PortfolioPageView } from './PortfolioPageView';
 import './portfolioPanel.css';
@@ -22,6 +23,8 @@ const OPEN_GRACE_MS = 400;
 export function PortfolioPanel(): JSX.Element | null {
   const open = useIslandUiStore((state) => state.panel);
   const panel = open ? PORTFOLIO[open.id] : null;
+  // On the quick tour the contact page comes next: one button away from any project.
+  const contactNext = useIslandUiStore((state) => state.quickTour === 'projects');
   const count = panel?.pages.length ?? 0;
   const page = open ? Math.min(Math.max(open.page, 0), Math.max(0, count - 1)) : 0;
 
@@ -127,6 +130,11 @@ export function PortfolioPanel(): JSX.Element | null {
               Next ›
             </button>
           </footer>
+        )}
+        {contactNext && (
+          <button type="button" className="portfolio-onward" onClick={press(close)}>
+            {QUICK_TOUR.toContact} ›
+          </button>
         )}
       </section>
     </div>

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { DAY_NIGHT_MODES, type DayNightMode } from './core/systems/dayNight';
+import type { QuickTourPhase } from './core/game/quickTour';
 import type { PanelOpen } from './core/systems/interaction';
 
 /**
@@ -51,6 +52,8 @@ export interface IslandUiState {
   readonly camera: CameraInfo | null;
   /** The Résumé page is open over the game. */
   readonly isResumeOpen: boolean;
+  /** The quick tour's stage (mirrored from the game state by the loop), or null. */
+  readonly quickTour: QuickTourPhase | null;
   /** The fish journal is open over the game. */
   readonly isJournalOpen: boolean;
   /** Day/night: follow the clock, or hold day or night (the top-left button). */
@@ -84,6 +87,7 @@ export interface IslandUiState {
   zoomBy: (steps: number) => void;
   setResumeOpen: (open: boolean) => void;
   setJournalOpen: (open: boolean) => void;
+  setQuickTour: (phase: QuickTourPhase | null) => void;
   setCamera: (camera: CameraInfo) => void;
   setDayNightMode: (mode: DayNightMode) => void;
   /** Auto → Always day → Always night → Auto. */
@@ -106,6 +110,7 @@ export const useIslandUiStore = create<IslandUiState>()((set) => ({
   hasVisitedStudio: false,
   zoomOffset: null,
   isResumeOpen: false,
+  quickTour: null,
   isJournalOpen: false,
   camera: null,
   dayNightMode: 'auto',
@@ -161,6 +166,9 @@ export const useIslandUiStore = create<IslandUiState>()((set) => ({
   },
   setJournalOpen: (open) => {
     set({ isJournalOpen: open });
+  },
+  setQuickTour: (phase) => {
+    set({ quickTour: phase });
   },
   setDayNightMode: (mode) => {
     set({ dayNightMode: mode });

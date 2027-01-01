@@ -32,6 +32,8 @@ export interface AutoWalk {
   /** Where the player was at the last step, to notice being stuck. */
   lastX: number;
   lastY: number;
+  /** At a walk however far it is (the quick tour: nobody runs ahead of the keeper). */
+  readonly strolls?: boolean;
 }
 
 interface Goal {
@@ -256,16 +258,34 @@ export function planTap(
     goals = standingSpots(ground, [tile], false); // water, a wall: go as close as possible
   }
   const best = shortestRoute(ground, from, goals);
-  if (!best) return null;
-  return {
-    route: best.route,
-    facing: best.goal.facing,
-    arrival,
-    pushSeconds: DOOR_PUSH_SECONDS,
-    stuckSeconds: 0,
-    lastX: player.x,
-    lastY: player.y,
-  };
+  return best && setOut(best, arrival, player);
+}
+
+const setOut = (
+  best: { readonly route: TilePoint[]; readonly goal: Goal },
+  arrival: Arrival,
+  from: Spot,
+): AutoWalk => ({
+  route: best.route,
+  facing: best.goal.facing,
+  arrival,
+  pushSeconds: DOOR_PUSH_SECONDS,
+  stuckSeconds: 0,
+  lastX: from.x,
+  lastY: from.y,
+});
+
+/** A stroll to one tile (the quick tour), round `avoid`; null if there is no way. */
+export function walkTo(
+  world: World,
+  from: Spot,
+  goal: { readonly tile: TilePoint; readonly facing: Direction },
+  arrival: Arrival,
+  tileSizePx: number,
+  avoid: readonly TilePoint[] = [],
+): AutoWalk | null {
+  const best = shortestRoute(withStands(world, avoid), tileOf(from, tileSizePx), [goal]);
+  return best && { ...setOut(best, arrival, from), strolls: true };
 }
 
 /**
@@ -332,7 +352,8 @@ export function followWalk(
     walk.stuckSeconds = moved < 0.5 && stepSeconds > 0 ? walk.stuckSeconds + stepSeconds : 0;
     if (walk.stuckSeconds > GIVE_UP_SECONDS) return { kind: 'done' };
     const intent = towards(player, centre);
-    return { kind: 'move', intent: { ...intent, run: walk.route.length >= RUN_FROM_TILES } };
+    const run = !walk.strolls && walk.route.length >= RUN_FROM_TILES;
+    return { kind: 'move', intent: { ...intent, run } };
   }
   if (walk.facing) player.facing = walk.facing;
   if (walk.arrival === 'interact') return { kind: 'interact' };

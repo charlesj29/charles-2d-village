@@ -100,6 +100,8 @@ export function rememberPlace(
   calendar: Season,
   savedAt?: number,
 ): PlaceMemory | null {
+  // (Not answered the keeper yet: closed now, the next visit is still the first.)
+  if (state.quickTour?.phase === 'asking') return null;
   const spot = islandSpot(state, config.map.tileSizePx);
   if (!spot) return null;
   return {

@@ -116,6 +116,8 @@ import {
   throwCrumbs,
   type Petting,
 } from './petting';
+import { skipAhead, stepQuickTour, type QuickTour } from './quickTour';
+import { isGuiding, stepGuide } from './tourGuide';
 import { checkDoors, doorLocked, ISLAND_MAP, stepTransition } from './mapTravel';
 import {
   applesRipe,
@@ -331,6 +333,8 @@ export interface GameState {
   readonly orchard: Orchard;
   /** The cat, the puppy and the ducks: how well they know you, and the hearts over them. */
   readonly petting: Petting;
+  /** The quick tour for busy visitors: asking, or under way (null: not on one). */
+  quickTour: QuickTour | null;
   /** Sitting beside a villager who is sitting too: now and then they say something. */
   readonly company: Company;
   /** Fishing off the dock: the line, if one is in, and this visit's catches (own rng). */
@@ -802,6 +806,7 @@ export function createGameState(
     dialog: null,
     panel: null,
     overlayOpen: false,
+    quickTour: null,
     sleep: null,
     cottageTea: null,
     company: createCompany(),
@@ -968,6 +973,7 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
       if (postman) postman.bubble = { kind: 'smile', seconds: config.social.waveSeconds };
     }
   }
+  stepQuickTour(state, stepSeconds, config);
   if (state.transition) {
     stepTransition(state, stepSeconds, config);
     player.moving = false;
@@ -997,7 +1003,7 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
       if (consumePress(input, 'interact') || state.stick || stirring) standUp(player);
     }
     state.interactTarget = null;
-  } else if (state.panel || state.overlayOpen) {
+  } else if (state.panel || state.overlayOpen || state.quickTour?.phase === 'asking') {
     // The panel or page has its own keys and buttons (UI); the game waits.
     player.moving = false;
   } else if (state.fishing.line) {
@@ -1701,6 +1707,11 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     ? { ...state.routinePlaces, gather: lakeside.shore }
     : state.routinePlaces;
   for (const villager of state.villagers) {
+    // (Showing you the way to the studio: the day's chores wait.)
+    if (isGuiding(state, villager)) {
+      stepGuide(state, stepSeconds, config);
+      continue;
+    }
     const visitor = villager.role === 'visitor' && state.visitorPlan ? state.visitorPlan : null;
     const trader = villager.role === 'merchant' ? state.merchant.plan : null;
     const ground = villager.role === 'rancher' ? state.ranchersIsland : island;
@@ -2219,6 +2230,11 @@ export function tapAt(
   canWalk = true,
 ): void {
   if (state.transition || state.panel || state.overlayOpen) return;
+  if (state.quickTour) {
+    // (On the quick tour a tap is "go on", like Space; the question has its own buttons.)
+    if (state.quickTour.phase !== 'asking') skipAhead(state);
+    return;
+  }
   if (!canWalk) {
     if (state.dialog) turnPage(state, state.dialog);
     return;

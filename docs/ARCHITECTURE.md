@@ -834,6 +834,14 @@ flowchart LR
   find, shown or hidden); `core/game/keepsakes.ts` has what they say (words `content/keepsakes.ts`; bare ones
   say the object registry's line). Art `assets/paintKeepsakes.ts` and `assets/momentPhotos.ts`: a new moment
   needs a photo there, and a new find a free square in the case (`paintKeepsakes.test.ts` checks both).
+- **The quick tour (D104):** `core/game/quickTour.ts` (`GameState.quickTour`: asking → walking → projects →
+  contact). `offerQuickTour` puts the keeper beside you; `stepGuide` (`tourGuide.ts`) walks them in place of their routine
+  (`isGuiding`), and you follow by `walkTo` (`core/systems/tapToWalk.ts`), round anybody in the way; the pages
+  are the studio's own panels. `GameLoop` mirrors the stage to the store for `ui/QuickTour` (the question and
+  the bar on the walk). Words `content/quickTour.ts`, config `quickTour`. First visit: `isFirstVisit` in
+  `ui/visitStorage.ts` (`island.quickTourOffered`).
+- **Direct links (D104):** `content/openLinks.ts` (`parseOpenLink`): `/?open=` any `PanelId`, `resume` or
+  `tour`; `WorldPage` reads it and `IslandGame` opens it.
 - **Friends with the animals (D103):** `core/game/petting.ts` (`GameState.petting`: the counts, the hearts, how
   long the cat stays). `findInteractTarget` offers `'pet'` (the village cat, the puppy) and `'crumbs'`
   (`crumbWater`: lake water ahead that the ducks can reach). `callDucks` in `core/systems/ducks.ts` brings the

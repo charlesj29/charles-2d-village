@@ -33,7 +33,9 @@ const TOUCH_CONTROLS: readonly Control[] = [
 export function ControlsHint(): JSX.Element {
   const hasStartedWalking = useIslandUiStore((state) => state.hasStartedWalking);
   // Out of the way while a message is open (it can overlap the message box on small screens).
-  const isMessageOpen = useIslandUiStore((state) => state.dialogMessage !== null);
+  const isMessageOpen = useIslandUiStore(
+    (state) => state.dialogMessage !== null || state.quickTour !== null,
+  );
   const all = isTouchFirst() ? TOUCH_CONTROLS : KEYBOARD_CONTROLS;
   // No zoom line when zoom is switched off.
   const controls = ISLAND_CONFIG.render.zoomEnabled

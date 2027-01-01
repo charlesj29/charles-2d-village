@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type JSX, type MouseEvent } from 'react';
 import { createMusicPlayer, type MusicPlayer } from '@/shared/audio/musicPlayer';
 import type { Song } from '@/shared/audio/song';
+import { soundAllowed } from '@/shared/audio/soundAllowed';
 import { ISLAND_CONFIG } from '../core/config';
 import { newYearTonight, onIsland, villageTime, type GameState } from '../core/game/gameState';
 import { festiveMusicPlays } from '../core/systems/festival';
@@ -137,6 +138,7 @@ export function MusicToggle({ song, festive, dawn, night, game }: MusicTogglePro
     const onFirstGesture = (event: Event): void => {
       // A click on the button itself is handled by the toggle.
       if (event.target instanceof Element && event.target.closest('.island-music-toggle')) return;
+      if (!soundAllowed()) return;
       hasGestureRef.current = true;
       window.removeEventListener('pointerup', onFirstGesture);
       window.removeEventListener('keydown', onFirstGesture);

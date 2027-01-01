@@ -671,6 +671,20 @@ export interface IslandConfig {
     readonly giveUpSeconds: number;
     readonly lastCall: number;
   };
+  /**
+   * The quick tour for busy visitors: offered on a first visit, the keeper walking you to the studio.
+   * You set off once they are `followTiles` ahead; a way longer than `maxWalkTiles`, or a walk longer
+   * than `giveUpSeconds`, goes straight to the studio; nobody guides under `guideFromTiles`. Somebody
+   * in the way: another way is tried every `retrySeconds`.
+   */
+  readonly quickTour: {
+    readonly enabled: boolean;
+    readonly followTiles: number;
+    readonly guideFromTiles: number;
+    readonly maxWalkTiles: number;
+    readonly giveUpSeconds: number;
+    readonly retrySeconds: number;
+  };
   /** Remembering the visit in the browser (where you were, the time, your fish): saved this often. */
   readonly memory: { readonly saveEverySeconds: number };
   /**
@@ -1916,6 +1930,14 @@ export const ISLAND_CONFIG: IslandConfig = {
     lookSeconds: 9,
     giveUpSeconds: 30,
     lastCall: 0.025,
+  },
+  quickTour: {
+    enabled: true,
+    followTiles: 1.6,
+    guideFromTiles: 4,
+    maxWalkTiles: 45,
+    giveUpSeconds: 20,
+    retrySeconds: 0.5,
   },
   memory: { saveEverySeconds: 5 },
   moments: { checkEverySeconds: 0.5, seeTiles: 10, apartSeconds: 120, noteSeconds: 4.5 },

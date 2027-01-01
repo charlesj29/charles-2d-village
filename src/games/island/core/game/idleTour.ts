@@ -19,6 +19,7 @@ function isBusy(state: GameState): boolean {
     state.fishing.line !== null ||
     state.panel !== null ||
     state.overlayOpen ||
+    state.quickTour !== null ||
     // Looking up at the sky: the camera stays put.
     state.player.sitting?.climb !== undefined ||
     state.transition !== null ||

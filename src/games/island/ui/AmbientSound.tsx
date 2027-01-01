@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { createAmbiencePlayer } from '@/shared/audio/ambiencePlayer';
+import { soundAllowed } from '@/shared/audio/soundAllowed';
 import { ISLAND_CONFIG } from '../core/config';
 import { seasonOf, snowingSeason, wetGround, type GameState } from '../core/game/gameState';
 import { innMusician, innVoices } from '../core/game/innRoom';
@@ -96,6 +97,7 @@ export function AmbientSound({ game }: { readonly game: GameState }): null {
 
   useEffect(() => {
     const onFirstGesture = (): void => {
+      if (!soundAllowed()) return;
       hasGestureRef.current = true;
       window.removeEventListener('pointerup', onFirstGesture);
       window.removeEventListener('keydown', onFirstGesture);

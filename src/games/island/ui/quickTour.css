@@ -1,0 +1,94 @@
+/* The quick tour: the same cream paper and dark wood as the message box. */
+.quick-tour-question,
+.quick-tour-bar {
+  position: absolute;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  border: 3px solid #3a2416;
+  border-radius: 0.5rem;
+  background: #fff6e0;
+  box-shadow:
+    inset 0 0 0 2px #d9c39a,
+    0 4px 0 rgb(0 0 0 / 30%);
+  color: #3a2416;
+  font-family: var(--game-font);
+}
+
+.quick-tour-question {
+  box-sizing: border-box;
+  width: min(36rem, calc(100% - 2rem));
+  padding: 1rem 1.1rem 1.1rem;
+}
+
+.quick-tour-question p {
+  margin: 0 0 0.9rem;
+  font-size: 1.15rem;
+  line-height: 1.45;
+}
+
+.quick-tour-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+}
+
+.quick-tour-question button,
+.quick-tour-bar button {
+  border: 2px solid #3a2416;
+  border-radius: 0.375rem;
+  background: #fff6e0;
+  color: #3a2416;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.quick-tour-question button {
+  padding: 0.65rem 0.5rem;
+  font-size: 1.05rem;
+}
+
+.quick-tour-question small {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.quick-tour-question .is-main,
+.quick-tour-bar .is-main {
+  background: #f8c040;
+}
+
+.quick-tour-question button:hover,
+.quick-tour-bar button:hover {
+  background: #f0e2c0;
+}
+
+.quick-tour-question .is-main:hover,
+.quick-tour-bar .is-main:hover {
+  background: #ffd65a;
+}
+
+.quick-tour-question button:focus-visible,
+.quick-tour-bar button:focus-visible {
+  outline: 3px solid #337a7c;
+  outline-offset: 2px;
+}
+
+.quick-tour-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.7rem;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  padding: 0.6rem 0.9rem;
+}
+
+.quick-tour-bar button {
+  padding: 0.35rem 0.8rem;
+}

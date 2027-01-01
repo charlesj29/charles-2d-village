@@ -1253,3 +1253,14 @@ _Superseded by D79._
   (`island.animalFriends`). No hunger and no penalty for staying away.
 - **Consequences:** the dock stays for fishing only, and a frozen lake or sleeping ducks means no feeding. The
   puppy joins in only between games, so the kids' play never stalls.
+
+## D104 — A quick tour and direct links for busy visitors (user decision)
+
+- **Context:** the portfolio is for recruiters with about a minute, who may never walk to the studio.
+- **Decision:** on a first visit the keeper stands by you and asks: "Show me the work" (you follow them to the
+  studio on your own; the projects open, then the contact page) or "Explore the island". Skippable at any
+  point, and over as soon as you walk off yourself. `/?open=…` opens one part of the portfolio at once
+  (`projects`, `contact`, `resume`, `tour`, …), for job applications. A query, not a path: the site stays one
+  page (every other address redirects to `/`).
+- **Consequences:** asked once (`island.quickTourOffered`; also not if a place is already remembered). A link
+  never asks, nor says welcome back. The keeper's own day waits while they guide.

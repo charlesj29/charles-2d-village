@@ -80,7 +80,11 @@
 - **Your cottage fills up (agreed 2027-01-01, preview picture approved):** the best fish, a picture for each
   moment, the beach finds and the apples on show at home ✅ (D102) 2027-01-01, pushed.
 - **Friends with the animals (agreed 2027-01-01):** stroke the cat and the puppy, feed the ducks ✅ (D103)
-  2027-01-01, pushed. **Next:** the user has another request (improvements on hold).
+  2027-01-01, pushed. **Next:** see the portfolio plan below.
+- **Portfolio features (agreed 2027-01-01; for recruiters, "strong Flutter engineer, creative and careful",
+  stories without numbers, no online service):** 1. quick tour and direct links ✅ (D104) 2027-01-01,
+  pushed. **Next:** 2. project stories (waiting for the user's notes:
+  Tokoplas and Poly first), 3. a small Flutter app, written by the user, on a studio phone.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 

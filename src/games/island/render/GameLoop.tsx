@@ -71,6 +71,9 @@ export function GameLoop({ state }: GameLoopProps): null {
       shownHeld.current = held;
       setHeldTime(state, held);
     }
+    // The quick tour: its question, and its bar on the way.
+    const phase = state.quickTour?.phase ?? null;
+    if (phase !== ui.quickTour) ui.setQuickTour(phase);
     // Quiet moments: the HUD fades and the music softens (UI and audio react).
     const calm: CalmMode = state.tour ? 'touring' : state.player.sitting ? 'resting' : null;
     if (calm !== shownCalm.current) {
