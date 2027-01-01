@@ -2,10 +2,16 @@
 // what floats, shines or scratches on it must keep to the open part. Pure.
 import { ISLAND_CONFIG } from '../core/config';
 import type { World } from '../core/world/world';
+import { perWorld } from './perWorld';
 import { lakeDepth, SEA_SAMPLES_PER_TILE, type SeaDepth } from './seaDepth';
 
 /** The waterline wanders this far (tiles) either side of its depth, its foam included. */
 const WANDERS_TILES = 0.2;
+
+/** The lake's depths without the brook's mouth (several things ask for them). */
+export const openLakeDepth = perWorld((world: Pick<World, 'width' | 'height' | 'terrain'>) =>
+  lakeDepth(world, new Set()),
+);
 
 /** Tiles to the shore at a point (in tiles from the map's corner), between the samples as the shader reads it. */
 export function depthAt(depth: SeaDepth, x: number, y: number): number {
@@ -24,7 +30,7 @@ export function openLake(
   world: Pick<World, 'width' | 'height' | 'terrain'>,
   tileSizePx: number,
 ): (x: number, y: number) => boolean {
-  const depth = lakeDepth(world, new Set());
+  const depth = openLakeDepth(world);
   const from = ISLAND_CONFIG.render.lake.shoreTiles + WANDERS_TILES;
   return (x, y) => depthAt(depth, x / tileSizePx, y / tileSizePx) > from;
 }

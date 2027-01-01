@@ -859,7 +859,9 @@ flowchart LR
   kind with `interior`, or stands on a doormat indoors; `stepTransition` fades out, swaps the
   map and places the player (`core/systems/doors.ts`), then fades in. `GameLoop` mirrors
   `mapId` and the dark phase to zustand; `GameCanvas` rebuilds the map-keyed layers and
-  `ui/ScreenFade` fades the screen. Indoors, lighting turns warm at night and the camera
+  `ui/ScreenFade` fades the screen. It stays dark until the new place has really been drawn (D116: `render/SceneShown`
+  says so, `waitInTheDark` holds the fade), and what is slow to work out about an island is kept per world
+  (`render/perWorld.ts`), so going back out is quick. Indoors, lighting turns warm at night and the camera
   zooms to fit the room. By day `render/Sunbeams` lays a soft beam (mist material) under each
   window (`render/windowTiles.ts`: the upper wall's window variant; not one whose glass a hung piece
   paints over, or tall furniture covers), dimmed by rain; after dark a night pane (`WINDOW_NIGHT_KEY`) covers the glass. The cottage

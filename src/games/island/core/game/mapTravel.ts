@@ -53,6 +53,14 @@ export function checkDoors(
   return true;
 }
 
+/**
+ * Keeps the screen dark a while longer: the new place isn't drawn yet (the render layer says so each
+ * frame), and the fade back in only starts once it is.
+ */
+export function waitInTheDark(state: GameState): void {
+  if (state.transition?.phase === 'in') state.transition.elapsed = 0;
+}
+
 /** Advances an ongoing transition; swaps the map when the screen is fully dark. */
 export function stepTransition(state: GameState, stepSeconds: number, config: IslandConfig): void {
   const transition = state.transition;

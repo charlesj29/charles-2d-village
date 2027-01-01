@@ -132,13 +132,20 @@ export function lakeDepth(world: Terrain, brook: ReadonlySet<number>): SeaDepth 
   return waterDepth(world, isLake, true);
 }
 
+export interface WaterDepths {
+  readonly sea: SeaDepth;
+  readonly lake: SeaDepth;
+}
+
+export function waterDepths(world: Terrain, brook: ReadonlySet<number>): WaterDepths {
+  return { sea: seaDepth(world), lake: lakeDepth(world, brook) };
+}
+
 /**
  * The sea's depth in red and the lake's in green. Texture row 0 is the map's top row (the shader
  * flips world y to match). Caller disposes it.
  */
-export function createWaterDepthTexture(world: Terrain, brook: ReadonlySet<number>): DataTexture {
-  const sea = seaDepth(world);
-  const lake = lakeDepth(world, brook);
+export function createWaterDepthTexture({ sea, lake }: WaterDepths): DataTexture {
   const { width, height } = sea;
   const data = new Uint16Array(width * height * 2);
   [sea, lake].forEach(({ tiles }, channel) =>

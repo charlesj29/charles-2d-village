@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber';
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, type RefObject } from 'react';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { ISLAND_CONFIG } from '../core/config';
 import {
@@ -10,7 +10,7 @@ import {
   setOverlayOpen,
   type GameState,
 } from '../core/game/gameState';
-import { STUDIO_MAP } from '../core/game/mapTravel';
+import { STUDIO_MAP, waitInTheDark } from '../core/game/mapTravel';
 import { MIDNIGHT, NOON } from '../core/systems/dayNight';
 import type { Dialog } from '../core/systems/interaction';
 import { useIslandUiStore, type CalmMode } from '../state';
@@ -22,10 +22,12 @@ const LOOP_PRIORITY = -2;
 interface GameLoopProps {
   readonly state: GameState;
   readonly atlas: SpriteAtlas;
+  /** The map that is really on the screen (`SceneShown`): a new one takes a moment to build. */
+  readonly sceneShownRef: RefObject<string>;
 }
 
 /** Drives the fixed-step simulation from the render loop; renders nothing itself. */
-export function GameLoop({ state, atlas }: GameLoopProps): null {
+export function GameLoop({ state, atlas, sceneShownRef }: GameLoopProps): null {
   const reportedWalking = useRef(false);
   const pictures = useMemo(() => createDialogPictures(atlas), [atlas]);
   const shownDialog = useRef<{ dialog: Dialog | null; page: number; count: number }>({
@@ -44,6 +46,7 @@ export function GameLoop({ state, atlas }: GameLoopProps): null {
     const { lettersPerSecond } = ISLAND_CONFIG.messages;
     const atOnce = useIslandUiStore.getState().reduceMotion || lettersPerSecond <= 0;
     setLettersPerSecond(state, atOnce ? null : lettersPerSecond);
+    if (sceneShownRef.current !== state.mapId) waitInTheDark(state);
     advanceGame(state, deltaSeconds, ISLAND_CONFIG);
     // Tell the UI once (not every frame) that the player has started walking.
     if (!reportedWalking.current && state.player.moving) {
@@ -72,10 +75,12 @@ export function GameLoop({ state, atlas }: GameLoopProps): null {
       shownOverlay.current = overlay;
       setOverlayOpen(state, overlay);
     }
-    // Door transitions: darken while fading out; swap the map (React rebuilds the scene).
-    // (Asleep: dark from falling asleep until the morning comes.)
+    // Door transitions: darken while fading out; swap the map (React rebuilds the scene), and stay
+    // dark until the new place is drawn. (Asleep: dark from falling asleep until the morning comes.)
     const dark =
-      state.transition?.phase === 'out' || (state.sleep !== null && state.sleep.phase !== 'in');
+      state.transition?.phase === 'out' ||
+      (state.transition !== null && sceneShownRef.current !== state.mapId) ||
+      (state.sleep !== null && state.sleep.phase !== 'in');
     if (dark !== shownDark.current) {
       shownDark.current = dark;
       useIslandUiStore.getState().setScreenDark(dark);

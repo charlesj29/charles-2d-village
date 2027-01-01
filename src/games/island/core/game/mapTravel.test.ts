@@ -10,7 +10,7 @@ import { buildInteriorWorld, INTERIORS } from '../world/interiors';
 import { OBJECT_REGISTRY } from '../world/objects';
 import { TileId } from '../world/tiles';
 import { createGameState, stepGame } from './gameState';
-import { ISLAND_MAP } from './mapTravel';
+import { ISLAND_MAP, waitInTheDark } from './mapTravel';
 
 const STEP = 1 / 60;
 const FADE_STEPS = Math.ceil(ISLAND_CONFIG.doors.fadeSeconds / STEP) + 2;
@@ -153,5 +153,21 @@ describe('village house doors', () => {
     const state = createGameState(big, ISLAND_CONFIG);
     Object.assign(state.player, { x: 1.5 * TEST_TILE, y: 9.4 * TEST_TILE, facing: 'up' });
     expect(findInteractTarget(big, state.player, [], settings, TEST_TILE)).toBeNull();
+  });
+});
+
+describe('waiting for the new place to be drawn', () => {
+  it('stays dark as long as it takes, then fades in', () => {
+    const state = createGameState(island, ISLAND_CONFIG);
+    Object.assign(state.player, { x: 3.5 * TEST_TILE, y: 5.5 * TEST_TILE, facing: 'up' });
+    hold(state, 'ArrowUp', 2);
+    for (let i = 0; i < FADE_STEPS * 6; i++) {
+      waitInTheDark(state);
+      stepGame(state, STEP, ISLAND_CONFIG);
+    }
+    expect(state.mapId).toBe('cottage');
+    expect(state.transition?.phase).toBe('in');
+    for (let i = 0; i < FADE_STEPS; i++) stepGame(state, STEP, ISLAND_CONFIG);
+    expect(state.transition).toBeNull();
   });
 });

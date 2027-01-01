@@ -9,6 +9,7 @@ import type { World } from '../core/world/world';
 import { createBrookMaterial, createBrookWaterTexture, updateBrook } from './brookShader';
 import type { LightingUniforms } from './lighting';
 import type { SeaMood } from './seaMood';
+import { perWorld } from './perWorld';
 import { createSeasonPainter } from './seasonAtlas';
 import { createSpriteGeometry } from './spriteGeometry';
 import { BROOK_Z } from './worldSpace';
@@ -23,9 +24,11 @@ interface BrookProps {
   readonly seaMood: () => SeaMood;
 }
 
+const brookPictureOf = perWorld((world: World) => paintBrook(world));
+
 /** The brook from its spring to the lake: one picture for the whole course, its water moving over it. */
 export function Brook(props: BrookProps): JSX.Element | null {
-  const brook = useMemo(() => paintBrook(props.world), [props.world]);
+  const brook = brookPictureOf(props.world);
   return brook && <RunningBrook {...props} brook={brook} />;
 }
 

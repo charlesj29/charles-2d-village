@@ -1,5 +1,5 @@
 import { Canvas } from '@react-three/fiber';
-import { useCallback, useEffect, useMemo, type JSX } from 'react';
+import { useCallback, useEffect, useMemo, useRef, type JSX } from 'react';
 import type { WebGLRenderer } from 'three';
 import { createIslandAtlas } from '../assets/islandSprites';
 import { WATER_FRAME_COUNT } from '../assets/paintTiles';
@@ -91,6 +91,7 @@ import { Geese } from './Geese';
 import { NightWater } from './NightWater';
 import { CloudShadows } from './CloudShadows';
 import { Rain } from './Rain';
+import { SceneShown } from './SceneShown';
 import { BlossomFall } from './BlossomFall';
 import { MorningMist } from './MorningMist';
 import { DriftingLeaves } from './DriftingLeaves';
@@ -146,6 +147,7 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
   const world = game.maps.get(mapId) ?? game.world;
   const background = world.indoor ? INDOOR_BACKGROUND : BACKGROUND_COLOR;
   const { tileSizePx, chunkSizeTiles } = ISLAND_CONFIG.map;
+  const sceneShownRef = useRef(mapId);
   const atlas = useMemo(() => createIslandAtlas(), []);
   useEffect(() => () => atlas.dispose(), [atlas]);
   // One set of lighting uniforms shared by every world material.
@@ -224,7 +226,8 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
   return (
     <Canvas flat linear gl={{ antialias: false }} onCreated={exposeRendererInDev}>
       <color attach="background" args={[background]} />
-      <GameLoop state={game} atlas={atlas} />
+      <GameLoop state={game} atlas={atlas} sceneShownRef={sceneShownRef} />
+      <SceneShown key={`shown:${mapId}`} mapId={mapId} shownRef={sceneShownRef} />
       <PhotoCapture />
       <TapToWalk state={game} atlas={atlas} />
       <DayNightLighting

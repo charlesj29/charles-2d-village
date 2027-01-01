@@ -1400,3 +1400,14 @@ _Superseded by D79._
 - **Rain** falls slantwise now: with a horizon in view, drops coming straight at you looked wrong.
 - **Consequences:** a frame costs more (about 2 to 7 ms on a desktop, 22 times a second, only up there), and the first one much more,
   so it is prepared a piece at a time during the climb (`SkyPainter.warmUp`).
+
+## D116 — The flash when leaving a room
+
+- **Context:** going out of a house, the room showed again for a moment before the garden did (the user noticed). The veil began to lift
+  as soon as the game had changed maps, but drawing the island anew kept the browser busy for about half a second: the veil,
+  which the browser fades on its own, lifted over the old picture.
+- **Decision:** the veil waits for the picture, not for a time: `render/SceneShown` counts the new place's first frames, and until then
+  the game holds the fade (`waitInTheDark`). On a slow phone it is dark a little longer instead of flashing.
+- **Also:** the outlines of the ground, the water's depths, the brook's picture and the lake's shore are worked out once per world and kept
+  (`render/perWorld.ts`, a WeakMap), which takes about two thirds off the wait.
+- **Consequences:** whatever else is slow to work out from a world belongs in `perWorld` too. The results are shared: never change them.

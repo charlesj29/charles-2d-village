@@ -94,6 +94,7 @@
   Animals in the woods: squirrels, a shy deer and a hedgehog ✅ (D113) 2027-01-01, pushed.
   The lake as a mirror: trees, ducks, people and the sky in the water ✅ (D114) 2027-01-01, pushed.
   The views from the lookout and the lighthouse redrawn: sky, sea and railings ✅ (D115) 2027-01-02, pushed.
+  No more flash of the room when you leave a house ✅ (D116) 2027-01-02, pushed.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 

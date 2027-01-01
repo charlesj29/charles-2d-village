@@ -3,8 +3,7 @@
 import { ClampToEdgeWrapping, DataTexture, FloatType, NearestFilter, RGFormat } from 'three';
 import type { World } from '../core/world/world';
 import { isLakeTile } from '../core/world/tiles';
-import { depthAt } from './openLake';
-import { lakeDepth } from './seaDepth';
+import { depthAt, openLakeDepth } from './openLake';
 
 /** One sample for this many map pixels, both ways. */
 const PX_PER_SAMPLE = 2;
@@ -57,7 +56,7 @@ export function mirrorShore(
 ): MirrorShore {
   const columns = Math.ceil(area.width / PX_PER_SAMPLE);
   const rows = Math.ceil(area.height / PX_PER_SAMPLE);
-  const depth = lakeDepth(world, new Set());
+  const depth = openLakeDepth(world);
   const down = new Float32Array(columns * rows);
   const up = new Float32Array(columns * rows);
   for (let column = 0; column < columns; column++) {

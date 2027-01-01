@@ -11,13 +11,14 @@ import { ISLAND_CONFIG } from '../core/config';
 import { spriteCatalogFor } from './spriteCatalog';
 import { tileLayersAt, type SquarePaving } from './tileLayers';
 import { groundDetailsAt, type BrookTiles } from './groundDetails';
+import { perWorld } from './perWorld';
 import { buildChunkGeometryData } from './tilemapGeometry';
 import { createPatchTexture, isGrassSprite } from './grassPatches';
 import { createForestUniforms, updateForest } from './forestShader';
 import { createGroundTexture, groundFields, groundReach, type GroundFields } from './groundFields';
 import { createGroundUniforms } from './groundShader';
 import { createLakeUniforms, updateLake } from './lakeShader';
-import { createWaterDepthTexture } from './seaDepth';
+import { createWaterDepthTexture, waterDepths } from './seaDepth';
 import type { SeaMood } from './seaMood';
 import { createSeaUniforms, updateSea } from './seaShader';
 import { stoneLanes } from './stoneLanes';
@@ -69,6 +70,12 @@ function doorTiles(world: World): Set<number> {
   return doors;
 }
 
+/** The ground's outlines and the water's depths take a while, and are the same every time. */
+const groundFieldsOf = perWorld((world: World) =>
+  groundFields(world, squareTiles(world), doorTiles(world)),
+);
+const waterDepthsOf = perWorld((world: World) => waterDepths(world, brookTilesOf(world)));
+
 function buildChunkGeometries(props: TilemapProps, fields: GroundFields): BufferGeometry[] {
   const { world, atlas, tileSizePx, chunkSizeTiles } = props;
   const catalog = spriteCatalogFor(atlas);
@@ -115,7 +122,7 @@ function buildChunkGeometries(props: TilemapProps, fields: GroundFields): Buffer
 export function Tilemap(props: TilemapProps): JSX.Element {
   const { atlas, waterFrameSeconds, waterFrameCount, seaMood } = props;
   const { world, tileSizePx } = props;
-  const fields = useMemo(() => groundFields(world, squareTiles(world), doorTiles(world)), [world]);
+  const fields = groundFieldsOf(world);
   // Rebuilt only when the world or atlas changes (props are stable otherwise).
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const geometries = useMemo(() => buildChunkGeometries(props, fields), [fields, props.atlas]);
@@ -129,7 +136,7 @@ export function Tilemap(props: TilemapProps): JSX.Element {
       ),
     [world],
   );
-  const depthTexture = useMemo(() => createWaterDepthTexture(world, brookTilesOf(world)), [world]);
+  const depthTexture = useMemo(() => createWaterDepthTexture(waterDepthsOf(world)), [world]);
   const groundTexture = useMemo(
     () => createGroundTexture(fields, stoneLanes(world, ISLAND_CONFIG.render.stoneLanes)),
     [fields, world],
