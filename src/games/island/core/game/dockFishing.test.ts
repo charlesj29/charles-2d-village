@@ -138,7 +138,8 @@ describe('fishing off the dock', () => {
     const state = onTheDock();
     Object.assign(state.player, { x: 1.5 * TEST_TILE, previousX: 1.5 * TEST_TILE });
     stepGame(state, STEP, DRY);
-    expect(state.interactTarget).toBeNull();
+    // (Crumbs for the ducks, perhaps, but no line.)
+    expect(state.interactTarget?.kind).not.toBe('water');
   });
 });
 

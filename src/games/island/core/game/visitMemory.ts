@@ -1,10 +1,11 @@
 // Remembering the visit between sessions (the UI keeps it in the browser): where you were on the
-// home island and the island's clock, and your journal: fish, shore finds and moments, and the apples you've picked (yours on every island). What comes
+// home island and the island's clock, and your journal: fish, shore finds and moments, the apples you've picked, and how well the animals know you (yours on every island). What comes
 // back is checked before it's trusted: a place that isn't open ground any more, or anything that
 // doesn't look right, is just left out. Pure: plain data in and out; storage is the UI's.
 import { hitboxAt, type Direction } from '../entities/player';
 import type { IslandConfig } from '../config';
 import { FISH_IDS, type FishId } from '../content/fish';
+import { FRIEND_IDS, type FriendId } from '../content/petting';
 import { MOMENT_IDS, type MomentId } from '../content/moments';
 import { SHORE_FIND_IDS, type ShoreFindId } from '../content/shore';
 import { WELCOME_BACK } from '../content/welcome';
@@ -53,6 +54,12 @@ export interface MomentsMemory {
 export interface OrchardMemory {
   readonly version: 1;
   readonly picked: number;
+}
+
+/** How many times you've stroked the cat and the puppy, and fed the ducks. */
+export interface FriendsMemory {
+  readonly version: 1;
+  readonly times: Readonly<Record<FriendId, number>>;
 }
 
 const DIRECTIONS: readonly string[] = ['down', 'up', 'left', 'right'];
@@ -205,6 +212,19 @@ export function recallOrchard(state: GameState, memory: unknown): void {
   if (!isRecord(memory) || memory.version !== 1) return;
   if (isNumber(memory.picked) && memory.picked > 0) {
     state.orchard.picked = Math.floor(memory.picked);
+  }
+}
+
+export function rememberFriends(state: GameState): FriendsMemory {
+  return { version: 1, times: { ...state.petting.times } };
+}
+
+/** The animals know you as well as they did (anything that doesn't look like a count is left out). */
+export function recallFriends(state: GameState, memory: unknown): void {
+  if (!isRecord(memory) || memory.version !== 1 || !isRecord(memory.times)) return;
+  for (const id of FRIEND_IDS) {
+    const times = memory.times[id];
+    if (isNumber(times) && times > 0) state.petting.times[id] = Math.floor(times);
   }
 }
 

@@ -17,7 +17,9 @@ export function actionLabel(game: GameState): string | null {
   if (game.fishing.line) return game.fishing.line.phase === 'bite' ? 'Reel in!' : 'Reel in';
   if (!interactTarget) return null;
   if (interactTarget.kind === 'villager') return 'Talk';
-  if (interactTarget.kind === 'animal' || interactTarget.kind === 'wares') return 'Look';
+  if (interactTarget.kind === 'pet' || interactTarget.kind === 'animal') return 'Pet';
+  if (interactTarget.kind === 'crumbs') return 'Feed';
+  if (interactTarget.kind === 'wares') return 'Look';
   if (interactTarget.kind === 'water') return 'Fish';
   if (interactTarget.kind === 'find') return 'Pick up';
   if (interactTarget.kind === 'picnic' || interactTarget.kind === 'harvest') return 'Sit';

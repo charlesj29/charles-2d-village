@@ -73,7 +73,7 @@ describe('fishing through the ice', () => {
   });
 
   it('only while the lake is frozen', () => {
-    expect(standing(1, 'right', 'summer').interactTarget).toBeNull();
+    expect(standing(1, 'right', 'summer').interactTarget?.kind).not.toBe('water');
   });
 
   it('brings up winter fish, and two that only come up through the ice', () => {

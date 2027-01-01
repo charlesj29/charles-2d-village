@@ -2,7 +2,8 @@
 // dabbling: head under, tail up), then glides to another spot of open water
 // along a smooth path; the ducklings follow in a line, each keeping a small
 // gap to the duck ahead. If the player comes close, the family paddles away.
-// At night they paddle to a quiet spot by the shore and sleep there.
+// At night they paddle to a quiet spot by the shore and sleep there. Crumbs on the water (`callDucks`)
+// bring them over, shy or not; fed often enough, they stop being shy of you.
 // Pure: positions and timers advance by the fixed step; randomness comes from
 // the game's rng.
 import type { Rng } from '@/shared/engine/random';
@@ -28,6 +29,22 @@ export interface Duck {
   swimming: boolean;
 }
 
+/** Crumbs on the water: where, and how the meal is going. */
+export interface DuckMeal {
+  /** Where they float (map pixels), and the hand they came from. */
+  readonly x: number;
+  readonly y: number;
+  readonly from: { readonly x: number; readonly y: number };
+  /** Seconds since they were thrown. */
+  age: number;
+  /** Seconds of eating left, of how many. */
+  left: number;
+  readonly seconds: number;
+  /** The mother has just got there (the game lets the hearts go, then clears it). */
+  justReached: boolean;
+  reached: boolean;
+}
+
 export interface DuckFamily {
   /** The mother first, then her ducklings in line. */
   readonly ducks: readonly Duck[];
@@ -41,12 +58,20 @@ export interface DuckFamily {
   /** Their quiet spot by the shore for the night (a water tile), and whether they sleep there now. */
   readonly roost: number;
   asleep: boolean;
+  /** All the water they can get to. */
+  readonly swims: ReadonlySet<number>;
+  meal: DuckMeal | null;
+  /** Just fed: not shy for this much longer (seconds). */
+  calm: number;
 }
 
 type DuckSettings = IslandConfig['ducks'];
 
 /** Below this many open-water tiles the shallows count as swimming water too. */
 const MIN_OPEN_WATER_TILES = 8;
+/** Eating crumbs: head under this long, this often (seconds). */
+const PECK_SECONDS = 1.1;
+const PECK_EVERY_SECONDS = 1.7;
 /** Sides to line the ducklings up on at the start, in order of preference. */
 const LINE_DIRECTIONS = [
   [1, 0],
@@ -140,6 +165,9 @@ export function createDuckFamily(
     shooed: false,
     roost: roostTile(world, water, tileAt(world, start.x, start.y, tileSizePx)),
     asleep: false,
+    swims: new Set(waterRoutes(world, water, tileAt(world, start.x, start.y, tileSizePx)).keys()),
+    meal: null,
+    calm: 0,
   };
   startPause(family, rng, settings);
   return family;
@@ -164,6 +192,47 @@ function roostTile(world: World, water: ReadonlySet<number>, from: number): numb
     }
   }
   return best;
+}
+
+/** Crumbs on the water at `tile`, thrown from `from`: the family drops everything and paddles over. */
+export function callDucks(
+  family: DuckFamily,
+  world: World,
+  water: ReadonlySet<number>,
+  tile: number,
+  from: { readonly x: number; readonly y: number },
+  seconds: number,
+  tileSizePx: number,
+): void {
+  const mother = family.ducks[0];
+  if (!mother) return;
+  const routes = waterRoutes(world, water, tileAt(world, mother.x, mother.y, tileSizePx));
+  family.path = pathTo(world, water, routes, mother, tile, tileSizePx);
+  family.shooed = false;
+  family.asleep = false;
+  family.dabbleTime = 0;
+  const { x, y } = centreOf(world, tile, tileSizePx);
+  family.meal = { x, y, from, age: 0, left: seconds, seconds, justReached: false, reached: false };
+}
+
+/** At the crumbs: heads down, up for a look round, and down again, until they are gone. */
+function eat(
+  family: DuckFamily,
+  meal: DuckMeal,
+  rng: Rng,
+  stepSeconds: number,
+  settings: DuckSettings,
+): void {
+  if (!meal.reached) {
+    meal.reached = true;
+    meal.justReached = true;
+  }
+  meal.left -= stepSeconds;
+  family.dabbleTime = meal.left % PECK_EVERY_SECONDS < PECK_SECONDS ? PECK_SECONDS : 0;
+  if (meal.left > 0) return;
+  family.meal = null;
+  family.calm = settings.calmSeconds;
+  startPause(family, rng, settings);
 }
 
 /** Night: off to the roost, then asleep there (true while that is what the family does). */
@@ -255,19 +324,30 @@ function stepMother(
   settings: DuckSettings,
   tileSizePx: number,
   night: boolean,
+  trusting: boolean,
 ): void {
+  const { meal } = family;
+  if (meal) meal.age += stepSeconds;
+  family.calm = Math.max(0, family.calm - stepSeconds);
   const near =
     player !== null &&
+    !trusting &&
+    !meal &&
+    family.calm <= 0 &&
     Math.hypot(player.x - mother.x, player.y - mother.y) < settings.shyRadiusTiles * tileSizePx;
   if (near && !family.shooed) {
     family.asleep = false;
     setOff(family, world, water, player, rng, settings, tileSizePx);
   }
-  if (!night) family.asleep = false;
+  if (!night || meal) family.asleep = false;
   else if (goToRoost(family, mother, world, water, tileSizePx)) return;
   const target = family.path[0];
   if (!target) {
     mother.swimming = false;
+    if (meal) {
+      eat(family, meal, rng, stepSeconds, settings);
+      return;
+    }
     family.idleTime -= stepSeconds;
     family.dabbleTime = Math.max(0, family.dabbleTime - stepSeconds);
     if (family.idleTime <= 0 && !setOff(family, world, water, null, rng, settings, tileSizePx)) {
@@ -275,7 +355,8 @@ function stepMother(
     }
     return;
   }
-  const speed = settings.swimSpeedPx * (family.shooed ? settings.shooedSpeedFactor : 1);
+  const hurry = meal ? settings.hungrySpeedFactor : family.shooed ? settings.shooedSpeedFactor : 1;
+  const speed = settings.swimSpeedPx * hurry;
   const dx = target.x - mother.x;
   const dy = target.y - mother.y;
   const distance = Math.hypot(dx, dy);
@@ -296,6 +377,7 @@ function stepDuckling(
   ahead: Duck,
   stepSeconds: number,
   settings: DuckSettings,
+  hungry: boolean,
 ): void {
   const dx = ahead.x - duckling.x;
   const dy = ahead.y - duckling.y;
@@ -305,7 +387,8 @@ function stepDuckling(
     duckling.swimming = false;
     return;
   }
-  const maxStep = settings.swimSpeedPx * settings.shooedSpeedFactor * 1.2 * stepSeconds;
+  const fastest = hungry ? settings.hungrySpeedFactor : settings.shooedSpeedFactor;
+  const maxStep = settings.swimSpeedPx * fastest * 1.2 * stepSeconds;
   const step = Math.min(gap * settings.followRate * stepSeconds, maxStep);
   duckling.swimming = step > 0.02;
   glide(duckling, (dx / distance) * step, (dy / distance) * step);
@@ -322,6 +405,8 @@ export function updateDuckFamily(
   settings: DuckSettings,
   tileSizePx: number,
   night = false,
+  /** They know the player well: not shy. */
+  trusting = false,
 ): void {
   for (const duck of family.ducks) {
     duck.previousX = duck.x;
@@ -329,10 +414,22 @@ export function updateDuckFamily(
   }
   const [mother, ...ducklings] = family.ducks;
   if (!mother) return;
-  stepMother(family, mother, world, water, player, rng, stepSeconds, settings, tileSizePx, night);
+  stepMother(
+    family,
+    mother,
+    world,
+    water,
+    player,
+    rng,
+    stepSeconds,
+    settings,
+    tileSizePx,
+    night,
+    trusting,
+  );
   let ahead = mother;
   for (const duckling of ducklings) {
-    stepDuckling(duckling, ahead, stepSeconds, settings);
+    stepDuckling(duckling, ahead, stepSeconds, settings, family.meal !== null);
     ahead = duckling;
   }
 }

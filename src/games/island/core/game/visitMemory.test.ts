@@ -6,11 +6,13 @@ import { boxHitsBlocked } from '../systems/movement';
 import { createGameState } from './gameState';
 import {
   recallFish,
+  recallFriends,
   recallMoments,
   recallOrchard,
   recallPlace,
   recallShore,
   rememberFish,
+  rememberFriends,
   rememberMoments,
   rememberOrchard,
   rememberPlace,
@@ -131,6 +133,18 @@ describe('remembering the visit', () => {
     }
     recallOrchard(after, { version: 1, picked: -3 });
     expect(after.orchard.picked).toBe(4);
+  });
+
+  it('keeps how well the animals know you, if it looks like counts', () => {
+    const before = createGameState(world, ISLAND_CONFIG);
+    Object.assign(before.petting.times, { cat: 6, ducks: 2 });
+    const memory: unknown = JSON.parse(JSON.stringify(rememberFriends(before)));
+    const after = createGameState(world, ISLAND_CONFIG);
+    recallFriends(after, memory);
+    expect(after.petting.times).toEqual({ cat: 6, puppy: 0, ducks: 2 });
+    recallFriends(after, 'junk');
+    recallFriends(after, { version: 1, times: { cat: 'lots', puppy: -2, fox: 9 } });
+    expect(after.petting.times).toEqual({ cat: 6, puppy: 0, ducks: 2 });
   });
 
   it('keeps the moments you have seen, leaving out anything that is not one', () => {

@@ -1243,3 +1243,13 @@ _Superseded by D79._
   from the start. Only the apples needed remembering between visits (`island.orchard`).
 - **Consequences:** a new moment needs a photo (`momentPhotos`) and a free spot on the board (it holds 21), and
   a new shore find a square in the case (it holds 8, all taken).
+
+## D103 — Making friends with the animals (user decision)
+
+- **Context:** the cat, the puppy and the ducks were only there to look at, and the ducks always fled.
+- **Decision:** the action button strokes the village cat and the puppy, and throws crumbs from the lake shore.
+  Hearts go up, there is a line to read, and after five times (`petting.fondAfter`) they are fond of you: the cat
+  looks up as you come by and the ducks stop being shy. The counts are remembered between visits
+  (`island.animalFriends`). No hunger and no penalty for staying away.
+- **Consequences:** the dock stays for fishing only, and a frozen lake or sleeping ducks means no feeding. The
+  puppy joins in only between games, so the kids' play never stalls.

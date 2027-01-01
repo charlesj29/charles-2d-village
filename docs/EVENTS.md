@@ -184,6 +184,17 @@ Talk to a villager and, right after hello, they may bring up what you've been do
 
 Only the first two or three villagers you talk to mention each thing, each in their own words.
 
+## Making friends with the animals
+
+Face one and press **Space** (or tap **Pet** or **Feed** on a phone). Hearts go up. After five times they are
+fond of you, and they remember you on your next visit.
+
+- **The village cat:** about the village, any time. Once it is fond of you, it looks up as you come near.
+- **The puppy:** in the field north of the village, between games.
+- **The ducks:** stand on the lake shore (not the dock) facing the water, by day, when they aren't far off.
+  They paddle over for the crumbs, and once fond of you they aren't shy any more. Not in winter, when the lake
+  is frozen.
+
 ## When it rains
 
 - Villagers hurry home, and some put up an umbrella. Tea moves indoors.

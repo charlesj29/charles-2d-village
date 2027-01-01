@@ -3,13 +3,22 @@ import { ISLAND_CONFIG } from '../core/config';
 import type { GameState } from '../core/game/gameState';
 import {
   rememberFish,
+  rememberFriends,
   rememberMoments,
   rememberOrchard,
   rememberPlace,
   rememberShore,
 } from '../core/game/visitMemory';
 import { calendarSeason } from '../core/systems/seasons';
-import { FISH_KEY, MOMENTS_KEY, ORCHARD_KEY, PLACE_KEY, SHORE_KEY, store } from './visitStorage';
+import {
+  FISH_KEY,
+  FRIENDS_KEY,
+  MOMENTS_KEY,
+  ORCHARD_KEY,
+  PLACE_KEY,
+  SHORE_KEY,
+  store,
+} from './visitStorage';
 interface VisitMemoryProps {
   readonly game: GameState;
   /** The home island (where the place is remembered; generated islands only keep the journal). */
@@ -24,6 +33,7 @@ export function VisitMemory({ game, isHome }: VisitMemoryProps): null {
       store(SHORE_KEY, rememberShore(game));
       store(MOMENTS_KEY, rememberMoments(game));
       store(ORCHARD_KEY, rememberOrchard(game));
+      store(FRIENDS_KEY, rememberFriends(game));
       if (!isHome) return;
       const place = rememberPlace(
         game,

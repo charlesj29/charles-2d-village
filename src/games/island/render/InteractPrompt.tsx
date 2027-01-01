@@ -10,6 +10,7 @@ import {
   MERCHANT_SETUP_KEY,
   MERCHANT_TABLE_PX,
 } from '../assets/paintMerchant';
+import { dogKey } from '../assets/paintPuppy';
 import { PROMPT_KEY } from '../assets/paintUi';
 import { ISLAND_CONFIG } from '../core/config';
 import { PLAYER_HEIGHT } from '../assets/playerPixels';
@@ -59,7 +60,16 @@ function promptAnchor(
       topY: Math.round(animal.previousY + (animal.y - animal.previousY) * t) - height,
     };
   }
-  if (target.kind === 'water') {
+  if (target.kind === 'pet') {
+    const { who, at } = target.pet;
+    const t = state.interpolation;
+    const key = who === 'cat' ? animalKey('cat', 'side') : dogKey('side');
+    return {
+      x: at.previousX + (at.x - at.previousX) * t,
+      topY: Math.round(at.previousY + (at.y - at.previousY) * t) - atlas.frame(key).height,
+    };
+  }
+  if (target.kind === 'water' || target.kind === 'crumbs') {
     // Over the water where the float would go (looking out from the dock's end, above the head).
     const waterMid = (target.tile.y + 0.5) * tile;
     const headTop = Math.round(playerFootY(state.player.y, ISLAND_CONFIG.player)) - PLAYER_HEIGHT;

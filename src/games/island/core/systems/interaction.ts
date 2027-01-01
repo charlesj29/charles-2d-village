@@ -17,6 +17,17 @@ export interface PanelOpen {
   readonly page: number;
 }
 
+/** The village cat or the puppy, to stroke: who, and where its feet are (it may be moving). */
+export interface PetTarget {
+  readonly who: 'cat' | 'puppy';
+  readonly at: {
+    readonly x: number;
+    readonly y: number;
+    readonly previousX: number;
+    readonly previousY: number;
+  };
+}
+
 /** Something the player can interact with right now: a message (pages) or a panel. */
 export type InteractTarget =
   | {
@@ -37,6 +48,15 @@ export type InteractTarget =
     }
   | { readonly kind: 'villager'; readonly villager: Villager; readonly pages: readonly string[] }
   | { readonly kind: 'animal'; readonly animal: Animal; readonly pages: readonly string[] }
+  /** The cat or the puppy: stroke it. */
+  | { readonly kind: 'pet'; readonly pet: PetTarget; readonly pages: readonly string[] }
+  /** The lake, from its shore: crumbs for the ducks (`landing`: the water tile they land on). */
+  | {
+      readonly kind: 'crumbs';
+      readonly tile: TilePoint;
+      readonly landing: number;
+      readonly pages: readonly string[];
+    }
   /** Something on the beach to pick up (in front of you, or at your feet). */
   | { readonly kind: 'find'; readonly find: ShoreFind; readonly pages: readonly string[] }
   /** The cocoa stand by the rink: take a cup. */
@@ -115,6 +135,11 @@ export interface InteractionSettings extends HitboxSize {
   readonly animalPages?: (animal: Animal) => readonly string[];
   /** How far from an animal's feet you can look at it (across a fence, so a tile and a bit). */
   readonly animalReachPx?: number;
+  /** The cat and the puppy, when about, and how near the point they must be (map pixels). */
+  readonly pets?: readonly PetTarget[];
+  readonly petReachPx?: number;
+  /** Where crumbs thrown from this shore tile over the one faced would land, if the ducks would come. */
+  readonly crumbsAt?: (stand: TilePoint, faced: TilePoint) => number | null;
   /** Whether a line can go in from the tile stood on into the tile faced (off the dock). */
   readonly canFish?: (stand: TilePoint, water: TilePoint) => boolean;
   /** A find lying on the beach at this tile, to pick up. */
@@ -163,6 +188,12 @@ export function findInteractTarget(
     return { kind: 'animal', animal, pages: settings.animalPages(animal) };
   }
 
+  const petReach = settings.petReachPx ?? 0;
+  const pet = (settings.pets ?? []).find(
+    ({ at }) => Math.max(Math.abs(point.x - at.x), Math.abs(point.y - at.y)) <= petReach,
+  );
+  if (pet) return { kind: 'pet', pet, pages: [] };
+
   const tileX = Math.floor(point.x / tileSizePx);
   const tileY = Math.floor(point.y / tileSizePx);
   const feet = { x: Math.floor(player.x / tileSizePx), y: Math.floor(player.y / tileSizePx) };
@@ -182,7 +213,9 @@ export function findInteractTarget(
   const object = id === NO_OBJECT ? undefined : world.objects[id];
   if (!object) {
     const water = { x: tileX, y: tileY };
-    return settings.canFish?.(feet, water) ? { kind: 'water', tile: water, pages: [] } : null;
+    if (settings.canFish?.(feet, water)) return { kind: 'water', tile: water, pages: [] };
+    const landing = settings.crumbsAt?.(feet, water) ?? null;
+    return landing === null ? null : { kind: 'crumbs', tile: water, landing, pages: [] };
   }
   const { interaction, door, signpost } = OBJECT_REGISTRY[object.kind];
   if (signpost) return { kind: 'object', object, pages: settings.signPages(object) };

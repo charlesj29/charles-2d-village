@@ -33,6 +33,7 @@ import { paintBoatSprites } from './paintBoat';
 import { paintFestivalSeasonSprites } from './paintFestivalSeasons';
 import { paintKeepsakeSprites } from './paintKeepsakes';
 import { paintKitchenSprites } from './paintKitchen';
+import { paintPettingSprites } from './paintPetting';
 import { paintObjectSnow } from './paintObjectSnow';
 import { paintLighthouseSprites } from './paintLighthouse';
 import { paintNoticeBoardSprites } from './paintNoticeBoard';
@@ -156,6 +157,7 @@ export function paintIslandSprites(): SpriteSource[] {
     ...paintShoreFindSprites(),
     ...paintLightPoolSprites(),
     ...paintCritterSprites(),
+    ...paintPettingSprites(),
     ...paintBoatSprites(),
     ...paintKeepsakeSprites(),
     ...paintKitchenSprites(),

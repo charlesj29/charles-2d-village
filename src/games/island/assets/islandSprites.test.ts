@@ -25,6 +25,7 @@ import { BUTTERFLY_FRAME_COUNT, DRAGONFLY_FRAME_COUNT } from './paintInsects';
 import { BIRD_FRAME_COUNT } from './paintBirds';
 import { KID_FRAME_COUNT } from './paintPlaymates';
 import { DOG_FRAME_COUNT } from './paintPuppy';
+import { HEART_FRAMES, HEART_KEY } from './paintPetting';
 import { SLEEPING_CAT_FRAME_COUNT, SLEEPING_CAT_KEY } from './paintCat';
 import { BROOM_FRAME_COUNT, CHORE_KEYS } from './paintChoreProps';
 import { SEASON_TOOL_KEYS } from './paintSeasonTools';
@@ -121,7 +122,7 @@ describe('island sprites', () => {
     }
   });
 
-  it("animates only water, flowers, characters, the fire, animals, rabbits, the fox, ducks, butterflies, the cat, the broom, the washing, the sparkler, the owl, the frogs, the crab, the notice poster, the bakery's oven, dough and bun, the inn's hearth and soup, the bees, the apple, the harvest table, the lake lanterns and footprints, paw prints and skate marks, each with its frame count", () => {
+  it("animates only water, flowers, characters, the fire, animals, rabbits, the fox, ducks, butterflies, the cat, the broom, the washing, the sparkler, the owl, the frogs, the crab, the notice poster, the bakery's oven, dough and bun, the inn's hearth and soup, the bees, the apple, the hearts, the harvest table, the lake lanterns and footprints, paw prints and skate marks, each with its frame count", () => {
     for (const source of paintIslandSprites()) {
       const isWater = /^tile_(deep_sea|shallow_sea|lake_water|lake_shallow)\./.test(source.key);
       const isFlower = /^flower_(red|yellow|blue|white)$/.test(source.key);
@@ -143,6 +144,7 @@ describe('island sprites', () => {
         [MERCHANT_SETUP_KEY, MERCHANT_SETUP_FRAMES],
         [ORCHARD_KEYS.bee, BEE_FRAME_COUNT],
         [ORCHARD_KEYS.apple, APPLE_FRAME_COUNT],
+        [HEART_KEY, Object.keys(HEART_FRAMES).length],
       ]).get(source.key);
       if (ownCount) {
         expect(source.frames.length, source.key).toBe(ownCount);

@@ -165,8 +165,8 @@ report.
 - ✅ A tune for each time of day (piano at dawn, guitar at night); the kettle, the axe, the owl, frogs.
 - ✅ Art: the kid in the villagers' style, a cozier cottage (kitchen corner, shelf, sunbeams, a round
   rug), a broader lumberjack, moss on his roof, sun glints on the sea, sparkling firework trails.
-- More on the list (not planned yet): feeding the ducks, petting the cat and the
-  puppy, a rainbow after rain, a golden hour, window silhouettes, falling leaves, an owl at night, frogs
+- ✅ Feeding the ducks, petting the cat and the puppy.
+- More on the list (not planned yet): a rainbow after rain, a golden hour, window silhouettes, falling leaves, an owl at night, frogs
   after rain, a boat at the dock, a community garden, the cat's day, a tune for each time of day,
   little village sounds.
 

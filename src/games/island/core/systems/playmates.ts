@@ -630,6 +630,22 @@ function updateGreet(
   if (p.timer <= 0) startMode(p, 'rest', rng, settings);
 }
 
+/**
+ * You stroke the puppy: between games it stays by you, wagging, for a moment (the children wait);
+ * in the middle of something, or on its bed, it just goes on.
+ */
+export function patPuppy(p: Playmates, player: Spot): void {
+  if (!isCalm(p) && p.mode !== 'greet') return;
+  p.kid.route = [];
+  p.dog.route = [];
+  p.kid.pose = 'stand';
+  p.mode = 'greet';
+  p.greeting = 'player';
+  p.timer = WAG_SECONDS;
+  p.dog.pose = 'wag';
+  p.dog.facing = facingTowards(p.dog, player);
+}
+
 /** After a shower: to the puddle, then jumping about in it (the puppy wagging nearby). */
 function updateSplash(p: Playmates, rng: Rng, stepSeconds: number, settings: PlaySettings): void {
   const done = (): void => {
@@ -715,6 +731,13 @@ function makeWay(p: Playmates, waiting: Mate, out: readonly Mate[]): void {
   }
 }
 
+/** Nothing going on that can't wait a moment. */
+const isCalm = (p: Playmates): boolean =>
+  p.mode === 'rest' ||
+  p.mode === 'chase' ||
+  p.mode === 'tag' ||
+  (p.mode === 'fetch' && p.ball.holder === 'kid' && p.phase === 'aim');
+
 /** One fixed step of the children's and the puppy's day. */
 export function updatePlaymates(
   p: Playmates,
@@ -782,11 +805,7 @@ export function updatePlaymates(
     p.dog.pose = 'sit';
     startMode(p, 'rest', rng, settings);
   }
-  const calm =
-    p.mode === 'rest' ||
-    p.mode === 'chase' ||
-    p.mode === 'tag' ||
-    (p.mode === 'fetch' && p.ball.holder === 'kid' && p.phase === 'aim');
+  const calm = isCalm(p);
   // (Setting off while the boat is still a good while there; not in the middle of a throw.)
   const offToBoat =
     calm &&

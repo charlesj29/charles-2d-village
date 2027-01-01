@@ -105,6 +105,17 @@ import {
   type InnRoom,
 } from './innRoom';
 import { keepsakePages } from './keepsakes';
+import {
+  createPetting,
+  crumbWater,
+  ducksTrustYou,
+  loveHearts,
+  petsAbout,
+  stepPetting,
+  strokePet,
+  throwCrumbs,
+  type Petting,
+} from './petting';
 import { checkDoors, doorLocked, ISLAND_MAP, stepTransition } from './mapTravel';
 import {
   applesRipe,
@@ -318,6 +329,8 @@ export interface GameState {
   readonly inn: InnRoom;
   /** Old Tom's orchard, and the apple you picked there. */
   readonly orchard: Orchard;
+  /** The cat, the puppy and the ducks: how well they know you, and the hearts over them. */
+  readonly petting: Petting;
   /** Sitting beside a villager who is sitting too: now and then they say something. */
   readonly company: Company;
   /** Fishing off the dock: the line, if one is in, and this visit's catches (own rng). */
@@ -807,6 +820,7 @@ export function createGameState(
     bakery: createBakeryRoom(world, maps.get(BAKERY_MAP), villagers, config),
     inn: createInnRoom(world, maps.get(INN_MAP), villagers, config),
     orchard: createOrchard(world),
+    petting: createPetting(),
     picnic,
     harvest: createHarvest(harvest),
     farm: createFarm(config.farm),
@@ -925,6 +939,7 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
   stepBakery(state, stepSeconds, config);
   stepInn(state, seasonShown(seasonOf(state, config)), stepSeconds, config);
   stepOrchard(state, stepSeconds);
+  stepPetting(state, stepSeconds, config);
   stepAnimals(state, stepSeconds, config);
   stepRabbits(state, stepSeconds, config);
   stepDucks(state, stepSeconds, config);
@@ -1308,6 +1323,7 @@ function stepDucks(state: GameState, stepSeconds: number, config: IslandConfig):
     config.ducks,
     config.map.tileSizePx,
     wildlifeRest(state, config) === 'sleep',
+    ducksTrustYou(state, config),
   );
 }
 
@@ -1334,6 +1350,12 @@ function stepAnimals(state: GameState, stepSeconds: number, config: IslandConfig
     ...standingThings(state, config),
   ];
   for (const animal of state.animals) {
+    // (Being stroked: the cat stays where it is.)
+    if (animal.kind === 'cat' && state.petting.catStays > 0) {
+      animal.previousX = animal.x;
+      animal.previousY = animal.y;
+      continue;
+    }
     // The other animals' spots and where they are heading: no two make for the same tile.
     const mates = animalsAbout(state).filter((a) => a !== animal);
     // (The hen house door doesn't count: the chickens go in one after another.)
@@ -2030,6 +2052,9 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
     cocoaAt: (tile) => cocoaPagesAt(state, tile, villageTime(state), config),
     waresAt: (tile) => waresPagesAt(state, tile, villageTime(state), config),
     animalPages: (animal) => ANIMAL_LINES[animal.kind] ?? [],
+    pets: petsAbout(state),
+    petReachPx: config.petting.reachPx,
+    crumbsAt: (stand, faced) => crumbWater(state, stand, faced, config),
     // Off the dock (in winter the shallows are ice: only open water), clear of the boat; frozen
     // over, through a hole in the ice.
     canFish: (stand, water) =>
@@ -2076,6 +2101,14 @@ function openDialog(state: GameState, config: IslandConfig): void {
     };
     return;
   }
+  if (target.kind === 'pet') {
+    state.dialog = { pages: [strokePet(state, target.pet, config)], page: 0 };
+    return;
+  }
+  if (target.kind === 'crumbs') {
+    state.dialog = { pages: [throwCrumbs(state, target.landing, config)], page: 0 };
+    return;
+  }
   if (target.kind === 'picnic') {
     joinPicnic(state, tileSizePx);
     return;
@@ -2099,6 +2132,12 @@ function openDialog(state: GameState, config: IslandConfig): void {
   }
   state.dialog = { pages: target.pages, page: 0 };
   state.player.moving = false;
+  // (The pasture's animals over their fence, and the cat asleep by your fire, like a stroke too.)
+  if (target.kind === 'animal') loveHearts(state, target.animal.kind, target.animal);
+  if (target.kind === 'object' && target.object.kind === 'cat_sleeping') {
+    const { x, y } = target.object;
+    loveHearts(state, 'cottageCat', { x: (x + 0.5) * tileSizePx, y: (y + 1) * tileSizePx });
+  }
   if (target.kind === 'object' && target.bun) takeBun(state, config);
   if (target.kind === 'object' && target.apple) {
     pickApple(state, seasonShown(seasonOf(state, config)), config);
@@ -2209,7 +2248,7 @@ export function tapAt(
   const walk = planTap(
     groundUnderfoot(state),
     state.player,
-    villagers,
+    [...villagers, ...petsAbout(state).map(({ at }) => at)],
     tile,
     tileSizePx,
     [...(cocoa ? [cocoa.tile] : []), ...(wares?.tiles ?? [])],

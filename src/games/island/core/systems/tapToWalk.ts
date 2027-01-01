@@ -5,7 +5,7 @@
 import { findPath, type StepCost } from '@/shared/engine/pathfinding';
 import { isInBounds, toIndex, toPoint, type TilePoint } from '@/shared/engine/grid';
 import type { Direction, Player } from '../entities/player';
-import type { Villager } from '../entities/villager';
+import type { Spot } from './bodies';
 import { OBJECT_REGISTRY } from '../world/objects';
 import { NO_OBJECT, type World, type WorldObject } from '../world/world';
 import type { MovementIntent } from './controls';
@@ -58,7 +58,7 @@ const NEIGHBOURS: readonly (TilePoint & { readonly facing: Direction })[] = [
   { x: 1, y: 0, facing: 'left' },
 ];
 
-function tileOf(player: Player, tileSizePx: number): TilePoint {
+function tileOf(player: Spot, tileSizePx: number): TilePoint {
   return { x: Math.floor(player.x / tileSizePx), y: Math.floor(player.y / tileSizePx) };
 }
 
@@ -137,7 +137,7 @@ type Thing =
 
 function thingAt(
   world: World,
-  villagers: readonly Villager[],
+  villagers: readonly Spot[],
   tile: TilePoint,
   tileSizePx: number,
 ): Thing {
@@ -167,7 +167,7 @@ function isSmallInteractive(thing: Thing): boolean {
  */
 function tappedThing(
   world: World,
-  villagers: readonly Villager[],
+  villagers: readonly Spot[],
   tile: TilePoint,
   tileSizePx: number,
   stands: readonly TilePoint[],
@@ -184,7 +184,7 @@ function tappedThing(
 /** The tall thing whose sprite rises over an empty tile (the lighthouse's tower), if any. */
 function risingOver(
   world: World,
-  villagers: readonly Villager[],
+  villagers: readonly Spot[],
   tile: TilePoint,
   tileSizePx: number,
 ): Thing {
@@ -206,7 +206,7 @@ function withStands(world: World, stands: readonly TilePoint[]): World {
 }
 
 /** The spots nobody stands on (behind the counter, say); all of them if there is somebody on each. */
-function withRoom(goals: Goal[], villagers: readonly Villager[], tileSizePx: number): Goal[] {
+function withRoom(goals: Goal[], villagers: readonly Spot[], tileSizePx: number): Goal[] {
   const free = goals.filter(
     ({ tile }) =>
       !villagers.some((v) => {
@@ -221,7 +221,8 @@ function withRoom(goals: Goal[], villagers: readonly Villager[], tileSizePx: num
 export function planTap(
   world: World,
   player: Player,
-  villagers: readonly Villager[],
+  /** Everybody you can walk up to: villagers, and the cat and the puppy. */
+  villagers: readonly Spot[],
   tile: TilePoint,
   tileSizePx: number,
   /** Where things stand that are put up for a season, to walk up to and use. */

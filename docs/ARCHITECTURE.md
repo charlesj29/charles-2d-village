@@ -727,9 +727,10 @@ flowchart LR
   were on the home island and its clock, the clock only within the same calendar season and the place
   only if still open ground; `rememberFish`/`recallFish`, `rememberShore`/`recallShore` and
   `rememberMoments`/`recallMoments`, the journal on every island; `rememberOrchard`/`recallOrchard`, the apples
-  you've picked (for the cottage's bowl); `welcomeBack`,
+  you've picked (for the cottage's bowl); `rememberFriends`/`recallFriends`, how often you've stroked or fed
+  the animals; `welcomeBack`,
   words in `content/welcome.ts`). The browser side is `ui/visitStorage.ts` (localStorage keys
-  `island.visit.home`, `island.fishJournal`, `island.shoreFinds`, `island.moments` and `island.orchard`; `restoreVisit`, called once by `IslandGame` as the
+  `island.visit.home`, `island.fishJournal`, `island.shoreFinds`, `island.moments`, `island.orchard` and `island.animalFriends`; `restoreVisit`, called once by `IslandGame` as the
   state is made) and `ui/VisitMemory.tsx` (saves every `memory.saveEverySeconds`, and as the page is
   hidden or closed).
 - **Wildlife (D66):** rabbits (`core/systems/rabbits.ts`) and a duck family
@@ -833,6 +834,12 @@ flowchart LR
   find, shown or hidden); `core/game/keepsakes.ts` has what they say (words `content/keepsakes.ts`; bare ones
   say the object registry's line). Art `assets/paintKeepsakes.ts` and `assets/momentPhotos.ts`: a new moment
   needs a photo there, and a new find a free square in the case (`paintKeepsakes.test.ts` checks both).
+- **Friends with the animals (D103):** `core/game/petting.ts` (`GameState.petting`: the counts, the hearts, how
+  long the cat stays). `findInteractTarget` offers `'pet'` (the village cat, the puppy) and `'crumbs'`
+  (`crumbWater`: lake water ahead that the ducks can reach). `callDucks` in `core/systems/ducks.ts` brings the
+  family over to eat; `patPuppy` in `core/systems/playmates.ts` has the puppy wag, only between games. Words
+  `content/petting.ts`; hearts and crumbs `render/AnimalLove` (`loveHeartMotion.ts`, `crumbFlight.ts`; one still
+  heart with `reduceMotion`), art `assets/paintPetting.ts`.
 - **The bakery:** the room and the baker's four stations are in `core/world/bakery.ts`. On the island
   the baker is just indoors (activity `'oven'`, or home); in the room a second body (`GameState.bakery`,
   `core/game/bakeryRoom.ts`) does the round while the island one is hidden at their own door:

@@ -414,6 +414,26 @@ export interface IslandConfig {
     readonly followRate: number;
     /** Closer than this (tiles) and the family paddles away from the player. */
     readonly shyRadiusTiles: number;
+    /** Coming for crumbs they paddle this much faster, and aren't shy for this long after (seconds). */
+    readonly hungrySpeedFactor: number;
+    readonly calmSeconds: number;
+  };
+  /** Stroking the village cat and the puppy, and crumbs for the ducks. */
+  readonly petting: {
+    /** How near your hand one must be (map pixels). */
+    readonly reachPx: number;
+    /** Stroked or fed this many times, they are fond of you. */
+    readonly fondAfter: number;
+    /** How long the cat stays with you once stroked (seconds). */
+    readonly staySeconds: number;
+    /** A fond cat looks up when you are this near (tiles), this often at most (seconds). */
+    readonly greetTiles: number;
+    readonly greetEverySeconds: number;
+    /** How far out the crumbs can land, and how far off the ducks notice them (tiles). */
+    readonly throwTiles: number;
+    readonly ducksComeFromTiles: number;
+    /** How long the crumbs last once the ducks are there (seconds). */
+    readonly mealSeconds: number;
   };
   /**
    * Dragonflies over the lake's margins on summer days: how many, how far apart (tiles), how far
@@ -1752,6 +1772,18 @@ export const ISLAND_CONFIG: IslandConfig = {
     motherGapPx: 13,
     followRate: 3,
     shyRadiusTiles: 2.5,
+    hungrySpeedFactor: 3,
+    calmSeconds: 25,
+  },
+  petting: {
+    reachPx: 12,
+    fondAfter: 5,
+    staySeconds: 2.5,
+    greetTiles: 2.5,
+    greetEverySeconds: 40,
+    throwTiles: 4,
+    ducksComeFromTiles: 16,
+    mealSeconds: 8,
   },
   dragonflies: {
     count: 4,

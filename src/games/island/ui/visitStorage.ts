@@ -4,6 +4,7 @@ import type { GameState } from '../core/game/gameState';
 import {
   recallAbsence,
   recallFish,
+  recallFriends,
   recallMoments,
   recallOrchard,
   recallPlace,
@@ -12,12 +13,13 @@ import {
 } from '../core/game/visitMemory';
 import { calendarSeason } from '../core/systems/seasons';
 
-/** Where you were on the home island, and your journal: fish, shore finds, moments, and apples picked (every island's). */
+/** Where you were on the home island, and your journal: fish, shore finds, moments, apples picked and the animals' friendship (every island's). */
 export const PLACE_KEY = 'island.visit.home';
 export const FISH_KEY = 'island.fishJournal';
 export const SHORE_KEY = 'island.shoreFinds';
 export const MOMENTS_KEY = 'island.moments';
 export const ORCHARD_KEY = 'island.orchard';
+export const FRIENDS_KEY = 'island.animalFriends';
 
 function readStored(key: string): unknown {
   try {
@@ -45,6 +47,7 @@ export function restoreVisit(game: GameState, isHome: boolean): void {
   recallShore(game, readStored(SHORE_KEY));
   recallMoments(game, readStored(MOMENTS_KEY));
   recallOrchard(game, readStored(ORCHARD_KEY));
+  recallFriends(game, readStored(FRIENDS_KEY));
   if (!isHome) return;
   const calendar = calendarSeason(new Date().getMonth());
   const place = readStored(PLACE_KEY);
