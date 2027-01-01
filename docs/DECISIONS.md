@@ -1319,3 +1319,16 @@ _Superseded by D79._
 - **Rejected:** larger edge-tile sets (the same few corners everywhere, and every season again), and hills or cliffs (D46, D84).
 - **Consequences:** the outlines are held so the middle of every tile stays on its own ground, or you would walk on what looks like
   water (a test checks every tile of the island). New ground that should curve needs a field of its own.
+
+## D109 — Real lamplight (user decision)
+
+- **Context:** at night the whole island was one dark blue, and a lamp only laid a faint painted ring on the grass: the wall, tree or
+  person right beside it stayed blue.
+- **Decision:** one light map for the island. All lights are drawn into a small texture once a frame, and every world material mixes
+  its night tint towards a warm one by it (`render/nightLight.ts`). It only ever brightens towards that colour, and light builds up softly, so
+  many lamps together don't glare. On the ground the light falls off in dithered steps, like the grass patches; on
+  things that move it is smooth, or the dots would crawl over them.
+- **Rejected:** real Three.js lights (every sprite's material rewritten, a cost for each light), and more painted glows over the picture
+  (they lighten the air, not the things).
+- **Consequences:** the painted pools (`glow_*_pool`, `glow_lantern`, `glow_campfire`) and `LightPools` are gone. The glow in the air round
+  the lighthouse's lamp and under the lake lanterns stay. No shadows are cast by lamps. The frame rate is unchanged (about 240 FPS here).

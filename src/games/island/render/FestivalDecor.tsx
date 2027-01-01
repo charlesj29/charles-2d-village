@@ -9,8 +9,10 @@ import { duringTimes } from '../core/systems/dayNight';
 import { festivalEvening } from '../core/systems/festival';
 import { seasonShown } from '../core/systems/seasons';
 import { DAYLIGHT, type LightingUniforms } from './lighting';
+import { shine } from './nightLight';
 import { createSpriteGeometry } from './spriteGeometry';
 import { createSpriteMaterial, setAnimationFrame } from './spriteMaterial';
+import { useLightSources } from './useLightSources';
 import { standingSpriteZ, worldYFromMapPx } from './worldSpace';
 
 /** Beside each festival pole's foot (as `Festival` stands them): just right of it. */
@@ -26,6 +28,9 @@ const IN_FRONT = 0.0005;
 /** The pumpkins' faces and the tree's lights shine once it is this dark (0..1); the lights twinkle. */
 const GLOW_FROM_DARK = 0.25;
 const TWINKLE_SECONDS = 0.6;
+/** Their light on what's round them (1: a lamp post). */
+const PUMPKIN_BRIGHTNESS = 0.6;
+const TREE_BRIGHTNESS = 0.8;
 
 interface FestivalDecorProps {
   readonly state: GameState;
@@ -68,6 +73,8 @@ export function FestivalDecor({ state, atlas, lighting }: FestivalDecorProps): J
   useEffect(() => () => material.dispose(), [material]);
   useEffect(() => () => glowMaterial.dispose(), [glowMaterial]);
   useEffect(() => () => lightsMaterial.dispose(), [lightsMaterial]);
+  const pumpkinLights = useLightSources(lighting, poles.length);
+  const treeLight = useLightSources(lighting, 1);
   const springRef = useRef<Group>(null);
   const autumnRef = useRef<Group>(null);
   const glowRef = useRef<Group>(null);
@@ -84,6 +91,18 @@ export function FestivalDecor({ state, atlas, lighting }: FestivalDecorProps): J
     if (glowRef.current) glowRef.current.visible = out && season === 'autumn' && glowing;
     if (winterRef.current) winterRef.current.visible = season === 'winter' && tree !== null;
     if (treeLightsRef.current) treeLightsRef.current.visible = glowing;
+    const { strength, handLanternPx, festivalPx } = ISLAND_CONFIG.lamplight;
+    const dark = glowing ? strength * lighting.uLightsOn.value : 0;
+    const carved = out && season === 'autumn' ? PUMPKIN_BRIGHTNESS * dark : 0;
+    poles.forEach((p, i) => {
+      const at = { x: p.x * tile + POLE_TIE_X + BESIDE_POLE_PX, y: (p.y + 1) * tile };
+      shine(pumpkinLights[i], at, handLanternPx, carved);
+    });
+    if (tree) {
+      const at = { x: (tree.x + 0.5) * tile, y: tree.y * tile };
+      const twinkling = season === 'winter' ? TREE_BRIGHTNESS * dark : 0;
+      shine(treeLight[0], at, festivalPx, twinkling);
+    }
     setAnimationFrame(lightsMaterial, Math.floor(clock.elapsedTime / TWINKLE_SECONDS) % 2);
   });
 

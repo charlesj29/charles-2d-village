@@ -15,8 +15,10 @@ import { lanternPose, nextPaper } from '../core/systems/lakeLanterns';
 import { useIslandUiStore } from '../state';
 import { DAYLIGHT, type LightingUniforms } from './lighting';
 import { placeTopLeft } from './rodPose';
+import { putOut, shine } from './nightLight';
 import { createSpriteGeometry } from './spriteGeometry';
 import { createMistMaterial, setAnimationFrame, setMistOpacity } from './spriteMaterial';
+import { useLightSources } from './useLightSources';
 import { GROUND_DECAL_Z, standingSpriteZ } from './worldSpace';
 
 /** Its light lies on the water (and the ground), the ripples' shine over the soft glow. */
@@ -41,6 +43,8 @@ const SWAY_SECONDS = 17;
 const SWAY_PX = 2.4;
 /** The shine keeps this much of the light (ripples break it up). */
 const SHINE_OPACITY = 0.62;
+/** Out on the water it lights less round it: its glow and its shine on the ripples do the rest. */
+const ON_WATER_LESS = 0.6;
 /** The float's bottom, from the middle of the water under it (map px). */
 const WATERLINE = 3;
 
@@ -101,6 +105,7 @@ export function LakeLanterns({ state, atlas, lighting }: LakeLanternsProps): JSX
     },
     [slots],
   );
+  const lights = useLightSources(lighting, slotCount);
   const lanterns = useRef<(Mesh | null)[]>([]);
   const shines = useRef<(Mesh | null)[]>([]);
   const glows = useRef<(Mesh | null)[]>([]);
@@ -110,6 +115,7 @@ export function LakeLanterns({ state, atlas, lighting }: LakeLanternsProps): JSX
       const mesh = list.current[slot];
       if (mesh) mesh.visible = false;
     }
+    putOut(lights[slot]);
   };
 
   /** Puts a lantern's sprites with its middle at `x` and its foot at `foot` (map px). */
@@ -120,10 +126,10 @@ export function LakeLanterns({ state, atlas, lighting }: LakeLanternsProps): JSX
     seconds: number,
   ): void => {
     const lantern = lanterns.current[slot];
-    const shine = shines.current[slot];
+    const ripples = shines.current[slot];
     const glow = glows.current[slot];
     const materials = slots[slot];
-    if (!lantern || !shine || !glow || !materials) return;
+    if (!lantern || !ripples || !glow || !materials) return;
     const beat = seconds + look.step * OUT_OF_STEP;
     // (Reduce motion: the candles burn steadily.)
     const steady = useIslandUiStore.getState().reduceMotion;
@@ -134,8 +140,8 @@ export function LakeLanterns({ state, atlas, lighting }: LakeLanternsProps): JSX
     setAnimationFrame(materials.lantern, look.paper * LAKE_LANTERN_FLICKER + flicker);
     setMistOpacity(materials.lantern, look.light);
     // On the water: its light broken up by the ripples under it.
-    shine.visible = lantern.visible && at.water > 0;
-    placeTopLeft(shine, frames.shine, left, at.foot, SHINE_Z);
+    ripples.visible = lantern.visible && at.water > 0;
+    placeTopLeft(ripples, frames.shine, left, at.foot, SHINE_Z);
     setAnimationFrame(
       materials.shine,
       Math.floor(beat / RIPPLE_SECONDS) % LAKE_LANTERN_SHINE_FRAMES,
@@ -150,7 +156,11 @@ export function LakeLanterns({ state, atlas, lighting }: LakeLanternsProps): JSX
       at.foot - frames.glow.height / 2,
       GLOW_Z,
     );
-    setMistOpacity(materials.glow, settings.glowOpacity * look.light * dark);
+    // (In their hands it lights them and the shore; on the water, the glow does.)
+    setMistOpacity(materials.glow, at.water * settings.glowOpacity * look.light * dark);
+    const { strength, handLanternPx } = ISLAND_CONFIG.lamplight;
+    const candle = (1 - at.water * ON_WATER_LESS) * look.light;
+    shine(lights[slot], { x: at.x, y: at.foot - 2 }, handLanternPx, strength * candle * dark);
   };
 
   useFrame(({ clock }) => {

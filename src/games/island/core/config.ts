@@ -835,8 +835,8 @@ export interface IslandConfig {
     readonly litTimes: readonly [number, number];
     /** The village gathers round it every this many evenings (the first one too); 0: never. */
     readonly everyDays: number;
-    /** The warm glow on the sand at its darkest (0..1), and how much it flickers. */
-    readonly glowOpacity: number;
+    /** How bright its light is in full dark (1: a lamp post; see `lamplight`), and how much it flickers. */
+    readonly glowStrength: number;
     readonly glowFlicker: number;
     /** Sparks rising from the flames at once; how long each one flies, and how high. */
     readonly sparks: number;
@@ -1265,6 +1265,19 @@ export interface IslandConfig {
    * (0.5 = when lamps start coming on, 1 = full night).
    */
   readonly lanterns: { readonly first: number; readonly last: number };
+  /**
+   * Lamplight after dark: how bright it is (1: as it was made; 0: none), and how far each light
+   * falls to the sides (map pixels; a tile is 16). `windows`: this far past the building's sides.
+   */
+  readonly lamplight: {
+    readonly strength: number;
+    readonly lampPx: number;
+    readonly pathLanternPx: number;
+    readonly windowsPx: number;
+    readonly campfirePx: number;
+    readonly handLanternPx: number;
+    readonly festivalPx: number;
+  };
   /**
    * Small stone lanterns beside the village paths and the way to the cottage (they light with the
    * lamp posts, see `lanterns`): how far apart and how far from other lamps (tiles).
@@ -2011,7 +2024,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     choices: 3,
     litTimes: [0.68, 0.25],
     everyDays: 3,
-    glowOpacity: 0.45,
+    glowStrength: 1.5,
     glowFlicker: 0.08,
     sparks: 5,
     sparkSeconds: 1.6,
@@ -2291,6 +2304,15 @@ export const ISLAND_CONFIG: IslandConfig = {
     driftPx: 2.5,
   },
   lanterns: { first: 0.5, last: 0.95 },
+  lamplight: {
+    strength: 1,
+    lampPx: 78,
+    pathLanternPx: 42,
+    windowsPx: 30,
+    campfirePx: 112,
+    handLanternPx: 40,
+    festivalPx: 46,
+  },
   pathLanterns: { spacing: 3, fromLamps: 2 },
   villageNight: {
     lightsOutFrom: 0.9,

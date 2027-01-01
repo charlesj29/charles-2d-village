@@ -34,7 +34,6 @@ export const CHORE_KEYS = {
   teaTable: 'chore_tea_table',
   teapot: 'cottage_teapot',
   teacup: 'cottage_teacup',
-  lanternGlow: 'glow_lantern',
 } as const;
 export const BROOM_FRAME_COUNT = 4;
 /** The broom sprite (side view, facing right): the hands hold the top-left corner. */
@@ -199,23 +198,6 @@ const TACKLE = ['...ooo...', '..o...o..', 'ooooooooo', 'onnnnnnno', 'oNNbrNNNo',
 // prettier-ignore
 /** A small oil lantern, lit (the night owl's, on the bench at night). */
 const LANTERN = ['...oo...', '..o..o..', '.oooooo.', '.okyYko.', '.oyyyYo.', '.oyyyYo.', '.okyYko.', 'oooooooo'];
-/** The lantern's warm light on the ground round it: soft rings, strongest in the middle. */
-function lanternGlow(): PixelCanvas {
-  const width = 40;
-  const height = 24;
-  const canvas = createPixelCanvas(width, height);
-  const alphas = [30, 56, 84] as const;
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const dx = (x + 0.5 - width / 2) / (width / 2);
-      const dy = (y + 0.5 - height / 2) / (height / 2);
-      const ring = Math.floor((1 - Math.hypot(dx, dy)) * alphas.length);
-      const alpha = alphas[Math.min(ring, alphas.length - 1)];
-      if (ring >= 0 && alpha !== undefined) setPixel(canvas, x, y, hexToRgba('#ffc46a', alpha));
-    }
-  }
-  return canvas;
-}
 // prettier-ignore
 const BOOK = ['.bbbb.', 'cbbbbc', 'cbbbbc', 'cccccc'];
 
@@ -236,7 +218,6 @@ export function paintChorePropSprites(): SpriteSource[] {
     { key: CHORE_KEYS.bread, frames: [fromRows(BREAD)] },
     { key: CHORE_KEYS.tackle, frames: [fromRows(TACKLE)] },
     { key: CHORE_KEYS.lantern, frames: [fromRows(LANTERN)] },
-    { key: CHORE_KEYS.lanternGlow, frames: [lanternGlow()] },
     { key: CHORE_KEYS.book, frames: [fromRows(BOOK)] },
     { key: CHORE_KEYS.basket, frames: [fromRows(BASKET)] },
     { key: CHORE_KEYS.scoop, frames: [fromRows(SCOOP)] },

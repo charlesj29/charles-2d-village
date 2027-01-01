@@ -1,6 +1,7 @@
 import { FrontSide, ShaderMaterial, Vector2, Vector3, type Texture } from 'three';
 import type { GrassPatchSettings } from './grassPatches';
-import { DAYLIGHT, type LightingUniforms } from './lighting';
+import { DAYLIGHT, lampUniforms, type LightingUniforms } from './lighting';
+import { LAMP_SHADER } from './nightLight';
 import { GROUND_PART, GROUND_SHADER, type GroundUniforms } from './groundShader';
 import { LAKE_PART, LAKE_SHADER, type LakeUniforms } from './lakeShader';
 import { SEA_PART, SEA_SHADER, type SeaUniforms } from './seaShader';
@@ -38,7 +39,6 @@ const FRAGMENT_SHADER = /* glsl */ `
   uniform float uSunny;
   uniform vec3 uSun;
   uniform float uSpread;
-  uniform vec3 uTint;
   varying vec2 vUv;
   varying vec2 vWorld;
   varying float vPatchable;
@@ -51,6 +51,7 @@ const FRAGMENT_SHADER = /* glsl */ `
     int index = int(mod(pixel.x, 4.0)) + int(mod(pixel.y, 4.0)) * 4;
     return (BAYER[index] + 0.5) / 16.0 - 0.5;
   }
+  ${LAMP_SHADER}
   ${SEA_SHADER}
   ${LAKE_SHADER}
   ${GROUND_SHADER}
@@ -66,13 +67,14 @@ const FRAGMENT_SHADER = /* glsl */ `
       if (edge > uThreshold) color.rgb *= snowy ? vec3(uShade.g) : uShade;
       else if (edge < uSunny && !snowy) color.rgb = min(color.rgb * uSun, 1.0);
     }
-    vec3 lit = color.rgb * uTint;
+    vec3 tint = lampTintOnGround(vWorld);
+    vec3 lit = color.rgb * tint;
     vec2 pixel = floor(vec2(vWorld.x, -vWorld.y));
-    if (vPart > ${GROUND_PART.sand.toFixed(1)} - 0.5) lit = onTheGround(color.rgb, pixel, vPart) * uTint;
+    if (vPart > ${GROUND_PART.sand.toFixed(1)} - 0.5) lit = onTheGround(color.rgb, pixel, vPart) * tint;
     else if (vPart > ${LAKE_PART.middle.toFixed(1)} - 0.5) {
       int shallows = vPart > ${LAKE_PART.shallows.toFixed(1)} - 0.5 ? 1 : 0;
-      lit = lakeColour(color.rgb, pixel, shallows) * uTint;
-    } else if (vPart > ${SEA_PART.water.toFixed(1)} - 0.5) lit = seaColour(color.rgb, pixel, uTint);
+      lit = lakeColour(color.rgb, pixel, shallows) * tint;
+    } else if (vPart > ${SEA_PART.water.toFixed(1)} - 0.5) lit = seaColour(color.rgb, pixel, tint);
     gl_FragColor = vec4(lit, color.a);
   }
 `;
@@ -104,7 +106,7 @@ export function createTilemapMaterial(
     uniforms: {
       map: { value: atlasTexture },
       uFrame: { value: 0 },
-      uTint: lighting.uTint,
+      ...lampUniforms(lighting),
       uLightsOn: lighting.uLightsOn,
       uPatch: { value: patchTexture },
       uMapSizePx: { value: new Vector2(mapSizePx.width, mapSizePx.height) },

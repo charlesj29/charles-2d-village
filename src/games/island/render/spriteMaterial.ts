@@ -1,6 +1,7 @@
-import { FrontSide, LessDepth, ShaderMaterial, type Color, type Texture } from 'three';
+import { FrontSide, LessDepth, ShaderMaterial, type Texture } from 'three';
 import { ISLAND_CONFIG } from '../core/config';
-import { DAYLIGHT, type LightingUniforms } from './lighting';
+import { DAYLIGHT, lampUniforms, type LightingUniforms } from './lighting';
+import { LAMP_SHADER } from './nightLight';
 
 // One shader for every sprite (terrain quads and instanced objects). Animated
 // sprites are horizontal strips in the atlas; each vertex carries the u
@@ -10,26 +11,29 @@ const VERTEX_SHADER = /* glsl */ `
   attribute float animStride;
   uniform float uFrame;
   varying vec2 vUv;
+  varying vec2 vWorld;
   void main() {
     vUv = uv + vec2(animStride * uFrame, 0.0);
     vec4 local = vec4(position, 1.0);
     #ifdef USE_INSTANCING
       local = instanceMatrix * local;
     #endif
+    vWorld = (modelMatrix * local).xy;
     gl_Position = projectionMatrix * modelViewMatrix * local;
   }
 `;
 
 // Pixel art has hard alpha: discard transparent texels. Colours are only
-// multiplied by the day/night tint (the canvas renders in linear/flat mode).
+// multiplied by the day/night tint, or by lamplight (the canvas renders in linear/flat mode).
 const FRAGMENT_SHADER = /* glsl */ `
   uniform sampler2D map;
-  uniform vec3 uTint;
   varying vec2 vUv;
+  varying vec2 vWorld;
+  ${LAMP_SHADER}
   void main() {
     vec4 color = texture2D(map, vUv);
     if (color.a < 0.5) discard;
-    gl_FragColor = vec4(color.rgb * uTint, color.a);
+    gl_FragColor = vec4(color.rgb * lampTint(vWorld), color.a);
   }
 `;
 
@@ -37,9 +41,8 @@ export interface SpriteMaterial extends ShaderMaterial {
   uniforms: {
     map: { value: Texture };
     uFrame: { value: number };
-    uTint: { value: Color };
     uLightsOn: { value: number };
-  };
+  } & ReturnType<typeof lampUniforms>;
 }
 
 /** Uniforms every sprite material starts with; lighting ones are shared, not copied. */
@@ -50,7 +53,7 @@ function spriteUniforms(
   return {
     map: { value: atlasTexture },
     uFrame: { value: 0 },
-    uTint: lighting.uTint,
+    ...lampUniforms(lighting),
     uLightsOn: lighting.uLightsOn,
   };
 }
@@ -89,6 +92,7 @@ const SHADOW_VERTEX_SHADER = /* glsl */ `
   uniform float uStretch;
   uniform float uMostPx;
   varying vec2 vUv;
+  varying vec2 vWorld;
   void main() {
     vUv = uv;
     vec4 local = vec4(position, 1.0);
@@ -97,6 +101,7 @@ const SHADOW_VERTEX_SHADER = /* glsl */ `
     #ifdef USE_INSTANCING
       local = instanceMatrix * local;
     #endif
+    vWorld = (modelMatrix * local).xy;
     gl_Position = projectionMatrix * modelViewMatrix * local;
   }
 `;
@@ -104,14 +109,15 @@ const SHADOW_VERTEX_SHADER = /* glsl */ `
 // Shadows keep their painted alpha (blended), unlike every other sprite.
 const SHADOW_FRAGMENT_SHADER = /* glsl */ `
   uniform sampler2D map;
-  uniform vec3 uTint;
   uniform float uShadowStrength;
   varying vec2 vUv;
+  varying vec2 vWorld;
+  ${LAMP_SHADER}
   void main() {
     vec4 color = texture2D(map, vUv);
     float alpha = color.a * uShadowStrength;
     if (alpha < 0.01) discard;
-    gl_FragColor = vec4(color.rgb * uTint, alpha);
+    gl_FragColor = vec4(color.rgb * lampTint(vWorld), alpha);
   }
 `;
 
@@ -148,14 +154,15 @@ export function createShadowMaterial(
 // Mist keeps its painted alpha, faded as a whole (it comes and goes with the morning).
 const MIST_FRAGMENT_SHADER = /* glsl */ `
   uniform sampler2D map;
-  uniform vec3 uTint;
   uniform float uOpacity;
   varying vec2 vUv;
+  varying vec2 vWorld;
+  ${LAMP_SHADER}
   void main() {
     vec4 color = texture2D(map, vUv);
     float alpha = color.a * uOpacity;
     if (alpha < 0.01) discard;
-    gl_FragColor = vec4(color.rgb * uTint, alpha);
+    gl_FragColor = vec4(color.rgb * lampTint(vWorld), alpha);
   }
 `;
 

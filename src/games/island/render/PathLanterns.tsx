@@ -1,8 +1,6 @@
 import { useFrame } from '@react-three/fiber';
-import { useEffect, useMemo, useRef, type JSX } from 'react';
-import type { Mesh } from 'three';
+import { useEffect, useMemo, type JSX } from 'react';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
-import { LIGHT_POOL_KEYS } from '../assets/paintGround';
 import { lightsKey } from '../assets/paintLights';
 import { PATH_LANTERN_KEY, PATH_LANTERN_SPRITE } from '../assets/paintPathLantern';
 import { roofSnowKey } from '../assets/paintRoofSnow';
@@ -13,9 +11,9 @@ import { lanternFoot } from '../core/systems/pathLanterns';
 import type { World } from '../core/world/world';
 import { lampLightingOrigin, lanternThresholds } from './dawnAndDusk';
 import { LanternLights } from './LanternLights';
-import { DAYLIGHT, type LightingUniforms } from './lighting';
+import type { LightingUniforms } from './lighting';
+import { shine } from './nightLight';
 import { SpriteBatch } from './SpriteBatch';
-import { createSpriteGeometry } from './spriteGeometry';
 import {
   createLightsMaterial,
   createMistMaterial,
@@ -23,15 +21,16 @@ import {
   createSpriteMaterial,
   setMistOpacity,
 } from './spriteMaterial';
-import { GROUND_DECAL_Z, SHADOW_Z, standingSpriteZ, worldYFromMapPx } from './worldSpace';
+import { useLightSources } from './useLightSources';
+import { SHADOW_Z, standingSpriteZ, worldYFromMapPx } from './worldSpace';
 
-/** Over flat decorations, under anything standing (as the lamp posts' pools). */
-const POOL_Z = GROUND_DECAL_Z + 0.1;
 /** The snow, then the light, sit a hair in front of the stone. */
 const SNOW_Z_OFFSET = 0.0005;
 const LIGHTS_Z_OFFSET = 0.001;
 /** How far its sprite reaches below its foot's middle (px). */
 const BASE_PX = 3;
+/** Its flame, above its foot (px). */
+const FLAME_UP_PX = 4;
 
 interface PathLanternsProps {
   readonly state: GameState;
@@ -62,11 +61,11 @@ export function PathLanterns({
       z: standingSpriteZ(y + BASE_PX),
     }));
     return {
+      feet,
       stones,
       snow: stones.map((s) => ({ ...s, z: s.z + SNOW_Z_OFFSET })),
       lights: stones.map((s) => ({ ...s, z: s.z + LIGHTS_Z_OFFSET })),
       shadows: feet.map(({ x, y }) => ({ x: x + 2, y: worldYFromMapPx(y + 2), z: SHADOW_Z })),
-      pools: feet.map(({ x, y }) => ({ x, y: worldYFromMapPx(y + 1), z: POOL_Z })),
     };
   }, [state]);
   const thresholds = useMemo(
@@ -84,7 +83,6 @@ export function PathLanterns({
       shadow: createShadowMaterial(atlas.texture, lighting),
       snow: createMistMaterial(atlas.texture, lighting),
       lights: createLightsMaterial(atlas.texture, lighting),
-      pool: createMistMaterial(atlas.texture, DAYLIGHT),
     }),
     [atlas, lighting],
   );
@@ -92,20 +90,16 @@ export function PathLanterns({
     () => () => Object.values(materials).forEach((material) => material.dispose()),
     [materials],
   );
-  const poolGeometry = useMemo(
-    () => createSpriteGeometry(atlas.frame(LIGHT_POOL_KEYS.pathLantern)),
-    [atlas],
-  );
-  useEffect(() => () => poolGeometry.dispose(), [poolGeometry]);
-  const pools = useRef<(Mesh | null)[]>([]);
+
+  const lights = useLightSources(lighting, placed.feet.length);
 
   useFrame(() => {
     const evening = lighting.uLightsOn.value;
     setMistOpacity(materials.snow, winter());
-    setMistOpacity(materials.pool, evening);
-    thresholds.forEach((threshold, i) => {
-      const pool = pools.current[i];
-      if (pool) pool.visible = evening >= threshold;
+    const { strength, pathLanternPx } = ISLAND_CONFIG.lamplight;
+    placed.feet.forEach(({ x, y }, i) => {
+      const lit = evening >= (thresholds[i] ?? 1);
+      shine(lights[i], { x, y: y - FLAME_UP_PX }, pathLanternPx, lit ? strength * evening : 0);
     });
   });
 
@@ -133,18 +127,6 @@ export function PathLanterns({
         material={materials.lights}
         lighting={lighting}
       />
-      {placed.pools.map(({ x, y, z }, i) => (
-        <mesh
-          key={i}
-          ref={(mesh) => {
-            pools.current[i] = mesh;
-          }}
-          geometry={poolGeometry}
-          material={materials.pool}
-          position={[x, y, z]}
-          visible={false}
-        />
-      ))}
     </group>
   );
 }

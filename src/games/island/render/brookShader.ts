@@ -17,7 +17,8 @@ import { NOT_WATER, SHADED } from '../assets/brookPainter';
 import type { BrookPicture } from '../assets/paintBrook';
 import { PALETTE } from '../assets/palette';
 import type { IslandConfig } from '../core/config';
-import type { LightingUniforms } from './lighting';
+import { lampUniforms, type LightingUniforms } from './lighting';
+import { LAMP_SHADER } from './nightLight';
 import type { SeaMood } from './seaMood';
 
 const TONES = PALETTE.lakeDepths.length;
@@ -31,8 +32,10 @@ const VERTEX_SHADER = /* glsl */ `
   attribute vec2 fieldUv;
   varying vec2 vUv;
   varying vec2 vField;
+  varying vec2 vWorld;
   void main() {
     vUv = uv;
+    vWorld = (modelMatrix * vec4(position, 1.0)).xy;
     vField = fieldUv;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
@@ -42,7 +45,6 @@ const FRAGMENT_SHADER = /* glsl */ `
   uniform sampler2D map;
   uniform sampler2D uWater;
   uniform vec2 uSizePx;
-  uniform vec3 uTint;
   uniform vec3 uTones[${String(TONES)}];
   uniform vec3 uLakeTones[${String(TONES)}];
   uniform vec3 uIce[${String(TONES)}];
@@ -53,7 +55,8 @@ const FRAGMENT_SHADER = /* glsl */ `
   uniform float uLength;
   varying vec2 vUv;
   varying vec2 vField;
-
+  varying vec2 vWorld;
+  ${LAMP_SHADER}
   const float BAYER[16] = float[16](
     0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0,
     3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0
@@ -85,7 +88,7 @@ const FRAGMENT_SHADER = /* glsl */ `
     if (painted.a < 0.5) discard;
     vec4 water = texture2D(uWater, vField);
     if (water.a < ${NOT_WATER.toFixed(1)} + 0.5) {
-      gl_FragColor = vec4(painted.rgb * uTint, 1.0);
+      gl_FragColor = vec4(painted.rgb * lampTintOnGround(vWorld), 1.0);
       return;
     }
     vec2 pixel = floor(vField * uSizePx);
@@ -151,7 +154,7 @@ const FRAGMENT_SHADER = /* glsl */ `
         else if (hash(vec2(floor(along / 3.0), lane)) > 0.93) colour = mix(colour, vec3(1.0), 0.6);
       }
     }
-    gl_FragColor = vec4(colour * uTint, 1.0);
+    gl_FragColor = vec4(colour * lampTintOnGround(vWorld), 1.0);
   }
 `;
 
@@ -195,7 +198,7 @@ export function createBrookMaterial(
       map: { value: picture },
       uWater: { value: water },
       uSizePx: { value: [brook.field.width, brook.field.height] },
-      uTint: lighting.uTint,
+      ...lampUniforms(lighting),
       uTones: { value: PALETTE.brookDepths.map(colourOf) },
       uLakeTones: { value: PALETTE.lakeDepths.map(colourOf) },
       uIce: { value: PALETTE.lakeIce.map(colourOf) },

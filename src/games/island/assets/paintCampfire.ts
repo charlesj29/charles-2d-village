@@ -25,8 +25,6 @@ export const CAMPFIRE_FLAME_KEYS = [
   'campfire_flame_3',
 ] as const;
 export const CAMPFIRE_SPARK_KEY = 'campfire_spark';
-/** The warm glow on the ground round the fire (blended; faded in at night). */
-export const CAMPFIRE_GLOW_KEY = 'glow_campfire';
 /**
  * Where the flames stand on the fire sprite (sprite pixels from its top-left):
  * the middle of the fire bed, at the flames' foot.
@@ -146,26 +144,6 @@ function spark(): PixelCanvas {
   return c;
 }
 
-/** A wide, soft pool of warm light: feathered towards its edge. */
-function glow(): PixelCanvas {
-  const width = 112;
-  const height = 72;
-  const c = createPixelCanvas(width, height);
-  const alphas = [26, 48, 72, 96] as const;
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      let band = -1;
-      alphas.forEach((_, i) => {
-        if (insideEllipse(x, y, width / 2, height / 2, width / 2 - i * 9, height / 2 - i * 6))
-          band = i;
-      });
-      const alpha = alphas[band];
-      if (alpha !== undefined) setPixel(c, x, y, hexToRgba('#ffb45a', alpha));
-    }
-  }
-  return c;
-}
-
 /** 32×16 over 2×1: a log lying on its side, worn smooth on top, its cut end showing its rings. */
 function logBench(): PixelCanvas {
   const c = createPixelCanvas(32, 16);
@@ -233,7 +211,6 @@ export function paintCampfireSprites(): SpriteSource[] {
     { key: CAMPFIRE_KEY, frames: [fireRing()] },
     ...CAMPFIRE_FLAME_KEYS.map((key, i) => ({ key, frames: [flame(i)] })),
     { key: CAMPFIRE_SPARK_KEY, frames: [spark()] },
-    { key: CAMPFIRE_GLOW_KEY, frames: [glow()] },
     { key: 'log_bench', frames: [logBench()] },
     { key: 'log_stool', frames: [logStool()] },
   ];

@@ -234,6 +234,15 @@ flowchart LR
   and tints the background. Buildings get a `<key>_lights` overlay (warm glass pixels, made by
   `assets/paintLights.ts`) drawn with `createLightsMaterial`: hard alpha, untinted, only while
   lights are on. The UI-layer arrow and dialog are not tinted.
+- **Lamplight (D109):** `render/nightLight.ts`. Every lamp, window and fire is a `LightSource` (place, reach, strength) in
+  `LightingUniforms.sources`, added with `useLightSources` and moved or dimmed each frame with `shine` / `putOut`. Once a
+  frame `render/LightMap.tsx` draws them all, added up, into one small picture of the island (a dot per 4 px; nothing by
+  day), and every world material looks up the light where it draws: `LAMP_SHADER`'s `lampTint(vWorld)` instead of the plain
+  `uTint` (`lampTintOnGround`, in dithered steps, for the ground). So lamps light walls, trees and people too.
+  The map's own lights are in `render/stillLights.ts` (pure: where, how far, and whether lit now: lamps one by one at dusk,
+  houses till bedtime, the inn and bakery while open), lit by `render/VillageLights`; the rest shine from whoever draws them
+  (campfire, villagers' and lake lanterns, the owl's, the cocoa stand, the festival's strings, pumpkins, sparklers and tree).
+  Rooms and `DAYLIGHT` materials read `NO_LIGHT`.
 - **Villagers:** `GameState.villagers` (one per village house, spawned at its door, `look` =
   one of the characters in `assets/villagerParts.ts`) are `Player`-shaped, so they reuse `movePlayer`, the animation and
   `CharacterSprite`. `core/systems/wander.ts` rests, picks a random free tile in
@@ -335,11 +344,11 @@ flowchart LR
   `choreErrand` moves milking and brushing to the shelter, in front of where the animal stands.
 - **The night owl:** a young angler (`assets/anglerParts.ts`, look 1). `ChoreProps` puts a tackle box
   behind him while he fishes; `render/OwlLantern` lights a lantern at his feet on the plaza bench
-  after dark (sprite in the untinted `DAYLIGHT` material, a soft `glow_lantern` in the mist material).
+  after dark (sprite in the untinted `DAYLIGHT` material, and a light source).
 - **Lanterns after dark:** `core/systems/lantern.ts` (`carriesLantern`, pure): out walking or standing
   about once the lights are on (not at an errand, sitting, or with the washing). `render/VillagerLanterns`
   hangs `chore_hand_lantern` (`assets/paintHandLantern.ts`) at the hand on the side they face, swinging
-  as they walk, with the owl's `glow_lantern` round their feet.
+  as they walk, each a light source of its own.
 - **The kite:** the kid's `'kite'` play mode (`core/systems/playmates.ts`; `core/systems/kite.ts`:
   `kiteWeather`, `riseKite`; config `playmates.kite`): on dry afternoons a break may go to it; the kid
   stands holding the string up (the throw pose), facing the kite's side, and strolls the field now and
@@ -412,7 +421,7 @@ flowchart LR
   leave when you, a villager, a kid or a small animal comes near (`nearestScareTiles`) and come back once all have gone, the frog by a leap into the
   lake with a splash (`render/frogLeap.ts`), the crab by digging into the sand. One top-down view (a crab only
   walks sideways), turned a quarter round where the shore runs north–south.
-- **Ground details and light pools:** `render/groundDetails.ts` adds overlays after `tileLayersAt`'s
+- **Ground details:** `render/groundDetails.ts` adds overlays after `tileLayersAt`'s
   layers (clover, flowers and dry spots in grass, by
   coarse cells so they cluster). By the water (`assets/paintShore.ts`): shells and driftwood on sand, a
   starfish only beside the sea (`tile_sand_*`, so the beach's winter frost reaches them); reeds on grass or
@@ -420,8 +429,7 @@ flowchart LR
   Tilemap hands in the brook's tiles, which are objects); lily pads on open lake water (`lily_pad`, not on
   the shallows, which freeze). Reed beds and pads keep two tiles off the dock. `seasonColours` turns reeds
   fresh, gold and pale straw; the pads' flowers show in summer only (outside it every non-green pixel
-  takes the pad's green), the pads yellowing in autumn and fading to drab olive in winter. `render/LightPools` lays soft warm pools (mist material) round lamp
-  posts and before lit buildings, following the lamps' thresholds and the houses' bedtimes.
+  takes the pad's green), the pads yellowing in autumn and fading to drab olive in winter.
 - **Fishing off the dock:** `core/systems/fishing.ts` (pure): `fishableWater` (from a Dock tile into
   lake water; the shallows only when not frozen), `castLine` / `stepFishing` (waiting, then a bite for
   `fishing.biteWindowSeconds`, a miss back to waiting), `chooseCatch` (weighted among what bites in this
@@ -675,8 +683,7 @@ flowchart LR
   "Every seat is taken"). `core/systems/campfire.ts`: `campfireLit` (dusk to dawn) and
   `campfireEvening` (`GameState.day`, counted at midnight, every `everyDays`): the routine sends
   the gathering and the night owl to `routinePlaces.campfireSeats` instead of the well and the
-  plaza bench. `render/Campfire` draws flames, sparks (untinted), the glow (`glow_campfire`,
-  untinted mist material, faded in with the dark) and day smoke; `render/seatLift.ts` lifts
+  plaza bench. `render/Campfire` draws flames, sparks (untinted), its light (a flickering light source) and day smoke; `render/seatLift.ts` lifts
   sitters (and the guitar in `EveningMusic`). Sound: the `fire` layer outdoors, near the lit fire.
 - **Calm (D67):** `core/systems/weather.ts` (clear spells, showers with an eased intensity,
   `rainyTint` used by `DayNightLighting`); `render/Rain` (instanced streaks sized to the view,
@@ -1085,6 +1092,12 @@ the next step is loading chunks on demand instead of one JSON import (see ROADMA
 
 Give it a field in `render/groundFields.ts`, a `GROUND_PART` and its edge's look in `render/groundShader.ts`, and a
 layer in `render/tileLayers.ts`. (Tiles that should simply be square need none of this.)
+
+### Add something that gives light
+
+`useLightSources(lighting, count)` in the component that draws it, then `shine(light, place, reach, strength)` every frame
+(0 or `putOut` when it's off; multiply by `uLightsOn` so it fades in at dusk). Something on the map that is
+`litAtNight` gets a light by itself (`render/stillLights.ts`). Draw the flame or lantern itself with the `DAYLIGHT` material.
 
 ### Add a page
 

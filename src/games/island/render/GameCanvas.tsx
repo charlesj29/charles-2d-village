@@ -49,7 +49,8 @@ import { Keepsakes } from './Keepsakes';
 import { BAKERY_MAP } from '../core/world/bakery';
 import { INN_MAP } from '../core/world/inn';
 import { PathLanterns } from './PathLanterns';
-import { LightPools } from './LightPools';
+import { LightMap } from './LightMap';
+import { VillageLights } from './VillageLights';
 import { Sunbeams } from './Sunbeams';
 import { SeasonColours } from './SeasonColours';
 import { FestivalDecor } from './FestivalDecor';
@@ -324,7 +325,7 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
         </>
       )}
       {mapId === ISLAND_MAP && (
-        <LightPools world={world} atlas={atlas} lighting={lighting} sceneTime={sceneTime} />
+        <VillageLights world={world} lighting={lighting} sceneTime={sceneTime} />
       )}
       {mapId === ISLAND_MAP && (
         <Festival world={world} state={game} atlas={atlas} lighting={lighting} />
@@ -452,6 +453,10 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
         <ChimneySmoke world={world} atlas={atlas} lighting={lighting} sceneTime={sceneTime} />
       )}
       {mapId === ISLAND_MAP && <StudioMarker world={world} atlas={atlas} />}
+      {/* (Last: every light has taken its place for this frame.) */}
+      {mapId === ISLAND_MAP && (
+        <LightMap lighting={lighting} widthPx={mapWidthPx} heightPx={mapHeightPx} />
+      )}
     </Canvas>
   );
 }

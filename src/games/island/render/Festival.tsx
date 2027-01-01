@@ -15,8 +15,10 @@ import { festivalEvening } from '../core/systems/festival';
 import type { World } from '../core/world/world';
 import { festivalStrings } from './festivalStrings';
 import { DAYLIGHT, type LightingUniforms } from './lighting';
+import { putOut, shine } from './nightLight';
 import { createSpriteGeometry } from './spriteGeometry';
 import { createSpriteMaterial, showAnimationFrameAt } from './spriteMaterial';
+import { useLightSources } from './useLightSources';
 import { standingSpriteZ, worldYFromMapPx } from './worldSpace';
 
 /** Strings and what hangs on them go over everyone under them; fireworks over everything. */
@@ -37,6 +39,10 @@ const SKY = { side: 90, low: 40, high: 150 } as const;
 const SPARKLER_HAND = { x: 4, y: -20 } as const;
 const SPARKLER_FLICKER_SECONDS = 0.12;
 const CHILDREN = ['kid', 'friend'] as const;
+/** The lanterns hang this high over the ground they light (px), and are softer than a lamp (1). */
+const LANTERN_OVER_PX = 16;
+const LANTERN_BRIGHTNESS = 0.5;
+const SPARKLER_BRIGHTNESS = 0.8;
 
 /** Small whole-number hash: a burst's place and colour. */
 const hash = (n: number): number => {
@@ -108,6 +114,12 @@ export function Festival({ world, state, atlas, lighting }: FestivalProps): JSX.
   useEffect(() => () => lit.dispose(), [lit]);
   useEffect(() => () => sparkMaterial.dispose(), [sparkMaterial]);
   useEffect(() => () => rocketMaterial.dispose(), [rocketMaterial]);
+  const lanterns = useMemo(
+    () => strings.hangings.filter(({ kind }) => kind === 'lantern'),
+    [strings],
+  );
+  const lanternLights = useLightSources(lighting, lanterns.length);
+  const sparklerLights = useLightSources(lighting, CHILDREN.length);
   const group = useRef<Group>(null);
   const dots = useRef<InstancedMesh>(null);
   const hangings = useRef<(Mesh | null)[]>([]);
@@ -134,6 +146,12 @@ export function Festival({ world, state, atlas, lighting }: FestivalProps): JSX.
     const dry = !state.rainSense.raining;
     const up = festival && duringTimes(time, settings.decorated);
     if (group.current) group.current.visible = up;
+    const { strength, festivalPx, handLanternPx } = ISLAND_CONFIG.lamplight;
+    const dark = strength * lighting.uLightsOn.value;
+    lanterns.forEach(({ x, y }, i) => {
+      const at = { x, y: y + LANTERN_OVER_PX };
+      shine(lanternLights[i], at, festivalPx, up ? LANTERN_BRIGHTNESS * dark : 0);
+    });
     // Fireworks at the end of the evening, one after another, each somewhere new.
     const sky = festival && dry && well !== undefined && duringTimes(time, settings.fireworks);
     const t = clock.elapsedTime;
@@ -174,7 +192,12 @@ export function Festival({ world, state, atlas, lighting }: FestivalProps): JSX.
       if (!mesh) return;
       const child = state.playmates?.[who];
       mesh.visible = sparkling && child !== undefined && child !== null && !child.hidden;
-      if (!mesh.visible || !child) return;
+      const light = sparklerLights[i];
+      if (!mesh.visible || !child) {
+        putOut(light);
+        return;
+      }
+      shine(light, child, handLanternPx, SPARKLER_BRIGHTNESS * dark);
       mesh.position.set(
         Math.round(child.x) + SPARKLER_HAND.x,
         worldYFromMapPx(Math.round(child.y) + SPARKLER_HAND.y),

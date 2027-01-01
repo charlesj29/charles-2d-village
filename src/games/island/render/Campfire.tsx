@@ -5,7 +5,6 @@ import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import {
   CAMPFIRE_FLAME_FOOT,
   CAMPFIRE_FLAME_KEYS,
-  CAMPFIRE_GLOW_KEY,
   CAMPFIRE_KEY,
   CAMPFIRE_SPARK_KEY,
 } from '../assets/paintCampfire';
@@ -15,15 +14,15 @@ import { campfireLit } from '../core/systems/campfire';
 import { OBJECT_REGISTRY } from '../core/world/objects';
 import type { World } from '../core/world/world';
 import { DAYLIGHT, type LightingUniforms } from './lighting';
+import { shine } from './nightLight';
 import { createSpriteGeometry } from './spriteGeometry';
-import { createMistMaterial, createSpriteMaterial, setMistOpacity } from './spriteMaterial';
-import { GROUND_DECAL_Z, standingSpriteZ, worldYFromMapPx } from './worldSpace';
+import { createSpriteMaterial } from './spriteMaterial';
+import { useLightSources } from './useLightSources';
+import { standingSpriteZ, worldYFromMapPx } from './worldSpace';
 
 /** Flames, then sparks and smoke, just in front of the fire ring. */
 const FLAME_IN_FRONT = 0.001;
 const SPARK_IN_FRONT = 0.002;
-/** The glow lies on the sand, over flat decorations and under anything standing. */
-const GLOW_Z = GROUND_DECAL_Z + 0.1;
 /** By day, thin wisps of smoke curl up from the embers. */
 const WISPS = 2;
 const WISP_SECONDS = 3.2;
@@ -40,8 +39,8 @@ interface CampfireProps {
 /**
  * The beach campfire's moving parts (the ring of stones is a world object):
  * from dusk until dawn, flames dancing over the bed, sparks flying up and a
- * warm glow on the sand round it (strongest in the dark); by day, a thin curl
- * of smoke from the embers. Flames, sparks and glow give off their own light
+ * warm light on whatever is round it (strongest in the dark); by day, a thin curl
+ * of smoke from the embers. Flames and sparks give off their own light
  * (not darkened at night).
  */
 export function Campfire({ world, atlas, lighting, sceneTime }: CampfireProps): JSX.Element | null {
@@ -55,26 +54,22 @@ export function Campfire({ world, atlas, lighting, sceneTime }: CampfireProps): 
     () => createSpriteGeometry(atlas.frame(CAMPFIRE_SPARK_KEY)),
     [atlas],
   );
-  const glowGeometry = useMemo(() => createSpriteGeometry(atlas.frame(CAMPFIRE_GLOW_KEY)), [atlas]);
   const wispGeometries = useMemo(
     () => STEAM_KEYS.map((key) => createSpriteGeometry(atlas.frame(key))),
     [atlas],
   );
   const glowing = useMemo(() => createSpriteMaterial(atlas.texture, DAYLIGHT), [atlas]);
-  const glowMaterial = useMemo(() => createMistMaterial(atlas.texture, DAYLIGHT), [atlas]);
   const smokeMaterial = useMemo(
     () => createSpriteMaterial(atlas.texture, lighting),
     [atlas, lighting],
   );
   useEffect(() => () => flameGeometries.forEach((g) => g.dispose()), [flameGeometries]);
   useEffect(() => () => sparkGeometry.dispose(), [sparkGeometry]);
-  useEffect(() => () => glowGeometry.dispose(), [glowGeometry]);
   useEffect(() => () => wispGeometries.forEach((g) => g.dispose()), [wispGeometries]);
   useEffect(() => () => glowing.dispose(), [glowing]);
-  useEffect(() => () => glowMaterial.dispose(), [glowMaterial]);
   useEffect(() => () => smokeMaterial.dispose(), [smokeMaterial]);
+  const lights = useLightSources(lighting, 1);
   const flame = useRef<Mesh>(null);
-  const glow = useRef<Mesh>(null);
   const sparks = useRef<(Mesh | null)[]>([]);
   const wisps = useRef<(Mesh | null)[]>([]);
 
@@ -104,11 +99,12 @@ export function Campfire({ world, atlas, lighting, sceneTime }: CampfireProps): 
       const geometry = flameGeometries[frame];
       if (geometry && flameMesh.geometry !== geometry) flameMesh.geometry = geometry;
     }
-    // The glow: strongest in the dark, flickering a little with the flames.
+    // Its light on everything round it: strongest in the dark, flickering a little with the flames.
     const dark = lighting.uLightsOn.value;
     const flicker = 1 + settings.glowFlicker * Math.sin(t * 11) * Math.sin(t * 3.7);
-    setMistOpacity(glowMaterial, lit ? settings.glowOpacity * dark * flicker : 0);
-    if (glow.current) glow.current.visible = lit && dark > 0;
+    const { strength, campfirePx } = ISLAND_CONFIG.lamplight;
+    const light = lit ? strength * settings.glowStrength * dark * flicker : 0;
+    shine(lights[0], { x: place.footX, y: place.footY - 2 }, campfirePx, light);
     sparks.current.forEach((mesh, i) => {
       if (!mesh) return;
       const phase = i / settings.sparks + (i % 2) * 0.13;
@@ -142,13 +138,6 @@ export function Campfire({ world, atlas, lighting, sceneTime }: CampfireProps): 
   const flameFrame = atlas.frame(CAMPFIRE_FLAME_KEYS[0]);
   return (
     <group>
-      <mesh
-        ref={glow}
-        geometry={glowGeometry}
-        material={glowMaterial}
-        position={[place.footX, worldYFromMapPx(place.footY - 2), GLOW_Z]}
-        visible={false}
-      />
       <mesh
         ref={flame}
         geometry={flameGeometries[0]}

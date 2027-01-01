@@ -1,5 +1,6 @@
-import { FrontSide, ShaderMaterial, type Color, type Texture } from 'three';
-import type { LightingUniforms } from './lighting';
+import { FrontSide, ShaderMaterial, type Texture } from 'three';
+import { lampUniforms, type LightingUniforms } from './lighting';
+import { LAMP_SHADER } from './nightLight';
 
 // Plants in the breeze: like the sprite shader, but the top edge of each quad
 // leans with the wind while the bottom edge stays rooted, so the sprite shears
@@ -12,6 +13,7 @@ const VERTEX_SHADER = /* glsl */ `
   uniform float uWind;
   uniform float uSwayPx;
   varying vec2 vUv;
+  varying vec2 vWorld;
   void main() {
     vUv = uv + vec2(animStride * uFrame, 0.0);
     vec4 local = vec4(position, 1.0);
@@ -26,18 +28,20 @@ const VERTEX_SHADER = /* glsl */ `
     #ifdef USE_INSTANCING
       local = instanceMatrix * local;
     #endif
+    vWorld = (modelMatrix * local).xy;
     gl_Position = projectionMatrix * modelViewMatrix * local;
   }
 `;
 
 const FRAGMENT_SHADER = /* glsl */ `
   uniform sampler2D map;
-  uniform vec3 uTint;
   varying vec2 vUv;
+  varying vec2 vWorld;
+  ${LAMP_SHADER}
   void main() {
     vec4 color = texture2D(map, vUv);
     if (color.a < 0.5) discard;
-    gl_FragColor = vec4(color.rgb * uTint, color.a);
+    gl_FragColor = vec4(color.rgb * lampTint(vWorld), color.a);
   }
 `;
 
@@ -45,12 +49,11 @@ export interface SwayMaterial extends ShaderMaterial {
   uniforms: {
     map: { value: Texture };
     uFrame: { value: number };
-    uTint: { value: Color };
     uLightsOn: { value: number };
     uTime: { value: number };
     uWind: { value: number };
     uSwayPx: { value: number };
-  };
+  } & ReturnType<typeof lampUniforms>;
 }
 
 export function createSwayMaterial(
@@ -62,7 +65,7 @@ export function createSwayMaterial(
     uniforms: {
       map: { value: atlasTexture },
       uFrame: { value: 0 },
-      uTint: lighting.uTint,
+      ...lampUniforms(lighting),
       uLightsOn: lighting.uLightsOn,
       uTime: { value: 0 },
       uWind: { value: 0 },

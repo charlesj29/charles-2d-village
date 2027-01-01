@@ -1,6 +1,6 @@
 // A small lantern carried by its loop handle: the villagers take one when they're out after dark
-// (render/VillagerLanterns). It shines by itself, and its glow on the ground is the night owl's
-// (`CHORE_KEYS.lanternGlow`).
+// (render/VillagerLanterns). It shines by itself, and lights whatever is round it
+// (render/nightLight).
 import type { SpriteSource } from '@/shared/render/atlasLayout';
 import { createPixelCanvas, hexToRgba, type PixelCanvas } from '@/shared/render/pixelCanvas';
 import { stamp } from './paint';

@@ -1,5 +1,6 @@
-import { FrontSide, ShaderMaterial, Vector2, type Color, type Texture } from 'three';
-import type { LightingUniforms } from './lighting';
+import { FrontSide, ShaderMaterial, Vector2, type Texture } from 'three';
+import { lampUniforms, type LightingUniforms } from './lighting';
+import { LAMP_SHADER } from './nightLight';
 
 // The meadows' plants: like the trees' sway (rooted at the bottom edge, the top leaning with the
 // wind), but the wind runs over a drift in waves, the tops lean out of the way of whoever walks
@@ -13,6 +14,7 @@ const VERTEX_SHADER = /* glsl */ `
   uniform float uBrushPx;
   uniform vec2 uOut;
   varying vec2 vUv;
+  varying vec2 vWorld;
   void main() {
     vUv = uv;
     if (turnsAt < uOut.x || turnsAt >= uOut.y) {
@@ -33,25 +35,27 @@ const VERTEX_SHADER = /* glsl */ `
     lean += (away.x < 0.0 ? -1.0 : 1.0) * near * 5.0;
     local.x += top * lean;
     local.y -= top * near * 2.0;
-    gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * local;
+    vec4 placed = instanceMatrix * local;
+    vWorld = (modelMatrix * placed).xy;
+    gl_Position = projectionMatrix * modelViewMatrix * placed;
   }
 `;
 
 const FRAGMENT_SHADER = /* glsl */ `
   uniform sampler2D map;
-  uniform vec3 uTint;
   varying vec2 vUv;
+  varying vec2 vWorld;
+  ${LAMP_SHADER}
   void main() {
     vec4 color = texture2D(map, vUv);
     if (color.a < 0.5) discard;
-    gl_FragColor = vec4(color.rgb * uTint, color.a);
+    gl_FragColor = vec4(color.rgb * lampTint(vWorld), color.a);
   }
 `;
 
 export interface MeadowMaterial extends ShaderMaterial {
   uniforms: {
     map: { value: Texture };
-    uTint: { value: Color };
     uTime: { value: number };
     uWind: { value: number };
     uSwayPx: { value: number };
@@ -60,7 +64,7 @@ export interface MeadowMaterial extends ShaderMaterial {
     uBrushPx: { value: number };
     /** Plants whose turn lies from x up to y are out (`plantsOut`). */
     uOut: { value: Vector2 };
-  };
+  } & ReturnType<typeof lampUniforms>;
 }
 
 export function createMeadowMaterial(
@@ -71,7 +75,7 @@ export function createMeadowMaterial(
   return new ShaderMaterial({
     uniforms: {
       map: { value: atlasTexture },
-      uTint: lighting.uTint,
+      ...lampUniforms(lighting),
       uTime: { value: 0 },
       uWind: { value: 0 },
       uSwayPx: { value: settings.swayPx },
