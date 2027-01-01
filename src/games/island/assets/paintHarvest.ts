@@ -1,15 +1,28 @@
-// The harvest table (render/HarvestTable): trestles, then the boards, then a cream cloth with a garland of
-// autumn leaves along its edge and a plate at every place; the long benches; the boards as they are
-// carried over; and what each villager brings to it (the same picture in their arms and on the table).
+// The harvest table (render/HarvestTable): trestles, then the boards, then a cream cloth hanging in soft
+// folds, with a garland of autumn leaves and berries along its edge and a plate at every place; the long
+// benches; and the boards as they are carried over. The dishes on it are in `harvestDishes`.
 import type { SpriteSource } from '@/shared/render/atlasLayout';
 import {
   createPixelCanvas,
+  fillRect,
   hexToRgba,
   setPixel,
   type PixelCanvas,
+  type Rgba,
 } from '@/shared/render/pixelCanvas';
-import type { VillagerRole } from '../core/entities/villager';
+import {
+  DISH_COLOURS,
+  HARVEST_DISHES,
+  harvestDishAt,
+  harvestDishKey,
+  paintDish,
+  PLATE,
+} from './harvestDishes';
 import { stamp } from './paint';
+import { ROOM, rngFor } from './roomTones';
+import { board, rimAround, upright } from './timber';
+
+export { HARVEST_DISHES, harvestDishAt, harvestDishKey };
 
 export const HARVEST_KEYS = {
   table: 'harvest_table',
@@ -25,79 +38,56 @@ const WIDTH = 78;
 const HEIGHT = 24;
 /** The top seen from above, then what hangs (or stands) below its front edge. */
 const TOP_ROWS = 13;
-const DROP_ROWS = 8;
+const DROP_ROWS = 7;
 
-const COLOURS = {
-  o: '#3a2416', // outline
-  h: '#a8713f', // wood
-  H: '#c99259', // wood, lit
-  d: '#7a4c2a', // wood, shaded
-  w: '#fff6e2', // cloth, plates
-  W: '#ecdcb8', // ...shaded
-  q: '#c9b58c', // ...its folds
-  r: '#cf4f34', // red
-  R: '#97331f', // ...shaded
-  a: '#f0923a', // orange
-  A: '#c9661f', // ...shaded
-  l: '#ffbe6a', // ...lit
-  y: '#f3c64f', // gold
-  Y: '#c18f2a', // ...shaded
-  g: '#7fae48', // green
-  G: '#4f7c30', // ...shaded
-  c: '#e2a85c', // crust
-  C: '#b87635', // ...shaded
-  b: '#f4d79c', // crumb, lit crust
-  s: '#a9b8c4', // fish
-  S: '#74879a', // ...shaded
-  p: '#8a4a86', // grapes
-  P: '#5e2f5e', // ...shaded
+const LINEN = {
+  lit: hexToRgba('#fffaf0'),
+  top: hexToRgba('#faf0dc'),
+  stripe: hexToRgba('#e9a860'),
+  hang: hexToRgba('#efe0c4'),
+  fold: hexToRgba('#d8c29c'),
+  crest: hexToRgba('#fdf3de'),
 } as const;
-type Letter = keyof typeof COLOURS;
-const PALETTE = Object.fromEntries(
-  Object.entries(COLOURS).map(([letter, hex]) => [letter, hexToRgba(hex)]),
-) as Readonly<Record<Letter, ReturnType<typeof hexToRgba>>>;
 
-function rect(
-  canvas: PixelCanvas,
-  letter: Letter,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-): void {
-  for (let dy = 0; dy < height; dy++) {
-    for (let dx = 0; dx < width; dx++) setPixel(canvas, x + dx, y + dy, PALETTE[letter]);
+const TRESTLES_AT = [8, 34, 60] as const;
+const TRESTLE = { width: 10, height: 11 } as const;
+
+/** An A of two splayed legs under a beam, with a bar between them. */
+function paintTrestles(canvas: PixelCanvas): void {
+  const rng = rngFor('harvest trestles');
+  const top = HEIGHT - 1 - TRESTLE.height;
+  for (const x of TRESTLES_AT) {
+    board(canvas, x + 2, HEIGHT - 5, TRESTLE.width - 4, 2, ROOM.oak, rng);
+    for (const [dy, dx] of [
+      [2, 2],
+      [5, 1],
+      [8, 0],
+    ] as const) {
+      upright(canvas, x + dx, top + dy, 2, 3, ROOM.oak, rng);
+      upright(canvas, x + TRESTLE.width - 2 - dx, top + dy, 2, 3, ROOM.oak, rng);
+    }
+    board(canvas, x, top, TRESTLE.width, 2, ROOM.oak, rng);
   }
 }
 
-// prettier-ignore
-const TRESTLE = [
-  'oooooooooo',
-  'oHHHHHHHHo',
-  'oooooooooo',
-  '..ohooho..',
-  '..ohooho..',
-  '.oho..oho.',
-  '.ohooooho.',
-  '.ohhhhhho.',
-  '.oho..oho.',
-  'oho....oho',
-  'oho....oho',
-  'ooo....ooo',
-];
-const TRESTLES_AT = [8, 34, 60] as const;
+/** Long pale strokes along each board. */
+const GRAIN_STROKES = 4;
 
-function paintTrestles(canvas: PixelCanvas): void {
-  for (const x of TRESTLES_AT) stamp(canvas, x, HEIGHT - TRESTLE.length, TRESTLE, PALETTE);
-}
-
-/** Four long boards, and their front edge. */
+/** Three long boards seen from above, and their front edge. */
 function paintBoards(canvas: PixelCanvas): void {
-  rect(canvas, 'o', 0, 0, WIDTH, TOP_ROWS + 3);
-  rect(canvas, 'h', 1, 1, WIDTH - 2, TOP_ROWS - 1);
-  rect(canvas, 'd', 1, TOP_ROWS + 1, WIDTH - 2, 1);
-  for (const y of [1, 4, 7, 10]) rect(canvas, 'H', 1, y, WIDTH - 2, 1);
-  for (const y of [3, 6, 9]) rect(canvas, 'd', 1, y, WIDTH - 2, 1);
+  const rng = rngFor('harvest boards');
+  const { light, base, dark, highlight } = ROOM.oak;
+  for (const y of [1, 5, 9]) {
+    fillRect(canvas, 1, y, WIDTH - 2, 1, light);
+    fillRect(canvas, 1, y + 1, WIDTH - 2, 2, base);
+    fillRect(canvas, 1, y + 3, WIDTH - 2, 1, dark);
+    fillRect(canvas, rng.int(4, 50), y, rng.int(8, 16), 1, highlight);
+    for (let i = 0; i < GRAIN_STROKES; i++) {
+      fillRect(canvas, rng.int(3, WIDTH - 12), y + rng.int(1, 2), rng.int(3, 8), 1, light);
+    }
+  }
+  fillRect(canvas, 1, TOP_ROWS, WIDTH - 2, 2, ROOM.oak.dark);
+  fillRect(canvas, 1, TOP_ROWS, WIDTH - 2, 1, ROOM.oak.outline);
 }
 
 /** Places along the table (px): everyone's plate, behind it and (at the ends) before it. */
@@ -110,30 +100,54 @@ const PLATES: readonly (readonly [x: number, y: number])[] = [
   [3, 9],
   [67, 9],
 ];
-const PLATE = ['.ssssss.', 'swwwwwws', '.SSSSSS.'];
 
-const LEAVES: readonly Letter[] = ['a', 'r', 'y', 'g', 'a', 'y', 'r'];
+const { a, A, r, R, y: gold, Y, g, G } = DISH_COLOURS;
+/** The garland's leaves (light, shaded), in turn. */
+const LEAVES: readonly (readonly [Rgba, Rgba])[] = [
+  [a, A],
+  [r, R],
+  [gold, Y],
+  [g, G],
+];
 const LEAF_EVERY_PX = 4;
-const SWAG_PX = 16;
+const SWAG_PX = 15;
+/** How wide the cloth's folds are where it hangs; its foot goes up and down with them. */
+const FOLD_PX = 6;
+
+function paintGarland(canvas: PixelCanvas): void {
+  const sagAt = (x: number): number =>
+    Math.round(2.4 * Math.sin((((x - 1) % SWAG_PX) / SWAG_PX) * Math.PI));
+  for (let x = 2; x < WIDTH - 2; x++) setPixel(canvas, x, TOP_ROWS + 1 + sagAt(x), G);
+  for (let x = 2, i = 0; x < WIDTH - 3; x += LEAF_EVERY_PX, i++) {
+    const [light, shaded] = LEAVES[(i * 3) % LEAVES.length] ?? [a, A];
+    const y = TOP_ROWS + sagAt(x);
+    setPixel(canvas, x, y, light);
+    setPixel(canvas, x + 1, y, light);
+    setPixel(canvas, x, y + 1, light);
+    setPixel(canvas, x + 1, y + 1, shaded);
+    setPixel(canvas, x + (i % 2), y + 2, shaded);
+    // A berry between the leaves.
+    if (i % 2 === 1) setPixel(canvas, x + 3, y + 1, r);
+  }
+}
 
 function paintCloth(canvas: PixelCanvas): void {
-  const bottom = TOP_ROWS + DROP_ROWS;
-  rect(canvas, 'o', 0, 0, WIDTH, bottom);
-  rect(canvas, 'w', 1, 1, WIDTH - 2, TOP_ROWS - 1);
-  rect(canvas, 'W', 1, TOP_ROWS, WIDTH - 2, DROP_ROWS - 1);
-  // A russet stripe along the top's edges, and soft folds where it hangs.
-  rect(canvas, 'l', 2, 2, WIDTH - 4, 1);
-  rect(canvas, 'l', 2, TOP_ROWS - 2, WIDTH - 4, 1);
-  for (let x = 6; x < WIDTH - 4; x += 9) rect(canvas, 'q', x, TOP_ROWS + 2, 1, DROP_ROWS - 3);
-  for (const [x, y] of PLATES) stamp(canvas, x, y, PLATE, PALETTE);
-  // The garland, in swags along the front edge.
-  for (let x = 2; x < WIDTH - 3; x += LEAF_EVERY_PX) {
-    const sag = Math.round(2 * Math.sin((((x - 2) % SWAG_PX) / SWAG_PX) * Math.PI));
-    const leaf = LEAVES[((x / 2) % LEAVES.length) | 0] ?? 'a';
-    rect(canvas, 'G', x - 1, TOP_ROWS + 1 + sag, LEAF_EVERY_PX, 1);
-    rect(canvas, leaf, x, TOP_ROWS + sag, 2, 3);
-    setPixel(canvas, x + 2, TOP_ROWS + 1 + sag, PALETTE[leaf]);
+  const width = WIDTH - 2;
+  for (let x = 1; x <= width; x++) {
+    const fold = (x - 1) % FOLD_PX;
+    const foot = DROP_ROWS - (fold === FOLD_PX - 1 || fold === 0 ? 1 : 0);
+    const tone = fold === FOLD_PX - 1 ? LINEN.fold : fold === 2 ? LINEN.crest : LINEN.hang;
+    fillRect(canvas, x, TOP_ROWS, 1, foot, tone);
   }
+  fillRect(canvas, 1, 1, width, TOP_ROWS - 1, LINEN.top);
+  fillRect(canvas, 1, 1, width, 1, LINEN.lit);
+  // A russet stripe runs round the top, just in from its edge.
+  fillRect(canvas, 2, 2, width - 2, 1, LINEN.stripe);
+  fillRect(canvas, 2, TOP_ROWS - 2, width - 2, 1, LINEN.stripe);
+  fillRect(canvas, 2, 2, 1, TOP_ROWS - 3, LINEN.stripe);
+  fillRect(canvas, width - 1, 2, 1, TOP_ROWS - 3, LINEN.stripe);
+  for (const [x, y] of PLATES) stamp(canvas, x, y, PLATE, DISH_COLOURS);
+  paintGarland(canvas);
 }
 
 function table(stage: number): PixelCanvas {
@@ -141,124 +155,27 @@ function table(stage: number): PixelCanvas {
   paintTrestles(canvas);
   if (stage === 1) paintBoards(canvas);
   if (stage === 2) paintCloth(canvas);
+  rimAround(canvas);
   return canvas;
 }
 
 const BENCH_HEIGHT = 8;
 function bench(): PixelCanvas {
   const canvas = createPixelCanvas(WIDTH, BENCH_HEIGHT);
-  for (const x of [4, 37, 70]) {
-    rect(canvas, 'o', x, 4, 4, 4);
-    rect(canvas, 'd', x + 1, 4, 2, 3);
-  }
-  rect(canvas, 'o', 0, 0, WIDTH, 5);
-  rect(canvas, 'H', 1, 1, WIDTH - 2, 2);
-  rect(canvas, 'h', 1, 3, WIDTH - 2, 1);
+  const rng = rngFor('harvest bench');
+  for (const x of [5, 38, 71]) upright(canvas, x, 4, 2, 3, ROOM.walnut, rng);
+  board(canvas, 1, 1, WIDTH - 2, 3, ROOM.oak, rng);
+  rimAround(canvas);
   return canvas;
 }
 
-// prettier-ignore
-const BOARDS = [
-  'oooooooooooooooooooooooo',
-  'oHHHHHHHHHHHHHHHHHHHHHHo',
-  'odddddddddddddddddddddho',
-  'ohhhhhhhhhhhhhhhhhhhhhho',
-  'oooooooooooooooooooooooo',
-];
-
-// prettier-ignore
-const PIE = [
-  '...ooooooo...',
-  '.oobcbcbcboo.',
-  'obcCcbcCcbcCo',
-  'ocbcCcbcCcbco',
-  'oWcCcbcCcbcWo',
-  '.oqWwwwwwWqo.',
-  '..ooooooooo..',
-];
-// prettier-ignore
-const FISH = [
-  '....ooooooo...oo',
-  '..oosssssssoooSo',
-  '.osssSssSssssSSo',
-  'oWosssssssoooSoW',
-  'oWgooooooogyyooW',
-  '.oWwwwwwwwwwWWo.',
-  '..oooooooooooo..',
-];
-// prettier-ignore
-const BREAD = [
-  '...ooo..ooo....',
-  '..obcCoobcCooo.',
-  '.obccCobccCobco',
-  '.obcCoobcCobcCo',
-  'oooooooooooooo.',
-  'oHdHdHdHdHdHdo.',
-  'odHdHdHdHdHdHo.',
-  '.oHdHdHdHdHdo..',
-  '..oooooooooo...',
-];
-// prettier-ignore
-const CIDER = [
-  '..oooo...',
-  '..owwo...',
-  '...oosoo.',
-  '..osssoso',
-  '.oswsssoo',
-  '.osaaaSo.',
-  '.osaaaSo.',
-  '.ossssSo.',
-  '..ooooo..',
-];
-// prettier-ignore
-const CHEESE = [
-  '......ooo....',
-  '..ooooyyyo.o.',
-  '.oyyyyyyyoopo',
-  'oyYyyyYyyoppo',
-  'oyyyyyyyyopPo',
-  'oYYYYYYYYoPoo',
-  'odHHHHHHHHHdo',
-  '.ooooooooooo.',
-];
-// prettier-ignore
-const PUMPKIN = [
-  '.......oo......',
-  '......oGgo.....',
-  '...oooooGoooo..',
-  '.ooaaoalaoaaoo.',
-  'oalaoalaaaoaaAo',
-  'oalaoalaaaoaaAo',
-  'olaaoalaaaoaaAo',
-  'oaaaoaaaaaoaaAo',
-  'oaaAoaaaaAoaAAo',
-  '.oAAoaaaAAoAAo.',
-  '..oooAAAAAooo..',
-  '.....ooooo.....',
-];
-
-/** What each brings, and where it stands on the table (px: its middle, and its foot from the top). */
-interface Dish {
-  readonly rows: readonly string[];
-  readonly x: number;
-  readonly footY: number;
-}
-const DISHES: Readonly<Partial<Record<VillagerRole, Dish>>> = {
-  lumberjack: { rows: CIDER, x: 28, footY: 8 },
-  postman: { rows: CHEESE, x: 10, footY: 9 },
-  keeper: { rows: PIE, x: 21, footY: 14 },
-  rancher: { rows: PUMPKIN, x: 38, footY: 14 },
-  baker: { rows: BREAD, x: 56, footY: 14 },
-  owl: { rows: FISH, x: 61, footY: 7 },
-};
-export const HARVEST_DISHES = Object.keys(DISHES) as readonly VillagerRole[];
-export const harvestDishKey = (role: VillagerRole): string => `harvest_dish_${role}`;
-export const harvestDishAt = (role: VillagerRole): { x: number; footY: number } =>
-  DISHES[role] ?? { x: 0, footY: 0 };
-
-function picture(rows: readonly string[]): PixelCanvas {
-  const canvas = createPixelCanvas(Math.max(...rows.map((row) => row.length)), rows.length);
-  stamp(canvas, 0, 0, rows, PALETTE);
+/** Two boards under one arm. */
+function carriedBoards(): PixelCanvas {
+  const canvas = createPixelCanvas(24, 5);
+  const rng = rngFor('harvest carried');
+  board(canvas, 1, 2, 21, 2, ROOM.walnut, rng);
+  board(canvas, 2, 1, 21, 2, ROOM.oak, rng);
+  rimAround(canvas);
   return canvas;
 }
 
@@ -269,10 +186,7 @@ export function paintHarvestSprites(): SpriteSource[] {
       frames: Array.from({ length: HARVEST_TABLE_FRAMES }, (_, stage) => table(stage)),
     },
     { key: HARVEST_KEYS.bench, frames: [bench()] },
-    { key: HARVEST_KEYS.boards, frames: [picture(BOARDS)] },
-    ...HARVEST_DISHES.map((role) => ({
-      key: harvestDishKey(role),
-      frames: [picture(DISHES[role]?.rows ?? [])],
-    })),
+    { key: HARVEST_KEYS.boards, frames: [carriedBoards()] },
+    ...HARVEST_DISHES.map((role) => ({ key: harvestDishKey(role), frames: [paintDish(role)] })),
   ];
 }

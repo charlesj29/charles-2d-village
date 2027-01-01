@@ -514,7 +514,7 @@ flowchart LR
   `setUp` 0..1), sends everyone (`harvestErrand`, activity `'harvest'`, an `Outing`), and keeps whose dishes are
   on it. It is one of `standingThings` (the benches solid for all but the villagers) and `planTap`'s `table`;
   you join with `InteractTarget` `'harvest'`. `render/HarvestTable` draws it, the boards and the dishes (in
-  arms or on it), art `assets/paintHarvest.ts`. Config `harvest`.
+  arms or on it), art `assets/paintHarvest.ts` (the dishes: `harvestDishes.ts`). Config `harvest`.
   Geese: `core/systems/geese.ts` (`GameState.geese`, `updateGeese`): in autumn, by day and dry, each
   stretch of the day (`geese.slotsPerDay`) may bring a flock, chosen by a hash of the island and the
   stretch (no shared rng); it sets off out of sight to the north and flies south over the player,

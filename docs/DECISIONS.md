@@ -1223,3 +1223,13 @@ _Superseded by D79._
   `paintBakeryWall`, and `paintFlames` for both fires.
 - **Consequences:** sizes, places, the night glow, where soup and dough are set down and where steam rises are
   unchanged (`paintInnAndBakery.test.ts` checks them). The bread outdoors (the bun in your hand) changes too.
+
+## D101 — The fish and the small things redrawn (user decision)
+
+- **Context:** the catches, and the picnic, harvest, festival and cocoa things, were the last art with hard
+  dark outlines and flat shapes.
+- **Decision:** each catch is its own small picture (`catchPictures`, letters coloured by `paintFish`, a soft
+  rim from `timber.rimAround`) instead of one body shape stretched eleven ways. The harvest dishes moved to
+  `harvestDishes`; the table and benches use the rooms' oak. The picnic gained lemonade and strawberries.
+- **Consequences:** sizes, places, the pumpkins' and the tree's glow are unchanged (`paintSmallThings.test.ts`).
+  A new fish needs a picture in `catchPictures` and colours in `paintFish`.

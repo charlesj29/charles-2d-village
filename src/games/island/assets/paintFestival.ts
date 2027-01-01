@@ -21,6 +21,7 @@ export const FESTIVAL_PAIRS = [
 ] as const;
 export const FESTIVAL_COLOURS = FESTIVAL_PAIRS.length;
 const INK = '#3a2a22';
+const POLE = { rim: '#5a3820', lit: '#d09a5c', wood: '#a8713c', dark: '#7c4e2a', gold: '#ffd86a' };
 const SPARK = { bright: '#fff4c0', warm: '#ffd060', stick: '#9a9aa4' };
 /** Each burst's colours: its outer streaks, then its inner ring. */
 const BURST_COLOURS = [
@@ -76,15 +77,24 @@ function flag(i: number): PixelCanvas {
   return fromRows(['lllll', '.llD.', '..D..'], { l: light, D: dark });
 }
 
-/** A tall thin pole for the strings, a little pennant on top (3 wide, 30 high). */
+/** A tall thin pole for the strings, a gilt knob on top and a ribbon wound round it (3 wide, 30 high). */
 function pole(): PixelCanvas {
   const rows = [
-    '.rr',
-    '.rR',
-    'kkk',
-    ...Array.from({ length: 27 }, (_, i) => (i % 9 === 8 ? 'kdk' : 'kwk')),
+    '.g.',
+    'ggR',
+    'krk',
+    // The ribbon climbs it, a turn every nine rows.
+    ...Array.from({ length: 27 }, (_, i) => ['rwd', 'wrd', 'lwR'][i % 9] ?? 'lwd'),
   ];
-  return fromRows(rows, { k: INK, w: '#a06c3c', d: '#80542c', r: '#e8504a', R: '#b8343e' });
+  return fromRows(rows, {
+    k: POLE.rim,
+    l: POLE.lit,
+    w: POLE.wood,
+    d: POLE.dark,
+    g: POLE.gold,
+    r: '#e8504a',
+    R: '#b8343e',
+  });
 }
 
 /** The sparkler: a star of sparks on a wire, two frames that flicker. */

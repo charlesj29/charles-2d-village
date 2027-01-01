@@ -74,8 +74,9 @@
   pushed. The brook ✅ (D97) 2027-01-01, pushed. The farm
   buildings ✅ (D98) 2027-01-01, pushed. The shore and
   lookout ✅ (D99) 2027-01-01, pushed. Inside the inn and
-  the bakery ✅ (D100) 2027-01-01, pushed. **Next:** the fish and small
-  things (picnic, festival and harvest food); show a before/after picture first.
+  the bakery ✅ (D100) 2027-01-01, pushed. The fish and small things
+  (picnic, harvest, festival, cocoa) ✅ (D101) 2027-01-01, pushed.
+  The redraw list is done. **Next:** the cottage fills up with what you find (show a preview picture first).
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 
@@ -902,7 +903,7 @@
   are ice). The angler (the night owl) mentions your best catch, once for each better one. A line in
   the water keeps the idle tour away. Rules: `core/systems/fishing.ts`; game glue:
   `core/game/dockFishing.ts`; drawing: `render/PlayerFishing` (rod poses shared with the angler in
-  `render/rodPose.ts`); catch sprites `assets/paintFish.ts`; sounds `shared/audio/waterSounds.ts`.
+  `render/rodPose.ts`); catch sprites `assets/paintFish.ts` (drawn in `assets/catchPictures.ts`); sounds `shared/audio/waterSounds.ts`.
   Config `fishing`.
 - **Verified:** tests (where a line can go in, the bite and the miss, what bites by season and time,
   landing, winding in, taps, winter ice, the angler's news, the button's words); a sprite sheet of

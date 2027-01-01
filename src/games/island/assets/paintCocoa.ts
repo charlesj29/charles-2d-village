@@ -1,5 +1,6 @@
-// The cocoa stand by the rink (render/CocoaStand): a little table with a striped cloth, a big copper
-// pot of cocoa on it between two mugs, and a card hung on the front. And the mug people hold.
+// The cocoa stand by the rink (render/CocoaStand): a little table with a striped, scalloped cloth, a
+// round copper pot of cocoa on it with marshmallows bobbing on top, a mug either side, and a card with a
+// heart hung on the front. And the mug people hold.
 import type { SpriteSource } from '@/shared/render/atlasLayout';
 import { createPixelCanvas, hexToRgba, type PixelCanvas } from '@/shared/render/pixelCanvas';
 import { stamp } from './paint';
@@ -14,56 +15,61 @@ export const COCOA_KEYS = {
 export const COCOA_POT = { x: 11, y: 1 } as const;
 
 const COLOURS = {
-  o: hexToRgba('#4a2e1c'), // outline
-  h: hexToRgba('#8a5a34'), // wood
-  H: hexToRgba('#b98350'), // wood, lit
-  p: hexToRgba('#c8743a'), // copper
-  P: hexToRgba('#eda765'), // copper, lit
-  d: hexToRgba('#96502a'), // copper, shaded
+  o: hexToRgba('#5a3420'), // wood's rim
+  h: hexToRgba('#9a6438'), // wood
+  H: hexToRgba('#cc9458'), // wood, lit
+  n: hexToRgba('#6a3218'), // copper's rim
+  p: hexToRgba('#d07c40'), // copper
+  P: hexToRgba('#f4b070'), // copper, lit
+  Q: hexToRgba('#ffe0b0'), // ...its shine
+  d: hexToRgba('#9c5028'), // copper, shaded
   c: hexToRgba('#6b3f26'), // cocoa
-  C: hexToRgba('#8d5836'), // cocoa, lit
-  w: hexToRgba('#fff6e6'), // cloth, marshmallows, the card
+  C: hexToRgba('#96603c'), // cocoa, lit
+  w: hexToRgba('#fffaf0'), // cloth, marshmallows, the card
   W: hexToRgba('#dccfb8'), // ...shaded
-  r: hexToRgba('#d2463c'), // red stripes and mugs
-  R: hexToRgba('#f07a66'), // ...lit
+  q: hexToRgba('#a8907c'), // ...its rim
+  r: hexToRgba('#dc4c44'), // red stripes and mugs
+  R: hexToRgba('#f88a74'), // ...lit
+  D: hexToRgba('#a02e34'), // ...shaded
+  m: hexToRgba('#6e1e28'), // ...their rim
   s: hexToRgba('#93a5bd'), // steam, shaded
 } as const;
 
 // prettier-ignore
 const STAND = [
-  '......oooooooooo......',
-  '.....oCcwwcCCwwco.....',
-  '.....oooooooooooo.....',
-  '...oooPPpppppppdooo...',
-  '...o.oPPpppppppdo.o...',
-  '...oooPPpppppppdooo...',
-  '.oooooPPpppppppdooooo.',
-  'orRrooPPpppppppdoorRro',
-  'orRrooodppppppdoooRrro',
-  'orrro.oddddddddo.orrro',
-  'oooooooooooooooooooooo',
+  '.......nnnnnnnn.......',
+  '.....nnCwwcCwwcnn.....',
+  '.....nPPpppppppdn.....',
+  '...nnnnnnnnnnnnnnnn...',
+  '...n.nPQPpppppdn..n...',
+  '...nnnPQPppppppdnnn...',
+  '....nPPQPppppppddn....',
+  '.cCcnPPPpppppppddncCc.',
+  'mRrrDnPPppppppddnmRrrD',
+  'mRrrDnndpppppddnnmRrrD',
+  '.mDD..nnnnnnnnnn..mDD.',
   'oHHHHHHHHHHHHHHHHHHHHo',
-  'oooooooooooooooooooooo',
-  'oRRwwrrwwrrwwrrwwrrwWo',
-  'oRRwwrrwwrrwwrrwwrrwWo',
-  'orrwwrrwwrrwwrrwwrrWWo',
-  '.oooWooooooooooooWooo.',
-  '.oho..owwwwwwwwo..oho.',
-  '.oho..owrrwrrwwo..oho.',
-  '.oho..owrrrrrwwo..oho.',
-  '.oho..owwrrrwwwo..oho.',
-  '.oho..owwwrwwwWo..oho.',
-  '.oho..oooooooooo..oho.',
-  '.ooo..............ooo.',
+  'ohhhhhhhhhhhhhhhhhhhho',
+  'mRrwwwrrwwwrrwwwrrwwWq',
+  'mRrwwwrrwwwrrwwwrrwwWq',
+  'mrrwwWrrwwWrrwwWrDwwWq',
+  'mDDWWWDDWWWDDWWWDDWWWq',
+  '.mDqqqmDqqqmDqqqmDqqq.',
+  '.oHo.qwwwwwwwwWq..oHo.',
+  '.oho.qwRrwrrwwWq..oho.',
+  '.oho.qwrrrrrwwWq..oho.',
+  '.oho.qwwrrrwwwWq..oho.',
+  '.oho.qwwwrwwwWWq..oho.',
+  '.ooo..qqqqqqqqq...ooo.',
 ];
 // prettier-ignore
 const MUG = [
-  'occo..',
-  'oRrorr',
-  'oRro.r',
-  'oRrorr',
-  'orro..',
-  '.oo...',
+  'mwCm..',
+  'mRrrmm',
+  'mRrr.m',
+  'mRrrmm',
+  'mrrD..',
+  '.mm...',
 ];
 // prettier-ignore
 /** Curls of steam, greyer than the bread's: they show against the snow. */
