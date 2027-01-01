@@ -12,7 +12,7 @@ import './touchControls.css';
  * with a tap on the screen; the button hides during the ambient tour.
  */
 export function TouchControls({ game }: { readonly game: GameState }): JSX.Element {
-  const isMessageOpen = useIslandUiStore((state) => state.dialogMessage !== null);
+  const isMessageOpen = useIslandUiStore((state) => state.dialog !== null);
   const calmMode = useIslandUiStore((state) => state.calmMode);
   const isPanelOpen = useIslandUiStore((state) => state.panel !== null);
   const isResumeOpen = useIslandUiStore((state) => state.isResumeOpen);

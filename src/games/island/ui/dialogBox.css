@@ -1,0 +1,259 @@
+/* The message box: cream paper in dark wood, with a name tag and a small framed picture when there is
+   somebody (or something) to show. --dialog-line: how thick its outlines are. */
+.island-dialog,
+.quick-tour-question {
+  --dialog-line: 3px;
+  --dialog-top: 0.95rem;
+
+  position: absolute;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  left: 50%;
+  box-sizing: border-box;
+  transform: translateX(-50%);
+  border: var(--dialog-line) solid #3a2416;
+  border-radius: 0.55rem;
+  background: #fff6e0;
+  box-shadow:
+    inset 0 0 0 calc(var(--dialog-line) - 1px) #d9c39a,
+    0 4px 0 rgb(0 0 0 / 30%);
+  color: #3a2416;
+  font-family: var(--game-font);
+  animation: island-dialog-pop 0.22s ease-out;
+}
+
+.island-dialog {
+  display: flex;
+  gap: 0.8rem;
+  /* Text starts at the top; the min-height keeps the box a steady size between messages. */
+  align-items: flex-start;
+  width: min(42rem, calc(100% - 1.5rem));
+  min-height: 5rem;
+  padding: var(--dialog-top) 1rem 1.15rem;
+  /* (--island-text-scale: the Accessibility panel's text size.) */
+  font-size: calc(1.05rem * var(--island-text-scale, 1));
+  pointer-events: none; /* taps go through to the game, which turns the page */
+  user-select: none;
+}
+
+@keyframes island-dialog-pop {
+  from {
+    opacity: 0;
+    translate: 0 1.4rem;
+    scale: 0.94;
+  }
+
+  70% {
+    opacity: 1;
+    translate: 0 -0.15rem;
+    scale: 1.01;
+  }
+}
+
+/* Who is talking, or what you've got hold of: a tag over the top edge. */
+.island-dialog-tag {
+  position: absolute;
+  top: -1.15rem;
+  left: 1rem;
+  padding: 0.1rem 0.7rem 0.15rem;
+  border: var(--dialog-line) solid #3a2416;
+  border-radius: 0.45rem;
+  background: #f8c040;
+  color: #3a2416;
+  font-size: 0.95rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* The picture: a villager against the sky and the grass, or a find in a warm glow. */
+.island-dialog-frame {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  justify-content: center;
+  box-sizing: border-box;
+  width: calc(4.5rem + 2 * var(--dialog-line));
+  height: calc(4.5rem + 2 * var(--dialog-line));
+  overflow: hidden;
+  border: var(--dialog-line) solid #3a2416;
+  border-radius: 0.45rem;
+  background: linear-gradient(#bfe6f5 0 70%, #a5d67c 70%);
+}
+
+.island-dialog-frame.is-item {
+  align-items: center;
+  background: radial-gradient(circle, #fff9dc 30%, #ffe08a 75%);
+}
+
+.island-dialog-frame img {
+  display: block;
+  width: calc(var(--picture-width) * var(--picture-fit-small) * 1px);
+  image-rendering: pixelated;
+}
+
+.island-dialog.is-appearing .island-dialog-frame:not(.is-item) img {
+  animation: island-dialog-chatter 0.36s steps(1) infinite;
+}
+
+@keyframes island-dialog-chatter {
+  50% {
+    translate: 0 3px;
+  }
+}
+
+.island-dialog-text {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  line-height: 1.5;
+  white-space: pre-line; /* signposts put each direction on its own line */
+}
+
+/* Letters still to come keep their place, so words never jump to the next line. */
+.is-to-come {
+  visibility: hidden;
+}
+
+.island-dialog-key {
+  color: #1f6f72;
+  font-weight: 700;
+}
+
+/* For screen readers only: the whole page at once. */
+.island-dialog-spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Bottom right: a dot for each page, and an arrow that bobs once the page is all out. */
+.island-dialog-more {
+  position: absolute;
+  right: 0.8rem;
+  bottom: 0.55rem;
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.island-dialog-dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: #d9c39a;
+}
+
+.island-dialog-dot.is-here {
+  background: #3a2416;
+}
+
+.island-dialog-arrow {
+  width: 0;
+  height: 0;
+  border-top: 0.6rem solid #d8862a;
+  border-right: 0.48rem solid transparent;
+  border-left: 0.48rem solid transparent;
+  animation: island-dialog-bob 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes island-dialog-bob {
+  to {
+    translate: 0 0.2rem;
+  }
+}
+
+/* Direction arrows on signposts, inline with the text. */
+.island-dialog-direction {
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 0.4em;
+  vertical-align: -0.2em;
+  color: #5b3415;
+}
+
+/* A signpost: its own wooden board, nailed at the corners (a plank for each line of its words). */
+.island-dialog.is-sign {
+  padding-right: 1.6rem;
+  padding-left: 1.6rem;
+  background:
+    radial-gradient(circle at 0.75rem 0.75rem, #4d3a2c 0.2rem, transparent 0.24rem),
+    radial-gradient(circle at calc(100% - 0.75rem) 0.75rem, #4d3a2c 0.2rem, transparent 0.24rem),
+    radial-gradient(circle at 0.75rem calc(100% - 0.75rem), #4d3a2c 0.2rem, transparent 0.24rem),
+    radial-gradient(
+      circle at calc(100% - 0.75rem) calc(100% - 0.75rem),
+      #4d3a2c 0.2rem,
+      transparent 0.24rem
+    ),
+    repeating-linear-gradient(
+      #a8743f calc(var(--dialog-top) - 0.05em) calc(var(--dialog-top) + 0.05em),
+      #c48f5a calc(var(--dialog-top) + 0.05em) calc(var(--dialog-top) + 1.45em)
+    );
+  box-shadow:
+    inset 0 0 0 calc(var(--dialog-line) - 1px) #dcb07a,
+    0 4px 0 rgb(0 0 0 / 30%);
+  color: #2a180c;
+  font-weight: 700;
+}
+
+.island-dialog.is-sign .island-dialog-more {
+  right: 1.6rem;
+}
+
+.island-dialog.is-sign .island-dialog-arrow {
+  border-top-color: #fff6e0;
+}
+
+/* Reduce motion: nothing pops, bobs or chatters. */
+.island-dialog.is-steady,
+.quick-tour-question.is-steady,
+.is-steady .island-dialog-arrow,
+.is-steady .island-dialog-frame img {
+  animation: none !important;
+}
+
+/* Desktop: a larger, roomier box. */
+@media (min-width: 900px) and (hover: hover) {
+  .island-dialog,
+  .quick-tour-question {
+    --dialog-line: 4px;
+    --dialog-top: 1.2rem;
+
+    bottom: 2rem;
+    width: min(54rem, calc(100% - 4rem));
+    border-radius: 0.65rem;
+  }
+
+  .island-dialog {
+    min-height: 8.25rem;
+    padding: var(--dialog-top) 1.4rem 1.3rem;
+    gap: 1.2rem;
+    font-size: calc(1.35rem * var(--island-text-scale, 1));
+  }
+
+  .island-dialog.is-sign {
+    padding-right: 2rem;
+    padding-left: 2rem;
+  }
+
+  .island-dialog-frame {
+    width: calc(5.625rem + 2 * var(--dialog-line));
+    height: calc(5.625rem + 2 * var(--dialog-line));
+  }
+
+  .island-dialog-frame img {
+    width: calc(var(--picture-width) * var(--picture-fit-large) * 1px);
+  }
+
+  .island-dialog-tag {
+    top: -1.45rem;
+    left: 8.3rem;
+    font-size: 1.15rem;
+  }
+
+  .island-dialog-more {
+    right: 1.1rem;
+    bottom: 0.8rem;
+  }
+}

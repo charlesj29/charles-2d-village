@@ -221,7 +221,8 @@ flowchart LR
   (wall sliding), stop flush at tile edges, and nudge around corners clipped by ≤ 5 px.
 - Only UI-relevant values go into zustand: `isDebugOverlayVisible` (F3),
   `hasStartedWalking` (set once by `GameLoop`; the controls hint fades), `isMusicMuted` and
-  `dialogMessage` (mirrored from `GameState.dialog` by `GameLoop`, only when it changes).
+  `dialog` (the open page as the box shows it, mirrored from `GameState.dialog` by `GameLoop` through
+  `render/dialogView.ts`, only when it changes).
 - **Day/night:** `GameState.timeOfDay` (0 = midnight, 0.5 = noon) advances every step
   (`dayNight.dayLengthSeconds`, 12 min; starts 0.33). `core/systems/dayNight.ts` turns time and
   mode (`auto` / `day` / `night`, a zustand UI flag set by `ui/DayNightToggle`) into a `Lighting`
@@ -755,6 +756,12 @@ flowchart LR
   turns the page, closing after the last. `ui/DialogBox` shows the current page (no reply
   choices). Wall-mounted pieces (`wallMounted`) hang on an interior's back wall and answer when
   faced from the floor below.
+- **The message box (D105):** `Dialog.from` says whose words they are (a villager, a catch, a find, a
+  signpost); `render/dialogView.ts` turns that into a tag (`content/speakers.ts`) and a picture cut from the
+  atlas (a villager's face in what they wear just now, `render/villagerOutfit.ts`). The game counts the letters
+  out (`core/systems/dialogReveal.ts`, `GameState.reveal`), so a press or tap first finishes the page and the next
+  one turns it; `ui/DialogWords` writes them straight into the page, not through React. `*Words*` in a message are
+  shown in colour (`core/systems/dialogText.ts`; `tellTheWay` fills in `{studio}`).
 - **Tap to walk (D63):** `render/TapToWalk` unprojects a tap through the camera and calls
   `tapAt`; `core/systems/tapToWalk.ts` plans the route (`planTap`) and `followWalk` turns it
   into movement intents each step (keys cancel it). A tap on the tiles a tall sprite rises over (registry

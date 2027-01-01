@@ -103,7 +103,11 @@ export function strike(state: GameState, when: CatchTime): void {
   fishing.caught.set(id, (fishing.caught.get(id) ?? 0) + 1);
   fishing.landed = id;
   caughtFish(state.deeds, id, state.day + state.timeOfDay);
-  state.dialog = { pages: catchPages(id, isNew ? fishing.caught.size : null), page: 0 };
+  state.dialog = {
+    pages: catchPages(id, isNew ? fishing.caught.size : null),
+    page: 0,
+    from: { kind: 'catch', id, isNew },
+  };
 }
 
 /** What the angler has to say about your fishing, if there is news (a better catch than last time). */

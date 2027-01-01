@@ -106,7 +106,7 @@ export function shoreTally(kinds: number, found: number): string {
 
 /** The message as you pick it up (and a word when it's a new kind for the journal). */
 export function pickUpPages(id: ShoreFindId, newKinds: number | null): readonly string[] {
-  const picked = `You pick up ${SHORE_FINDS[id].name}. Into your pocket it goes.`;
+  const picked = `You pick up *${SHORE_FINDS[id].name}*. Into your pocket it goes.`;
   return newKinds === null
     ? [picked]
     : [

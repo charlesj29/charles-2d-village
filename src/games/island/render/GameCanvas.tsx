@@ -220,7 +220,7 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
   return (
     <Canvas flat linear gl={{ antialias: false }} onCreated={exposeRendererInDev}>
       <color attach="background" args={[background]} />
-      <GameLoop state={game} />
+      <GameLoop state={game} atlas={atlas} />
       <PhotoCapture />
       <TapToWalk state={game} atlas={atlas} />
       <DayNightLighting

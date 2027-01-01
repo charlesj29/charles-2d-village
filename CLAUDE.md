@@ -85,7 +85,7 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
   contact = Email copy button + WhatsApp; no LinkedIn). Screenshots and the CV PDF are in
   `public/portfolio/` (WebP, other people's details blurred). `guidance.ts`: villager
   conversations and sign labels. `letters.ts`: the mailbox's letters (portfolio voice). `cottage.ts`: the bed's lines and what
-  villagers say when you sit beside them. `keepsakes.ts`: what the cottage's keepsakes say (bare or filled). `quickTour.ts`: the quick tour's question, buttons and last word. `openLinks.ts`: what `/?open=` links open. `petting.ts`: what you read when you stroke the cat or the puppy, or feed the ducks. `fish.ts`: what bites at the dock or through the winter ice (season, day or night,
+  villagers say when you sit beside them. `keepsakes.ts`: what the cottage's keepsakes say (bare or filled). `quickTour.ts`: the quick tour's question, buttons and last word. `speakers.ts`: the message box's name tags. `openLinks.ts`: what `/?open=` links open. `petting.ts`: what you read when you stroke the cat or the puppy, or feed the ducks. `fish.ts`: what bites at the dock or through the winter ice (season, day or night,
   how often), the catch messages and the fish journal's words (`JOURNAL`). `gossip.ts`: the day's news villagers pass on after hello. `noticing.ts`: what they say about what you've been doing. `notices.ts`: the notice board's wording (the facts come from
   `core/systems/noticeBoard.ts`). `welcome.ts`: the welcome back when the visit is remembered
   (`ui/visitStorage.ts` keeps it in localStorage). `postcard.ts`: the postcard's words. `cocoa.ts`: the cocoa stand's words. `bakery.ts`: the words inside the bakery (counter, chalkboard, the baker at work). `inn.ts`: the inn's words (soups by season, the innkeeper, the guests). `merchant.ts`: the travelling merchant's goods by season and hellos. `orchard.ts`: the apple trees' and beehives' words by season. `shore.ts`: the beach's finds (the journal's Shore page). `moments.ts`: the journal's Moments
@@ -107,6 +107,8 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
   must stay identical to `public/favicon.svg` (a test checks). The build also writes the loading
   screen into index.html (`pages/loadingScreenHtml.ts`, kept identical to `LoadingCottage` by a
   test): change both together. Build chunks and preloads: `vite.config.ts` (D89).
+- Messages: set `state.dialog` with `from` (a villager, a catch, a find, a sign) and the box shows the face or
+  picture and the name; `*words*` in a message are coloured (`ui/dialogBox.css`, `render/dialogView.ts`).
 - Short game text uses `var(--game-font)` (M PLUS Rounded 1c, `app/global.css`); paragraphs keep
   the system font; the pixel font is for the loading line only.
 - Dev-only features check `import.meta.env.DEV` (the "Dev preview · seed" badge,

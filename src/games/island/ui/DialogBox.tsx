@@ -1,57 +1,71 @@
-import type { CSSProperties, JSX, ReactNode } from 'react';
+import { useState, type CSSProperties, type JSX } from 'react';
 import { ISLAND_CONFIG } from '../core/config';
-import { ARROW_TOKEN, headingAngle } from '../core/systems/compass';
-import { useIslandUiStore } from '../state';
-import './islandUi.css';
+import type { GameState } from '../core/game/gameState';
+import { textPieces } from '../core/systems/dialogText';
+import { useIslandUiStore, type DialogView } from '../state';
+import { DialogFrame } from './DialogFrame';
+import { DialogWords } from './DialogWords';
+import './dialogBox.css';
 
-/** A small pixel arrow, rotated to point the way (signposts). */
-function DirectionArrow({ heading }: { readonly heading: string }): JSX.Element {
+/** The whole message in plain words, for screen readers (they shouldn't hear it letter by letter). */
+const spoken = (message: string): string =>
+  textPieces(message)
+    .map((piece) => (piece.kind === 'text' ? piece.text : piece.heading))
+    .join('');
+
+/** Dots for a message of several pages, and the small arrow once a page is all out. */
+function More({
+  view,
+  isWhole,
+}: {
+  readonly view: DialogView;
+  readonly isWhole: boolean;
+}): JSX.Element {
   return (
-    <svg
-      className="island-dialog-direction"
-      viewBox="0 0 16 16"
-      role="img"
-      aria-label={heading}
-      style={{ transform: `rotate(${String(headingAngle(heading))}deg)` }}
-    >
-      <path d="M2 7h8v2H2zM9 3h2v1h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1H9z" fill="currentColor" />
-    </svg>
+    <span className="island-dialog-more" aria-hidden="true">
+      {view.pages > 1 &&
+        Array.from({ length: view.pages }, (_, page) => (
+          <span key={page} className={`island-dialog-dot${page === view.page ? ' is-here' : ''}`} />
+        ))}
+      <span className={`island-dialog-arrow${isWhole ? '' : ' is-to-come'}`} />
+    </span>
   );
 }
 
-/** Message text with arrow markers turned into arrow icons. */
-function withArrows(message: string): ReactNode[] {
-  const parts: ReactNode[] = [];
-  let last = 0;
-  for (const match of message.matchAll(ARROW_TOKEN)) {
-    const index = match.index;
-    parts.push(message.slice(last, index));
-    parts.push(<DirectionArrow key={index} heading={match[1] ?? 'east'} />);
-    last = index + match[0].length;
-  }
-  parts.push(message.slice(last));
-  return parts;
-}
-
 /**
- * The message box along the bottom (no reply choices); Space closes it. A small arrow says "more"
- * (it blinks, unless motion is reduced). Its text is as big as the Accessibility panel says.
+ * The message box along the bottom (no reply choices): a villager's face and name beside their words,
+ * the thing you've just found, a signpost's wooden board, or plain words. Space (or a tap) shows the
+ * rest of the page, then turns it. It pops up as a message opens, not for each page; with reduced
+ * motion nothing moves. Its text is as big as the Accessibility panel says.
  */
-export function DialogBox(): JSX.Element | null {
-  const message = useIslandUiStore((state) => state.dialogMessage);
+export function DialogBox({ game }: { readonly game: GameState }): JSX.Element | null {
+  const view = useIslandUiStore((state) => state.dialog);
   const textSize = useIslandUiStore((state) => state.textSize);
   const steady = useIslandUiStore((state) => state.reduceMotion);
-  if (message === null) return null;
+  // The page that is all out (each page is a view of its own).
+  const [wholeView, setWholeView] = useState<DialogView | null>(null);
+  if (view === null) return null;
+  const isWhole = wholeView === view;
   const scale = { '--island-text-scale': ISLAND_CONFIG.accessibility.textScale[textSize] };
+  const look = `is-${view.look}${isWhole ? '' : ' is-appearing'}${steady ? ' is-steady' : ''}`;
   return (
     <div
-      className={`island-dialog${steady ? ' is-steady' : ''}`}
+      className={`island-dialog ${look}`}
       style={scale as CSSProperties}
       role="dialog"
+      aria-label={view.tag ?? undefined}
       aria-live="polite"
     >
-      <p className="island-dialog-text">{withArrows(message)}</p>
-      <span className="island-dialog-arrow" aria-hidden="true" />
+      {view.tag && <span className="island-dialog-tag">{view.tag}</span>}
+      {view.picture && <DialogFrame picture={view.picture} isItem={view.look === 'item'} />}
+      <DialogWords
+        key={view.id}
+        game={game}
+        message={view.message}
+        onWhole={() => setWholeView(view)}
+      />
+      <span className="island-dialog-spoken">{spoken(view.message)}</span>
+      <More view={view} isWhole={isWhole} />
     </div>
   );
 }

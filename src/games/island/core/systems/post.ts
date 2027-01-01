@@ -13,6 +13,7 @@ import { villageHouses } from '../world/village';
 import { getDoorFrontTile, type World, type WorldObject } from '../world/world';
 import type { Spot } from './bodies';
 import { headingTo } from './compass';
+import { tellTheWay } from './dialogText';
 import { spotsAround } from './routine';
 
 type PostSettings = IslandConfig['post'];
@@ -254,7 +255,7 @@ export function waitingLetter(
   const letter = LETTERS[post.lettersRead % LETTERS.length];
   if (!post.letterWaiting || !letter) return null;
   const direction = studio ? headingTo(mailbox, studio) : 'nearby';
-  return [LETTER_FOR_YOU, ...letter.map((page) => page.replaceAll('{studio}', direction))];
+  return [LETTER_FOR_YOU, ...letter.map((page) => tellTheWay(page, direction))];
 }
 
 /** You took the letter out: the flag goes down until the next one. */

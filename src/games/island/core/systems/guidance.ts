@@ -16,6 +16,7 @@ import type { DayPhase } from './dayNight';
 import type { DoorstepTool } from './doorstepChore';
 import { getDoorFrontTile, type World } from '../world/world';
 import { arrowToken, headingTo } from './compass';
+import { tellTheWay } from './dialogText';
 
 /** The places worth pointing to on an island (null when the island has none). */
 export type Landmarks = Readonly<Record<SignPlace, TilePoint | null>>;
@@ -44,7 +45,7 @@ export function villagerTalk(
   const talks = VILLAGER_TALKS[look % VILLAGER_TALKS.length] ?? [];
   const pages = talks[timesTalked % Math.max(1, talks.length)] ?? ['Hi!'];
   const direction = studio ? headingTo(at, studio) : 'nearby';
-  const said = pages.map((page) => page.replaceAll('{studio}', direction));
+  const said = pages.map((page) => tellTheWay(page, direction));
   // The day's news, if they have any, right after hello.
   const opening = [greeting, news].filter((page): page is string => Boolean(page));
   return [...opening, ...said];

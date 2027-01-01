@@ -1,28 +1,38 @@
 import { useFrame } from '@react-three/fiber';
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
+import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { ISLAND_CONFIG } from '../core/config';
 import {
   advanceGame,
   closePortfolioPanel,
   setHeldTime,
+  setLettersPerSecond,
   setOverlayOpen,
   type GameState,
 } from '../core/game/gameState';
 import { STUDIO_MAP } from '../core/game/mapTravel';
 import { MIDNIGHT, NOON } from '../core/systems/dayNight';
+import type { Dialog } from '../core/systems/interaction';
 import { useIslandUiStore, type CalmMode } from '../state';
+import { createDialogPictures, dialogView } from './dialogView';
 
 /** Runs before the camera and sprites each frame (lowest priority first). */
 const LOOP_PRIORITY = -2;
 
 interface GameLoopProps {
   readonly state: GameState;
+  readonly atlas: SpriteAtlas;
 }
 
 /** Drives the fixed-step simulation from the render loop; renders nothing itself. */
-export function GameLoop({ state }: GameLoopProps): null {
+export function GameLoop({ state, atlas }: GameLoopProps): null {
   const reportedWalking = useRef(false);
-  const shownMessage = useRef<string | null>(null);
+  const pictures = useMemo(() => createDialogPictures(atlas), [atlas]);
+  const shownDialog = useRef<{ dialog: Dialog | null; page: number; count: number }>({
+    dialog: null,
+    page: 0,
+    count: 0,
+  });
   const shownMap = useRef(state.mapId);
   const shownDark = useRef(false);
   const shownPanel = useRef(false);
@@ -30,6 +40,9 @@ export function GameLoop({ state }: GameLoopProps): null {
   const shownCalm = useRef<CalmMode>(null);
   const shownHeld = useRef<number | null>(null);
   useFrame((_, deltaSeconds) => {
+    const { lettersPerSecond } = ISLAND_CONFIG.messages;
+    const atOnce = useIslandUiStore.getState().reduceMotion || lettersPerSecond <= 0;
+    setLettersPerSecond(state, atOnce ? null : lettersPerSecond);
     advanceGame(state, deltaSeconds, ISLAND_CONFIG);
     // Tell the UI once (not every frame) that the player has started walking.
     if (!reportedWalking.current && state.player.moving) {
@@ -37,10 +50,11 @@ export function GameLoop({ state }: GameLoopProps): null {
       useIslandUiStore.getState().markStartedWalking();
     }
     // Mirror the open message into the UI store only when it changes.
-    const message = state.dialog ? (state.dialog.pages[state.dialog.page] ?? null) : null;
-    if (message !== shownMessage.current) {
-      shownMessage.current = message;
-      useIslandUiStore.getState().setDialogMessage(message);
+    const shown = shownDialog.current;
+    const page = state.dialog?.page ?? 0;
+    if (state.dialog !== shown.dialog || page !== shown.page) {
+      shownDialog.current = { dialog: state.dialog, page, count: shown.count + 1 };
+      useIslandUiStore.getState().setDialog(dialogView(state, pictures, shown.count));
     }
     // The portfolio panel: the game opens it, the UI closes it.
     const ui = useIslandUiStore.getState();
@@ -73,7 +87,10 @@ export function GameLoop({ state }: GameLoopProps): null {
     }
     // The quick tour: its question, and its bar on the way.
     const phase = state.quickTour?.phase ?? null;
-    if (phase !== ui.quickTour) ui.setQuickTour(phase);
+    if (phase !== ui.quickTour) {
+      const guide = state.quickTour?.guide;
+      ui.setQuickTour(phase, guide ? pictures.face(state, guide) : null);
+    }
     // Quiet moments: the HUD fades and the music softens (UI and audio react).
     const calm: CalmMode = state.tour ? 'touring' : state.player.sitting ? 'resting' : null;
     if (calm !== shownCalm.current) {

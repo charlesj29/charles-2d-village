@@ -1,5 +1,4 @@
-/* The quick tour: the same cream paper and dark wood as the message box. */
-.quick-tour-question,
+/* The quick tour: its question is a message box too (`dialogBox.css`), with two big buttons. */
 .quick-tour-bar {
   position: absolute;
   bottom: calc(1.25rem + env(safe-area-inset-bottom));
@@ -16,13 +15,15 @@
 }
 
 .quick-tour-question {
-  box-sizing: border-box;
-  width: min(36rem, calc(100% - 2rem));
-  padding: 1rem 1.1rem 1.1rem;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.8rem;
+  width: min(42rem, calc(100% - 1.5rem));
+  padding: 1.1rem 1rem;
 }
 
 .quick-tour-question p {
-  margin: 0 0 0.9rem;
+  margin: 0;
   font-size: 1.15rem;
   line-height: 1.45;
 }
@@ -30,6 +31,7 @@
 .quick-tour-choices {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  grid-column: 1 / -1;
   gap: 0.7rem;
 }
 
@@ -91,4 +93,25 @@
 
 .quick-tour-bar button {
   padding: 0.35rem 0.8rem;
+}
+
+/* Desktop: the face beside both the words and the buttons. */
+@media (min-width: 900px) and (hover: hover) {
+  .quick-tour-question {
+    gap: 0.9rem 1.2rem;
+    padding: 1.3rem 1.4rem;
+  }
+
+  .quick-tour-question .island-dialog-frame {
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+
+  .quick-tour-question p {
+    font-size: 1.35rem;
+  }
+
+  .quick-tour-choices {
+    grid-column: 2;
+  }
 }

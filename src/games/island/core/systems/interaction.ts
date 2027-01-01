@@ -6,7 +6,9 @@ import { isInBounds, toIndex, type TilePoint } from '@/shared/engine/grid';
 import { hitboxAt, type HitboxSize, type Player } from '../entities/player';
 import type { Villager } from '../entities/villager';
 import type { Animal } from './animals';
+import type { FishId } from '../content/fish';
 import type { PanelId } from '../content/portfolio';
+import type { ShoreFindId } from '../content/shore';
 import type { ShoreFind } from './shoreFinds';
 import { OBJECT_REGISTRY } from '../world/objects';
 import { NO_OBJECT, type World, type WorldObject } from '../world/world';
@@ -70,10 +72,18 @@ export type InteractTarget =
   /** Open water off the dock: cast a line into it. */
   | { readonly kind: 'water'; readonly tile: TilePoint; readonly pages: readonly string[] };
 
+/** Who or what a message comes from (none: just words, like a thing you look at). */
+export type DialogFrom =
+  | { readonly kind: 'villager'; readonly villager: Villager }
+  | { readonly kind: 'catch'; readonly id: FishId; readonly isNew: boolean }
+  | { readonly kind: 'find'; readonly id: ShoreFindId; readonly isNew: boolean }
+  | { readonly kind: 'sign' };
+
 /** An open message box: its pages and the one showing. */
 export interface Dialog {
   readonly pages: readonly string[];
   page: number;
+  readonly from?: DialogFrom;
 }
 
 const FACING_STEP = {

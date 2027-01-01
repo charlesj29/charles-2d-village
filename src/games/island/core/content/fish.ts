@@ -139,7 +139,7 @@ export const FISH: Readonly<Record<FishId, Fish>> = {
 /** The message when something comes up on the line. */
 export function catchPages(id: FishId, newKinds: number | null): readonly string[] {
   const fish = FISH[id];
-  const caught = `You caught ${fish.name}! ${fish.line}`;
+  const caught = `You caught *${fish.name}*! ${fish.line}`;
   // A new kind for the journal: how many of them there are so far.
   return newKinds === null
     ? [caught]

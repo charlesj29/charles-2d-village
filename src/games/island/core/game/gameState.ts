@@ -75,6 +75,13 @@ import { LANTERN_BODY, lanternFoot, pathLanterns, type PathLantern } from '../sy
 import { picnicErrand, picnicPlace, picnicTiles, type Picnic } from '../systems/picnic';
 import { gossipFor, type GossipFacts } from '../systems/gossip';
 import { bestCatch } from '../systems/fishing';
+import {
+  createReveal,
+  finishPage,
+  isPageOut,
+  stepReveal,
+  type DialogReveal,
+} from '../systems/dialogReveal';
 import { doorstepTool, type DoorstepTool } from '../systems/doorstepChore';
 import { kiteWeather } from '../systems/kite';
 import { startTalking, updateVillager, type Crowd, type ReadingSpot } from '../systems/wander';
@@ -313,6 +320,8 @@ export interface GameState {
   interactTarget: InteractTarget | null;
   /** The open message, if any; the player stands still while Space turns its pages, then closes it. */
   dialog: Dialog | null;
+  /** How much of its page has appeared. */
+  readonly reveal: DialogReveal;
   /** The portfolio panel, if open; the UI closes it (the player stands still meanwhile). */
   panel: PanelOpen | null;
   /** Asleep in the cottage bed (the night passes in the dark), or null. */
@@ -804,6 +813,7 @@ export function createGameState(
     framesPerSecond: 0,
     interactTarget: null,
     dialog: null,
+    reveal: createReveal(),
     panel: null,
     overlayOpen: false,
     quickTour: null,
@@ -974,6 +984,7 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
     }
   }
   stepQuickTour(state, stepSeconds, config);
+  stepReveal(state.reveal, state.dialog, stepSeconds);
   if (state.transition) {
     stepTransition(state, stepSeconds, config);
     player.moving = false;
@@ -2083,6 +2094,13 @@ function anglerGreeting(state: GameState, villager: Villager): string | undefine
   return news ? anglerOnYourCatch(news) : undefined;
 }
 
+/** Whose words a message is: a villager's, or a signpost's. */
+function saidBy(target: InteractTarget): Pick<Dialog, 'from'> {
+  if (target.kind === 'villager') return { from: { kind: 'villager', villager: target.villager } };
+  const isSign = target.kind === 'object' && OBJECT_REGISTRY[target.object.kind].signpost;
+  return isSign ? { from: { kind: 'sign' } } : {};
+}
+
 function openDialog(state: GameState, config: IslandConfig): void {
   const tileSizePx = config.map.tileSizePx;
   const target = state.interactTarget;
@@ -2106,9 +2124,12 @@ function openDialog(state: GameState, config: IslandConfig): void {
   }
   if (target.kind === 'find') {
     foundOnShore(state.deeds, target.find.kind, gameDays(state));
+    const id = target.find.kind;
+    const newKinds = pickUp(state.shore, target.find);
     state.dialog = {
-      pages: pickUpPages(target.find.kind, pickUp(state.shore, target.find)),
+      pages: pickUpPages(id, newKinds),
       page: 0,
+      from: { kind: 'find', id, isNew: newKinds !== null },
     };
     return;
   }
@@ -2141,7 +2162,7 @@ function openDialog(state: GameState, config: IslandConfig): void {
     if (!makeTea(state, target.object, tileSizePx)) state.dialog = { pages: [NO_CHAIR], page: 0 };
     return;
   }
-  state.dialog = { pages: target.pages, page: 0 };
+  state.dialog = { pages: target.pages, page: 0, ...saidBy(target) };
   state.player.moving = false;
   // (The pasture's animals over their fence, and the cat asleep by your fire, like a stroke too.)
   if (target.kind === 'animal') loveHearts(state, target.animal.kind, target.animal);
@@ -2189,12 +2210,25 @@ function sitTogether(state: GameState, stepSeconds: number, config: IslandConfig
   if (!mate) return;
   const phase = dayPhase(villageTime(state));
   const night = phase === 'evening' || phase === 'night';
-  state.dialog = { pages: [companyLine(mate, state.company.said - 1, night)], page: 0 };
+  state.dialog = {
+    pages: [companyLine(mate, state.company.said - 1, night)],
+    page: 0,
+    from: { kind: 'villager', villager: mate },
+  };
   mate.bubble = { kind: 'smile', seconds: config.social.waveSeconds };
 }
 
-/** Space shows the next page; after the last one it closes the message. */
+/** How fast messages appear (null: a page is there at once). */
+export function setLettersPerSecond(state: GameState, perSecond: number | null): void {
+  state.reveal.perSecond = perSecond;
+}
+
+/** Space shows the rest of the page at once, then the next one; after the last it closes the message. */
 function turnPage(state: GameState, dialog: Dialog): void {
+  if (!isPageOut(state.reveal, dialog)) {
+    finishPage(state.reveal, dialog);
+    return;
+  }
   if (dialog.page + 1 < dialog.pages.length) dialog.page += 1;
   else closeDialog(state);
 }

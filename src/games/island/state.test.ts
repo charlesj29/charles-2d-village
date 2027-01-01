@@ -7,7 +7,7 @@ describe('island UI store', () => {
       isDebugOverlayVisible: false,
       hasStartedWalking: false,
       isMusicMuted: false,
-      dialogMessage: null,
+      dialog: null,
       dayNightMode: 'auto',
       reduceMotion: false,
       textSize: 'normal',
@@ -33,10 +33,11 @@ describe('island UI store', () => {
   });
 
   it('shows and clears the dialog message', () => {
-    useIslandUiStore.getState().setDialogMessage("It's empty.");
-    expect(useIslandUiStore.getState().dialogMessage).toBe("It's empty.");
-    useIslandUiStore.getState().setDialogMessage(null);
-    expect(useIslandUiStore.getState().dialogMessage).toBeNull();
+    const view = { id: 1, message: "It's empty.", page: 0, pages: 1 } as const;
+    useIslandUiStore.getState().setDialog({ ...view, look: 'plain', tag: null, picture: null });
+    expect(useIslandUiStore.getState().dialog?.message).toBe("It's empty.");
+    useIslandUiStore.getState().setDialog(null);
+    expect(useIslandUiStore.getState().dialog).toBeNull();
   });
 
   it('cycles the day/night mode: auto, day, night, auto', () => {

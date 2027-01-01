@@ -671,6 +671,8 @@ export interface IslandConfig {
     readonly giveUpSeconds: number;
     readonly lastCall: number;
   };
+  /** The message box: how many letters a second a page appears with (0: all at once). */
+  readonly messages: { readonly lettersPerSecond: number };
   /**
    * The quick tour for busy visitors: offered on a first visit, the keeper walking you to the studio.
    * You set off once they are `followTiles` ahead; a way longer than `maxWalkTiles`, or a walk longer
@@ -1931,6 +1933,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     giveUpSeconds: 30,
     lastCall: 0.025,
   },
+  messages: { lettersPerSecond: 50 },
   quickTour: {
     enabled: true,
     followTiles: 1.6,

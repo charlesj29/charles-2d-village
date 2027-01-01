@@ -13,6 +13,26 @@ export type CalmMode = 'resting' | 'touring' | null;
 export const TEXT_SIZES = ['normal', 'large', 'larger'] as const;
 export type TextSize = (typeof TEXT_SIZES)[number];
 
+/** A little picture on the message box: an image URL and its size in art pixels. */
+export interface DialogPicture {
+  readonly url: string;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** One page of the open message, as the box shows it. */
+export interface DialogView {
+  /** A new one for every page shown. */
+  readonly id: number;
+  readonly message: string;
+  readonly page: number;
+  readonly pages: number;
+  /** Just words, somebody talking, something you've got hold of, or a signpost's board. */
+  readonly look: 'plain' | 'person' | 'item' | 'sign';
+  readonly tag: string | null;
+  readonly picture: DialogPicture | null;
+}
+
 /** The camera's zoom, as the F3 readout shows it. */
 export interface CameraInfo {
   /** Screen pixels per art pixel (the 2D "distance": higher = closer). */
@@ -36,8 +56,8 @@ export interface IslandUiState {
   readonly hasStartedWalking: boolean;
   /** Background music muted (the toggle button and M; remembered by the UI across visits). */
   readonly isMusicMuted: boolean;
-  /** The open interaction message (mirrored from the game state by the loop), or null. */
-  readonly dialogMessage: string | null;
+  /** The open message's page (mirrored from the game state by the loop), or null. */
+  readonly dialog: DialogView | null;
   /** The open portfolio panel and its page (opened by the game, paged and closed by the UI). */
   readonly panel: PanelOpen | null;
   /** Which map is shown (mirrored from the game state); the canvas rebuilds when it changes. */
@@ -54,6 +74,8 @@ export interface IslandUiState {
   readonly isResumeOpen: boolean;
   /** The quick tour's stage (mirrored from the game state by the loop), or null. */
   readonly quickTour: QuickTourPhase | null;
+  /** The face of whoever shows the way on it. */
+  readonly quickTourFace: DialogPicture | null;
   /** The fish journal is open over the game. */
   readonly isJournalOpen: boolean;
   /** Day/night: follow the clock, or hold day or night (the top-left button). */
@@ -75,7 +97,7 @@ export interface IslandUiState {
   markStartedWalking: () => void;
   setMusicMuted: (muted: boolean) => void;
   toggleMusicMuted: () => void;
-  setDialogMessage: (message: string | null) => void;
+  setDialog: (dialog: DialogView | null) => void;
   openPanel: (panel: PanelOpen) => void;
   setPanelPage: (page: number) => void;
   closePanel: () => void;
@@ -87,7 +109,7 @@ export interface IslandUiState {
   zoomBy: (steps: number) => void;
   setResumeOpen: (open: boolean) => void;
   setJournalOpen: (open: boolean) => void;
-  setQuickTour: (phase: QuickTourPhase | null) => void;
+  setQuickTour: (phase: QuickTourPhase | null, face?: DialogPicture | null) => void;
   setCamera: (camera: CameraInfo) => void;
   setDayNightMode: (mode: DayNightMode) => void;
   /** Auto → Always day → Always night → Auto. */
@@ -103,7 +125,7 @@ export const useIslandUiStore = create<IslandUiState>()((set) => ({
   isDebugOverlayVisible: false,
   hasStartedWalking: false,
   isMusicMuted: false,
-  dialogMessage: null,
+  dialog: null,
   panel: null,
   mapId: 'island',
   isScreenDark: false,
@@ -111,6 +133,7 @@ export const useIslandUiStore = create<IslandUiState>()((set) => ({
   zoomOffset: null,
   isResumeOpen: false,
   quickTour: null,
+  quickTourFace: null,
   isJournalOpen: false,
   camera: null,
   dayNightMode: 'auto',
@@ -131,8 +154,8 @@ export const useIslandUiStore = create<IslandUiState>()((set) => ({
   toggleMusicMuted: () => {
     set((state) => ({ isMusicMuted: !state.isMusicMuted }));
   },
-  setDialogMessage: (message) => {
-    set({ dialogMessage: message });
+  setDialog: (dialog) => {
+    set({ dialog });
   },
   openPanel: (panel) => {
     set({ panel });
@@ -167,8 +190,8 @@ export const useIslandUiStore = create<IslandUiState>()((set) => ({
   setJournalOpen: (open) => {
     set({ isJournalOpen: open });
   },
-  setQuickTour: (phase) => {
-    set({ quickTour: phase });
+  setQuickTour: (phase, face = null) => {
+    set({ quickTour: phase, quickTourFace: face });
   },
   setDayNightMode: (mode) => {
     set({ dayNightMode: mode });

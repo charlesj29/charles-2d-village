@@ -70,7 +70,8 @@ describe('fishing off the dock', () => {
     const landed = state.fishing.landed;
     expect(landed).not.toBeNull();
     if (!landed) return;
-    expect(state.dialog?.pages[0]).toContain(`You caught ${FISH[landed].name}!`);
+    expect(state.dialog?.pages[0]).toContain(`You caught *${FISH[landed].name}*!`);
+    expect(state.dialog?.from).toEqual({ kind: 'catch', id: landed, isNew: true });
     expect(state.dialog?.pages[1]).toContain(`1 of ${String(FISH_IDS.length)}`);
     expect(state.fishing.caught.get(landed)).toBe(1);
     // Reading on to the end closes the message, and the fish is put away.

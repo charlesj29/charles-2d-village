@@ -10,6 +10,7 @@ import type { Direction } from '../entities/player';
 import type { Villager } from '../entities/villager';
 import { readMovementIntent } from '../systems/controls';
 import { headingTo } from '../systems/compass';
+import { tellTheWay } from '../systems/dialogText';
 import { startTransition } from '../systems/doors';
 import { walkTo, type AutoWalk } from '../systems/tapToWalk';
 import { OBJECT_REGISTRY, type ObjectKind } from '../world/objects';
@@ -106,11 +107,16 @@ export function startQuickTour(state: GameState, config: IslandConfig): void {
 
 /** I'd rather look round by myself: where to find the work, for later. */
 export function declineQuickTour(state: GameState, config: IslandConfig): void {
+  const guide = state.quickTour?.guide;
   endQuickTour(state);
   const { studio } = state.landmarks;
   if (!studio) return;
   const way = headingTo(tileOf(state.player, config.map.tileSizePx), studio);
-  state.dialog = { pages: [EXPLORE_LINE.replaceAll('{studio}', way)], page: 0 };
+  state.dialog = {
+    pages: [tellTheWay(EXPLORE_LINE, way)],
+    page: 0,
+    ...(guide ? { from: { kind: 'villager', villager: guide } } : {}),
+  };
 }
 
 /** Over (finished, or left): the keeper goes back to their day. */

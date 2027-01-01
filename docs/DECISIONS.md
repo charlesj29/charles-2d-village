@@ -1264,3 +1264,13 @@ _Superseded by D79._
   page (every other address redirects to `/`).
 - **Consequences:** asked once (`island.quickTourOffered`; also not if a place is already remembered). A link
   never asks, nor says welcome back. The keeper's own day waits while they guide.
+
+## D105 — A more game-like message box (user decision, from a mock-up)
+
+- **Context:** messages were plain text that came all at once, and villagers are tiny on a big screen: nothing
+  showed who was talking.
+- **Decision:** a framed face and a name tag, letters that appear one by one (a press finishes the page, the next
+  turns it), key words in colour, dots for the pages, the thing itself for a catch or a find, a wooden board for
+  signposts, and the tour's question in the same style. Talking sounds were left out (recruiters may be at work).
+- **Consequences:** the game, not the UI, counts the letters, so a press can never skip a page unread. With reduce
+  motion on a page is there at once and nothing moves. The portfolio's own pages are unchanged, quick to read.

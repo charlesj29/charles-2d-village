@@ -100,7 +100,7 @@ export function IslandGame({
   useLayoutEffect(() => {
     const ui = useIslandUiStore.getState();
     ui.setMap(game?.mapId ?? 'island');
-    ui.setDialogMessage(null);
+    ui.setDialog(null);
     ui.closePanel();
     ui.setResumeOpen(open === 'resume');
     ui.setQuickTour(null);
@@ -143,7 +143,7 @@ export function IslandGame({
       <ScreenFade />
       <StudioVisitMemory />
       <VisitMemory game={game} isHome={seed === undefined} />
-      <DialogBox />
+      <DialogBox game={game} />
       <QuickTour game={game} />
       <MomentNote game={game} pictures={seenPictures} />
       {/* Phones get the D-pad and interact button; otherwise the controls list. */}
