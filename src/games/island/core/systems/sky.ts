@@ -37,9 +37,10 @@ export function updateSky(
 
 // ── Colours through the day ──────────────────────────────────────────────────
 
-/** The sky overhead at a time of day: its colour at the top and bottom of the view, stars, cloud. */
+/** The sky overhead at a time of day: its colours from the top of the view down to the horizon, stars, cloud. */
 export interface SkyLook {
   readonly top: Rgb;
+  readonly middle: Rgb;
   readonly bottom: Rgb;
   /** The clouds' lit tops and shaded undersides. */
   readonly cloud: Rgb;
@@ -54,17 +55,17 @@ interface SkyKey extends SkyLook {
 }
 
 // prettier-ignore
-const NIGHT: SkyLook = { top: [9, 12, 38], bottom: [30, 38, 92], cloud: [58, 66, 122], cloudShade: [40, 46, 96], stars: 1, clouds: 0 };
+const NIGHT: SkyLook = { top: [10, 12, 42], middle: [20, 28, 78], bottom: [46, 62, 122], cloud: [86, 100, 160], cloudShade: [38, 46, 98], stars: 1, clouds: 0 };
 // prettier-ignore
-const FIRST_LIGHT: SkyLook = { top: [58, 54, 120], bottom: [206, 122, 150], cloud: [226, 150, 170], cloudShade: [150, 98, 150], stars: 0.35, clouds: 0.6 };
+const FIRST_LIGHT: SkyLook = { top: [44, 48, 116], middle: [136, 92, 156], bottom: [244, 156, 148], cloud: [244, 172, 180], cloudShade: [124, 88, 152], stars: 0.35, clouds: 0.6 };
 // prettier-ignore
-const SUNRISE: SkyLook = { top: [116, 142, 204], bottom: [255, 190, 140], cloud: [255, 226, 200], cloudShade: [236, 160, 150], stars: 0, clouds: 1 };
+const SUNRISE: SkyLook = { top: [84, 124, 204], middle: [186, 170, 208], bottom: [255, 212, 160], cloud: [255, 234, 210], cloudShade: [206, 148, 176], stars: 0, clouds: 1 };
 // prettier-ignore
-const DAY: SkyLook = { top: [78, 156, 232], bottom: [160, 212, 248], cloud: [255, 255, 255], cloudShade: [206, 222, 242], stars: 0, clouds: 1 };
+const DAY: SkyLook = { top: [44, 116, 212], middle: [98, 176, 240], bottom: [194, 232, 248], cloud: [255, 255, 255], cloudShade: [148, 182, 222], stars: 0, clouds: 1 };
 // prettier-ignore
-const SUNSET: SkyLook = { top: [112, 96, 176], bottom: [255, 152, 98], cloud: [255, 200, 150], cloudShade: [222, 112, 120], stars: 0, clouds: 1 };
+const SUNSET: SkyLook = { top: [74, 66, 150], middle: [212, 104, 138], bottom: [255, 190, 112], cloud: [255, 214, 160], cloudShade: [170, 84, 134], stars: 0, clouds: 1 };
 // prettier-ignore
-const AFTERGLOW: SkyLook = { top: [40, 40, 100], bottom: [150, 84, 136], cloud: [160, 100, 150], cloudShade: [92, 66, 126], stars: 0.45, clouds: 0.6 };
+const AFTERGLOW: SkyLook = { top: [30, 32, 92], middle: [98, 62, 130], bottom: [232, 124, 126], cloud: [214, 124, 150], cloudShade: [78, 58, 122], stars: 0.45, clouds: 0.6 };
 
 const KEYS: readonly SkyKey[] = [
   { time: 0, ...NIGHT },
@@ -88,13 +89,14 @@ const mix = (a: Rgb, b: Rgb, t: number): Rgb => [
 
 /** Grey all over in full rain, darker at night. */
 // prettier-ignore
-const RAIN_DAY: SkyLook = { top: [112, 128, 148], bottom: [152, 166, 182], cloud: [176, 188, 200], cloudShade: [134, 148, 166], stars: 0, clouds: 1 };
+const RAIN_DAY: SkyLook = { top: [92, 110, 134], middle: [124, 142, 164], bottom: [168, 184, 198], cloud: [170, 184, 198], cloudShade: [98, 114, 136], stars: 0, clouds: 1 };
 // prettier-ignore
-const RAIN_NIGHT: SkyLook = { top: [22, 26, 48], bottom: [40, 46, 76], cloud: [54, 60, 92], cloudShade: [36, 42, 70], stars: 0, clouds: 1 };
+const RAIN_NIGHT: SkyLook = { top: [18, 22, 44], middle: [30, 36, 64], bottom: [50, 58, 90], cloud: [58, 66, 98], cloudShade: [26, 32, 58], stars: 0, clouds: 1 };
 
 function blend(a: SkyLook, b: SkyLook, t: number): SkyLook {
   return {
     top: mix(a.top, b.top, t),
+    middle: mix(a.middle, b.middle, t),
     bottom: mix(a.bottom, b.bottom, t),
     cloud: mix(a.cloud, b.cloud, t),
     cloudShade: mix(a.cloudShade, b.cloudShade, t),
@@ -240,19 +242,21 @@ export interface SkyCloud {
   /** Its middle: runs from before the left edge to past the right one, then round again. */
   readonly x: number;
   readonly y: number;
+  /** Which cloud: they come further away, and lower, one after another. */
   readonly shape: number;
 }
 
-/** Clouds (and, in the rain, more of them) drifting slowly across. */
+/** Clouds drifting slowly across: the highest are nearest, and drift fastest. */
 export function cloudsAt(seconds: number, settings: Settings): SkyCloud[] {
   return Array.from({ length: settings.clouds }, (_, i) => {
     const random = mulberry32(i * 101 + 7);
-    const speed = (0.7 + random() * 0.6) / settings.cloudCrossSeconds;
+    const far = i / Math.max(1, settings.clouds - 1);
+    const speed = (1.2 - far * 0.9) / settings.cloudCrossSeconds;
     const along = random() + seconds * speed;
-    // Spread down the view, so they don't all pile up in one band.
     return {
       x: (along - Math.floor(along)) * 1.6 - 0.3,
-      y: ((i + 0.2 + random() * 0.6) / settings.clouds) * 0.9,
+      // (Closer together towards the horizon.)
+      y: 0.1 + 0.72 * far ** 0.8 + (random() - 0.5) * 0.08,
       shape: i,
     };
   });

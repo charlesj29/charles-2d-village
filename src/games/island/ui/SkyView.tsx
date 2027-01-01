@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, type JSX } from 'react';
 import { createRng } from '@/shared/engine/random';
 import { ISLAND_CONFIG } from '../core/config';
-import type { GameState } from '../core/game/gameState';
+import { seasonOf, type GameState } from '../core/game/gameState';
 import { auroraAmount } from '../core/systems/aurora';
 import { shownTime } from '../core/systems/dayNight';
 import { constellationAt, createStars, skyLook } from '../core/systems/sky';
+import { winterAmount } from '../core/systems/seasons';
 import { useIslandUiStore } from '../state';
 import { SkyPainter, STARRY } from './skyPainter';
 import './skyView.css';
@@ -59,13 +60,22 @@ export function SkyView({ game }: { readonly game: GameState }): JSX.Element {
       const { amount, topSeconds, view: shownView } = game.sky;
       root.style.opacity = amount.toFixed(3);
       root.style.visibility = amount > 0 ? 'visible' : 'hidden';
-      if (amount > 0) {
+      const climb = game.player.sitting?.climb;
+      if (amount > 0 || climb) {
         fitCanvas(sheet);
         const time = shownTime(useIslandUiStore.getState().dayNightMode, game.timeOfDay);
         const rain = game.weather.intensity;
-        const seconds = performance.now() / 1000;
-        const aurora = auroraAmount(game.day, time, game.seasonStart, ISLAND_CONFIG);
-        painters[shownView].paint({ time, rain, seconds, topSeconds, day: game.day, aurora });
+        const scene = {
+          time,
+          rain,
+          seconds: performance.now() / 1000,
+          topSeconds,
+          day: game.day,
+          aurora: auroraAmount(game.day, time, game.seasonStart, ISLAND_CONFIG),
+          snow: winterAmount(seasonOf(game, ISLAND_CONFIG)),
+        };
+        if (amount > 0) painters[shownView].paint(scene);
+        else if (climb) painters[climb.view].warmUp(scene);
         const { constellationSeconds } = ISLAND_CONFIG.stargazing;
         // (The constellations are named from the lookout; from the lighthouse you watch the sea.)
         const shown =

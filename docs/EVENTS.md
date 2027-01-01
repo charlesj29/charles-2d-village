@@ -271,7 +271,7 @@ time: wait near the trees for a while.
 | **Windmill**             | Southeast, by the farm               | Fastest in a shower                                                                                                                       |
 | **Orchard and beehives** | Southeast, just below the farmhouse  | Spring for blossom, spring and summer days for bees (not in rain), autumn for apples                                                      |
 | **Brook and footbridge** | Northwest, on the trail              | Icy edges in winter                                                                                                                       |
-| **Stargazing lookout**   | Far northwest                        | Clear nights                                                                                                                              |
+| **Stargazing lookout**   | Far northwest                        | Clear nights for the Milky Way; sunrise and sunset for the sun low over the sea                                                           |
 | **Lighthouse**           | Northwest, on the shore              | 5 PM to 4:50 AM                                                                                                                           |
 
 **Buttons:** journal (**J**: fish, beach finds, moments), postcard (**P**: take and save a picture),

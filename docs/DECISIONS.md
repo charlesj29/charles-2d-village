@@ -1390,3 +1390,13 @@ _Superseded by D79._
   other shores, which a mirror seen from above would not show.
 - **Consequences:** one more pass over the scene, at most 40 times a second and only while the lake is on screen. A new material for
   standing sprites needs `MIRROR_VERTEX_SHADER` and `MIRROR_UNIFORMS`, or what it draws has no reflection.
+
+## D115 — The views from the lookout and the lighthouse redrawn (user decision)
+
+- **Context:** the views over the sea and sky (D84) had flat clouds, no sun and a sea of plain bands, beside the redrawn island.
+- **Decision:** approved from a before and after picture. Still a 2D canvas, a pixel per art pixel, but the clouds, the waves and
+  the glow are worked out per pixel, in a few dithered tones. The sun and the moon both rise on the left and set on the right, over
+  the sea whichever way the lookout faces: a sunset nobody can see from there would be a pity.
+- **Rain** falls slantwise now: with a horizon in view, drops coming straight at you looked wrong.
+- **Consequences:** a frame costs more (about 2 to 7 ms on a desktop, 22 times a second, only up there), and the first one much more,
+  so it is prepared a piece at a time during the climb (`SkyPainter.warmUp`).

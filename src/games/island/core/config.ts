@@ -1048,7 +1048,9 @@ export interface IslandConfig {
     /** Clouds in the day sky, and how long one takes to cross the view. */
     readonly clouds: number;
     readonly cloudCrossSeconds: number;
-    /** Rain falling towards you: drops at once in full rain. */
+    /** Gulls gliding by in the day. */
+    readonly gulls: number;
+    /** Rain: drops at once in full rain. */
     readonly rainDrops: number;
   };
   readonly lighthouse: {
@@ -1062,8 +1064,7 @@ export interface IslandConfig {
     readonly openTimes: readonly [from: number, to: number];
     /** Its lamp's soft glow at night (0..1, in full dark). */
     readonly glowOpacity: number;
-    /** The sea from up there: glints on the water, and a ship crossing the horizon this slowly. */
-    readonly seaGlints: number;
+    /** From up there: a ship crosses the horizon this slowly. */
     readonly shipCrossSeconds: number;
   };
   /** The village notice board: what's on today, tonight and tomorrow (pinned up by the plaza). */
@@ -2285,7 +2286,8 @@ export const ISLAND_CONFIG: IslandConfig = {
     shootingStarSeconds: 0.9,
     clouds: 7,
     cloudCrossSeconds: 90,
-    rainDrops: 70,
+    gulls: 5,
+    rainDrops: 110,
   },
   lighthouse: {
     minGapTiles: 6,
@@ -2293,7 +2295,6 @@ export const ISLAND_CONFIG: IslandConfig = {
     trailTiles: 26,
     openTimes: [0.71, 0.2],
     glowOpacity: 0.8,
-    seaGlints: 120,
     shipCrossSeconds: 150,
   },
   noticeBoard: { nearWellTiles: 6, readChance: 0.25, readSeconds: [4, 7], readBubbleSeconds: 2 },

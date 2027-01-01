@@ -635,7 +635,11 @@ flowchart LR
   `stepClimb` (`Sitting.climb`); `CharacterSprite` draws a climber in front of it. `core/systems/sky.ts`:
   `updateSky` (`GameState.sky`) and, pure, what is up there (`skyLook`, stars, constellations, shooting
   stars, clouds); `ui/SkyView` + `ui/skyPainter.ts` paint it on a small canvas under the buttons
-  (timer-driven, no React renders; backdrop, clouds and railing are cached). Meteor shower nights
+  (timer-driven, no React renders; backdrop, clouds and railing are cached). The painter puts its parts one over
+  another (D115): `skyBackdrop` (bands of colour, the sun's glow, wisps, the Milky Way), `nightSkyPainter` (sun, moon,
+  stars), `cloudPainter` (heaps of puffs, lit from `core/systems/skyBodies.ts`' sun or moon), `seaPainter` (waves and
+  glitter, per pixel, each frame), `seaViewParts` (far islands, boat, gulls), `lookoutRailing` / `galleryRailing`. On
+  the way up `warmUp` prepares it a piece at a time. Meteor shower nights
   (`core/systems/meteorShower.ts`, pure; config `meteorShower`): every few nights, through its
   hours, `shootingStarEvery` shortens the wait between shooting stars in the sky views and on the
   water (`render/NightWater`); the notice board says so (`Notices.meteors`, where to watch from).
@@ -650,8 +654,8 @@ flowchart LR
   interaction `{ sit, climb, view: 'sea' }`. By day `livePages` gives `LIGHTHOUSE_LOCKED`; at night
   (`lighthouse.openTimes`) `startClimb` walks into the doorway (`lighthouseClimb`); on top the
   `CharacterSprite` is hidden, and `updateSky` records the climb's `view` in `GameState.sky`, so
-  `ui/SkyView` paints the sea instead (`SkyPainter` in `'sea'` mode: half sky, half sea, the moon's path,
-  a ship and the gallery rail from `ui/seaViewParts.ts`; no constellations). `render/LighthouseGlow`
+  `ui/SkyView` paints the sea instead (`SkyPainter` in `'sea'` mode: half sky, half sea, a boat
+  far out and `ui/galleryRailing.ts`; no constellations). `render/LighthouseGlow`
   draws the soft halo round the lamp (mist material, faded in with the lights). Its dome gathers roof
   snow (`ROOF_RAMPS`); the tower's red bands are a shade apart, so they stay bare. It casts the
   windmill's soft shadow (`SHADOW_SPECS.lighthouse`, `xlarge`).
