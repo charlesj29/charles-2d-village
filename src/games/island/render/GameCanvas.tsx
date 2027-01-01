@@ -54,7 +54,7 @@ import { Sunbeams } from './Sunbeams';
 import { SeasonColours } from './SeasonColours';
 import { FestivalDecor } from './FestivalDecor';
 import { Snowman } from './Snowman';
-import { NightCritters } from './NightCritters';
+import { NightOwl } from './NightOwl';
 import { BoatAtDock } from './BoatAtDock';
 import { Pasture } from './Pasture';
 import { HotSpring } from './HotSpring';
@@ -80,6 +80,7 @@ import { Puddles } from './Puddles';
 import { SeasonGround } from './SeasonGround';
 import { DoorstepSeasons } from './DoorstepSeasons';
 import { EveningMusic } from './EveningMusic';
+import { LakeFrogs } from './LakeFrogs';
 import { LakeLife } from './LakeLife';
 import { PlaymateSprites } from './PlaymateSprites';
 import { BirdSprites } from './BirdSprites';
@@ -317,7 +318,8 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       {world.indoor && <Sunbeams world={world} state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && (
         <>
-          <NightCritters world={world} state={game} atlas={atlas} lighting={lighting} />
+          <NightOwl world={world} atlas={atlas} lighting={lighting} />
+          <LakeFrogs world={world} state={game} atlas={atlas} lighting={lighting} />
           <BoatAtDock state={game} atlas={atlas} lighting={lighting} />
         </>
       )}

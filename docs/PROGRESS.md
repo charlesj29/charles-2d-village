@@ -152,6 +152,17 @@
 
 ## Session log
 
+### 2027-01-01 — Frogs and crabs leave properly (bug found by the user)
+
+- **Was wrong:** a frog by the lake was simply hidden when you came within 1.6 tiles, so it vanished in
+  front of you; the beach crabs had the same fault.
+- **Done:** a frog leaps into the lake with a splash and rings, early enough that not even a runner reaches it,
+  and climbs out again once everybody is gone; a crab digs itself into the sand and comes up again
+  (`render/shyAway.ts`, `frogLeap.ts`, `LakeFrogs.tsx`; `NightCritters` is now `NightOwl`). They mind villagers
+  and kids too, and leave the same way when the ground dries or night falls. Pushed.
+- **Verified:** tests (never blinks in or out, a runner, coming back, who counts as near); browser: walked and
+  ran at a frog, walked at a crab, watched the frog come back; console clean.
+
 ### 2026-12-31 — The village inn (user request)
 
 - **Done:** the Sleepy Fox, a timbered inn with a purple roof by the flower arch, open 10:05 AM to 2:25 AM.

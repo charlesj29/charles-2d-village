@@ -208,7 +208,8 @@ once: `?open=projects`, `?open=contact`, `?open=resume`, `?open=experience`, `?o
 - Villagers hurry home, and some put up an umbrella. Tea moves indoors.
 - Fish bite sooner, and the windmill's sails race.
 - The kids go home, each to their own house, and the puppy waits by the door.
-- Afterwards there are puddles (the kids splash in them) and frogs by the lake. Not in winter.
+- Afterwards there are puddles (the kids splash in them) and frogs by the lake, which leap into the
+  water when somebody comes near. Not in winter.
 
 ## Which fish bite when
 

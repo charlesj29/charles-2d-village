@@ -402,11 +402,13 @@ flowchart LR
   `characterBodies.ts`); his cabin roof has moss. `render/NightWater` also glints the sun off the
   sea by day (`seaGlintSpots`). Fireworks go up as a rocket with a sparkling tail
   (`FESTIVAL_KEYS.rocket`) before bursting, and the last burst frame drops glittering trails.
-- **Night and after-rain visitors:** `render/NightCritters` (render-only, from the clock): the owl
-  (`owlTree`, visible once the lamps' evening light passes 0.6) and frogs (`frogSpots`, out while
+- **Night and after-rain visitors:** render-only: `render/NightOwl`, the owl
+  (`owlTree`, visible once the lamps' evening light passes 0.6) and `render/LakeFrogs`, the frogs (`frogSpots`, out while
   `wetness` is up). By day `render/BeachCrabs` puts up to three crabs on the beach (`crabSpots`: open sand
   beside the sea, spread out), scuttling sideways along the water (`render/crabWalk.ts`, pure timing),
-  ducking out of sight when you come near; none at night or in winter. One top-down view (a crab only
+  none at night or in winter. Frogs and crabs never blink in or out: `render/shyAway.ts` (pure) lets them
+  leave when you, a villager, a kid or a small animal comes near (`nearestScareTiles`) and come back once all have gone, the frog by a leap into the
+  lake with a splash (`render/frogLeap.ts`), the crab by digging into the sand. One top-down view (a crab only
   walks sideways), turned a quarter round where the shore runs north–south.
 - **Ground details and light pools:** `render/groundDetails.ts` adds overlays after `tileLayersAt`'s
   layers (the path's trodden line by its path neighbours; clover, flowers and dry spots in grass, by
@@ -695,7 +697,7 @@ flowchart LR
   the kettle (a one-shot, `boilKettle`, when you sit down to tea at the cottage), the axe (while the
   lumberjack chops), the owl (at night, from its tree) and frogs (after rain, from their spots):
   `ui/AmbientSound` hands `soundscapeLevels` their `SoundSources`. The owl's tree and the frogs'
-  spots (`core/systems/critterSpots.ts`) are shared with `render/NightCritters`.
+  spots (`core/systems/critterSpots.ts`) are shared with `render/NightOwl` and `render/LakeFrogs`.
   Thunder: `core/systems/thunder.ts` (`updateThunder`, `flashLight`, pure; `GameState.thunder`) makes
   some summer showers storms: while it rains hard, flashes now and then (`DayNightLighting` adds the
   flash outdoors) and a rumble a moment later (`thunder.rumbles` counts them; `ui/AmbientSound` plays

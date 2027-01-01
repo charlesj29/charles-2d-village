@@ -38,7 +38,7 @@ import { FESTIVAL_KEYS } from './paintFestival';
 import { FESTIVAL_SEASON_KEYS } from './paintFestivalSeasons';
 import { SNOWMAN_KEY, SNOWMAN_STAGES } from './paintSnowman';
 import { BOAT_KEYS } from './paintBoat';
-import { CRITTER_KEYS } from './paintCritters';
+import { CRAB_FRAMES, CRITTER_KEYS } from './paintCritters';
 import { LAUNDRY_FRAME_COUNT, LAUNDRY_WASH_KEYS } from './paintLaundry';
 import { FIRE_FRAME_COUNT } from './paintHearths';
 import { FLOWER_FRAME_COUNT } from './paintObjects';
@@ -48,11 +48,11 @@ import { WATER_FRAME_COUNT } from './paintTiles';
 import { EDGE_MATERIALS } from './paintTransitions';
 import { SHORE_GLINT_KEY } from './paintShoreFinds';
 
-/** The owl, the frog, the crab and the boat: three frames each. */
+/** The owl, the frog and the boat: three frames each (the crab has more: it also digs). */
 const THREE_FRAME_KEYS: readonly string[] = [
   HARVEST_KEYS.table,
   SHORE_GLINT_KEY,
-  ...Object.values(CRITTER_KEYS),
+  ...Object.values(CRITTER_KEYS).filter((key) => key !== CRITTER_KEYS.crab),
   BOAT_KEYS.side,
   BOAT_KEYS.end,
 ];
@@ -204,17 +204,19 @@ describe('island sprites', () => {
                                                 ? SKATE_MARK_FRAME_COUNT
                                                 : source.key === SNOWMAN_KEY
                                                   ? SNOWMAN_STAGES
-                                                  : THREE_FRAME_KEYS.includes(source.key)
-                                                    ? 3
-                                                    : source.key === NOTICE_POSTER_KEY
-                                                      ? NOTICE_POSTER_FRAMES.length
-                                                      : source.key.endsWith('_eave_lights')
-                                                        ? EAVE_LIGHTS_FRAME_COUNT
-                                                        : source.key === LAKE_LANTERN_KEYS.lantern
-                                                          ? LANTERN_PAPERS * LAKE_LANTERN_FLICKER
-                                                          : source.key === LAKE_LANTERN_KEYS.shine
-                                                            ? LAKE_LANTERN_SHINE_FRAMES
-                                                            : 1;
+                                                  : source.key === CRITTER_KEYS.crab
+                                                    ? Object.keys(CRAB_FRAMES).length
+                                                    : THREE_FRAME_KEYS.includes(source.key)
+                                                      ? 3
+                                                      : source.key === NOTICE_POSTER_KEY
+                                                        ? NOTICE_POSTER_FRAMES.length
+                                                        : source.key.endsWith('_eave_lights')
+                                                          ? EAVE_LIGHTS_FRAME_COUNT
+                                                          : source.key === LAKE_LANTERN_KEYS.lantern
+                                                            ? LANTERN_PAPERS * LAKE_LANTERN_FLICKER
+                                                            : source.key === LAKE_LANTERN_KEYS.shine
+                                                              ? LAKE_LANTERN_SHINE_FRAMES
+                                                              : 1;
       expect(source.frames.length, source.key).toBe(expected);
     }
   });

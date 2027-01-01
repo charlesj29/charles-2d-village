@@ -16,8 +16,11 @@ export const CRITTER_KEYS = {
 export const OWL_FRAMES = { look: 0, blink: 1, turn: 2 } as const;
 /** The frog's frames: sitting, croaking, hopping. */
 export const FROG_FRAMES = { sit: 0, croak: 1, hop: 2 } as const;
-/** The crab's frames: legs out, legs tucked (swapped as it scuttles), claws up (stopped). */
-export const CRAB_FRAMES = { step: 0, stride: 1, claws: 2 } as const;
+/**
+ * The crab's frames: legs out, legs tucked (swapped as it scuttles), claws up (stopped), and
+ * digging in: half under the sand, then only its eyes and a little mound.
+ */
+export const CRAB_FRAMES = { step: 0, stride: 1, claws: 2, half: 3, eyes: 4 } as const;
 
 const COLOURS: Readonly<Record<string, string>> = {
   b: '#946f4a',
@@ -36,6 +39,9 @@ const COLOURS: Readonly<Record<string, string>> = {
   r: '#e0603a',
   R: '#a8382a',
   s: '#f49a6a',
+  // The sand a crab throws up as it digs.
+  t: '#f8e6bc',
+  T: '#c89c66',
 };
 
 function fromRows(rows: readonly string[], keep?: (letter: string) => boolean): PixelCanvas {
@@ -64,6 +70,8 @@ const CRAB = {
   step: ['.o.....o.', 'oRo...oRo', '.oosrroo.', 'osrkrkrso', 'oRrrsrrRo', 'o.oRRRo.o', '.o.....o.'],
   stride: ['.o.....o.', 'oRo...oRo', '.oorrroo.', '.srkrkrs.', 'oRrrsrrRo', '.ooRRRoo.', 'o.......o'],
   claws: ['oRo...oRo', 'oRo...oRo', '.oorrroo.', 'osrkrkrso', 'oRrrsrrRo', 'o.oRRRo.o', '.o.....o.'],
+  half: ['.........', '.o.....o.', 'oRorrroRo', 'osrkrkrso', 'tTrrsrrTt', '.tTTTTTt.', '...ttt...'],
+  eyes: ['.........', '.........', '.........', '...k.k...', '..trtrt..', '.tTtTtTt.', '..tTTTt..'],
 };
 
 export function paintCritterSprites(): SpriteSource[] {
@@ -83,7 +91,13 @@ export function paintCritterSprites(): SpriteSource[] {
     },
     {
       key: CRITTER_KEYS.crab,
-      frames: [fromRows(CRAB.step), fromRows(CRAB.stride), fromRows(CRAB.claws)],
+      frames: [
+        fromRows(CRAB.step),
+        fromRows(CRAB.stride),
+        fromRows(CRAB.claws),
+        fromRows(CRAB.half),
+        fromRows(CRAB.eyes),
+      ],
     },
     {
       key: CRITTER_KEYS.frog,

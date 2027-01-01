@@ -65,6 +65,11 @@ function splashAt(
   return crown === null && ripple === null ? null : { x, y, crown, ripple };
 }
 
+/** A small splash on its own (a frog going in or coming out), `since` seconds ago (below 0: none). */
+export function smallSplash(since: number, x: number, y: number): Splash | null {
+  return splashAt(since, SMALL, x, y);
+}
+
 /** The leap's fraction at which the fish dips back under (it shows only above `EMERGE_PX`). */
 export function diveAt(settings: LakeSettings): number {
   return 1 - Math.asin(Math.min(1, EMERGE_PX / settings.fishJumpHeightPx)) / Math.PI;
