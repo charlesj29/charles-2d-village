@@ -3,6 +3,7 @@ import type { GrassPatchSettings } from './grassPatches';
 import { DAYLIGHT, lampUniforms, type LightingUniforms } from './lighting';
 import { LAMP_SHADER } from './nightLight';
 import { GROUND_PART, GROUND_SHADER, type GroundUniforms } from './groundShader';
+import { FOREST_SHADER, type ForestUniforms } from './forestShader';
 import { LAKE_PART, LAKE_SHADER, type LakeUniforms } from './lakeShader';
 import { SEA_PART, SEA_SHADER, type SeaUniforms } from './seaShader';
 import type { SpriteMaterial } from './spriteMaterial';
@@ -53,6 +54,7 @@ const FRAGMENT_SHADER = /* glsl */ `
   }
   ${LAMP_SHADER}
   ${SEA_SHADER}
+  ${FOREST_SHADER}
   ${LAKE_SHADER}
   ${GROUND_SHADER}
   void main() {
@@ -60,12 +62,16 @@ const FRAGMENT_SHADER = /* glsl */ `
     if (color.a < 0.5) discard;
     if (vPatchable > 0.5) {
       // World y is negative downwards; texture row 0 is the top map row.
-      float value = texture2D(uPatch, vec2(vWorld.x, -vWorld.y) / uMapSizePx).r;
+      vec2 patches = texture2D(uPatch, vec2(vWorld.x, -vWorld.y) / uMapSizePx).rg;
+      float value = patches.r;
       float edge = value + bayer(floor(vWorld)) * uSpread;
       // Snow is no warmer in the sun: only green and gold grass takes the sunny patches' colour.
       bool snowy = color.b > color.g * 0.9;
       if (edge > uThreshold) color.rgb *= snowy ? vec3(uShade.g) : uShade;
       else if (edge < uSunny && !snowy) color.rgb = min(color.rgb * uSun, 1.0);
+      if (patches.g > 0.05) {
+        color.rgb = forestColour(color.rgb, floor(vec2(vWorld.x, -vWorld.y)), patches.g, snowy);
+      }
     }
     vec3 tint = lampTintOnGround(vWorld);
     vec3 lit = color.rgb * tint;
@@ -83,7 +89,8 @@ export interface TilemapMaterial extends ShaderMaterial {
   uniforms: SpriteMaterial['uniforms'] &
     SeaUniforms &
     LakeUniforms &
-    GroundUniforms & {
+    GroundUniforms &
+    ForestUniforms & {
       uPatch: { value: Texture };
       uMapSizePx: { value: Vector2 };
       uThreshold: { value: number };
@@ -99,7 +106,7 @@ export function createTilemapMaterial(
   patchTexture: Texture,
   mapSizePx: { readonly width: number; readonly height: number },
   patches: GrassPatchSettings,
-  ground: SeaUniforms & LakeUniforms & GroundUniforms,
+  ground: SeaUniforms & LakeUniforms & GroundUniforms & ForestUniforms,
   lighting: LightingUniforms = DAYLIGHT,
 ): TilemapMaterial {
   return new ShaderMaterial({

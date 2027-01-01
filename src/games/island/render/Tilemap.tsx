@@ -3,6 +3,7 @@ import { useEffect, useMemo, type JSX } from 'react';
 import { BufferAttribute, BufferGeometry } from 'three';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { squareTileKey } from '../assets/paintSquare';
+import { forestDepth } from '../core/systems/woodland';
 import { squareTiles, villageSquare } from '../core/world/square';
 import { OBJECT_REGISTRY } from '../core/world/objects';
 import { getDoorFrontTile, type World } from '../core/world/world';
@@ -12,6 +13,7 @@ import { tileLayersAt, type SquarePaving } from './tileLayers';
 import { groundDetailsAt, type BrookTiles } from './groundDetails';
 import { buildChunkGeometryData } from './tilemapGeometry';
 import { createPatchTexture, isGrassSprite } from './grassPatches';
+import { createForestUniforms, updateForest } from './forestShader';
 import { createGroundTexture, groundFields, groundReach, type GroundFields } from './groundFields';
 import { createGroundUniforms } from './groundShader';
 import { createLakeUniforms, updateLake } from './lakeShader';
@@ -118,7 +120,13 @@ export function Tilemap(props: TilemapProps): JSX.Element {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const geometries = useMemo(() => buildChunkGeometries(props, fields), [fields, props.atlas]);
   const patchTexture = useMemo(
-    () => createPatchTexture(world.width, world.height, ISLAND_CONFIG.render.grassPatches.noise),
+    () =>
+      createPatchTexture(
+        world.width,
+        world.height,
+        ISLAND_CONFIG.render.grassPatches.noise,
+        forestDepth(world, ISLAND_CONFIG.woodland),
+      ),
     [world],
   );
   const depthTexture = useMemo(() => createWaterDepthTexture(world, brookTilesOf(world)), [world]);
@@ -137,6 +145,7 @@ export function Tilemap(props: TilemapProps): JSX.Element {
           ...createSeaUniforms(depthTexture, world, ISLAND_CONFIG.render.sea),
           ...createLakeUniforms(ISLAND_CONFIG.render.lake),
           ...createGroundUniforms(groundTexture),
+          ...createForestUniforms(ISLAND_CONFIG.render.forestFloor),
         },
         props.lighting,
       ),
@@ -154,6 +163,7 @@ export function Tilemap(props: TilemapProps): JSX.Element {
     const mood = seaMood();
     updateSea(material.uniforms, mood, deltaSeconds);
     updateLake(material.uniforms, mood);
+    updateForest(material.uniforms, mood, deltaSeconds, ISLAND_CONFIG.render.forestFloor);
   });
 
   return (

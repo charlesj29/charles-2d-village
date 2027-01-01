@@ -98,6 +98,7 @@ two days ahead. No washing hangs out that day, and there is no tea at the tea ho
 - The blossom fair (the festival, with baskets of flowers), and the spring picnic.
 - Tulips in the village square, flowers on the arch, butterflies by day, fireflies at night.
 - Flower meadows on the open lawns: poppies and daisies.
+- Under the trees: young ferns, bluebells and a few mushrooms.
 - The orchard is white with apple blossom, and the bees are out from about 7:30 AM to 5 PM.
 
 **Summer**
@@ -106,6 +107,7 @@ two days ahead. No washing hangs out that day, and there is no tea at the tea ho
 - Dragonflies over the lake by day, fireflies and crickets at night, water lilies in flower.
 - Cherries on the blossom lane.
 - The meadows turn to lavender and buttercups.
+- Under the trees: full green ferns and foxgloves. (On sunny days, in every season, spots of sun drift over the forest floor.)
 - Small green apples in the orchard. Bees fly between the hives, the trees and the flowers by day.
 - Glowing waves: on the first two nights every wave along the shore breaks soft blue.
 - Lanterns on the lake: on the last evening the villagers set paper lanterns on the water, and they
@@ -118,6 +120,7 @@ two days ahead. No washing hangs out that day, and there is no tea at the tea ho
 - The harvest festival, with carved pumpkins that glow at night. Pumpkins on the doorsteps.
 - Chrysanthemums in the village square.
 - Golden grass and rusty asters in the meadows.
+- Under the trees: bronze ferns, red berries and the most mushrooms of the year.
 - Ripe red apples in the orchard: face a tree and press Space to pick one. They are ripe from midday on
   the last day of summer until midday on the last day of autumn.
 
@@ -125,6 +128,7 @@ two days ahead. No washing hangs out that day, and there is no tea at the tea ho
 
 - Snow on the ground, the roofs, the trees and the village's things. Footprints follow you.
 - Frosted stems and seed heads stand in the meadows.
+- Under the trees: frosted ferns, berries and mushrooms with caps of snow.
 - Snow on the apple trees and the beehives. The bees stay inside.
 - The **lake freezes** from about 7 PM on the last day of autumn until early on the last day of winter.
   Walk onto it to skate, or stop and face deep ice to fish through a hole.

@@ -921,6 +921,23 @@ export interface IslandConfig {
     readonly brushPx: number;
   };
   /**
+   * Under the trees: how far a tree's shade reaches (`crownTiles`), how much shade together makes the
+   * forest's edge and the thick of it (`shade`), from how deep in (0..1) the forest's own plants grow, on
+   * how many tiles out of 100, and how many of those are flowers and mushrooms (the rest are ferns).
+   */
+  readonly woodland: {
+    readonly crownTiles: number;
+    readonly shade: { readonly from: number; readonly to: number };
+    readonly plantsFrom: number;
+    readonly grownOutOf100: number;
+    readonly outOf100: {
+      readonly flowers: { readonly edge: number; readonly deep: number };
+      readonly mushrooms: { readonly edge: number; readonly deep: number };
+    };
+    readonly swayPx: number;
+    readonly brushPx: number;
+  };
+  /**
    * Glowing seas: on these days of the season (1 = its first) the waves along the shore glow a soft
    * blue through the `hours` (past midnight), fading in and out over `fade` (a share of the day).
    */
@@ -1538,6 +1555,23 @@ export interface IslandConfig {
       readonly ditherSpread: number;
     };
     /**
+     * The forest floor: how deep in (0..1) the ground turns mossy, then dark, and each one's colour
+     * multiplier; the spots of sun between the trees: how far apart (px), how big (px) and the light in
+     * them, and how long the leaves take to sway them round (seconds).
+     */
+    readonly forestFloor: {
+      readonly mossy: number;
+      readonly dark: number;
+      readonly mossShade: readonly [r: number, g: number, b: number];
+      readonly darkShade: readonly [r: number, g: number, b: number];
+      readonly sunSpots: {
+        readonly gapPx: number;
+        readonly sizePx: Range;
+        readonly light: readonly [r: number, g: number, b: number];
+        readonly swaySeconds: number;
+      };
+    };
+    /**
      * Flagstones on the paths: how much of a village lane is stone (0..1; 0: bare earth), and how many
      * tiles outside the village, and from any other door, the last ones lie.
      */
@@ -2071,6 +2105,15 @@ export const ISLAND_CONFIG: IslandConfig = {
     swayPx: 2,
     brushPx: 11,
   },
+  woodland: {
+    crownTiles: 2,
+    shade: { from: 1.1, to: 4.5 },
+    plantsFrom: 0.3,
+    grownOutOf100: 62,
+    outOf100: { flowers: { edge: 34, deep: 10 }, mushrooms: { edge: 8, deep: 30 } },
+    swayPx: 1,
+    brushPx: 10,
+  },
   glowingSea: { season: 'summer', seasonDays: [1, 2], hours: [0.84, 0.12], fade: 0.025 },
   stargazing: {
     minGapTiles: 6,
@@ -2443,6 +2486,13 @@ export const ISLAND_CONFIG: IslandConfig = {
       sunny: 0.4,
       sun: [1.07, 1.035, 0.96],
       ditherSpread: 0.14,
+    },
+    forestFloor: {
+      mossy: 0.24,
+      dark: 0.68,
+      mossShade: [0.74, 0.84, 0.82],
+      darkShade: [0.56, 0.7, 0.74],
+      sunSpots: { gapPx: 22, sizePx: { min: 3, max: 7 }, light: [1.1, 1.07, 0.9], swaySeconds: 14 },
     },
     stoneLanes: { village: 0.94, fadeTiles: 5, doorstepTiles: 4 },
     lake: { deepensTiles: 2.3, shoreTiles: 0.56 },

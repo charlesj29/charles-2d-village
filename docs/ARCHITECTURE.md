@@ -931,6 +931,10 @@ flowchart LR
   small texture, `uGround`.
 - **Stone lanes (D110):** `render/stoneLanes.ts` (pure) gives each tile how thickly its path is laid with stone (the fourth channel of
   the ground texture); `groundShader` lays whole flagstones by it, so a lane thins out stone by stone instead of fading.
+- **Forest floor (D111):** `core/systems/woodland.ts` (pure): `forestDepth` adds up the shade of the trees round each tile (0..1),
+  `forestFloor` picks the open tiles its plants grow on. The depth goes to the tilemap shader in the patch texture's green channel
+  (`render/forestShader.ts`: moss, dark ground, drifting sun spots by `SeaMood.sun`); the plants are drawn like the meadows'
+  (`woodlandPlants.ts`, `SeasonPlants.tsx`), which keep out of the forest.
 - **Terrain:** `tileLayersAt` returns the sprites for a tile, bottom to top: sea, sand, lake, path (or the square's
   cobbles) and grass, each where its outline comes into the tile (`groundReach`), then a ledge's rocks or the dock's planks.
   Each quad says what it is (`part`: `GROUND_PART`, `SEA_PART`, `LAKE_PART`), and the tilemap shader cuts it along the outline

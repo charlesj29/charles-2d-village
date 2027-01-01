@@ -3,7 +3,8 @@ import { MEADOW_SPRITE } from '../assets/paintMeadow';
 import { ISLAND_CONFIG } from '../core/config';
 import type { MeadowTile } from '../core/systems/meadows';
 import { SEASONS, type SeasonNow } from '../core/systems/seasons';
-import { meadowBatches, meadowSpots, plantsOut } from './meadowPlants';
+import { meadowBatches, meadowSpots } from './meadowPlants';
+import { plantsOut } from './plantBatches';
 
 const TILE = ISLAND_CONFIG.map.tileSizePx;
 const SETTINGS = ISLAND_CONFIG.meadows;

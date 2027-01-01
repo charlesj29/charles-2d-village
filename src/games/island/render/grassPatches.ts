@@ -40,16 +40,21 @@ export function patchValues(width: number, height: number, noise: FractalNoiseOp
   return values;
 }
 
-/** Texture row 0 is map row 0 (the shader flips world y to match). Caller disposes it. */
+/**
+ * The patches in red and how deep in the forest each tile lies (`forestDepth`) in green. Texture row 0 is map
+ * row 0 (the shader flips world y to match). Caller disposes it.
+ */
 export function createPatchTexture(
   width: number,
   height: number,
   noise: FractalNoiseOptions,
+  depth: Float32Array,
 ): DataTexture {
   const values = patchValues(width, height, noise);
   const pixels = new Uint8Array(width * height * CHANNELS);
   values.forEach((value, index) => {
     pixels[index * CHANNELS] = value;
+    pixels[index * CHANNELS + 1] = Math.round((depth[index] ?? 0) * BYTE);
     pixels[index * CHANNELS + 3] = BYTE;
   });
   const texture = new DataTexture(pixels, width, height, RGBAFormat);

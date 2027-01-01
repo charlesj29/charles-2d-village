@@ -145,7 +145,7 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
   winter snow on the roofs and the village things (`*_snow`, `paintRoofSnow`, `paintObjectSnow`,
   faded in with `winterAmount`). Trees, bushes
   and grass use `createSwayMaterial` (the top edge leans with the wind; the base stays rooted). Flower meadows
-  are worked out at run time, not on the map; a new event's place goes into `core/game/eventGround.ts`
+  and the forest floor (`core/systems/woodland.ts`: mossy shade, sun spots, ferns, mushrooms) are worked out at run time, not on the map; a new event's place goes into `core/game/eventGround.ts`
   so they keep off it.
 - Lamplight: world materials tint with `LAMP_SHADER`'s `lampTint(vWorld)` (`render/nightLight.ts`), never plain `uTint`, so lamps
   light them; whatever gives light adds a source with `useLightSources` and `shine`s it each frame (no painted glow on the ground).

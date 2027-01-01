@@ -1347,3 +1347,14 @@ _Superseded by D79._
 - **Consequences:** about 50 ms more to make an island. The walkway round the inn, the tea house and the post office may now hold
   a hedge; their tests allow garden things there (`isGardenThing`) and nothing else. The picnic or the merchant may stand
   a little differently than before, but every island keeps them.
+
+## D111 — A deeper forest (user decision)
+
+- **Context:** the woods stood on the same bright lawn as everywhere else, with lavender growing between the trunks.
+- **Decision:** `core/systems/woodland.ts` works out how deep in the forest every tile lies, from where the trees stand. The tilemap shader
+  (`render/forestShader.ts`) turns the grass mossy, then dark, in dithered steps, and lets spots of sun through the leaves by
+  day, drifting slowly. Ferns, mushrooms and woodland flowers grow there instead of the meadows, a set for each season. Nothing
+  is added to the map: generated islands get it too, and you walk through all of it.
+- **Kept bright:** the village, and the trees planted one by one (the blossom lane, the orchard).
+- **Consequences:** the meadows and the forest floor share how their plants turn with the seasons (`plantBatches.ts`, `SeasonPlants.tsx`).
+  The patch texture's green channel holds the depth. With reduce motion on, the sun spots barely drift.

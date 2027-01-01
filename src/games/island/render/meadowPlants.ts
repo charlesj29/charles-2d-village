@@ -1,22 +1,11 @@
-// Where each plant of the meadows stands, and which season's are out. Every plant keeps its place
-// all year; as one season gives way to the next they turn one at a time (`turnsAt`), so a drift
-// fades from lavender into golden grass instead of changing overnight. Pure.
+// Where each plant of the meadows stands (`plantBatches.ts` has how they turn with the seasons). Pure.
 import { hashCoords } from '@/shared/engine/random';
 import { MEADOW_SPRITE, MEADOW_VARIANTS, meadowKey, type MeadowPlant } from '../assets/paintMeadow';
 import type { MeadowSettings, MeadowTile } from '../core/systems/meadows';
-import type { Season, SeasonNow } from '../core/systems/seasons';
-import type { SpriteInstance } from './objectSprites';
-import { standingSpriteZ, worldYFromMapPx } from './worldSpace';
+import type { Season } from '../core/systems/seasons';
+import { plantBatches, type PlantBatch, type PlantSpot } from './plantBatches';
 
-export interface MeadowSpot {
-  /** Its foot, in map pixels. */
-  readonly x: number;
-  readonly y: number;
-  readonly plant: MeadowPlant;
-  readonly variant: number;
-  /** 0..1: how far the next season must have come in for this one to turn. */
-  readonly turnsAt: number;
-}
+export type MeadowSpot = PlantSpot<MeadowPlant>;
 
 const PLACE_SEED = 0x91f3;
 const KIND_SEED = 0x4b07;
@@ -63,46 +52,10 @@ export function meadowSpots(
   });
 }
 
-export interface MeadowBatch {
-  readonly key: string;
-  readonly season: Season;
-  readonly instances: readonly SpriteInstance[];
-  /** Per instance, as its spot's. */
-  readonly turnsAt: Float32Array;
-}
-
 /** One batch per sprite, for every season. */
 export function meadowBatches(
   spots: readonly MeadowSpot[],
   seasons: readonly Season[],
-): MeadowBatch[] {
-  const groups = new Map<string, MeadowSpot[]>();
-  for (const spot of spots) {
-    const group = `${spot.plant}.${String(spot.variant)}`;
-    groups.set(group, [...(groups.get(group) ?? []), spot]);
-  }
-  return seasons.flatMap((season) =>
-    [...groups.values()].flatMap((group) => {
-      const [first] = group;
-      if (!first) return [];
-      return {
-        key: meadowKey(season, first.plant, first.variant),
-        season,
-        instances: group.map(({ x, y }) => ({
-          x,
-          y: worldYFromMapPx(y) + MEADOW_SPRITE.height / 2,
-          z: standingSpriteZ(y),
-        })),
-        turnsAt: Float32Array.from(group, (spot) => spot.turnsAt),
-      };
-    }),
-  );
-}
-
-/** Which of a season's plants are out now: those that turn from the first number up to the second. */
-export function plantsOut(season: Season, now: SeasonNow): readonly [from: number, to: number] {
-  // (Past 1, so the last has turned too.)
-  const turned = now.blend >= 1 ? 2 : now.blend;
-  if (season === now.season) return [turned, 2];
-  return season === now.next ? [0, turned] : [0, 0];
+): PlantBatch[] {
+  return plantBatches(spots, seasons, MEADOW_SPRITE.height, meadowKey);
 }
