@@ -7,8 +7,8 @@ import { PALETTE } from '../assets/palette';
 import type { IslandConfig } from '../core/config';
 import type { SeaMood } from './seaMood';
 
-/** What a terrain quad is to the sea: nothing, open water, or the foam and sand along its edge. */
-export const SEA_PART = { none: 0, water: 1, edge: 2 } as const;
+/** What a terrain quad is to the sea: nothing, or its water. */
+export const SEA_PART = { none: 0, water: 1 } as const;
 
 const TONES = PALETTE.seaDepths.length;
 const colourOf = (rgba: readonly number[]): Color =>
@@ -70,11 +70,12 @@ export function updateSea(uniforms: SeaUniforms, mood: SeaMood, deltaSeconds: nu
   uniforms.uSeaGlow.value = mood.glow;
 }
 
-/** Needs `bayer(pixel)` (-0.5..0.5). Call `seaColour` for water quads, `seaEdge` for the foam's. */
+/** Needs `bayer(pixel)` (-0.5..0.5) and the ground's outlines (`groundFields`) in `uGround`. */
 export const SEA_SHADER = /* glsl */ `
   const int SEA_TONES = ${String(TONES)};
   const float SEA_TILE_PX = 16.0;
   uniform sampler2D uSeaDepth;
+  uniform sampler2D uGround;
   uniform vec2 uSeaMapTiles;
   uniform vec3 uSeaTones[SEA_TONES];
   uniform vec3 uSeaPaint;
@@ -112,9 +113,22 @@ export const SEA_SHADER = /* glsl */ `
     );
   }
 
-  /** Tiles to the shore from an art pixel (map px, y down). */
-  float seaDepthAt(vec2 pixel) {
-    return texture2D(uSeaDepth, (pixel + 0.5) / (uSeaMapTiles * SEA_TILE_PX)).r;
+  /** How far (px) inside the land, the grass and the paths an art pixel is (map px, y down). */
+  vec3 groundAt(vec2 pixel) {
+    return texture2D(uGround, (pixel + 0.5) / (uSeaMapTiles * SEA_TILE_PX)).rgb;
+  }
+
+  /** How far (px) the sea has just run up the sand: each stretch of beach in its own time. */
+  float lapAt(vec2 pixel) {
+    return sin(uSeaSeconds * 0.9 + seaNoise(pixel / 46.0) * 14.0) * 1.3
+      + (seaNoise(pixel / 7.0 + 31.0) - 0.5) * 1.6;
+  }
+
+  /** Tiles to the shore from an art pixel: along the coast's own curves close in, softer further out. */
+  float seaDepthAt(vec2 pixel, float offshorePx) {
+    float soft = texture2D(uSeaDepth, (pixel + 0.5) / (uSeaMapTiles * SEA_TILE_PX)).r;
+    float near = max(offshorePx, 0.0) / SEA_TILE_PX;
+    return mix(near, max(soft, near), smoothstep(0.3, 1.0, near));
   }
 
   /**
@@ -135,6 +149,17 @@ export const SEA_SHADER = /* glsl */ `
     return vec2(fract(along) * uSeaSwellGap * SEA_TILE_PX, floor(along));
   }
 
+  /** How steadily it gets deeper here: 0 where two shores meet halfway, and no wave can run. */
+  float openWater(vec2 pixel, float depth) {
+    vec2 texel = vec2(8.0) / (uSeaMapTiles * SEA_TILE_PX);
+    vec2 at = (pixel + 0.5) / (uSeaMapTiles * SEA_TILE_PX);
+    vec2 slope = vec2(
+      texture2D(uSeaDepth, at + vec2(texel.x, 0.0)).r - texture2D(uSeaDepth, at - vec2(texel.x, 0.0)).r,
+      texture2D(uSeaDepth, at + vec2(0.0, texel.y)).r - texture2D(uSeaDepth, at - vec2(0.0, texel.y)).r
+    );
+    return max(smoothstep(0.45, 0.8, length(slope)), smoothstep(2.5, 3.5, depth));
+  }
+
   vec3 seaTone(float level) {
     vec3 tone = uSeaTones[int(clamp(level, 0.0, float(SEA_TONES - 1)))];
     // Colder and darker in winter.
@@ -143,7 +168,8 @@ export const SEA_SHADER = /* glsl */ `
   }
 
   vec3 seaColour(vec3 painted, vec2 pixel, vec3 tint) {
-    float depth = seaDepthAt(pixel);
+    float offshore = lapAt(pixel) - groundAt(pixel).r;
+    float depth = seaDepthAt(pixel, offshore);
     float wander = (seaNoise(pixel / 52.0 + 5.0) - 0.5) * 1.6 * smoothstep(0.4, 3.0, depth);
     float level = float(SEA_TONES) * (1.0 - exp(-max(depth + wander, 0.0) / uSeaDeepens));
     float dither = bayer(pixel);
@@ -154,7 +180,8 @@ export const SEA_SHADER = /* glsl */ `
     float waveRuns = seaNoise(vec2(pixel.x + pixel.y * 0.35, pixel.y - pixel.x * 0.35) / 23.0
       + wave.y * 17.3);
     // (How far past the start of its run: a crest tapers off to both ends.)
-    float waveBody = smoothstep(0.0, 0.22, waveRuns - mix(1.0, mix(0.55, 0.30, 1.0 - smoothstep(0.6, 3.0, depth)), inshore) + uSeaChop * 0.12 * inshore);
+    float waveBody = smoothstep(0.0, 0.22, waveRuns - mix(1.0, mix(0.55, 0.30, 1.0 - smoothstep(0.6, 3.0, depth)), inshore) + uSeaChop * 0.12 * inshore)
+      * openWater(pixel, depth);
     float waveOn = step(0.001, waveBody);
     vec2 swell = swellWave(pixel, depth);
     float swellRuns = seaNoise(pixel / 58.0 + swell.y * 7.7);
@@ -180,6 +207,11 @@ export const SEA_SHADER = /* glsl */ `
     colour = mix(colour, uSeaFoam, spray * 0.7);
     float swellCrest = swellOn * step(swell.x, 1.0) * step(0.22, swellBody);
     colour = mix(colour, seaTone(shown - 1.0) + 0.04, swellCrest);
+
+    // The water's own edge: a line of foam, and a broken one behind it.
+    float edge = offshore < 1.3 ? 1.0
+      : 0.75 * step(offshore, 3.4) * step(2.2, offshore) * step(0.42, seaNoise(pixel / 3.1 + wave.y));
+    colour = mix(colour, uSeaFoam, edge);
 
     vec3 lit = colour * tint;
     // The low sun catches the crests: gold where they're highest.
@@ -209,13 +241,8 @@ export const SEA_SHADER = /* glsl */ `
       lit += GLOW_SOFT * haze * uSeaGlow;
       lit = mix(lit, GLOW_BRIGHT, max(crest * (0.35 + 0.6 * near), max(spray, spark * 0.6)) * uSeaGlow);
       lit = mix(lit, GLOW_SOFT, swellCrest * 0.35 * uSeaGlow);
+      lit = mix(lit, GLOW_BRIGHT, edge * 0.75 * uSeaGlow);
     }
     return lit;
-  }
-
-  /** The foam along the beach glows too (the sand beside it, which is warmer than it is blue, doesn't). */
-  vec3 seaEdge(vec3 lit, vec3 painted) {
-    float foam = step(painted.r, painted.b);
-    return mix(lit, mix(GLOW_SOFT, GLOW_BRIGHT, painted.r), foam * 0.75 * uSeaGlow);
   }
 `;

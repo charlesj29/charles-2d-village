@@ -1,10 +1,19 @@
-// Decides which sprites make up each map tile, bottom to top: the base tile,
-// shoreline overlays from higher neighbours, then any top sprite (dock planks).
+// Decides which sprites make up each map tile, bottom to top: water, sand, a path, grass, each where
+// its smooth outline (`groundFields`) comes into the tile, then any top sprite (a ledge's rocks, dock planks).
 // Pure: no Three.js, so the rules are unit-tested.
 import { isInBounds, toIndex, type GridSize } from '@/shared/engine/grid';
 import { cliffPieceKey, type CliffSide } from '../assets/paintCliff';
 import { WALL_PIECES } from '../assets/paintInterior';
-import { getTileDefinition, isLandTile, TileId, type TileDefinition } from '../core/world/tiles';
+import {
+  getTileDefinition,
+  isLakeSurface,
+  isLandTile,
+  isSeaTile,
+  TileId,
+} from '../core/world/tiles';
+import { GROUND_PART } from './groundShader';
+import { LAKE_PART } from './lakeShader';
+import { SEA_PART } from './seaShader';
 
 export interface TerrainView extends GridSize {
   readonly terrain: Uint8Array;
@@ -20,28 +29,8 @@ export interface SpriteCatalog {
 /** The village square's cobbles: the sprite for each paved tile, by tile index. */
 export type SquarePaving = ReadonlyMap<number, string>;
 
-const EDGES = [
-  { name: 'n', dx: 0, dy: -1 },
-  { name: 'e', dx: 1, dy: 0 },
-  { name: 's', dx: 0, dy: 1 },
-  { name: 'w', dx: -1, dy: 0 },
-] as const;
-
-const CORNERS = [
-  { name: 'ne', dx: 1, dy: -1 },
-  { name: 'se', dx: 1, dy: 1 },
-  { name: 'sw', dx: -1, dy: 1 },
-  { name: 'nw', dx: -1, dy: -1 },
-] as const;
-
 function tileIdAt(view: TerrainView, x: number, y: number): number | undefined {
   return isInBounds(view, x, y) ? view.terrain[toIndex(view, x, y)] : undefined;
-}
-
-/** The tile whose look counts for edges: the dock behaves like the water under it. */
-function surfaceOf(id: number): TileDefinition {
-  const definition = getTileDefinition(id);
-  return definition.underlay === undefined ? definition : getTileDefinition(definition.underlay);
 }
 
 /** Dock boards run across the dock: horizontal runs (land or planks east/west) use the rotated sprite. */
@@ -54,8 +43,7 @@ function dockSpriteKey(view: TerrainView, x: number, y: number): string {
 }
 
 function cliffSideAt(view: TerrainView, x: number, y: number): CliffSide {
-  const id = tileIdAt(view, x, y);
-  return id === TileId.Cliff ? 'ledge' : id === TileId.Sand ? 'sand' : 'grass';
+  return tileIdAt(view, x, y) === TileId.Cliff ? 'ledge' : 'open';
 }
 
 /**
@@ -72,57 +60,77 @@ function wallSpriteKey(view: TerrainView, x: number, y: number): string {
   return WALL_PIECES.top;
 }
 
-/** A ledge run's ends round off against the grass or beach beside them. */
+/** A ledge run's ends round off. */
 function cliffSpriteKey(view: TerrainView, x: number, y: number): string {
   return cliffPieceKey(cliffSideAt(view, x - 1, y), cliffSideAt(view, x + 1, y));
 }
+
+/** One sprite of a tile, and what it is to the shader (`GROUND_PART`, `SEA_PART`, `LAKE_PART`). */
+export interface TileLayer {
+  readonly key: string;
+  readonly part: number;
+}
+
+/** How far (px) each kind of ground comes into a tile, at most: 0 or less, it doesn't reach it. */
+export interface GroundReach {
+  readonly sand: number;
+  readonly path: number;
+  readonly grass: number;
+  /** ...and the sea. */
+  readonly sea: number;
+}
+
+const waterPart = (id: number): number =>
+  isSeaTile(id) ? SEA_PART.water : id === TileId.LakeWater ? LAKE_PART.middle : LAKE_PART.shallows;
+
+/** Ground that is drawn along its outlines (not anything indoors). */
+function isOpenGround(id: number): boolean {
+  return isSeaTile(id) || isLakeSurface(id) || GROUND_TILES.has(id);
+}
+const GROUND_TILES: ReadonlySet<number> = new Set([
+  TileId.Sand,
+  TileId.Grass,
+  TileId.Path,
+  TileId.Cliff,
+]);
 
 export function tileLayersAt(
   view: TerrainView,
   x: number,
   y: number,
   sprites: SpriteCatalog,
+  reach: GroundReach,
   square?: SquarePaving,
-): string[] {
-  const ownId = tileIdAt(view, x, y) ?? TileId.DeepSea;
-  const own = surfaceOf(ownId);
-  const baseKey =
-    ownId === TileId.Cliff
-      ? cliffSpriteKey(view, x, y)
-      : ownId === TileId.Wall
-        ? wallSpriteKey(view, x, y)
-        : (square?.get(toIndex(view, x, y)) ?? own.spriteKey);
-  const layers = [sprites.variantAt(baseKey, x, y)];
-
-  const higherAt = (dx: number, dy: number): TileDefinition | null => {
-    const id = tileIdAt(view, x + dx, y + dy);
-    if (id === undefined) return null;
-    const neighbor = surfaceOf(id);
-    // Only materials with edge art spill over (a ledge outranks sand but draws its own foot).
-    const spills = sprites.has(`edge_${neighbor.key}_n`);
-    return spills && neighbor.edgePriority > own.edgePriority ? neighbor : null;
-  };
-
-  const overlays: { priority: number; key: string }[] = [];
-  for (const edge of EDGES) {
-    const neighbor = higherAt(edge.dx, edge.dy);
-    if (neighbor)
-      overlays.push({ priority: neighbor.edgePriority, key: `edge_${neighbor.key}_${edge.name}` });
-  }
-  for (const corner of CORNERS) {
-    const neighbor = higherAt(corner.dx, corner.dy);
-    // If either side already spills over this tile, its edge covers the corner.
-    if (!neighbor || higherAt(corner.dx, 0) || higherAt(0, corner.dy)) continue;
-    overlays.push({
-      priority: neighbor.edgePriority,
-      key: `corner_${neighbor.key}_${corner.name}`,
-    });
-  }
-  overlays.sort((a, b) => a.priority - b.priority);
-  for (const overlay of overlays) {
-    if (sprites.has(overlay.key)) layers.push(sprites.variantAt(overlay.key, x, y));
+): TileLayer[] {
+  const id = tileIdAt(view, x, y) ?? TileId.DeepSea;
+  const layer = (base: string, part: number): TileLayer => ({
+    key: sprites.variantAt(base, x, y),
+    part,
+  });
+  const spriteOf = (tile: number): string => getTileDefinition(tile).spriteKey;
+  if (!isOpenGround(id)) {
+    const key = id === TileId.Wall ? wallSpriteKey(view, x, y) : spriteOf(id);
+    return [layer(key, SEA_PART.none)];
   }
 
-  if (ownId === TileId.Dock) layers.push(dockSpriteKey(view, x, y));
+  const layers: TileLayer[] = [];
+  const isLake = isLakeSurface(id);
+  if (isSeaTile(id)) layers.push(layer(spriteOf(id), SEA_PART.water));
+  else if (!isLake && reach.sea > 0)
+    layers.push(layer(spriteOf(TileId.ShallowSea), SEA_PART.water));
+  // (Sand lies under everything, so there is no gap where an outline leaves its tile.)
+  if (id === TileId.Sand || id === TileId.Cliff || isLake || reach.sand > 0) {
+    layers.push(layer(spriteOf(TileId.Sand), GROUND_PART.sand));
+  }
+  if (isLake) {
+    const water = id === TileId.Dock ? TileId.LakeShallow : id;
+    layers.push(layer(spriteOf(water), waterPart(water)));
+  }
+  const cobbles = square?.get(toIndex(view, x, y));
+  if (cobbles !== undefined) layers.push(layer(cobbles, GROUND_PART.paving));
+  else if (reach.path > 0) layers.push(layer(spriteOf(TileId.Path), GROUND_PART.path));
+  if (reach.grass > 0) layers.push(layer(spriteOf(TileId.Grass), GROUND_PART.grass));
+  if (id === TileId.Cliff) layers.push(layer(cliffSpriteKey(view, x, y), SEA_PART.none));
+  if (id === TileId.Dock) layers.push(layer(dockSpriteKey(view, x, y), SEA_PART.none));
   return layers;
 }

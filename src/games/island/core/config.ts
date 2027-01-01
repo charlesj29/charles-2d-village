@@ -71,6 +71,8 @@ export interface IslandConfig {
     /** Bends trails; higher = more winding. */
     readonly meanderNoise: FractalNoiseOptions;
     readonly meanderStrength: number;
+    /** The same for the short paths to people's doors, which go more directly. */
+    readonly doorMeanderStrength: number;
     readonly grassCost: number;
     readonly sandCost: number;
     /** Walking an existing trail is cheap, so trails merge instead of running in parallel. */
@@ -1580,6 +1582,7 @@ export const ISLAND_CONFIG: IslandConfig = {
   paths: {
     meanderNoise: noise(0.06, 2),
     meanderStrength: 3,
+    doorMeanderStrength: 1.2,
     grassCost: 1,
     sandCost: 3,
     existingPathCost: 0.4,

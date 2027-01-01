@@ -1304,3 +1304,18 @@ _Superseded by D79._
   use-sync-external-store moved from the `three` file to the `react` one. With only zustand moved, the two files needed each other and the
   built site didn't start, though every test passed: the build now fails if the first script needs the Three.js file.
   The quick tour still waits for the island, which it needs.
+
+## D108 — Curved shores, soft paths, and a path to every door (user decision)
+
+- **Context:** the user asked for the biggest lift in the village's quality. The ground is in almost every view, and it
+  still showed its tiles: beaches with square corners, paths that turned into hard brown blocks on sand, and 6 of 12 buildings with
+  no path to the door.
+- **Decision:** the map stays 16 px tiles (walking, generation and the map file are unchanged), but what is drawn follows smooth
+  outlines: distance fields for land, paths and meadows, worked out once per island (`render/groundFields.ts`) and cut per
+  art pixel in the tilemap shader (`render/groundShader.ts`), as the brook and the lake already did. They replace the painted
+  edge and corner sprites (`paintTransitions.ts`), `edgePriority`, and the path's trodden-line overlays. The
+  ledges are now only rocks, standing on that ground. `layDoorPaths`, the last step of generation, lays the
+  missing paths; the home island was baked again with them (nothing else on it moved).
+- **Rejected:** larger edge-tile sets (the same few corners everywhere, and every season again), and hills or cliffs (D46, D84).
+- **Consequences:** the outlines are held so the middle of every tile stays on its own ground, or you would walk on what looks like
+  water (a test checks every tile of the island). New ground that should curve needs a field of its own.

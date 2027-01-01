@@ -37,10 +37,12 @@ describe('the lookout', () => {
     for (let y = lookout.y - margin.top; y < lookout.y + height + margin.bottom; y++) {
       for (let x = lookout.x - margin.left; x < lookout.x + width + margin.right; x++) {
         const i = toIndex(world, x, y);
-        expect(world.terrain[i]).toBe(TileId.Grass);
+        // (A worn path leads up to its steps.)
+        expect([TileId.Grass, TileId.Path]).toContain(world.terrain[i]);
         expect(village.has(i)).toBe(false);
         const inside =
           x >= lookout.x && x < lookout.x + width && y >= lookout.y && y < lookout.y + height;
+        if (inside) expect(world.terrain[i]).toBe(TileId.Grass);
         if (inside) expect(world.blocked[i]).toBe(1);
         else expect(reached[i], `${String(x)},${String(y)}`).toBe(1);
       }

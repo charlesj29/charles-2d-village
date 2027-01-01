@@ -17,26 +17,22 @@ type Hsl = readonly [h: number, s: number, l: number];
 type Rule = (colour: Hsl) => Hsl | null;
 
 /** The ground's greens (the brook's grassy banks and the moss and ferns round its spring too). */
-const GROUND = /^(tile_grass|edge_grass_|corner_grass_|tile_cliff|grass_tuft|brook_)/;
+const GROUND = /^(tile_grass|tile_cliff|grass_tuft|brook_)/;
 /** The brook's bed, banks and stones, and its spring's. */
 const BROOK = /^brook_/;
 const LEAFY = /^(tree_oak|tree_giant|tree_small|bush|branch)/;
-const SAND = /^(tile_sand|edge_sand_|corner_sand_)/;
-/** The lake's shallow edge (and where it laps over its neighbours): frozen in winter. */
-const LAKE_EDGE = /^(tile_lake_shallow|edge_lake_shallow_|corner_lake_shallow_)/;
+const SAND = /^tile_sand/;
+/** The lake's shallow edge: frozen in winter. */
+const LAKE_EDGE = /^tile_lake_shallow/;
 /** The middle of the lake: in winter, thick ice (clearer and deeper blue than the edge's). */
 const LAKE_MIDDLE = /^tile_lake_water/;
 const PATH = /^tile_path/;
-/** The trodden line along the paths (`groundDetails`): the earth shows through the slush there. */
-const PATH_WEAR = /^path_wear_/;
 /** Reeds on the banks (`paintShore`): fresh in spring, gold in autumn, pale dry straw in winter. */
 const REEDS = /^reeds_/;
 /** Lily pads: their flowers are summer's only; the pads yellow in autumn and wither in winter. */
 const LILY = /^lily_pad/;
 /** The pad's own green, which the flower's pixels take outside summer. */
 const LILY_PAD_GREEN: Hsl = [124, 0.35, 0.45];
-/** The grass's edges, whose soft shadow line falls on the path. */
-const GRASS_EDGE = /^(edge_grass_|corner_grass_)/;
 
 /** Slush on the paths: a trodden grey, darker than the snow beside it so the way still shows. */
 const SLUSH = rampMap(PALETTE.path, {
@@ -46,18 +42,6 @@ const SLUSH = rampMap(PALETTE.path, {
   light: '#d4d9e0',
   highlight: '#e2e6ec',
 });
-/** Down the middle, where feet have worn through: muddy, the tan of the path showing. */
-const SLUSH_WEAR = rampMap(PALETTE.path, {
-  outline: '#6c5c46',
-  dark: '#a8987c',
-  base: '#b8b0a0',
-  light: '#bcbab4',
-  highlight: '#d4d9e0',
-});
-/** The grass edge's shadow line, on slush: a soft grey. */
-const SNOW_EDGE_SHADOW: ReadonlyMap<number, number> = new Map([
-  [rgbOf(PALETTE.path.dark), 0xaab2bc],
-]);
 /**
  * Still ice on the lake's edge: the ripples (held still, see `stillInSeason`) become a shine along
  * the top and a thin crack below it, the glints white.
@@ -289,13 +273,10 @@ function festivalMap(season: Exclude<Season, 'summer'>): ReadonlyMap<number, num
 }
 
 /**
- * Winter's exact colour maps, tried before the rules: slush on the paths (and where the grass
- * edge's shadow line falls on them), still ice on the lake's edge.
+ * Winter's exact colour maps, tried before the rules: slush on the paths, still ice on the lake's edge.
  */
 function winterExact(key: string): ReadonlyMap<number, number> | null {
   if (PATH.test(key)) return SLUSH;
-  if (PATH_WEAR.test(key)) return SLUSH_WEAR;
-  if (GRASS_EDGE.test(key)) return SNOW_EDGE_SHADOW;
   if (LAKE_EDGE.test(key)) return ICE;
   if (LAKE_MIDDLE.test(key)) return DEEP_ICE;
   if (BROOK.test(key)) return BROOK_WINTER;
@@ -320,7 +301,6 @@ export function isSeasonal(key: string): boolean {
     LAKE_EDGE.test(key) ||
     LAKE_MIDDLE.test(key) ||
     PATH.test(key) ||
-    PATH_WEAR.test(key) ||
     DOCK.test(key) ||
     key.startsWith('tree_pine') ||
     key.startsWith('flower_') ||

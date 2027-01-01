@@ -45,7 +45,6 @@ import { FLOWER_FRAME_COUNT } from './paintObjects';
 import { NOTICE_POSTER_FRAMES, NOTICE_POSTER_KEY } from './paintNoticeBoard';
 import { fenceSpriteKey } from './paintStructures';
 import { WATER_FRAME_COUNT } from './paintTiles';
-import { EDGE_MATERIALS } from './paintTransitions';
 import { SHORE_GLINT_KEY } from './paintShoreFinds';
 
 /** The owl, the frog and the boat: three frames each (the crab has more: it also digs). */
@@ -89,20 +88,6 @@ describe('island sprites', () => {
     expect(atlas.frame('cabin')).toMatchObject({ width: 96, height: 80 });
     expect(atlas.frame('tree_giant.0')).toMatchObject({ width: 48, height: 48 });
     expect(atlas.frame('rock.0')).toMatchObject({ width: 16, height: 16 });
-  });
-
-  it('has two variants of every shoreline overlay for every edge material', () => {
-    for (const material of EDGE_MATERIALS) {
-      const pieces = [
-        ...['n', 'e', 's', 'w'].map((d) => `edge_${material}_${d}`),
-        ...['ne', 'se', 'sw', 'nw'].map((d) => `corner_${material}_${d}`),
-      ];
-      for (const piece of pieces) {
-        const variants = atlas.variants(piece);
-        expect(variants, piece).toHaveLength(2);
-        for (const key of variants) expect(atlas.has(key), key).toBe(true);
-      }
-    }
   });
 
   it('has several grass variants so meadows do not repeat', () => {
@@ -222,7 +207,7 @@ describe('island sprites', () => {
   });
 
   it('has a rocky ledge piece for every combination of neighbours', () => {
-    const sides = ['ledge', 'grass', 'sand'] as const;
+    const sides = ['ledge', 'open'] as const;
     for (const west of sides) {
       for (const east of sides) {
         const key = cliffPieceKey(west, east);

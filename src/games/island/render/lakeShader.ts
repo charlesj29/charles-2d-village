@@ -7,8 +7,8 @@ import { PALETTE } from '../assets/palette';
 import type { IslandConfig } from '../core/config';
 import type { SeaMood } from './seaMood';
 
-/** What a terrain quad is to the lake (after `SEA_PART`'s numbers): its middle, its shallows, its beach. */
-export const LAKE_PART = { middle: 3, shallows: 4, edge: 5 } as const;
+/** What a terrain quad is to the lake (after `SEA_PART`'s numbers): its middle, its shallows. */
+export const LAKE_PART = { middle: 3, shallows: 4 } as const;
 
 const TONES = PALETTE.lakeDepths.length;
 const colourOf = (rgba: readonly number[]): Color =>
@@ -23,21 +23,18 @@ export interface LakeUniforms {
   /** The flat colours its tiles are painted on, thawed and frozen (what differs from them is ripples). */
   uLakePaint: { value: Color[] };
   uLakeIcePaint: { value: Color[] };
-  /** The beach's sand, bare and in winter. */
-  uLakeSand: { value: Color[] };
   uLakeDeepens: { value: number };
   uLakeShore: { value: number };
   uLakeFrozen: { value: number };
 }
 
 export function createLakeUniforms(settings: IslandConfig['render']['lake']): LakeUniforms {
-  const { lakeDepths, lakeIce, lakeIcePaint, lakeWater, lakeShallow, sand } = PALETTE;
+  const { lakeDepths, lakeIce, lakeIcePaint, lakeWater, lakeShallow } = PALETTE;
   return {
     uLakeTones: { value: lakeDepths.map(colourOf) },
     uLakeIce: { value: lakeIce.map(colourOf) },
     uLakePaint: { value: [lakeWater.base, lakeShallow.base].map(colourOf) },
     uLakeIcePaint: { value: lakeIcePaint.map(colourOf) },
-    uLakeSand: { value: [sand.base, PALETTE.sandFrosted].map(colourOf) },
     uLakeDeepens: { value: settings.deepensTiles },
     uLakeShore: { value: settings.shoreTiles },
     uLakeFrozen: { value: 0 },
@@ -55,7 +52,6 @@ export const LAKE_SHADER = /* glsl */ `
   uniform vec3 uLakeIce[LAKE_TONES];
   uniform vec3 uLakePaint[2];
   uniform vec3 uLakeIcePaint[2];
-  uniform vec3 uLakeSand[2];
   uniform float uLakeDeepens;
   uniform float uLakeShore;
   uniform float uLakeFrozen;
@@ -89,17 +85,22 @@ export const LAKE_SHADER = /* glsl */ `
     return colour + dot(painted - paint, vec3(0.333)) * mix(0.12, 0.7, uLakeFrozen);
   }
 
-  /** shallows: 1 on the tiles painted as shallows, 0 on the middle's. */
-  vec3 lakeColour(vec3 painted, vec2 pixel, int shallows) {
+  /** How far (px) out from the lake's shore a pixel is; below 0 on its beach. */
+  float lakeOff(vec2 pixel) {
     float depth = texture2D(uSeaDepth, (pixel + 0.5) / (uSeaMapTiles * SEA_TILE_PX)).g;
     // The shore wanders a little, so no stretch of it runs dead straight.
     float ragged = (seaNoise(pixel / 21.0 + 3.0) - 0.5) * 0.24 + (seaNoise(pixel / 6.0) - 0.5) * 0.08;
-    float off = (depth + ragged - uLakeShore) * SEA_TILE_PX;
+    return (depth + ragged - uLakeShore) * SEA_TILE_PX;
+  }
+
+  /** shallows: 1 on the tiles painted as shallows, 0 on the middle's. The beach shows from below. */
+  vec3 lakeColour(vec3 painted, vec2 pixel, int shallows) {
+    float off = lakeOff(pixel);
+    if (off < 0.0) discard;
     // The foam's thin line laps in and out (a rim of snow on the ice).
     float lap = sin(uSeaSeconds * 0.8 + seaNoise(pixel / 30.0) * 9.0) * 0.6 * (1.0 - uLakeFrozen);
     vec3 colour = lakeWater(painted, pixel, shallows, off);
     if (off < 1.4 + lap) colour = mix(uSeaFoam, lakeTone(0.0), 0.2);
-    if (off < 0.0) colour = mix(uLakeSand[0], uLakeSand[1], uLakeFrozen);
     return colour;
   }
 `;

@@ -54,6 +54,7 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
   (`carveStream`) and the tea house (`placeTeaHouse`) (and the flower arch, `placeFlowerArch`, and the blossom lane, `plantBlossomLane`, and the orchard, `plantOrchard`, and the inn, `placeInn`) are the optional places: a seed without room
   for one has none (tea is then on a neighbour's doorstep), and a brook meets `validateStream.ts`. The lighthouse (`placeLighthouse`) is on every island: its search
   loosens until a shore spot fits, and validation rejects an island without one.
+  Every door has a path to it (`layDoorPaths`, last before `chooseSpawn`).
   A village has its notice board and a farm its windmill (both checked by validation).
   `bakedIsland.test.ts` must stay green.
 - World grids are flat typed arrays, row-major (`y * width + x`), **y grows downwards**;
@@ -134,7 +135,8 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
 - Standing things use `standingSpriteZ(footYPx)` for depth; flat decorations use
   `GROUND_DECAL_Z`; what the seasons leave on the ground (ice cracks, fallen petals and leaves) uses
   `SEASON_GROUND_Z`, under the shadows; the brook `BROOK_Z`, just over those (still under the shadows). The sea's colours, waves and glow are the
-  tilemap shader's (`render/seaShader.ts`; its tiles hold only ripples), and so are the lake's depths, shoreline and ice (`render/lakeShader.ts`). The brook is one picture per island (`assets/paintBrook.ts`, drawn by `render/Brook`), its water and ice moving over it in `render/brookShader.ts`. Hard alpha only (`discard`) — no transparency sorting. One exception:
+  tilemap shader's (`render/seaShader.ts`; its tiles hold only ripples), and so are the lake's depths, shoreline and ice (`render/lakeShader.ts`). Sea, sand, paths and grass meet along smooth outlines, not at the tiles' edges: `render/groundFields.ts` works them out
+  (the middle of each tile keeps its own ground), `render/groundShader.ts` cuts and shades them. The brook is one picture per island (`assets/paintBrook.ts`, drawn by `render/Brook`), its water and ice moving over it in `render/brookShader.ts`. Hard alpha only (`discard`) — no transparency sorting. One exception:
   soft cast shadows (`shadow_*` sprites, `createShadowMaterial`, `SHADOW_Z`) blend, with a
   strict depth test so overlapping shadows never darken twice. Cloud shadows reuse that; morning
   mist (`mist_*`, `createMistMaterial`) blends too, faded as a whole by `uOpacity`; so do soft

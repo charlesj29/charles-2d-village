@@ -1,28 +1,30 @@
 import { FrontSide, ShaderMaterial, Vector2, Vector3, type Texture } from 'three';
 import type { GrassPatchSettings } from './grassPatches';
 import { DAYLIGHT, type LightingUniforms } from './lighting';
+import { GROUND_PART, GROUND_SHADER, type GroundUniforms } from './groundShader';
 import { LAKE_PART, LAKE_SHADER, type LakeUniforms } from './lakeShader';
 import { SEA_PART, SEA_SHADER, type SeaUniforms } from './seaShader';
 import type { SpriteMaterial } from './spriteMaterial';
 
 // Like the sprite shader (animated strips via uFrame, hard alpha), plus soft
 // grass patches: grass quads (patchable = 1) are shaded (or sunlit) where the smoothed
-// patch value, nudged by a 4×4 Bayer dither per art pixel, is above (or below) a threshold. The sea's quads
-// (seaPart) get their colours and waves from `seaShader.ts`.
+// patch value, nudged by a 4×4 Bayer dither per art pixel, is above (or below) a threshold. What a quad
+// is (`part`) decides the rest: the sea's colours and waves are `seaShader.ts`'s, the lake's
+// `lakeShader.ts`'s, and `groundShader.ts` cuts sand, paths and grass along their outlines.
 const VERTEX_SHADER = /* glsl */ `
   attribute float animStride;
   attribute float patchable;
-  attribute float seaPart;
+  attribute float part;
   uniform float uFrame;
   varying vec2 vUv;
   varying vec2 vWorld;
   varying float vPatchable;
-  varying float vSeaPart;
+  varying float vPart;
   void main() {
     vUv = uv + vec2(animStride * uFrame, 0.0);
     vWorld = position.xy;
     vPatchable = patchable;
-    vSeaPart = seaPart;
+    vPart = part;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `;
@@ -40,7 +42,7 @@ const FRAGMENT_SHADER = /* glsl */ `
   varying vec2 vUv;
   varying vec2 vWorld;
   varying float vPatchable;
-  varying float vSeaPart;
+  varying float vPart;
   const float BAYER[16] = float[16](
     0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0,
     3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0
@@ -51,6 +53,7 @@ const FRAGMENT_SHADER = /* glsl */ `
   }
   ${SEA_SHADER}
   ${LAKE_SHADER}
+  ${GROUND_SHADER}
   void main() {
     vec4 color = texture2D(map, vUv);
     if (color.a < 0.5) discard;
@@ -64,16 +67,12 @@ const FRAGMENT_SHADER = /* glsl */ `
       else if (edge < uSunny && !snowy) color.rgb = min(color.rgb * uSun, 1.0);
     }
     vec3 lit = color.rgb * uTint;
-    if (vSeaPart > ${LAKE_PART.edge.toFixed(1)} - 0.5) {
-      // Only the beach's sand: the lake draws its own foam, along its own curves.
-      if (color.b >= color.r) discard;
-    } else if (vSeaPart > ${LAKE_PART.middle.toFixed(1)} - 0.5) {
-      int shallows = vSeaPart > ${LAKE_PART.shallows.toFixed(1)} - 0.5 ? 1 : 0;
-      lit = lakeColour(color.rgb, floor(vec2(vWorld.x, -vWorld.y)), shallows) * uTint;
-    } else if (vSeaPart > ${SEA_PART.edge.toFixed(1)} - 0.5) lit = seaEdge(lit, color.rgb);
-    else if (vSeaPart > ${SEA_PART.water.toFixed(1)} - 0.5) {
-      lit = seaColour(color.rgb, floor(vec2(vWorld.x, -vWorld.y)), uTint);
-    }
+    vec2 pixel = floor(vec2(vWorld.x, -vWorld.y));
+    if (vPart > ${GROUND_PART.sand.toFixed(1)} - 0.5) lit = onTheGround(color.rgb, pixel, vPart) * uTint;
+    else if (vPart > ${LAKE_PART.middle.toFixed(1)} - 0.5) {
+      int shallows = vPart > ${LAKE_PART.shallows.toFixed(1)} - 0.5 ? 1 : 0;
+      lit = lakeColour(color.rgb, pixel, shallows) * uTint;
+    } else if (vPart > ${SEA_PART.water.toFixed(1)} - 0.5) lit = seaColour(color.rgb, pixel, uTint);
     gl_FragColor = vec4(lit, color.a);
   }
 `;
@@ -81,7 +80,8 @@ const FRAGMENT_SHADER = /* glsl */ `
 export interface TilemapMaterial extends ShaderMaterial {
   uniforms: SpriteMaterial['uniforms'] &
     SeaUniforms &
-    LakeUniforms & {
+    LakeUniforms &
+    GroundUniforms & {
       uPatch: { value: Texture };
       uMapSizePx: { value: Vector2 };
       uThreshold: { value: number };
@@ -97,7 +97,7 @@ export function createTilemapMaterial(
   patchTexture: Texture,
   mapSizePx: { readonly width: number; readonly height: number },
   patches: GrassPatchSettings,
-  water: SeaUniforms & LakeUniforms,
+  ground: SeaUniforms & LakeUniforms & GroundUniforms,
   lighting: LightingUniforms = DAYLIGHT,
 ): TilemapMaterial {
   return new ShaderMaterial({
@@ -113,7 +113,7 @@ export function createTilemapMaterial(
       uSunny: { value: patches.sunny },
       uSun: { value: new Vector3(...patches.sun) },
       uSpread: { value: patches.ditherSpread },
-      ...water,
+      ...ground,
     },
     vertexShader: VERTEX_SHADER,
     fragmentShader: FRAGMENT_SHADER,

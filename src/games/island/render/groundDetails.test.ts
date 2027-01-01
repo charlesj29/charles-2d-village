@@ -17,32 +17,18 @@ function view(rows: readonly string[]): TerrainView {
 const catalog: SpriteCatalog = { has: () => true, variantAt: (base) => `${base}.0` };
 
 describe('groundDetailsAt', () => {
-  it('wears a path towards each path tile beside it', () => {
-    const t = view([',=,', '===', ',,,']);
-    expect(groundDetailsAt(t, 1, 1, catalog)).toEqual([
-      'path_wear_n',
-      'path_wear_e',
-      'path_wear_w',
-    ]);
-    expect(groundDetailsAt(t, 1, 0, catalog)).toEqual(['path_wear_s']);
-  });
-
-  it('cobbles never wear; they get a kerb where a sandy path comes in', () => {
+  it('cobbles get a kerb where a sandy path comes in', () => {
     const t = view([',=,', '===', ',,,']);
     const square = new Map([
       [4, 'square_0_0'],
       [5, 'square_1_0'],
     ]);
-    expect(groundDetailsAt(t, 1, 1, catalog, undefined, square)).toEqual([
+    expect(groundDetailsAt(t, 1, 1, catalog, undefined, square).map(({ key }) => key)).toEqual([
       'square_kerb_n',
       'square_kerb_w',
     ]);
     expect(groundDetailsAt(t, 2, 1, catalog, undefined, square)).toEqual([]);
-    expect(groundDetailsAt(t, 1, 0, catalog, undefined, square)).toEqual(['path_wear_s']);
-  });
-
-  it('a lone path tile gets a worn spot', () => {
-    expect(groundDetailsAt(view([',,,', ',=,', ',,,']), 1, 1, catalog)).toEqual(['path_wear_c']);
+    expect(groundDetailsAt(t, 1, 0, catalog, undefined, square)).toEqual([]);
   });
 
   it('scatters clover, flowers and dry spots over a meadow, in patches, the same every time', () => {
@@ -50,7 +36,7 @@ describe('groundDetailsAt', () => {
     const kinds = new Map<string, number>();
     for (let y = 0; y < 40; y++) {
       for (let x = 0; x < 40; x++) {
-        for (const key of groundDetailsAt(meadow, x, y, catalog)) {
+        for (const { key } of groundDetailsAt(meadow, x, y, catalog)) {
           const kind = key.replace(/\.\d+$/, '');
           kinds.set(kind, (kinds.get(kind) ?? 0) + 1);
         }
@@ -78,7 +64,7 @@ function detailsIn(t: TerrainView, brook?: ReadonlySet<number>): Map<string, [nu
   const kinds = new Map<string, [number, number][]>();
   for (let y = 0; y < t.height; y++) {
     for (let x = 0; x < t.width; x++) {
-      for (const key of groundDetailsAt(t, x, y, catalog, brook)) {
+      for (const { key } of groundDetailsAt(t, x, y, catalog, brook)) {
         const kind = key.replace(/\.\d+$/, '');
         kinds.set(kind, [...(kinds.get(kind) ?? []), [x, y]]);
       }

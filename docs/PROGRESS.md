@@ -87,6 +87,8 @@
   first, tab title, GitHub page) 2027-01-01, pushed. Links that open before the island, a backup page without it, no FPS on the live
   site ✅ (D107) 2027-01-01, pushed. **Next:** 2. project stories (waiting for the user's notes:
   Tokoplas and Poly first), 3. a small Flutter app, written by the user, on a studio phone.
+- **A finer village (agreed 2027-01-01, built directly):** curved shores, soft paths and a path to every door ✅ (D108)
+  2027-01-01, pushed.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 

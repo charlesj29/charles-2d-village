@@ -2,6 +2,7 @@
 // layer, all in a single geometry (one draw call per chunk). Pure typed-array
 // output, so it is unit-tested without WebGL.
 import type { AtlasFrame } from '@/shared/render/atlasLayout';
+import type { TileLayer } from './tileLayers';
 import { TERRAIN_Z, worldYFromMapPx } from './worldSpace';
 
 export interface ChunkGeometryData {
@@ -11,8 +12,8 @@ export interface ChunkGeometryData {
   readonly animStrides: Float32Array;
   /** Per vertex: 1 where soft grass patches may shade the quad, else 0. */
   readonly patchables: Float32Array;
-  /** Per vertex: what the quad is to the sea (`SEA_PART`). */
-  readonly seaParts: Float32Array;
+  /** Per vertex: what the quad is to the shader (`GROUND_PART`, `SEA_PART`, `LAKE_PART`). */
+  readonly parts: Float32Array;
   readonly indices: Uint32Array;
   readonly quadCount: number;
 }
@@ -30,21 +31,20 @@ const INDICES_PER_QUAD = 6;
 export function buildChunkGeometryData(
   region: ChunkRegion,
   tileSizePx: number,
-  layersAt: (x: number, y: number) => readonly string[],
+  layersAt: (x: number, y: number) => readonly TileLayer[],
   frameOf: (key: string) => AtlasFrame,
   isPatchable: (key: string) => boolean = () => false,
-  seaPartOf: (key: string, x: number, y: number) => number = () => 0,
 ): ChunkGeometryData {
-  const quads: { x: number; y: number; frame: AtlasFrame; patchable: boolean; sea: number }[] = [];
+  const quads: { x: number; y: number; frame: AtlasFrame; patchable: boolean; part: number }[] = [];
   for (let y = region.top; y < region.top + region.height; y++) {
     for (let x = region.left; x < region.left + region.width; x++) {
-      for (const key of layersAt(x, y)) {
+      for (const { key, part } of layersAt(x, y)) {
         quads.push({
           x,
           y,
           frame: frameOf(key),
           patchable: isPatchable(key),
-          sea: seaPartOf(key, x, y),
+          part,
         });
       }
     }
@@ -54,10 +54,10 @@ export function buildChunkGeometryData(
   const uvs = new Float32Array(quads.length * VERTICES_PER_QUAD * 2);
   const animStrides = new Float32Array(quads.length * VERTICES_PER_QUAD);
   const patchables = new Float32Array(quads.length * VERTICES_PER_QUAD);
-  const seaParts = new Float32Array(quads.length * VERTICES_PER_QUAD);
+  const parts = new Float32Array(quads.length * VERTICES_PER_QUAD);
   const indices = new Uint32Array(quads.length * INDICES_PER_QUAD);
 
-  quads.forEach(({ x, y, frame, patchable, sea }, quad) => {
+  quads.forEach(({ x, y, frame, patchable, part }, quad) => {
     const left = x * tileSizePx;
     const right = left + tileSizePx;
     const top = worldYFromMapPx(y * tileSizePx);
@@ -76,12 +76,12 @@ export function buildChunkGeometryData(
       uvs.set([u, v], vertex * 2);
       animStrides[vertex] = stride;
       patchables[vertex] = patchable ? 1 : 0;
-      seaParts[vertex] = sea;
+      parts[vertex] = part;
     });
     const base = quad * VERTICES_PER_QUAD;
     // Counter-clockwise when seen from the camera (+z).
     indices.set([base, base + 2, base + 1, base + 1, base + 2, base + 3], quad * INDICES_PER_QUAD);
   });
 
-  return { positions, uvs, animStrides, patchables, seaParts, indices, quadCount: quads.length };
+  return { positions, uvs, animStrides, patchables, parts, indices, quadCount: quads.length };
 }

@@ -32,12 +32,7 @@ export interface TileDefinition {
   readonly mapColor: string;
   /** Single character used for this tile in map files (readable, diff-friendly). */
   readonly mapChar: string;
-  /**
-   * Smooth shorelines: where two tiles meet, the one with the higher priority
-   * spills a rounded edge over the lower one (grass over sand, sand over water).
-   */
-  readonly edgePriority: number;
-  /** Drawn on top of this tile (e.g. dock planks over lake shallows); edges use the underlay. */
+  /** What shows around and between this tile's own sprite (the lake, under the dock's planks). */
   readonly underlay?: TileId;
 }
 
@@ -45,12 +40,9 @@ function tile(
   id: TileId,
   key: string,
   name: string,
-  traits: Pick<TileDefinition, 'isWalkable' | 'waterBody' | 'mapColor' | 'mapChar'>,
-  edgePriority: number,
-  underlay?: TileId,
+  traits: Pick<TileDefinition, 'isWalkable' | 'waterBody' | 'mapColor' | 'mapChar' | 'underlay'>,
 ): TileDefinition {
-  const definition = { id, key, name, spriteKey: `tile_${key}`, edgePriority, ...traits };
-  return underlay === undefined ? definition : { ...definition, underlay };
+  return { id, key, name, spriteKey: `tile_${key}`, ...traits };
 }
 
 const water = (waterBody: WaterBody, mapColor: string, mapChar: string) =>
@@ -62,23 +54,26 @@ const solidGround = (mapColor: string, mapChar: string) =>
 
 /** Indexed by TileId (verified by tests). */
 export const TILE_DEFINITIONS: readonly TileDefinition[] = [
-  tile(TileId.DeepSea, 'deep_sea', 'Deep sea', water('sea', '#1f4e79', '~'), 0),
-  tile(TileId.ShallowSea, 'shallow_sea', 'Shallow sea', water('sea', '#3f86c4', '-'), 1),
-  tile(TileId.Sand, 'sand', 'Sand', ground('#e3d29b', '.'), 2),
-  tile(TileId.Grass, 'grass', 'Grass', ground('#6aa84f', ','), 3),
-  tile(TileId.LakeWater, 'lake_water', 'Lake water', water('lake', '#25808f', 'L'), 0),
-  tile(TileId.LakeShallow, 'lake_shallow', 'Lake shallows', water('lake', '#4fb0b8', 'l'), 1),
-  tile(TileId.Path, 'path', 'Dirt path', ground('#b08a5a', '='), 2),
-  // Planks over water: walkable and not part of any water body.
-  tile(TileId.Dock, 'dock', 'Wooden dock', ground('#8a6238', '#'), 1, TileId.LakeShallow),
+  tile(TileId.DeepSea, 'deep_sea', 'Deep sea', water('sea', '#1f4e79', '~')),
+  tile(TileId.ShallowSea, 'shallow_sea', 'Shallow sea', water('sea', '#3f86c4', '-')),
+  tile(TileId.Sand, 'sand', 'Sand', ground('#e3d29b', '.')),
+  tile(TileId.Grass, 'grass', 'Grass', ground('#6aa84f', ',')),
+  tile(TileId.LakeWater, 'lake_water', 'Lake water', water('lake', '#25808f', 'L')),
+  tile(TileId.LakeShallow, 'lake_shallow', 'Lake shallows', water('lake', '#4fb0b8', 'l')),
+  tile(TileId.Path, 'path', 'Dirt path', ground('#b08a5a', '=')),
+  // Planks over water: walkable and not part of any water body (the lake shows between them).
+  tile(TileId.Dock, 'dock', 'Wooden dock', {
+    ...ground('#8a6238', '#'),
+    underlay: TileId.LakeShallow,
+  }),
   // A rock face where the grass drops to the beach. It paints its own grass lip and
-  // beach foot, so it ranks with grass and has no edge art: nothing spills over it.
-  tile(TileId.Cliff, 'cliff', 'Rocky ledge', solidGround('#8c7c6c', '^'), 3),
+  // beach foot: no other ground is drawn over it.
+  tile(TileId.Cliff, 'cliff', 'Rocky ledge', solidGround('#8c7c6c', '^')),
   // Interiors: wooden floor, walls (drawn by what is next to them), and the
   // doormat you step onto to go back outside.
-  tile(TileId.Floor, 'floor', 'Wooden floor', ground('#b07a48', 'f'), 0),
-  tile(TileId.Wall, 'wall', 'Wall', solidGround('#6a4a34', 'w'), 0),
-  tile(TileId.Doormat, 'doormat', 'Doormat', ground('#8a3a2a', 'd'), 0),
+  tile(TileId.Floor, 'floor', 'Wooden floor', ground('#b07a48', 'f')),
+  tile(TileId.Wall, 'wall', 'Wall', solidGround('#6a4a34', 'w')),
+  tile(TileId.Doormat, 'doormat', 'Doormat', ground('#8a3a2a', 'd')),
 ];
 
 export function getTileDefinition(id: number): TileDefinition {

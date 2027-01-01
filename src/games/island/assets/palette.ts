@@ -30,8 +30,6 @@ const ramp = (
 export const PALETTE = {
   grass: ramp('#2f6338', '#489240', '#66b449', '#82c855', '#b0e074'),
   sand: ramp('#ae8656', '#dcb880', '#f0d6a0', '#f8e6bc', '#fff5dc'),
-  /** `sand.base` as winter turns it (`seasonColours`), for the lake's bank (`lakeShader`). */
-  sandFrosted: hexToRgba('#e7dfd0'),
   path: ramp('#7e5c3a', '#b48c5a', '#d4b07a', '#e6ca98', '#f6e6be'),
   deepSea: ramp('#1d4f8c', '#2a64a8', '#3779c0', '#5294d4', '#9cc8ee'),
   shallowSea: ramp('#2f74b8', '#4a92d4', '#5eaae6', '#7cc2f0', '#cfeaff'),

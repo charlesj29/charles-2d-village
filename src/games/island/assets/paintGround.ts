@@ -1,5 +1,4 @@
-// Little things on the ground, laid over the terrain tiles: the trodden line down the
-// middle of a path (one piece per direction it leads, joined at the middle), clover
+// Little things on the ground, laid over the terrain tiles: clover
 // patches, wildflower specks and dry spots in the grass. Each is a 16×16 overlay,
 // transparent where the tile below should show.
 import { createRng, hashString, type Rng } from '@/shared/engine/random';
@@ -14,56 +13,12 @@ import {
 import { TILE_PX } from './paint';
 import { PALETTE } from './palette';
 
-/** The ways a path can lead from a tile. */
-export const PATH_ARMS = ['n', 'e', 's', 'w'] as const;
-export type PathArm = (typeof PATH_ARMS)[number];
-export const pathWearKey = (arm: PathArm): string => `path_wear_${arm}`;
-export const PATH_WEAR_CENTRE = 'path_wear_c';
 /** Grass details, a few variants of each (`key.N`, like the tiles). */
 export const GRASS_DETAIL_VARIANTS = { clover: 3, bloom: 3, dry: 2 } as const;
 export type GrassDetail = keyof typeof GRASS_DETAIL_VARIANTS;
 export const grassDetailKey = (detail: GrassDetail): string => `tile_grass_${detail}`;
 
 const rngFor = (key: string): Rng => createRng(hashString(key));
-/** The trodden band: this many pixels wide, centred on the tile. */
-const BAND = { from: 6, to: 9 } as const;
-
-/** Speckles packed earth into the band, from the middle of the tile out to one edge. */
-function wear(arm: PathArm | null): PixelCanvas {
-  const c = createPixelCanvas(TILE_PX, TILE_PX);
-  const rng = rngFor(`path_wear_${arm ?? 'c'}`);
-  const { dark, light, outline } = PALETTE.path;
-  const mid = TILE_PX / 2;
-  const inArm = (x: number, y: number): boolean => {
-    const across = arm === 'e' || arm === 'w' ? y : x;
-    const along = arm === 'e' || arm === 'w' ? x : y;
-    if (across < BAND.from || across > BAND.to) return false;
-    if (arm === null) return along >= BAND.from && along <= BAND.to;
-    return arm === 'n' || arm === 'w' ? along <= mid : along >= mid - 1;
-  };
-  for (let y = 0; y < TILE_PX; y++) {
-    for (let x = 0; x < TILE_PX; x++) {
-      if (!inArm(x, y)) continue;
-      const roll = rng.next();
-      // Packed earth: darker, with ruts at the band's two edges.
-      const edge =
-        (arm === 'e' || arm === 'w' ? y : x) === BAND.from ||
-        (arm === 'e' || arm === 'w' ? y : x) === BAND.to;
-      if (roll < (edge ? 0.55 : 0.32)) setPixel(c, x, y, dark);
-      else if (roll < (edge ? 0.6 : 0.4)) setPixel(c, x, y, light);
-    }
-  }
-  // Now and then a pebble kicked to the side of the line.
-  if (arm && rng.chance(0.5)) {
-    const side = rng.chance(0.5) ? BAND.from - 2 : BAND.to + 2;
-    const along = rng.int(2, 12);
-    const [x, y] = arm === 'e' || arm === 'w' ? [along, side] : [side, along];
-    setPixel(c, x, y, light);
-    setPixel(c, x, y + 1, outline);
-  }
-  return c;
-}
-
 /** A few three-leaf clover clumps, bright against the grass. */
 function clover(rng: Rng): PixelCanvas {
   const c = createPixelCanvas(TILE_PX, TILE_PX);
@@ -138,11 +93,7 @@ export function paintGroundSprites(): SpriteSource[] {
       return { key, frames: [DETAIL_PAINTERS[detail](rngFor(key))] };
     }),
   );
-  return [
-    ...PATH_ARMS.map((arm) => ({ key: pathWearKey(arm), frames: [wear(arm)] })),
-    { key: PATH_WEAR_CENTRE, frames: [wear(null)] },
-    ...details,
-  ];
+  return [...details];
 }
 
 /** Soft pools of warm light on the ground at night (drawn blended, faded as a whole). */

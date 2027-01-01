@@ -5,6 +5,7 @@ import { TileId } from '../../world/tiles';
 import { villageHouses, villageTiles } from '../../world/village';
 import { getDoorFrontTile } from '../../world/world';
 import { generateValidWorld } from '../testUtils';
+import { layDoorPaths } from './layDoorPaths';
 import { hangLaundry } from './hangLaundry';
 import { createInitialContext } from '../context';
 import { GENERATION_STEPS } from '../pipeline';
@@ -28,12 +29,11 @@ describe('washing lines', () => {
   });
 
   it('are added last: everything else on the island stays where it was', () => {
-    const steps = GENERATION_STEPS.filter((step) => step !== hangLaundry);
+    // (The last paths, to the doors, go round the lines: they may run elsewhere.)
+    const all = GENERATION_STEPS.filter((step) => step !== layDoorPaths);
+    const steps = all.filter((step) => step !== hangLaundry);
     const without = steps.reduce((c, step) => step(c), createInitialContext(46, ISLAND_CONFIG));
-    const withLines = GENERATION_STEPS.reduce(
-      (c, step) => step(c),
-      createInitialContext(46, ISLAND_CONFIG),
-    );
+    const withLines = all.reduce((c, step) => step(c), createInitialContext(46, ISLAND_CONFIG));
     // (Compared by kind and place: ids are list positions, which later steps may renumber.)
     const where = (objects: readonly { kind: string; x: number; y: number }[]): string[] =>
       objects.map((o) => `${o.kind}@${String(o.x)},${String(o.y)}`);

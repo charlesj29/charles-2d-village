@@ -89,7 +89,6 @@ import { PATH_LANTERN_KEY, paintPathLanternSprites } from './paintPathLantern';
 import { paintStudioSprites } from './paintStudio';
 import { paintStudioFurnitureSprites } from './paintStudioFurniture';
 import { paintTileSprites } from './paintTiles';
-import { paintTransitionSprites } from './paintTransitions';
 import { paintWeatherSprites } from './paintWeather';
 import { paintUiSprites } from './paintUi';
 import { paintVillagePropSprites } from './paintVillageProps';
@@ -109,7 +108,6 @@ export function paintIslandSprites(): SpriteSource[] {
     ...paintTileSprites(),
     ...paintCliffSprites(),
     ...paintInteriorSprites(),
-    ...paintTransitionSprites(),
     ...paintObjectSprites(),
     ...paintDeadwoodSprites(),
     ...paintStructureSprites(),

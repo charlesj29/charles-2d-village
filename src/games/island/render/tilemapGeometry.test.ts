@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AtlasFrame } from '@/shared/render/atlasLayout';
 import { buildChunkGeometryData } from './tilemapGeometry';
+import type { TileLayer } from './tileLayers';
 
 const frame = (frameCount: number): AtlasFrame => ({
   x: 1,
@@ -18,7 +19,13 @@ const frame = (frameCount: number): AtlasFrame => ({
 describe('buildChunkGeometryData', () => {
   const region = { left: 2, top: 3, width: 2, height: 1 };
   // Tile (2,3) has a base + overlay; tile (3,3) is animated water.
-  const layersAt = (x: number): string[] => (x === 2 ? ['grass', 'edge'] : ['water']);
+  const layersAt = (x: number): TileLayer[] =>
+    x === 2
+      ? [
+          { key: 'grass', part: 9 },
+          { key: 'edge', part: 0 },
+        ]
+      : [{ key: 'water', part: 1 }];
   const frameOf = (key: string): AtlasFrame => frame(key === 'water' ? 3 : 1);
   const data = buildChunkGeometryData(region, 16, layersAt, frameOf);
 
@@ -55,11 +62,8 @@ describe('buildChunkGeometryData', () => {
     expect([...data.patchables].every((value) => value === 0)).toBe(true);
   });
 
-  it('says what each quad is to the sea, by its sprite and its tile', () => {
-    const isWater = (key: string, x: number): number => (key === 'water' && x === 3 ? 1 : 0);
-    const sea = buildChunkGeometryData(region, 16, layersAt, frameOf, undefined, isWater);
-    expect([...sea.seaParts]).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1]);
-    expect([...data.seaParts].every((value) => value === 0)).toBe(true);
+  it('says what each quad is to the shader', () => {
+    expect([...data.parts]).toEqual([9, 9, 9, 9, 0, 0, 0, 0, 1, 1, 1, 1]);
   });
 
   it('winds triangles counter-clockwise towards the camera', () => {

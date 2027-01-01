@@ -1,18 +1,11 @@
-// What lies on the ground over a tile (after its edges): the trodden line along a path
-// (towards each neighbouring path tile, or just a worn spot where none leads on), and in
+// What lies on the ground over a tile (after its edges): in
 // the grass clover and wildflowers in patches, here and there a dry spot. Along the water:
 // shells and driftwood on the beach (a starfish on the wet sand by the sea), reeds on the
 // banks of the lake and the brook, lily pads on the lake. Patches come from coarse cells of
 // the map, so details cluster as they would in a meadow or a reed bed. Pure.
 import { isInBounds, toIndex } from '@/shared/engine/grid';
 import { hashCoords } from '@/shared/engine/random';
-import {
-  grassDetailKey,
-  PATH_ARMS,
-  PATH_WEAR_CENTRE,
-  pathWearKey,
-  type GrassDetail,
-} from '../assets/paintGround';
+import { grassDetailKey, type GrassDetail } from '../assets/paintGround';
 import {
   LILY_PAD_KEY,
   reedsKey,
@@ -23,7 +16,9 @@ import {
 } from '../assets/paintShore';
 import { KERB_SIDES, squareKerbKey } from '../assets/paintSquare';
 import { TileId } from '../core/world/tiles';
-import type { SpriteCatalog, SquarePaving, TerrainView } from './tileLayers';
+import { GROUND_PART } from './groundShader';
+import { SEA_PART } from './seaShader';
+import type { SpriteCatalog, SquarePaving, TerrainView, TileLayer } from './tileLayers';
 
 const STEPS = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] } as const;
 /** Patches are decided per cell of this many tiles across. */
@@ -127,30 +122,25 @@ export function groundDetailsAt(
   sprites: SpriteCatalog,
   brook?: BrookTiles,
   square?: SquarePaving,
-): string[] {
+): TileLayer[] {
   const id = terrainAt(view, x, y);
   if (square?.has(toIndex(view, x, y))) {
     // Cobbles don't wear; a kerb finishes them where a sandy path comes in.
     return KERB_SIDES.filter((side) => {
       const [nx, ny] = [x + STEPS[side][0], y + STEPS[side][1]];
       return isPath(view, nx, ny) && !square.has(toIndex(view, nx, ny));
-    }).map(squareKerbKey);
+    }).map((side) => ({ key: squareKerbKey(side), part: SEA_PART.none }));
   }
-  const variant = (key: string): string[] =>
-    sprites.has(key) ? [sprites.variantAt(key, x, y)] : [];
-  if (id === TileId.Path) {
-    const arms = PATH_ARMS.filter((arm) => isPath(view, x + STEPS[arm][0], y + STEPS[arm][1]));
-    const keys = arms.length > 0 ? arms.map(pathWearKey) : [PATH_WEAR_CENTRE];
-    return keys.filter((key) => sprites.has(key));
-  }
+  const variant = (key: string, part: number = SEA_PART.none): TileLayer[] =>
+    sprites.has(key) ? [{ key: sprites.variantAt(key, x, y), part }] : [];
   if (id === TileId.LakeWater) return hasLilyPads(view, x, y) ? variant(LILY_PAD_KEY) : [];
   if (id !== TileId.Grass && id !== TileId.Sand) return [];
   const side = reedSide(view, x, y, brook);
   if (side) return variant(reedsKey(side));
   if (id === TileId.Sand) {
     const detail = sandDetail(view, x, y);
-    return detail ? variant(sandDetailKey(detail)) : [];
+    return detail ? variant(sandDetailKey(detail), GROUND_PART.onSand) : [];
   }
   const detail = grassDetail(x, y);
-  return detail ? variant(grassDetailKey(detail)) : [];
+  return detail ? variant(grassDetailKey(detail), GROUND_PART.onGrass) : [];
 }

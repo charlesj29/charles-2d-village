@@ -72,7 +72,7 @@ src/
                             #   spriteCatalog, spriteGeometry, GameLoop, PlayerSprite,
                             #   FollowCamera, useKeyboardInput
       assets/               # palette (ramps), paint helpers, foliage (clump shading),
-                            #   paintTiles/Transitions/Objects/Trees/Structures/Cabin/Cliff/Props/
+                            #   paintTiles/Objects/Trees/Structures/Cabin/Cliff/Props/
                             #   Deadwood, explorerParts/farmerParts/... (one file per character) +
                             #   characterBodies (builds) + sideLegs + playerFrames (strips),
                             #   paintLetters + characterColours, paintPlayer, islandSprites, chillTune (the music, as data)
@@ -157,7 +157,7 @@ flowchart LR
 
 `shapeIsland → assignTerrain → carveLake → placeCabin → placeDock → layPaths → decorateCabin →
 scatterRocks → scatterTrees → placeLedges → placeVillage → placeStudio → placeSignposts → scatterDeadwood → scatterFlowers →
-(… the later places, see below …) → carveStream → chooseSpawn →
+(… the later places, see below …) → carveStream → … → placeInn → layDoorPaths → chooseSpawn →
 validate`
 
 | Step               | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
@@ -186,6 +186,7 @@ validate`
 | `layVillageSquare` | The village square: path tiles grown round the well into a rounded 9×5 patch (`core/world/square.ts`: its place follows from the well and the string lights, so the map format is unchanged), round houses' lots and only inside the village; then flower beds (`flower_bed`, 2×1) in pairs and `big_pot`s round its edge (`village.squareBeds`, `squarePots`), each kept only if `routinePlaces` stays as good (market queue, dance floor, poles), off the paths coming in, nobody cut off. No randomness. Drawn by `Tilemap`: `squarePavingOf` gives each tile its piece of the rings (`assets/paintSquare.ts`), a kerb towards sandy paths; beds `assets/paintFlowerBeds.ts`; seasons `assets/seasonTurns.ts` |
 | `plantBlossomLane` | The blossom lane: cherry trees (`tree_blossom`) two tiles either side of the way from the cottage to the village's entrance and on to the well (`villageWay.ts`: `wayFromCottage`, `wayToWell`), in pairs every three tiles where the path runs straight, so a crown never hides the path; wild growth makes way, nothing built does. At most `village.laneMostTrees`; with room for fewer than `laneLeastTrees` there is none. No randomness. Art `assets/paintBlossomTree.ts`, its seasons by exact colours in `seasonTurns.ts`; `render/BlossomFall` + `petalFall.ts` drop the petals                                                                                                                         |
 | `plantOrchard`     | Old Tom's orchard: five apple trees (`tree_apple`) in two rows and three beehives (`beehive`) in a 9×8 plot (or three and two in a 6×8 one), either way round, on grass off the paths, the village and the doorsteps. The site nearest the farmyard that fells the fewest wild trees (`orchard.farmCost`), at most `orchard.farmReachTiles` away, nobody cut off; none if no plot fits. No randomness. Art `assets/paintOrchard.ts`, its seasons in `seasonTurns.ts`.                                                                                                                                                                                                                                            |
+| `layDoorPaths`     | A path to every door that has none: the easiest way (A*) from the tile before it to the nearest path, wandering a little (`paths.doorMeanderStrength`), round crowns of planted trees, not behind wild ones if it can help it, never beside a ledge; only flowers and tufts make way, nothing else moves. Last of all, so it never changes where anything stands.                                                                                                                                                                                                                                                                                                                                                |
 | `chooseSpawn`      | Tile in front of the cabin door if walkable                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `validate`         | `validateMap` (works on generation contexts and loaded maps): deep-sea borders, land share, one lake not touching the sea, a dock, cabin on land, door + every trail/dock tile reachable from spawn, enough reachable land, every house door reachable, every beach below a ledge reachable                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
@@ -412,7 +413,7 @@ flowchart LR
   lake with a splash (`render/frogLeap.ts`), the crab by digging into the sand. One top-down view (a crab only
   walks sideways), turned a quarter round where the shore runs north–south.
 - **Ground details and light pools:** `render/groundDetails.ts` adds overlays after `tileLayersAt`'s
-  layers (the path's trodden line by its path neighbours; clover, flowers and dry spots in grass, by
+  layers (clover, flowers and dry spots in grass, by
   coarse cells so they cluster). By the water (`assets/paintShore.ts`): shells and driftwood on sand, a
   starfish only beside the sea (`tile_sand_*`, so the beach's winter frost reaches them); reeds on grass or
   sand beside the lake or the brook, a clump against the side the water lies on (`reeds_<side>`; the
@@ -574,8 +575,7 @@ flowchart LR
   animals bump into it (`standingThings`). The lake's shallow edge freezes in winter (`seasonColours`,
   `LAKE_EDGE`: still ice, `ICE`; `stillInSeason` makes `render/seasonAtlas` give every frame the first
   frame's colours, so the ripples stop); the boat stays home then (`snowingSeason` in gameState and
-  `BoatAtDock`). The rest of winter's world: slush on the paths (`SLUSH`, the trodden line
-  `path_wear_*` muddier, `SLUSH_WEAR`; the grass edge's shadow line grey), the open water a little
+  `BoatAtDock`). The rest of winter's world: slush on the paths (`SLUSH`), the open water a little
   darker and colder (`OPEN_WATER`), and a cooler daylight outdoors (`winterTint` with
   `seasons.winterLight`, applied in `render/DayNightLighting` after the rain's grey).
 - **A tune for each time of day:** `assets/dawnTune.ts` (the island tune as slow piano arpeggios)
@@ -893,7 +893,10 @@ flowchart LR
 ```mermaid
 flowchart LR
   Paint["assets/*<br/>paint sprites (PixelCanvas)"] --> Atlas["shared/render<br/>layoutAtlas → SpriteAtlas (DataTexture)"]
-  World["World"] --> Layers["tileLayers<br/>base + shoreline overlays + dock"]
+  World["World"] --> Layers["tileLayers<br/>sea, sand, path, grass, top pieces"]
+  World --> Fields["groundFields<br/>smooth outlines"]
+  Fields --> Layers
+  Fields --> Tilemap
   Layers --> Geo["tilemapGeometry<br/>quads per 32×32 chunk"]
   Atlas --> Geo
   Geo --> Tilemap["Tilemap<br/>36 meshes, spriteMaterial (water uFrame)"]
@@ -908,15 +911,21 @@ flowchart LR
 - **Units:** 1 world unit = 1 source pixel; a tile is 16 units. World y = −(map y in px).
 - **Atlas:** sprites are painted in code into `PixelCanvas` buffers (`assets/`), packed by
   `layoutAtlas` (power-of-two, 1 px extruded borders) and uploaded as one nearest-filtered
-  `DataTexture`. Keys: `tile_<tile key>.N` (variants), `edge_<material>_<n|e|s|w>`,
-  `corner_<material>_<ne|se|sw|nw>`, `tile_dock_h|v` (`paintDock.ts`), `tile_cliff[_<w><e>].N` (ledge pieces by
-  what is beside them: c ledge, g grass, s sand), `<object spriteKey>[.N]`, `cabin`.
+  `DataTexture`. Keys: `tile_<tile key>.N` (variants),
+  `tile_dock_h|v` (`paintDock.ts`), `tile_cliff[_<w><e>].N` (a ledge's rocks, by what is beside them: c ledge,
+  o open ground), `<object spriteKey>[.N]`, `cabin`.
   Variants are picked per position with `hashCoords`, so the same spot always looks the same.
-- **Terrain:** `tileLayersAt` returns the sprites for a tile, bottom to top: base (the
-  underlay's sprite for the dock), overlays from higher-`edgePriority` neighbours that have edge art (edges for
-  touching sides, rounded corners for diagonal-only contact, lowest priority first), then the
-  dock planks. Ledges rank with grass and have no edge art: they paint their own grass lip
-  and beach foot, and nothing spills over them. `buildChunkGeometryData` turns a chunk into quads; animated water quads carry a
+- **The ground's outlines:** the map is tiles, but sea, sand, paths and grass meet along smooth curves
+  (D108). `render/groundFields.ts` (pure) works out, 4 samples to a tile, how far each spot is inside the land, the
+  paths and the meadows: smoothed from the tiles and wandering a little by noise, but held so the middle of
+  every tile stays on its own ground (you can walk exactly where it looks like you can) and a path is never pinched
+  off or cut short of a door (`contourDistance.ts` turns that into exact pixel distances). It goes to the GPU as one
+  small texture, `uGround`.
+- **Terrain:** `tileLayersAt` returns the sprites for a tile, bottom to top: sea, sand, lake, path (or the square's
+  cobbles) and grass, each where its outline comes into the tile (`groundReach`), then a ledge's rocks or the dock's planks.
+  Each quad says what it is (`part`: `GROUND_PART`, `SEA_PART`, `LAKE_PART`), and the tilemap shader cuts it along the outline
+  (`render/groundShader.ts`): the turf's ragged edge and the shadow under it, sand damp and wet towards the water, the
+  path's worn middle. Those are multiples of the painted colours, so the seasons need nothing extra. `buildChunkGeometryData` turns a chunk into quads; animated water quads carry a
   u stride and the shader adds `stride × uFrame`.
 - **Objects:** `objectSpriteKey` picks each object's sprite (fence pieces by neighbouring
   fences, otherwise a stable variant); `placeObjectSprites` stands sprites on the bottom edge
@@ -1001,21 +1010,21 @@ flowchart LR
   in flight) don't stretch. The light itself: `GOLD` in `dayNight.ts`; `winterTint` keeps a low sun
   warm and rosy over snow.
 - **Grass patches:** `createTilemapMaterial` shades grass quads (vertex flag `patchable`,
-  set for `tile_grass*`/`edge_grass_*`/`corner_grass_*` and ledges, whose lip is grass) where a bilinear-sampled per-tile
+  set for `tile_grass*`) where a bilinear-sampled per-tile
   noise texture plus a 4×4 Bayer dither per art pixel passes a threshold, and warms them where it is
   low (sunny patches; never on snow, which would turn cream): organic, pixel-dithered patches with no
   tile seams.
 - **The sea:** `tile_deep_sea` and `tile_shallow_sea` hold only ripples on one flat blue; the tilemap
   shader (`render/seaShader.ts`) colours them. `seaDepth.ts` works out how far each half-tile is from the
   shore (an exact distance transform, softened) and uploads it as a small float texture; quads are flagged
-  `seaPart` (water, or the beach's edge). Per art pixel the shader picks one of `PALETTE.seaDepths` (dithered
-  between), then adds waves (bands of equal depth moving inshore, broken up by noise, white on the
-  beach), longer swells further out, sun glints, winter's cold and the summer glow. `seaMood.ts` (pure) says how
+  `SEA_PART.water`. Per art pixel the shader picks one of `PALETTE.seaDepths` (dithered
+  between), then adds waves (bands of equal depth moving inshore, broken up by noise, a foam line that runs up and
+  down the curved beach, calmer in narrow coves), longer swells further out, sun glints, winter's cold and the summer glow. `seaMood.ts` (pure) says how
   much of each, once a frame. The seasons don't recolour the sea's tiles in the atlas.
 - **The lake** is coloured the same way (`render/lakeShader.ts`; its depth is the green channel of the same
   texture, `lakeDepth`: under the dock and on up the brook too). Its waterline is a line of equal depth
-  (`render.lake.shoreTiles`), so it curves round the tiles' steps: outside it the shader draws beach over the
-  outer few pixels of the lake's tiles (still lake to walk on), then a thin lapping line of foam, then
+  (`render.lake.shoreTiles`), so it curves round the tiles' steps: outside it the shader leaves the outer few pixels of the lake's tiles out, and the sand
+  underneath shows (still lake to walk on), then a thin lapping line of foam, then
   `PALETTE.lakeDepths`. `lakeDepth` is never more than the true distance to land, or the line would break
   off at corners. What lies on the water (rain rings, stars, glints, skate marks)
   asks `render/openLake.ts`, so none of it lands on that beach. In winter the same depths are ice (`lakeIce`), and the atlas's still ripples its cracks.
@@ -1072,11 +1081,10 @@ the next step is loading chunks on demand instead of one JSON import (see ROADMA
    variants; several frames = an animation strip with `WATER_FRAME_COUNT` frames).
 3. `islandSprites.test.ts` checks every registry entry has its sprite.
 
-### Add a shoreline material
+### Add a kind of ground with its own outline
 
-Give the tile a higher `edgePriority` than the tiles it should spill onto and add an
-`EDGE_STYLES` entry in `assets/paintTransitions.ts` (depth, colours, optional fringe/rim/
-dither). Edge and corner sprites are generated for all directions automatically.
+Give it a field in `render/groundFields.ts`, a `GROUND_PART` and its edge's look in `render/groundShader.ts`, and a
+layer in `render/tileLayers.ts`. (Tiles that should simply be square need none of this.)
 
 ### Add a page
 
@@ -1098,8 +1106,8 @@ dither). Edge and corner sprites are generated for all directions automatically.
 1. Add an id to `TileId` and a definition to `TILE_DEFINITIONS` (same index) in
    `core/world/tiles.ts`, including a unique `mapChar` for map files.
 2. Produce it in a generation step, or paint it into the map file by hand.
-3. Paint its sprite under `spriteKey` (see "Add or change a sprite") and give it an
-   `edgePriority` (and an `EDGE_STYLES` entry if it should spill over lower tiles).
+3. Paint its sprite under `spriteKey` (see "Add or change a sprite"). If it
+   should meet its neighbours along a curve, see "Add a kind of ground with its own outline".
    Collision and validation pick up `isWalkable`/`waterBody` automatically.
 
 ### Add an object type
