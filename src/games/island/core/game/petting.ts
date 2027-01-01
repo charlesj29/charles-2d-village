@@ -7,6 +7,7 @@ import type { IslandConfig } from '../config';
 import { ASLEEP_LINES, friendLine, type FriendId } from '../content/petting';
 import type { Animal, AnimalKind } from '../systems/animals';
 import { callDucks } from '../systems/ducks';
+import { areOnTheLake } from '../systems/duckTrip';
 import type { PetTarget } from '../systems/interaction';
 import { facingTowards } from '../systems/playmateMotion';
 import { patPuppy } from '../systems/playmates';
@@ -105,8 +106,8 @@ export function crumbWater(
   const { ducks, world } = state;
   const mother = ducks?.ducks[0];
   if (!ducks || !mother || state.mapId !== ISLAND_MAP) return null;
-  // (Away while the lake is frozen; asleep by the shore at night; still busy with the last crumbs.)
-  if (state.lakeIce.frozen || ducks.asleep || ducks.meal) return null;
+  // (Away for the winter; asleep by the shore at night; still busy with the last crumbs.)
+  if (!areOnTheLake(ducks.trip) || ducks.asleep || ducks.meal) return null;
   if (!isInBounds(world, stand.x, stand.y) || !isInBounds(world, faced.x, faced.y)) return null;
   if (world.terrain[toIndex(world, stand.x, stand.y)] === TileId.Dock) return null;
   const water = world.terrain[toIndex(world, faced.x, faced.y)];

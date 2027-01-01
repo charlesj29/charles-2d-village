@@ -7,6 +7,8 @@ import { FISH_KEYS, RIPPLE_KEYS, SPLASH_KEYS, WAKE_KEYS } from '../assets/paintL
 import { DUCK_SPRITE, DUCKLING_SPRITE } from '../assets/paintDucks';
 import { ISLAND_CONFIG } from '../core/config';
 import type { GameState } from '../core/game/gameState';
+import { areOnTheLake } from '../core/systems/duckTrip';
+import { duckFlight } from './duckFlight';
 import { fishJumpAt, leapSpotAwayFrom, leapSpots } from './fishJumps';
 import { leapScene, type Splash } from './fishLeap';
 import type { LightingUniforms } from './lighting';
@@ -111,7 +113,12 @@ export function LakeLife({ state, atlas, lighting }: LakeLifeProps): JSX.Element
       const clear = LEAP_CLEAR_OF_DUCKS_TILES * ISLAND_CONFIG.map.tileSizePx;
       leapSpot.current = {
         index: due.index,
-        spot: leapSpotAwayFrom(due.index, spots, ducks, clear),
+        spot: leapSpotAwayFrom(
+          due.index,
+          spots,
+          areOnTheLake(state.ducks?.trip ?? null) ? ducks : [],
+          clear,
+        ),
       };
     }
     const chosen = leapSpot.current.spot;
@@ -135,8 +142,12 @@ export function LakeLife({ state, atlas, lighting }: LakeLifeProps): JSX.Element
     splash(3, scene?.dive ?? null);
 
     ducks.forEach((duck, i) => {
+      const t = state.interpolation;
+      const flight = duckFlight(state.ducks?.trip ?? null, duck.id, t, ISLAND_CONFIG.ducks);
+      // (Running along the water to take off, or landing, leaves one too.)
+      const running = flight.stage === 'running';
       const key =
-        duck.swimming && !frozen
+        (duck.swimming && flight.stage === 'floating') || running
           ? (WAKE_KEYS[
               Math.floor(seconds / WAKE_FRAME_SECONDS + duck.id * 0.5) % WAKE_KEYS.length
             ] ?? null)
@@ -144,12 +155,11 @@ export function LakeLife({ state, atlas, lighting }: LakeLifeProps): JSX.Element
       const wake = show(5 + i, key);
       const frame = key ? frames.get(key) : undefined;
       if (!wake || !frame) return;
-      const t = state.interpolation;
-      const x = Math.round(duck.previousX + (duck.x - duck.previousX) * t);
+      const x = Math.round(duck.previousX + (duck.x - duck.previousX) * t + flight.dx);
       const y = Math.round(duck.previousY + (duck.y - duck.previousY) * t);
       // From the tail, trailing behind (ducks face left unless mirrored).
       const half = (duck.kind === 'mother' ? DUCK_SPRITE : DUCKLING_SPRITE).width / 2;
-      const right = duck.facing === 'right';
+      const right = running ? state.ducks?.trip?.direction === 1 : duck.facing === 'right';
       wake.scale.x = right ? -1 : 1;
       const left = right ? x - half + 2 - frame.width : x + half - 2;
       placeTopLeft(wake, frame, left, y - 1, GROUND_DECAL_Z);

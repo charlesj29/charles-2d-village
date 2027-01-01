@@ -15,11 +15,22 @@ export const DUCK_FRAMES = { swim: [0, 1], dabble: [2, 3], sleep: 4 } as const;
 export const DUCK_FRAME_COUNT = 5;
 export const DUCKLING_FRAMES = { swim: [0, 1], sleep: 2 } as const;
 export const DUCKLING_FRAME_COUNT = 3;
-export const DUCK_KEYS = { mother: 'duck_mother', duckling: 'duck_duckling' } as const;
+export const DUCK_KEYS = {
+  mother: 'duck_mother',
+  duckling: 'duck_duckling',
+  /** On the wing: wings up, wings down. */
+  motherFlying: 'duck_mother_fly',
+  ducklingFlying: 'duck_duckling_fly',
+} as const;
+export const DUCK_FLY_FRAME_COUNT = 2;
 
 /** Sprite sizes, and the row of the waterline (the ripple row) in each. */
 export const DUCK_SPRITE = { width: 16, height: 12, waterline: 9 } as const;
 export const DUCKLING_SPRITE = { width: 12, height: 10, waterline: 7 } as const;
+
+/** On the wing: how big, and the row of the belly. */
+export const DUCK_FLYING = { width: 20, height: 18, belly: 13 } as const;
+export const DUCKLING_FLYING = { width: 14, height: 13, belly: 9 } as const;
 
 const mother = (): SoftGrid => softGrid(DUCK_SPRITE.width, DUCK_SPRITE.height);
 const baby = (): SoftGrid => softGrid(DUCKLING_SPRITE.width, DUCKLING_SPRITE.height);
@@ -119,6 +130,50 @@ function duckling(phase: number): SoftGrid {
   return g;
 }
 
+/** Flying: neck stretched out ahead, as round as ever, its wings beating. */
+function motherFlying(up: boolean): SoftGrid {
+  const g = softGrid(DUCK_FLYING.width, DUCK_FLYING.height);
+  if (up) capsule(g, 11.6, 8, 14.4, 2.6, 2, 's'); // the far wing
+  capsule(g, 15, 9.4, 17.4, 8.2, 1.3, 'w'); // the tail
+  put(g, 18, 7.4, 'w');
+  ellipse(g, 11, 10, 5.2, 3.9, 'w', 's'); // body
+  capsule(g, 7.6, 9, 5.4, 7.4, 1.9, 'w'); // neck
+  ellipse(g, 4.6, 6.8, 2.8, 2.4, 'w'); // head
+  put(g, 1, 7, 'b');
+  put(g, 0.6, 8, 'b');
+  put(g, 1.4, 8, 'B');
+  put(g, 3.4, 6.4, 'e');
+  put(g, 4.4, 7.8, 'c');
+  capsule(g, 9, 14, 10, 14, 0.5, 'B'); // feet, tucked up
+  if (up) {
+    capsule(g, 10.6, 9, 11.6, 3, 2.1, 'w'); // the near wing
+    put(g, 11.4, 2, 's');
+    put(g, 12.4, 4, 's');
+  } else {
+    capsule(g, 11, 10, 13.4, 14.4, 2.1, 'w');
+    put(g, 12, 12, 's');
+    put(g, 13.4, 14, 's');
+    put(g, 14, 15.6, 's');
+  }
+  outline(g);
+  return g;
+}
+
+/** Stubby wings, beating for all they are worth. */
+function ducklingFlying(up: boolean): SoftGrid {
+  const g = softGrid(DUCKLING_FLYING.width, DUCKLING_FLYING.height);
+  put(g, 11.4, 6.4, 'w'); // tail
+  ellipse(g, 7.6, 7.4, 3.9, 3.2, 'w', 's'); // body
+  ellipse(g, 4.4, 5, 2.6, 2.4, 'w'); // head
+  put(g, 1, 5.6, 'b');
+  put(g, 3.4, 4.4, 'e');
+  put(g, 4.4, 5.8, 'c');
+  if (up) capsule(g, 7.6, 5.8, 8.8, 2.4, 1.1, 's');
+  else capsule(g, 7.8, 7.6, 9, 10.4, 1.1, 's');
+  outline(g);
+  return g;
+}
+
 /** Light glinting on teal lake water. */
 const RIPPLE = hexToRgba('#a6e2e4');
 
@@ -160,6 +215,14 @@ export function paintDuckSprites(): SpriteSource[] {
     {
       key: DUCK_KEYS.duckling,
       frames: [duckling(0), duckling(2), ducklingSleeping()].map((g) => toCanvas(g, DUCKLING)),
+    },
+    {
+      key: DUCK_KEYS.motherFlying,
+      frames: [motherFlying(true), motherFlying(false)].map((g) => toCanvas(g, MOTHER)),
+    },
+    {
+      key: DUCK_KEYS.ducklingFlying,
+      frames: [ducklingFlying(true), ducklingFlying(false)].map((g) => toCanvas(g, DUCKLING)),
     },
   ];
 }

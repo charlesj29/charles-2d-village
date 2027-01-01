@@ -20,7 +20,12 @@ import { BAKERY_KEYS, BUN_FRAME_COUNT, DOUGH_FRAME_COUNT, OVEN_FRAME_COUNT } fro
 import { lightsKey } from './paintLights';
 import { FOX_FRAME_COUNT } from './paintFox';
 import { RABBIT_FRAME_COUNT } from './paintRabbits';
-import { DUCK_FRAME_COUNT, DUCK_KEYS, DUCKLING_FRAME_COUNT } from './paintDucks';
+import {
+  DUCK_FLY_FRAME_COUNT,
+  DUCK_FRAME_COUNT,
+  DUCK_KEYS,
+  DUCKLING_FRAME_COUNT,
+} from './paintDucks';
 import { BUTTERFLY_FRAME_COUNT, DRAGONFLY_FRAME_COUNT } from './paintInsects';
 import { BIRD_FRAME_COUNT } from './paintBirds';
 import { KID_FRAME_COUNT } from './paintPlaymates';
@@ -38,7 +43,7 @@ import { FESTIVAL_KEYS } from './paintFestival';
 import { FESTIVAL_SEASON_KEYS } from './paintFestivalSeasons';
 import { SNOWMAN_KEY, SNOWMAN_STAGES } from './paintSnowman';
 import { BOAT_KEYS } from './paintBoat';
-import { CRAB_FRAMES, CRITTER_KEYS } from './paintCritters';
+import { CRAB_FRAMES, CRITTER_KEYS, OWL_FLYING_FRAMES } from './paintCritters';
 import { LAUNDRY_FRAME_COUNT, LAUNDRY_WASH_KEYS } from './paintLaundry';
 import { FIRE_FRAME_COUNT } from './paintHearths';
 import { FLOWER_FRAME_COUNT } from './paintObjects';
@@ -129,6 +134,10 @@ describe('island sprites', () => {
         [MERCHANT_SETUP_KEY, MERCHANT_SETUP_FRAMES],
         [ORCHARD_KEYS.bee, BEE_FRAME_COUNT],
         [ORCHARD_KEYS.apple, APPLE_FRAME_COUNT],
+        [DUCK_KEYS.motherFlying, DUCK_FLY_FRAME_COUNT],
+        [DUCK_KEYS.ducklingFlying, DUCK_FLY_FRAME_COUNT],
+        [CRITTER_KEYS.owlFlying, Object.keys(OWL_FLYING_FRAMES).length],
+        [CRITTER_KEYS.owlFlyingEyes, Object.keys(OWL_FLYING_FRAMES).length],
         [HEART_KEY, Object.keys(HEART_FRAMES).length],
       ]).get(source.key);
       if (ownCount) {

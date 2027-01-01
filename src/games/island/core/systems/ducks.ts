@@ -11,6 +11,7 @@ import type { IslandConfig } from '../config';
 import type { Player } from '../entities/player';
 import { TileId } from '../world/tiles';
 import type { World } from '../world/world';
+import type { DuckTrip } from './duckTrip';
 import { centreOf, pathTo, tileAt, waterRoutes } from './waterPaths';
 
 export type DuckKind = 'mother' | 'duckling';
@@ -63,6 +64,8 @@ export interface DuckFamily {
   meal: DuckMeal | null;
   /** Just fed: not shy for this much longer (seconds). */
   calm: number;
+  /** Away for the winter, or on the wing (null before the first look). */
+  trip: DuckTrip | null;
 }
 
 type DuckSettings = IslandConfig['ducks'];
@@ -168,6 +171,7 @@ export function createDuckFamily(
     swims: new Set(waterRoutes(world, water, tileAt(world, start.x, start.y, tileSizePx)).keys()),
     meal: null,
     calm: 0,
+    trip: null,
   };
   startPause(family, rng, settings);
   return family;

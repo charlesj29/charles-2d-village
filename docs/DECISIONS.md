@@ -1358,3 +1358,13 @@ _Superseded by D79._
 - **Kept bright:** the village, and the trees planted one by one (the blossom lane, the orchard).
 - **Consequences:** the meadows and the forest floor share how their plants turn with the seasons (`plantBatches.ts`, `SeasonPlants.tsx`).
   The patch texture's green channel holds the depth. With reduce motion on, the sun spots barely drift.
+
+## D112 — Ducks and the owl come and go on the wing (user decision)
+
+- **Context:** the ducks vanished in one moment when the lake froze, and the owl blinked in at dusk and out at dawn.
+- **Decision:** the ducks fly off a little before the lake freezes (`ducks.leaveFromWinter`) and come back once the ice has gone.
+  Their trip is part of the game state (`core/systems/duckTrip.ts`), so the drawing, their wakes, the leaping fish and the crumbs
+  all agree on whether they are there; the path through the air is drawing only (`render/duckFlight.ts`). The owl's visits depend
+  on the light alone, so its flight is drawing only (`render/owlFlight.ts`, timed by `comeAndGo.ts`).
+- **Consequences:** a flight once begun is flown to its end, and crumbs are finished first. Their day goes on unseen while
+  they are away, so the island's shared dice fall as before. Coming in mid-winter you find no ducks, and see no flight.

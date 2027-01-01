@@ -9,11 +9,15 @@ import { paintLetters } from './paintLetters';
 export const CRITTER_KEYS = {
   owl: 'owl',
   owlEyes: 'owl_eyes',
+  owlFlying: 'owl_fly',
+  owlFlyingEyes: 'owl_fly_eyes',
   frog: 'frog',
   crab: 'crab',
 } as const;
 /** The owl's frames: looking ahead, blinking, head turned. */
 export const OWL_FRAMES = { look: 0, blink: 1, turn: 2 } as const;
+/** On the wing: gliding, wings up, wings down. */
+export const OWL_FLYING_FRAMES = { glide: 0, up: 1, down: 2 } as const;
 /** The frog's frames: sitting, croaking, hopping. */
 export const FROG_FRAMES = { sit: 0, croak: 1, hop: 2 } as const;
 /**
@@ -58,6 +62,31 @@ const OWL = {
   blink: ['.o.....o.', 'obo...oBo', 'obbbbbbBo', 'obWWbWWBo', 'oWkWbWkWo', 'obWWnWWBo', 'oblblblBo', 'olblblbBo', '.obbbBBo.', '..k...k..'],
   turn: ['.o.....o.', 'obo...oBo', 'obbbbbbBo', 'oblbWWbBo', 'obbWyWWBo', 'obbbWWnBo', 'oblblblBo', 'olblblbBo', '.obbbBBo.', '..k...k..'],
 };
+const OWL_BEATS = ['glide', 'up', 'down'] as const;
+/** One wing in each beat (the left one: the other is its mirror), from the row of its first line down. */
+const OWL_WINGS = {
+  glide: {
+    top: 2,
+    rows: ['..ooooo', 'oobbbbb', 'oblblbb', 'oBlbBlb', '.oBoBob', '..o.o.o'],
+  },
+  up: {
+    top: 0,
+    rows: ['.oo....', 'obBo...', 'oblbo..', 'oblbbo.', '.oblbbb', '..oblbb', '...oBBb', '....ooo'],
+  },
+  down: {
+    top: 3,
+    rows: ['...oooo', '..obbbb', '.oblblb', 'oblblbB', 'oblbBo.', 'obBBo..', '.ooo...'],
+  },
+} as const;
+/** It flies towards you, as it sits: the same round face between its spread wings, its feet tucked up. */
+function owlFlying(wings: keyof typeof OWL_WINGS): string[] {
+  const { top, rows } = OWL_WINGS[wings];
+  const body = OWL.look.slice(0, -1);
+  return body.concat('.'.repeat(9)).map((middle, y) => {
+    const wing = rows[y - top] ?? '.'.repeat(7);
+    return wing + middle + [...wing].reverse().join('');
+  });
+}
 // prettier-ignore
 const FROG = {
   sit: ['..oo..oo..', '.okwoowko.', '.ohhgggGo.', 'ohgLLLLgGo', 'ogLLLLLLGo', '.ogggggGo.', 'oGgo..ogGo', '.oo....oo.'],
@@ -88,6 +117,14 @@ export function paintCritterSprites(): SpriteSource[] {
         fromRows(OWL.blink, (l) => l === 'y'),
         fromRows(OWL.turn, (l) => l === 'y'),
       ],
+    },
+    {
+      key: CRITTER_KEYS.owlFlying,
+      frames: OWL_BEATS.map((wings) => fromRows(owlFlying(wings))),
+    },
+    {
+      key: CRITTER_KEYS.owlFlyingEyes,
+      frames: OWL_BEATS.map((wings) => fromRows(owlFlying(wings), (l) => l === 'y')),
     },
     {
       key: CRITTER_KEYS.crab,

@@ -419,6 +419,14 @@ export interface IslandConfig {
     /** Coming for crumbs they paddle this much faster, and aren't shy for this long after (seconds). */
     readonly hungrySpeedFactor: number;
     readonly calmSeconds: number;
+    /**
+     * They fly away once winter is this far in (0..1: a little before the lake freezes, see
+     * `skating.fromWinter`), and come back once it is less again and the ice is gone.
+     */
+    readonly leaveFromWinter: number;
+    /** One duck's flight, and how long after the one before each sets off (seconds). */
+    readonly flightSeconds: number;
+    readonly flightGapSeconds: number;
   };
   /** Stroking the village cat and the puppy, and crumbs for the ducks. */
   readonly petting: {
@@ -1849,6 +1857,9 @@ export const ISLAND_CONFIG: IslandConfig = {
     shyRadiusTiles: 2.5,
     hungrySpeedFactor: 3,
     calmSeconds: 25,
+    leaveFromWinter: 0.72,
+    flightSeconds: 6,
+    flightGapSeconds: 0.35,
   },
   petting: {
     reachPx: 12,

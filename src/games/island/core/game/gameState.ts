@@ -212,6 +212,7 @@ import { teaErrand, teaHouseTables, teaSpots, teaToday, type TeaSpot } from '../
 import { boatAt, boatDay, boatPlaces, boatVisit, type BoatPlaces } from '../systems/boat';
 import { festivalTreeSpot } from '../systems/festivalTreeSpot';
 import { createLakeLanterns, lanternWater, type LakeLanterns } from '../systems/lakeLanterns';
+import { familyFlightSeconds, stepDuckTrip } from '../systems/duckTrip';
 import { newYearEvening, newYearPlaces, type NewYearPlaces } from '../systems/newYear';
 import { catCall, catPlaces, type CatPlaces } from '../systems/catDay';
 import type { Call } from '../systems/pastureChores';
@@ -1326,7 +1327,7 @@ function stepBirds(state: GameState, stepSeconds: number, config: IslandConfig):
 }
 
 function stepDucks(state: GameState, stepSeconds: number, config: IslandConfig): void {
-  // (While the lake is frozen they are away, out of sight; their day still goes on, so the rest of
+  // (While they are away for the winter, out of sight, their day still goes on, so the rest of
   // the island's day, which shares their dice, goes on as it always has.)
   if (!state.ducks) return;
   const island = state.maps.get(ISLAND_MAP) ?? state.world;
@@ -1341,6 +1342,25 @@ function stepDucks(state: GameState, stepSeconds: number, config: IslandConfig):
     config.map.tileSizePx,
     wildlifeRest(state, config) === 'sleep',
     ducksTrustYou(state, config),
+  );
+  flyOffForWinter(state, state.ducks, stepSeconds, config);
+}
+
+/** Off before the lake freezes, and back once the ice is gone (they finish their crumbs first). */
+function flyOffForWinter(
+  state: GameState,
+  family: DuckFamily,
+  stepSeconds: number,
+  config: IslandConfig,
+): void {
+  const winter = winterAmount(seasonOf(state, config));
+  const cold = winter >= config.ducks.leaveFromWinter && !family.meal;
+  family.trip = stepDuckTrip(
+    family.trip,
+    cold || state.lakeIce.frozen,
+    family.ducks[0]?.facing ?? 'left',
+    stepSeconds,
+    familyFlightSeconds(family.ducks.length, config.ducks),
   );
 }
 

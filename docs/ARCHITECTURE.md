@@ -415,7 +415,7 @@ flowchart LR
   sea by day (`seaGlintSpots`). Fireworks go up as a rocket with a sparkling tail
   (`FESTIVAL_KEYS.rocket`) before bursting, and the last burst frame drops glittering trails.
 - **Night and after-rain visitors:** render-only: `render/NightOwl`, the owl
-  (`owlTree`, visible once the lamps' evening light passes 0.6) and `render/LakeFrogs`, the frogs (`frogSpots`, out while
+  (`owlTree`, there once the lamps' evening light passes 0.6; it glides in and off again, `render/owlFlight.ts`) and `render/LakeFrogs`, the frogs (`frogSpots`, out while
   `wetness` is up). By day `render/BeachCrabs` puts up to three crabs on the beach (`crabSpots`: open sand
   beside the sea, spread out), scuttling sideways along the water (`render/crabWalk.ts`, pure timing),
   none at night or in winter. Frogs and crabs never blink in or out: `render/shyAway.ts` (pure) lets them
@@ -508,7 +508,7 @@ flowchart LR
   the bank, `skateErrand`, `skatersToday`), then `stepRinkSkater` → `core/systems/skaters.ts`
   (`stepSkater`: in, round, out; easing, braking, waiting for a gap). Frames `skateStart`/`skateGlide`
   (`assets/skateLegs.ts`: blades). `render/SkateMarks` (`render/skateMarkWays.ts`, art
-  `assets/paintSkateMarks.ts`) leaves fading marks at `SEASON_GROUND_Z`; ducks and fish leaps hide while
+  `assets/paintSkateMarks.ts`) leaves fading marks at `SEASON_GROUND_Z`; the ducks are away and no fish leap while
   frozen; the footstep sound is a scrape (`'ice'`). Config `skating`.
   Cocoa: `core/systems/cocoaStand.ts` finds the stand's tile near `rink.entry` (open ground all round,
   off everyone's errand spots and the play field) and says who has a cup when (`cocoaGuests`,
@@ -749,7 +749,9 @@ flowchart LR
   hidden or closed).
 - **Wildlife (D66):** rabbits (`core/systems/rabbits.ts`) and a duck family
   (`core/systems/ducks.ts`: the mother follows smoothed routes over open lake water from
-  `waterPaths.ts`, the ducklings follow her) are simulated in `GameState` on the island.
+  `waterPaths.ts`, the ducklings follow her) are simulated in `GameState` on the island. The family flies away
+  before the lake freezes and back after the thaw: `core/systems/duckTrip.ts` keeps the trip (`DuckFamily.trip`),
+  `render/duckFlight.ts` works out where each duck is in the air.
   Butterflies (day) and fireflies (night, window-light material) are render-only:
   `render/insectMotion.ts` gives a pose for a time, `render/ambientSpots.ts` picks their
   flowers and swarm spots. Dragonflies too: `dragonflySpots` (`core/systems/critterSpots.ts`: lake

@@ -208,17 +208,20 @@ describe('crumbs for the ducks', () => {
     expect(family.shooed).toBe(false);
   });
 
-  it('not while the lake is frozen, nor at night when they sleep', () => {
+  it('not while they are away for the winter, nor at night when they sleep', () => {
     const state = outside();
     onTheShore(state);
     const target = state.interactTarget;
     if (target?.kind !== 'crumbs') throw new Error('no water');
     const stand = { x: target.tile.x - 1, y: target.tile.y };
     expect(crumbWater(state, stand, target.tile, DRY)).toBe(target.landing);
-    Object.assign(state.lakeIce, { frozen: true });
-    expect(crumbWater(state, stand, target.tile, DRY)).toBeNull();
-    Object.assign(state.lakeIce, { frozen: false });
-    if (state.ducks) state.ducks.asleep = true;
+    if (!state.ducks?.trip) throw new Error('no ducks');
+    for (const mode of ['leaving', 'away', 'returning'] as const) {
+      state.ducks.trip.mode = mode;
+      expect(crumbWater(state, stand, target.tile, DRY)).toBeNull();
+    }
+    state.ducks.trip.mode = 'here';
+    state.ducks.asleep = true;
     expect(crumbWater(state, stand, target.tile, DRY)).toBeNull();
   });
 

@@ -24,13 +24,19 @@ export function createFlyer(): Flyer {
 }
 
 /** One frame on for the `n`-th of them: on its way off, or back (`about`: it belongs here now). */
-export function stepFlyer(flyer: Flyer, about: boolean, frameSeconds: number, n = 0): void {
+export function stepFlyer(
+  flyer: Flyer,
+  about: boolean,
+  frameSeconds: number,
+  n = 0,
+  flySeconds = FLY_OFF_SECONDS,
+): void {
   const goal = about ? 0 : 1;
   if (flyer.away === null) {
     flyer.away = goal;
     return;
   }
-  const seconds = FLY_OFF_SECONDS * (1 + (n % STAGGERED) * STAGGER);
+  const seconds = flySeconds * (1 + (n % STAGGERED) * STAGGER);
   const step = Math.min(frameSeconds, LONGEST_FRAME_SECONDS) / seconds;
   flyer.away = about ? Math.max(0, flyer.away - step) : Math.min(1, flyer.away + step);
 }
