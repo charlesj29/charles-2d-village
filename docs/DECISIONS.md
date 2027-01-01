@@ -1378,3 +1378,15 @@ _Superseded by D79._
 - **Never vanishing:** the deer and hedgehog hide behind a crown, the squirrels climb into the leaves; no animal is taken away in view.
 - **Consequences:** the deer and the hedgehog come only where the player is, or hardly anybody would see them. An island without a
   great tree to hide behind would have no deer. They are not journal moments: the cottage's photo board holds the 19 there are.
+
+## D114 — The mirror lake (user decision)
+
+- **Context:** the lake showed only the moon and stars. Nothing tall stands right at its edge: a true mirror would show hardly
+  more than treetops. In the preview the inn showed in it from 4 tiles away; the user found that wrong, as no house is by the lake.
+- **Decision:** everything that stands is drawn a second time, head down, into a small picture of the lake (`render/LakeMirror.tsx`),
+  which the lake's shader shows broken up by ripples. Most of the beach in between is left out (`beachShare`), but only things within
+  3.5 tiles of the water show, fading towards that. The sky is the shader's own: clouds by day, sunset colours while the sun is low.
+- **Left out:** streaks of lamplight on the water (they came from houses too far away to be seen in it), and things behind the lake's
+  other shores, which a mirror seen from above would not show.
+- **Consequences:** one more pass over the scene, at most 40 times a second and only while the lake is on screen. A new material for
+  standing sprites needs `MIRROR_VERTEX_SHADER` and `MIRROR_UNIFORMS`, or what it draws has no reflection.

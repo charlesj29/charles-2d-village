@@ -1,5 +1,6 @@
 import { FrontSide, ShaderMaterial, Vector2, type Texture } from 'three';
 import { lampUniforms, type LightingUniforms } from './lighting';
+import { MIRROR_UNIFORMS, MIRROR_VERTEX_SHADER } from './mirrorShader';
 import { LAMP_SHADER } from './nightLight';
 
 // The meadows' plants: like the trees' sway (rooted at the bottom edge, the top leaning with the
@@ -15,6 +16,7 @@ const VERTEX_SHADER = /* glsl */ `
   uniform vec2 uOut;
   varying vec2 vUv;
   varying vec2 vWorld;
+  ${MIRROR_VERTEX_SHADER}
   void main() {
     vUv = uv;
     if (turnsAt < uOut.x || turnsAt >= uOut.y) {
@@ -37,7 +39,7 @@ const VERTEX_SHADER = /* glsl */ `
     local.y -= top * near * 2.0;
     vec4 placed = instanceMatrix * local;
     vWorld = (modelMatrix * placed).xy;
-    gl_Position = projectionMatrix * modelViewMatrix * placed;
+    gl_Position = onScreen(placed, vec4(middle, 0.0, 1.0));
   }
 `;
 
@@ -45,11 +47,12 @@ const FRAGMENT_SHADER = /* glsl */ `
   uniform sampler2D map;
   varying vec2 vUv;
   varying vec2 vWorld;
+  varying float vShows;
   ${LAMP_SHADER}
   void main() {
     vec4 color = texture2D(map, vUv);
     if (color.a < 0.5) discard;
-    gl_FragColor = vec4(color.rgb * lampTint(vWorld), color.a);
+    gl_FragColor = vec4(color.rgb * lampTint(vWorld), color.a * vShows);
   }
 `;
 
@@ -76,6 +79,7 @@ export function createMeadowMaterial(
     uniforms: {
       map: { value: atlasTexture },
       ...lampUniforms(lighting),
+      ...MIRROR_UNIFORMS,
       uTime: { value: 0 },
       uWind: { value: 0 },
       uSwayPx: { value: settings.swayPx },

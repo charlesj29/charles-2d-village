@@ -1053,6 +1053,11 @@ flowchart LR
   `PALETTE.lakeDepths`. `lakeDepth` is never more than the true distance to land, or the line would break
   off at corners. What lies on the water (rain rings, stars, glints, skate marks)
   asks `render/openLake.ts`, so none of it lands on that beach. In winter the same depths are ice (`lakeIce`), and the atlas's still ripples its cracks.
+- **The lake's mirror (D114):** `render/LakeMirror.tsx` draws the scene once more, without the flat and the flying things, into a
+  small picture of the lake (a dot per map pixel; at most every `mirror.everySeconds`, and only while the lake is on screen). While
+  `uMirroring` is 1, `MIRROR_VERTEX_SHADER` (`render/mirrorShader.ts`, in every standing sprite's material) turns a sprite over at its
+  feet, which it knows from its depth. `render/mirrorShore.ts` (pure) says how far below each spot the water begins, and how far up the
+  bank is. `lakeShader.ts` lays clouds, sunset colours and that picture under the ripples; rain and ice fade them.
 - **Flower meadows:** worked out from the world when it's drawn, so the map file knows nothing of them.
   `core/systems/meadows.ts` picks the tiles (open grass you can walk to, by noise, in drifts), keeping off
   `core/game/eventGround.ts`: the ground the days need (**add a new event's place there**). `render/meadowPlants.ts`

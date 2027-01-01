@@ -1,5 +1,6 @@
 import { FrontSide, ShaderMaterial, type Texture } from 'three';
 import { lampUniforms, type LightingUniforms } from './lighting';
+import { MIRROR_UNIFORMS, MIRROR_VERTEX_SHADER } from './mirrorShader';
 import { LAMP_SHADER } from './nightLight';
 
 // Plants in the breeze: like the sprite shader, but the top edge of each quad
@@ -14,6 +15,7 @@ const VERTEX_SHADER = /* glsl */ `
   uniform float uSwayPx;
   varying vec2 vUv;
   varying vec2 vWorld;
+  ${MIRROR_VERTEX_SHADER}
   void main() {
     vUv = uv + vec2(animStride * uFrame, 0.0);
     vec4 local = vec4(position, 1.0);
@@ -25,11 +27,13 @@ const VERTEX_SHADER = /* glsl */ `
     // A slow swell of gusts over a gentle sway.
     float gust = 0.65 + 0.35 * sin(uTime * 0.37 + phase * 0.5);
     local.x += top * uSwayPx * uWind * gust * sin(uTime * 1.7 + phase);
+    vec4 middle = vec4(0.0, 0.0, 0.0, 1.0);
     #ifdef USE_INSTANCING
       local = instanceMatrix * local;
+      middle = instanceMatrix * middle;
     #endif
     vWorld = (modelMatrix * local).xy;
-    gl_Position = projectionMatrix * modelViewMatrix * local;
+    gl_Position = onScreen(local, middle);
   }
 `;
 
@@ -37,11 +41,12 @@ const FRAGMENT_SHADER = /* glsl */ `
   uniform sampler2D map;
   varying vec2 vUv;
   varying vec2 vWorld;
+  varying float vShows;
   ${LAMP_SHADER}
   void main() {
     vec4 color = texture2D(map, vUv);
     if (color.a < 0.5) discard;
-    gl_FragColor = vec4(color.rgb * lampTint(vWorld), color.a);
+    gl_FragColor = vec4(color.rgb * lampTint(vWorld), color.a * vShows);
   }
 `;
 
@@ -70,6 +75,7 @@ export function createSwayMaterial(
       uTime: { value: 0 },
       uWind: { value: 0 },
       uSwayPx: { value: swayPx },
+      ...MIRROR_UNIFORMS,
     },
     vertexShader: VERTEX_SHADER,
     fragmentShader: FRAGMENT_SHADER,

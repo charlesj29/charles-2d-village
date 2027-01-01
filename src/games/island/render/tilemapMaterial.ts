@@ -79,7 +79,10 @@ const FRAGMENT_SHADER = /* glsl */ `
     if (vPart > ${GROUND_PART.sand.toFixed(1)} - 0.5) lit = onTheGround(color.rgb, pixel, vPart) * tint;
     else if (vPart > ${LAKE_PART.middle.toFixed(1)} - 0.5) {
       int shallows = vPart > ${LAKE_PART.shallows.toFixed(1)} - 0.5 ? 1 : 0;
-      lit = lakeColour(color.rgb, pixel, shallows) * tint;
+      float off = lakeOff(pixel);
+      // (Its beach shows from below.)
+      if (off < 0.0) discard;
+      lit = onTheLake(lakeColour(color.rgb, pixel, shallows, off) * tint, pixel, off);
     } else if (vPart > ${SEA_PART.water.toFixed(1)} - 0.5) lit = seaColour(color.rgb, pixel, tint);
     gl_FragColor = vec4(lit, color.a);
   }

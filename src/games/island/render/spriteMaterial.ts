@@ -1,6 +1,7 @@
 import { FrontSide, LessDepth, ShaderMaterial, type Texture } from 'three';
 import { ISLAND_CONFIG } from '../core/config';
 import { DAYLIGHT, lampUniforms, type LightingUniforms } from './lighting';
+import { MIRROR_UNIFORMS, MIRROR_VERTEX_SHADER } from './mirrorShader';
 import { LAMP_SHADER } from './nightLight';
 
 // One shader for every sprite (terrain quads and instanced objects). Animated
@@ -12,14 +13,17 @@ const VERTEX_SHADER = /* glsl */ `
   uniform float uFrame;
   varying vec2 vUv;
   varying vec2 vWorld;
+  ${MIRROR_VERTEX_SHADER}
   void main() {
     vUv = uv + vec2(animStride * uFrame, 0.0);
     vec4 local = vec4(position, 1.0);
+    vec4 middle = vec4(0.0, 0.0, 0.0, 1.0);
     #ifdef USE_INSTANCING
       local = instanceMatrix * local;
+      middle = instanceMatrix * middle;
     #endif
     vWorld = (modelMatrix * local).xy;
-    gl_Position = projectionMatrix * modelViewMatrix * local;
+    gl_Position = onScreen(local, middle);
   }
 `;
 
@@ -29,11 +33,12 @@ const FRAGMENT_SHADER = /* glsl */ `
   uniform sampler2D map;
   varying vec2 vUv;
   varying vec2 vWorld;
+  varying float vShows;
   ${LAMP_SHADER}
   void main() {
     vec4 color = texture2D(map, vUv);
     if (color.a < 0.5) discard;
-    gl_FragColor = vec4(color.rgb * lampTint(vWorld), color.a);
+    gl_FragColor = vec4(color.rgb * lampTint(vWorld), color.a * vShows);
   }
 `;
 
@@ -63,7 +68,7 @@ export function createSpriteMaterial(
   lighting: LightingUniforms = DAYLIGHT,
 ): SpriteMaterial {
   return new ShaderMaterial({
-    uniforms: spriteUniforms(atlasTexture, lighting),
+    uniforms: { ...spriteUniforms(atlasTexture, lighting), ...MIRROR_UNIFORMS },
     vertexShader: VERTEX_SHADER,
     fragmentShader: FRAGMENT_SHADER,
     side: FrontSide,
@@ -198,10 +203,11 @@ const LIGHTS_FRAGMENT_SHADER = /* glsl */ `
   uniform sampler2D map;
   uniform float uLightsOn;
   varying vec2 vUv;
+  varying float vShows;
   void main() {
     vec4 color = texture2D(map, vUv);
     if (color.a < 0.5 || uLightsOn < 0.5) discard;
-    gl_FragColor = color;
+    gl_FragColor = vec4(color.rgb, color.a * vShows);
   }
 `;
 
@@ -214,7 +220,7 @@ export function createLightsMaterial(
   lighting: LightingUniforms,
 ): SpriteMaterial {
   return new ShaderMaterial({
-    uniforms: spriteUniforms(atlasTexture, lighting),
+    uniforms: { ...spriteUniforms(atlasTexture, lighting), ...MIRROR_UNIFORMS },
     vertexShader: VERTEX_SHADER,
     fragmentShader: LIGHTS_FRAGMENT_SHADER,
     side: FrontSide,

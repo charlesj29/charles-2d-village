@@ -1662,7 +1662,23 @@ export interface IslandConfig {
       readonly doorstepTiles: number;
     };
     /** The lake: how many tiles out it gets deep, and how far its beach reaches over its tiles' edge. */
-    readonly lake: { readonly deepensTiles: number; readonly shoreTiles: number };
+    readonly lake: {
+      readonly deepensTiles: number;
+      readonly shoreTiles: number;
+      /**
+       * What stands by the lake shows in it: as far as `reachTiles` above its shore, with `beachShare` of the
+       * beach between left out (1: as if it stood in the water). `strength`: how clearly. Drawn anew every
+       * `everySeconds`. The sky's share: `clouds` by day, `sunset` colours while the sun is low.
+       */
+      readonly mirror: {
+        readonly reachTiles: number;
+        readonly beachShare: number;
+        readonly strength: number;
+        readonly everySeconds: number;
+        readonly clouds: number;
+        readonly sunset: number;
+      };
+    };
     /**
      * The sea: how many tiles out it takes to get deep (bigger: a wider, paler shelf); the waves
      * along the shore and the swells further out: how far apart (tiles) and how long until the next
@@ -2635,7 +2651,18 @@ export const ISLAND_CONFIG: IslandConfig = {
       sunSpots: { gapPx: 22, sizePx: { min: 3, max: 7 }, light: [1.1, 1.07, 0.9], swaySeconds: 14 },
     },
     stoneLanes: { village: 0.94, fadeTiles: 5, doorstepTiles: 4 },
-    lake: { deepensTiles: 2.3, shoreTiles: 0.56 },
+    lake: {
+      deepensTiles: 2.3,
+      shoreTiles: 0.56,
+      mirror: {
+        reachTiles: 3.5,
+        beachShare: 0.88,
+        strength: 0.78,
+        everySeconds: 1 / 40,
+        clouds: 0.3,
+        sunset: 0.72,
+      },
+    },
     sea: {
       deepensTiles: 6,
       waveGapTiles: 2.2,

@@ -151,6 +151,8 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
   Shy ones share `core/systems/shyVisitor.ts`; whoever stands on the ground goes into the others' bodies (`forestBodies`).
 - Lamplight: world materials tint with `LAMP_SHADER`'s `lampTint(vWorld)` (`render/nightLight.ts`), never plain `uTint`, so lamps
   light them; whatever gives light adds a source with `useLightSources` and `shine`s it each frame (no painted glow on the ground).
+- The lake's mirror (`render/LakeMirror`): a material for standing sprites includes `MIRROR_VERTEX_SHADER` and `MIRROR_UNIFORMS`
+  (`render/mirrorShader.ts`), or it has no reflection. Only what stands within `mirror.reachTiles` of the water shows: no houses (user decision).
 - Keep the camera pixel-perfect (`shared/render/PixelPerfectCamera`): whole-number pixel
   scales, snapped positions. The canvas is `flat` + `linear` (exact palette colours).
 - Dispose what you create by hand (textures, geometries, materials) in effect cleanups.

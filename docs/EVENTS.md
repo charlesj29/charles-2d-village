@@ -165,6 +165,7 @@ two days ahead. No washing hangs out that day, and there is no tea at the tea ho
 | 4:20 PM             | The evening begins: campfire, festival, the inn or the lake                                                                                                 |
 | 5 PM to 4:50 AM     | The lighthouse is open. Go in and climb up for the view                                                                                                     |
 | Any time            | The sea: waves roll in and break on the beach. The sun glints white on them by day, gold at sunrise and sunset; rain makes them choppier                    |
+| Any time            | The lake is a mirror: trees, flowers, ducks and you on its north bank, clouds by day, the colours of sunrise and sunset. Rain and ice make it fainter       |
 | About 6:10 PM       | The owl glides in over the roofs to its tree by the notice board. At about 6 AM it flies off again                                                          |
 | 6 to 7:35 PM        | The lamps light one by one from the well outwards: the lamp posts, and the little stone lanterns along the paths. They go out from about 5 to 6:25 AM       |
 | From about 8 PM     | Night: stars and the moon on the water, lanterns in the villagers' hands, the owl calling, and warm light on everything near a lamp, a lit window or a fire |

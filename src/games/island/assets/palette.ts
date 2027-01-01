@@ -56,6 +56,8 @@ export const PALETTE = {
     c('#3282aa'),
     c('#2b749c'),
   ],
+  /** The low sun's sky in the lake, from under the bank outwards. */
+  lakeSunset: [c('#ffb877'), c('#f58a72'), c('#b4668e')],
   /** The brook, bluer than the lake it runs into (as many tones as `lakeDepths`: they blend at its mouth). */
   brookDepths: [
     c('#a2dcf6'),

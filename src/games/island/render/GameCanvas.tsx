@@ -33,6 +33,7 @@ import { APPLE, BUN } from './snacks';
 import { SnowFootprints } from './SnowFootprints';
 import { SkateMarks } from './SkateMarks';
 import { ShoreFinds } from './ShoreFinds';
+import { LakeMirror } from './LakeMirror';
 import { LakeLanterns } from './LakeLanterns';
 import { NewYearFireworks } from './NewYearFireworks';
 import { WoodcutterProps } from './WoodcutterProps';
@@ -459,6 +460,7 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       {mapId === ISLAND_MAP && (
         <LightMap lighting={lighting} widthPx={mapWidthPx} heightPx={mapHeightPx} />
       )}
+      {mapId === ISLAND_MAP && <LakeMirror world={world} tileSizePx={tileSizePx} />}
     </Canvas>
   );
 }
