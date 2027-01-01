@@ -726,9 +726,10 @@ flowchart LR
 - **Remembering the visit:** `core/game/visitMemory.ts` (pure: `rememberPlace`/`recallPlace`, where you
   were on the home island and its clock, the clock only within the same calendar season and the place
   only if still open ground; `rememberFish`/`recallFish`, `rememberShore`/`recallShore` and
-  `rememberMoments`/`recallMoments`, the journal on every island; `welcomeBack`,
+  `rememberMoments`/`recallMoments`, the journal on every island; `rememberOrchard`/`recallOrchard`, the apples
+  you've picked (for the cottage's bowl); `welcomeBack`,
   words in `content/welcome.ts`). The browser side is `ui/visitStorage.ts` (localStorage keys
-  `island.visit.home`, `island.fishJournal`, `island.shoreFinds` and `island.moments`; `restoreVisit`, called once by `IslandGame` as the
+  `island.visit.home`, `island.fishJournal`, `island.shoreFinds`, `island.moments` and `island.orchard`; `restoreVisit`, called once by `IslandGame` as the
   state is made) and `ui/VisitMemory.tsx` (saves every `memory.saveEverySeconds`, and as the page is
   hidden or closed).
 - **Wildlife (D66):** rabbits (`core/systems/rabbits.ts`) and a duck family
@@ -826,6 +827,12 @@ flowchart LR
   paints over, or tall furniture covers), dimmed by rain; after dark a night pane (`WINDOW_NIGHT_KEY`) covers the glass. The cottage
   has a kitchen corner (`kitchen_stove`, a `wall_shelf` on the wall above) and a `rug_round`
   (`assets/paintKitchen.ts`).
+- **The cottage's keepsakes (D102):** four pieces that show what you've found: `fish_plaque` (the best catch,
+  `bestCatch`), `photo_board` (a picture per moment), `shell_case` (a square per shore find) and `side_table`
+  (the apple bowl). `render/Keepsakes` draws the finds on them straight from `GameState` (one mesh per possible
+  find, shown or hidden); `core/game/keepsakes.ts` has what they say (words `content/keepsakes.ts`; bare ones
+  say the object registry's line). Art `assets/paintKeepsakes.ts` and `assets/momentPhotos.ts`: a new moment
+  needs a photo there, and a new find a free square in the case (`paintKeepsakes.test.ts` checks both).
 - **The bakery:** the room and the baker's four stations are in `core/world/bakery.ts`. On the island
   the baker is just indoors (activity `'oven'`, or home); in the room a second body (`GameState.bakery`,
   `core/game/bakeryRoom.ts`) does the round while the island one is hidden at their own door:

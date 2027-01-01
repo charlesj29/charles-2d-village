@@ -76,7 +76,9 @@
   lookout ✅ (D99) 2027-01-01, pushed. Inside the inn and
   the bakery ✅ (D100) 2027-01-01, pushed. The fish and small things
   (picnic, harvest, festival, cocoa) ✅ (D101) 2027-01-01, pushed.
-  The redraw list is done. **Next:** the cottage fills up with what you find (show a preview picture first).
+  The redraw list is done.
+- **Your cottage fills up (agreed 2027-01-01, preview picture approved):** the best fish, a picture for each
+  moment, the beach finds and the apples on show at home ✅ (D102) 2027-01-01, pushed. **Next:** stroke the cat and the puppy, feed the ducks.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 

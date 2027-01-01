@@ -221,7 +221,7 @@ Cast from the end of the dock, or through the ice in winter. For the fish, night
 | **The Sleepy Fox** (inn) | West of the well, by the flower arch | Open 10:05 AM to 2:25 AM. Fullest in the rain and on music night (3rd day, the owl plays from about 7 PM). Sit down and soup comes to you |
 | **Notice board**         | Just northwest of the well           | Any time                                                                                                                                  |
 | **Developer's Studio**   | South, past the cottage              | Any time. It holds the portfolio                                                                                                          |
-| **Cottage**              | South of the village                 | Tea at the table any time. The bed works from 4:50 PM to 5:15 AM                                                                          |
+| **Cottage**              | South of the village                 | Tea any time. The bed works from 4:50 PM to 5:15 AM. Your best fish, photos, beach finds and apples are on show                           |
 | **Mailbox**              | By the cottage                       | Once the postman has been: one letter a day                                                                                               |
 | **Dock**                 | The lake, southwest                  | Fishing any time. Different fish by season, and by day or night                                                                           |
 | **Beach**                | All round the shore                  | Five new shells or other finds wash up each day                                                                                           |

@@ -44,6 +44,7 @@ import { MerchantPack, MerchantStall } from './MerchantStall';
 import { CottageTea } from './CottageTea';
 import { BakeryLife } from './BakeryLife';
 import { InnLife } from './InnLife';
+import { Keepsakes } from './Keepsakes';
 import { BAKERY_MAP } from '../core/world/bakery';
 import { INN_MAP } from '../core/world/inn';
 import { PathLanterns } from './PathLanterns';
@@ -296,6 +297,9 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       {mapId === ISLAND_MAP && <MerchantPack state={game} atlas={atlas} lighting={lighting} />}
       <SkateMarks state={game} atlas={atlas} lighting={lighting} />
       {mapId === ISLAND_MAP && <TeaTable state={game} atlas={atlas} lighting={lighting} />}
+      {mapId === 'cottage' && (
+        <Keepsakes world={world} state={game} atlas={atlas} lighting={lighting} />
+      )}
       {(mapId === 'cottage' || mapId === BAKERY_MAP) && (
         <CottageTea state={game} atlas={atlas} lighting={lighting} />
       )}

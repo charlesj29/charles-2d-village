@@ -7,10 +7,12 @@ import { createGameState } from './gameState';
 import {
   recallFish,
   recallMoments,
+  recallOrchard,
   recallPlace,
   recallShore,
   rememberFish,
   rememberMoments,
+  rememberOrchard,
   rememberPlace,
   rememberShore,
   welcomeBack,
@@ -113,6 +115,22 @@ describe('remembering the visit', () => {
     ]);
     recallShore(after, { version: 2, found: [['whelk', 1]] });
     expect(after.shore.found.size).toBe(2);
+  });
+
+  it('keeps the apples you have picked, if it looks like a count', () => {
+    const before = createGameState(world, ISLAND_CONFIG);
+    before.orchard.picked = 4;
+    const memory: unknown = JSON.parse(JSON.stringify(rememberOrchard(before)));
+    const after = createGameState(world, ISLAND_CONFIG);
+    recallOrchard(after, memory);
+    expect(after.orchard.picked).toBe(4);
+    // (Nothing in your hand from last time.)
+    expect(after.orchard.appleSeconds).toBe(0);
+    for (const junk of [null, 'hello', { version: 2, picked: 9 }, { version: 1, picked: 'x' }]) {
+      recallOrchard(after, junk);
+    }
+    recallOrchard(after, { version: 1, picked: -3 });
+    expect(after.orchard.picked).toBe(4);
   });
 
   it('keeps the moments you have seen, leaving out anything that is not one', () => {

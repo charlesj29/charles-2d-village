@@ -1233,3 +1233,13 @@ _Superseded by D79._
   `harvestDishes`; the table and benches use the rooms' oak. The picnic gained lemonade and strawberries.
 - **Consequences:** sizes, places, the pumpkins' and the tree's glow are unchanged (`paintSmallThings.test.ts`).
   A new fish needs a picture in `catchPictures` and colours in `paintFish`.
+
+## D102 — The cottage fills up with what you find (user decision)
+
+- **Context:** what you caught, found and saw only showed in the journal.
+- **Decision:** the cottage is five tiles wider on the right, with a plaque for the best fish, a board with a
+  small picture for each journal moment, a glass case with a square for each beach find, and a bowl that holds
+  up to five of the apples you've picked. They read the journal's own state, so what was found before is there
+  from the start. Only the apples needed remembering between visits (`island.orchard`).
+- **Consequences:** a new moment needs a photo (`momentPhotos`) and a free spot on the board (it holds 21), and
+  a new shore find a square in the case (it holds 8, all taken).

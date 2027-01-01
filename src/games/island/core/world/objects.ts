@@ -10,6 +10,7 @@ import type { Direction } from '../entities/player';
 import type { PanelId } from '../content/portfolio';
 import { WINDMILL_LINES } from '../content/guidance';
 import { INN_CLOSED, INN_THINGS } from '../content/inn';
+import { KEEPSAKES_BARE } from '../content/keepsakes';
 import { HIVE_LOOK } from '../content/orchard';
 import { STUDIO_PANELS, type StudioPiece } from '../content/studio';
 
@@ -56,6 +57,10 @@ export const OBJECT_KINDS = [
   'cat_sleeping',
   'kitchen_stove',
   'wall_shelf',
+  'fish_plaque',
+  'photo_board',
+  'shell_case',
+  'side_table',
   'rug_round',
   'brick_oven',
   'oven_hearth',
@@ -522,6 +527,25 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
   wall_shelf: {
     ...solid('wall_shelf', 'Shelf', 'structure', '#a87038', { width: 2, height: 1 }),
     wallMounted: true,
+  },
+  // Your cottage's keepsakes: bare here; render/Keepsakes and core/game/keepsakes.ts fill them.
+  fish_plaque: {
+    ...solid('fish_plaque', 'Your best catch', 'structure', '#77462a', { width: 2, height: 1 }),
+    wallMounted: true,
+    interaction: says(KEEPSAKES_BARE.plaque),
+  },
+  photo_board: {
+    ...solid('photo_board', 'Photo board', 'structure', '#c99a62', { width: 5, height: 1 }),
+    wallMounted: true,
+    interaction: says(KEEPSAKES_BARE.photos),
+  },
+  shell_case: {
+    ...solid('shell_case', 'Case of beach finds', 'structure', '#3f6672', { width: 3, height: 1 }),
+    interaction: says(KEEPSAKES_BARE.shells),
+  },
+  side_table: {
+    ...solid('side_table', 'Side table', 'structure', '#77462a'),
+    interaction: says(KEEPSAKES_BARE.apples),
   },
   rug_round: {
     ...decoration('rug_round', 'Round rug', 'ground', '#c8a064'),

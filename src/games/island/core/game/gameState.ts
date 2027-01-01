@@ -104,6 +104,7 @@ import {
   stepInn,
   type InnRoom,
 } from './innRoom';
+import { keepsakePages } from './keepsakes';
 import { checkDoors, doorLocked, ISLAND_MAP, stepTransition } from './mapTravel';
 import {
   applesRipe,
@@ -2015,7 +2016,8 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
       const here =
         orchardPages(state, object, time, season) ??
         bakeryPages(state, object, time, season, config) ??
-        innPages(object, time, season, config);
+        innPages(object, time, season, config) ??
+        keepsakePages(state, object);
       if (here) return here;
       const line = state.laundry.find((l) => l.object === object);
       return line ? [LAUNDRY_LINES[line.stage]] : null;

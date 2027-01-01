@@ -21,7 +21,7 @@ export interface Orchard {
   readonly planted: boolean;
   /** How much longer your apple lasts (seconds; 0: none). */
   appleSeconds: number;
-  /** Apples picked so far (each its own line). */
+  /** Apples picked so far, kept between visits (each its own line; they fill your cottage's bowl). */
   picked: number;
 }
 

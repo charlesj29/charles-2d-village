@@ -1,5 +1,5 @@
 // Remembering the visit between sessions (the UI keeps it in the browser): where you were on the
-// home island and the island's clock, and your journal: fish, shore finds and moments (yours on every island). What comes
+// home island and the island's clock, and your journal: fish, shore finds and moments, and the apples you've picked (yours on every island). What comes
 // back is checked before it's trusted: a place that isn't open ground any more, or anything that
 // doesn't look right, is just left out. Pure: plain data in and out; storage is the UI's.
 import { hitboxAt, type Direction } from '../entities/player';
@@ -47,6 +47,12 @@ export interface ShoreMemory {
 export interface MomentsMemory {
   readonly version: 1;
   readonly seen: readonly (readonly [MomentId, number])[];
+}
+
+/** The apples you've picked (they fill the bowl at the cottage). */
+export interface OrchardMemory {
+  readonly version: 1;
+  readonly picked: number;
 }
 
 const DIRECTIONS: readonly string[] = ['down', 'up', 'left', 'right'];
@@ -187,6 +193,18 @@ export function recallMoments(state: GameState, memory: unknown): void {
     if (isMoment(id) && isNumber(count) && count > 0) {
       state.moments.seen.set(id, Math.floor(count));
     }
+  }
+}
+
+export function rememberOrchard(state: GameState): OrchardMemory {
+  return { version: 1, picked: state.orchard.picked };
+}
+
+/** The apples you've picked, back as they were (not if it doesn't look like a count). */
+export function recallOrchard(state: GameState, memory: unknown): void {
+  if (!isRecord(memory) || memory.version !== 1) return;
+  if (isNumber(memory.picked) && memory.picked > 0) {
+    state.orchard.picked = Math.floor(memory.picked);
   }
 }
 
