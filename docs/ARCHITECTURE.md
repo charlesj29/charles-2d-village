@@ -398,7 +398,15 @@ flowchart LR
   (`routinePlaces.mingle`: the evening's places that are in nobody's way by day, nor under the merchant's stall) and they chat;
   whoever waits at the stall, the well or with the eggs has a word too (`TALKATIVE_ERRANDS`). `core/systems/settleIn.ts` puts
   everyone at that errand when a visit begins on a dry morning, so the market is under way at once. The postman has the stall on
-  his round (`stallSpots`). Two walkers who keep going round each other pass straight by after three tries (`detours`, `wander.ts`).
+  his round (`stallSpots`). Two walkers who keep going round each other pass straight by after three tries (`detours`, `wander.ts`), and nobody goes a
+  long way round for somebody who will soon move on: they wait (`soonGone`).
+- **The neighbours (D119):** the kid's parents, the grandmother, the gardener and the tea house's host. `core/game/neighbours.ts`:
+  who lives where (`neighbourHomes`), who they are (`createNeighbours`, after everyone else) and their place of an evening
+  (`placeForTheEvening`). `core/systems/neighbourPlaces.ts`: where each works (`tend`, `mend`, `posy`, `serve`: rounds; `mind`,
+  `knit`, `ducks`: a place each), by distance on foot (`walkingSteps`); `neighbourRounds.ts` (`GameState.rounds`) takes them from stop
+  to stop. `elbowRoom.ts` (`leavesAWay`) and `eveningSpots.ts` keep them out of everybody's way. Art: `assets/motherParts.ts`,
+  `fatherParts.ts`, `grandmotherParts.ts`, `gardenerParts.ts`, `teaHostParts.ts`; the hammer, knitting and posy
+  (`paintNeighbourProps.ts`) are drawn by `render/NeighbourProps`.
 - **Market morning:** `core/systems/market.ts`: `marketSpots` (`routinePlaces.market`: the counter and the
   line behind it), `MarketState` (`GameState.market`: the queue, who is served today, their way home),
   `updateMarket` (before the routine: the line, serving) and `marketErrand` (handed to `updateRoutine` as

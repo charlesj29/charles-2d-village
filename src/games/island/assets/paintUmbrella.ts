@@ -14,6 +14,11 @@ const COLOURS = {
   blue: ['#86b4ea', '#5284c8', '#345c96'],
   yellow: ['#fbe07a', '#e8b838', '#ae8020'],
   plum: ['#c09ae0', '#9064c0', '#62408e'],
+  coral: ['#ffb49a', '#ee8062', '#b4543e'],
+  brown: ['#c8a078', '#966a44', '#684628'],
+  lilac: ['#e4cdf0', '#bd9ad4', '#886aa4'],
+  green: ['#9cd084', '#62a050', '#3f7234'],
+  cream: ['#fffaea', '#ecdcb8', '#b8a47c'],
 } as const satisfies Record<string, readonly [string, string, string]>;
 export type UmbrellaColour = keyof typeof COLOURS;
 export const UMBRELLA_COLOURS = Object.keys(COLOURS) as UmbrellaColour[];

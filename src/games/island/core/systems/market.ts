@@ -5,7 +5,7 @@
 import { toIndex, type TilePoint } from '@/shared/engine/grid';
 import type { IslandConfig } from '../config';
 import type { Direction } from '../entities/player';
-import type { Errand, Villager } from '../entities/villager';
+import { isNeighbour, type Errand, type Villager } from '../entities/villager';
 import type { World, WorldObject } from '../world/world';
 import { OBJECT_REGISTRY } from '../world/objects';
 import type { Spot } from './routine';
@@ -94,6 +94,21 @@ function placeInLine(spots: MarketSpots, place: number): Errand {
   return spots.line[place - 1] ?? spots.line.at(-1) ?? spots.counter;
 }
 
+/** Right by their door, with somebody they live with on the step (sweeping it, say): near enough. */
+function waitingOutside(
+  villager: Villager,
+  door: TilePoint,
+  villagers: readonly Villager[],
+  tileSizePx: number,
+): boolean {
+  const at = tileOf(villager, tileSizePx);
+  if (Math.abs(at.x - door.x) + Math.abs(at.y - door.y) > 1) return false;
+  return villagers.some((other) => {
+    const { x, y } = tileOf(other, tileSizePx);
+    return other !== villager && !other.hidden && x === door.x && y === door.y;
+  });
+}
+
 /** Out shopping and not served yet today. */
 const shopping = (market: MarketState, v: Villager, day: number): boolean =>
   !v.hidden && v.activity === 'shop' && market.served.get(v.id) !== day;
@@ -149,7 +164,10 @@ export function updateMarket(
   for (const v of villagers) {
     if (!v.groceries) continue;
     const home = market.homeward.get(v.id);
-    const atDoor = home !== undefined && v.atErrand && v.errand === home;
+    const atDoor =
+      home !== undefined &&
+      v.errand === home &&
+      (v.atErrand || waitingOutside(v, home.goal, villagers, tileSizePx));
     const goneOn = v.activity !== 'shop' && (v.activity !== 'tea' || v.atErrand);
     if (v.hidden || atDoor || goneOn) v.groceries = false;
   }
@@ -193,7 +211,9 @@ export function marketErrand(
   if (market.served.get(villager.id) === day) {
     let home = market.homeward.get(villager.id);
     if (!home) {
-      home = { goal: villager.door, facing: 'up', bench: null, goInside: false };
+      // (A neighbour lives with somebody: in with the bread, off the step.)
+      const goInside = isNeighbour(villager.role);
+      home = { goal: villager.door, facing: 'up', bench: null, goInside };
       market.homeward.set(villager.id, home);
     }
     return home;

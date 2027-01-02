@@ -10,7 +10,7 @@ import {
 } from '../assets/paintUmbrella';
 import { ISLAND_CONFIG } from '../core/config';
 import { playerFootY } from '../core/entities/player';
-import { VISITOR_LOOK, type Villager } from '../core/entities/villager';
+import { NEIGHBOUR_LOOKS, VISITOR_LOOK, type Villager } from '../core/entities/villager';
 import { snowingSeason, type GameState } from '../core/game/gameState';
 import { carriesUmbrella } from '../core/systems/umbrella';
 import type { LightingUniforms } from './lighting';
@@ -19,12 +19,17 @@ import { createSpriteGeometry, setSpriteGeometryFrame } from './spriteGeometry';
 import { createSpriteMaterial } from './spriteMaterial';
 import { standingSpriteZ } from './worldSpace';
 
-/** Each their own umbrella, by look (the keeper, the night owl, the baker; the visitor's plum). */
+/** Each their own umbrella, by look (the keeper, the night owl, the baker; the visitor's plum; the neighbours'). */
 const COLOUR_BY_LOOK: Readonly<Record<number, UmbrellaColour>> = {
   0: 'red',
   1: 'blue',
   2: 'yellow',
   [VISITOR_LOOK]: 'plum',
+  [NEIGHBOUR_LOOKS.mother]: 'coral',
+  [NEIGHBOUR_LOOKS.father]: 'brown',
+  [NEIGHBOUR_LOOKS.grandmother]: 'lilac',
+  [NEIGHBOUR_LOOKS.gardener]: 'green',
+  [NEIGHBOUR_LOOKS.teaHost]: 'cream',
 };
 /** The umbrella's top-left from the middle of the feet (map px), by the way they face. */
 const PLACED: Readonly<Record<Villager['facing'], { view: UmbrellaView; left: number }>> = {

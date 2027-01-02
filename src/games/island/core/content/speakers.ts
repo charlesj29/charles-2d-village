@@ -11,6 +11,11 @@ export const SPEAKER_NAMES: Readonly<Record<VillagerRole, string>> = {
   visitor: 'The Visitor',
   merchant: 'The Merchant',
   innkeeper: 'The Innkeeper',
+  mother: 'Rosa',
+  father: 'Bruno the Carpenter',
+  grandmother: 'Granny May',
+  gardener: 'Poppy the Gardener',
+  teaHost: 'Hana of the Tea House',
 };
 
 /** Something off the line or the beach: a kind new to your journal, or one you know. */

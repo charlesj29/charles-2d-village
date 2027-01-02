@@ -77,6 +77,16 @@ export type Activity =
   | 'trade'
   /** Having a look at what the merchant brought. */
   | 'browse'
+  /** The neighbours' (see `systems/neighbourPlaces.ts`): the gardener's round of the hedges and beds, the
+   * carpenter's of what wants mending, picking wild flowers, watching the children play, knitting on a
+   * bench, a look at the ducks, and the tea house's tables. */
+  | 'tend'
+  | 'mend'
+  | 'posy'
+  | 'mind'
+  | 'knit'
+  | 'ducks'
+  | 'serve'
   /** In at the inn, out of the rain or late in the evening (see `systems/innEvening.ts`). */
   | 'inn';
 
@@ -192,7 +202,11 @@ export type VillagerRole =
   /** The travelling merchant, once a season (see `systems/merchant.ts`). */
   | 'merchant'
   /** Only ever seen inside the inn (see `systems/innkeeper.ts`). */
-  | 'innkeeper';
+  | 'innkeeper'
+  | NeighbourRole;
+
+/** The neighbours: the kid's parents, the grandmother, the gardener, the tea house's host. */
+export type NeighbourRole = 'mother' | 'father' | 'grandmother' | 'gardener' | 'teaHost';
 
 /** Old Tom's outfit (the fourth look; the village houses take turns among the first three). */
 export const RANCHER_LOOK = 3;
@@ -206,6 +220,15 @@ export const VISITOR_LOOK = 6;
 export const MERCHANT_LOOK = 7;
 /** The innkeeper's (the ninth). */
 export const INNKEEPER_LOOK = 8;
+/** The neighbours' (from the tenth on). */
+export const NEIGHBOUR_LOOKS: Readonly<Record<NeighbourRole, number>> = {
+  mother: 9,
+  father: 10,
+  grandmother: 11,
+  gardener: 12,
+  teaHost: 13,
+};
+export const isNeighbour = (role: VillagerRole): role is NeighbourRole => role in NEIGHBOUR_LOOKS;
 
 export function createVillager(
   id: number,

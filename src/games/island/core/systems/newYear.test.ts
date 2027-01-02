@@ -135,9 +135,12 @@ describe('New Year by the lake', () => {
       seasonStart: 'autumn',
     });
     while (state.timeOfDay < 0.75) stepGame(state, 1 / 30, DRY);
-    const well = new Set(
-      state.routinePlaces.gather.map((s) => `${String(s.tile.x)},${String(s.tile.y)}`),
-    );
+    const { gather, neighbours } = state.routinePlaces;
+    const places = [
+      ...gather.map((s) => s.tile),
+      ...[...(neighbours?.evening.values() ?? [])].map((e) => e.goal),
+    ];
+    const well = new Set(places.map((t) => `${String(t.x)},${String(t.y)}`));
     for (const v of state.villagers.filter((x) => x.activity === 'gather')) {
       const goal = v.errand?.goal;
       expect(goal && well.has(`${String(goal.x)},${String(goal.y)}`), v.role).toBe(true);

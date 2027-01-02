@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ISLAND_CONFIG, type IslandConfig } from '../config';
 import { createGameState, setHeldTime, stepGame, type GameState } from '../game/gameState';
+import { isNeighbour } from '../entities/villager';
 import { generateValidWorld } from '../generation/testUtils';
 import { MIDNIGHT } from './dayNight';
 import { villagerGreeting } from './guidance';
@@ -52,6 +53,9 @@ describe('activityAt', () => {
 
 /** Not of the village: here for a day now and then. */
 const OFF_THE_BOAT: ReadonlySet<string> = new Set(['visitor', 'merchant']);
+/** (The neighbours have days of their own: see neighbours.test.ts.) */
+const others = (state: GameState): GameState['villagers'] =>
+  state.villagers.filter((v) => !isNeighbour(v.role));
 
 describe('the village day', () => {
   it('finds the stall, the well, the dock end, the plaza bench and room to gather', () => {
@@ -66,7 +70,7 @@ describe('the village day', () => {
   it.each([46, 1, 7])('sends everyone to their morning chores (seed %i)', (seed) => {
     const state = villageAt(0.24, seed);
     wait(state, 90);
-    for (const villager of state.villagers) {
+    for (const villager of others(state)) {
       // (The baker is in the bakery till the market opens: see bakeryRoom.test.ts.)
       const away = villager.role === 'baker' || OFF_THE_BOAT.has(villager.role);
       expect(villager.hidden, villager.role).toBe(away);
@@ -175,7 +179,8 @@ describe('the village day', () => {
       Object.assign(state, { mapId: 'cottage', timeOfDay: 0.74, day: 0 });
       wait(state, 200);
       // (The visitor and the merchant have gone home on the boat by the evening.)
-      const village = state.villagers.filter(
+      // (Nor do the neighbours come: there aren't the seats. They keep to the well.)
+      const village = others(state).filter(
         (v) => !OFF_THE_BOAT.has(v.role) && (v.role !== 'owl' || v.activity === 'owl'),
       );
       expect(village).toHaveLength(6);
@@ -204,7 +209,7 @@ describe('the village day', () => {
     expect(sitOn(state.player, theirs, TILE)).toBe(true);
     wait(state, 220);
     expect(state.player.sitting).not.toBeNull();
-    for (const v of state.villagers.filter((v) => !OFF_THE_BOAT.has(v.role))) {
+    for (const v of others(state).filter((v) => !OFF_THE_BOAT.has(v.role))) {
       expect(v.sitting, v.role).not.toBeNull();
       expect(v.x === state.player.x && v.y === state.player.y, v.role).toBe(false);
     }

@@ -3,7 +3,7 @@
 // for a late bowl after a campfire or a festival. Pure: the
 // game sends them there as an outing (see `outingFor` in core/game/gameState.ts).
 import type { IslandConfig } from '../config';
-import type { Villager, VillagerRole } from '../entities/villager';
+import { isNeighbour, type Villager, type VillagerRole } from '../entities/villager';
 import { duringTimes } from './dayNight';
 import { activityAt, timeLeftAt } from './routine';
 
@@ -33,9 +33,9 @@ export const innOpen = (time: number, settings: InnSettings): boolean =>
 /** The clock counted from noon, so an evening and its small hours run on without a break. */
 const sinceNoon = (time: number): number => (time - Math.floor(time) + 0.5) % 1;
 
-/** One of the villagers who live here (and so drop in), not somebody off the boat. */
+/** One of the inn's regulars: not somebody off the boat, nor the neighbours (home to their own soup). */
 export const isRegular = (role: VillagerRole): role is Role =>
-  role !== 'visitor' && role !== 'merchant' && role !== 'innkeeper';
+  role !== 'visitor' && role !== 'merchant' && role !== 'innkeeper' && !isNeighbour(role);
 
 /** Tonight's late guests (`night`: the day the evening began on). */
 export function lateGuests(night: number, settings: InnSettings): readonly VillagerRole[] {

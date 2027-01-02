@@ -33,7 +33,10 @@ describe('wrapped up for winter', () => {
   });
 
   it('every villager with a winter outfit has every frame of every view, blinking as ever', () => {
-    expect([...VILLAGER_WINTER_COATS.keys()].sort()).toEqual([0, 1, 2, 3, 4]);
+    // (Everyone who lives here: not the visitor, the kid's friend or the merchant.)
+    expect([...VILLAGER_WINTER_COATS.keys()].sort((a, b) => a - b)).toEqual([
+      0, 1, 2, 3, 4, 9, 10, 11, 12, 13,
+    ]);
     for (const look of VILLAGER_WINTER_COATS.keys()) {
       for (const facing of ['down', 'up', 'left', 'right'] as const) {
         const everyday = frames(`villager_${String(look)}_${facing}`);

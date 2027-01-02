@@ -21,7 +21,7 @@ export interface NewYearPlaces {
 
 /** The shore spots are this near the foot of the dock (tiles); at least this many, at most that. */
 const SHORE_REACH = 9;
-const SHORE_SPOTS = { min: 6, max: 9 } as const;
+const SHORE_SPOTS = { min: 6, max: 12 } as const;
 /**
  * The fireworks go up over the lake this near the dock's foot, from a tile with open lake this many
  * rows below it and this many tiles to each side of those rows (where the reflection falls).

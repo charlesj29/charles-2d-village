@@ -10,7 +10,7 @@ export interface PixelPoint {
 }
 
 /** Samples per tile when checking that a straight glide stays on the water. */
-const LINE_SAMPLES_PER_TILE = 4;
+const LINE_SAMPLES_PER_TILE = 16;
 
 export const centreOf = (world: World, tile: number, tileSizePx: number): PixelPoint => ({
   x: ((tile % world.width) + 0.5) * tileSizePx,

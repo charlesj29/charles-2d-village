@@ -71,6 +71,7 @@ import { RabbitSprites } from './RabbitSprites';
 import { RoosterCrow } from './RoosterCrow';
 import { DuckSprites } from './DuckSprites';
 import { ChoreProps } from './ChoreProps';
+import { NeighbourProps } from './NeighbourProps';
 import { HarvestTable } from './HarvestTable';
 import { PicnicBlanket } from './PicnicBlanket';
 import { PlayerFishing } from './PlayerFishing';
@@ -283,6 +284,7 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       )}
       {mapId === ISLAND_MAP && <VillagerSprites state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <ChoreProps state={game} atlas={atlas} lighting={lighting} />}
+      {mapId === ISLAND_MAP && <NeighbourProps state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <PlayerFishing state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <OwlLantern state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <VillagerLanterns state={game} atlas={atlas} lighting={lighting} />}

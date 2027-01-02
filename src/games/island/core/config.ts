@@ -1241,10 +1241,30 @@ export interface IslandConfig {
       | 'lumberjack'
       | 'visitor'
       | 'merchant'
-      | 'innkeeper',
+      | 'innkeeper'
+      | 'mother'
+      | 'father'
+      | 'grandmother'
+      | 'gardener'
+      | 'teaHost',
       readonly (readonly [start: number, activity: string])[]
     >
   >;
+  /**
+   * The neighbours' days out (`systems/neighbourPlaces.ts`): at most `stops` to a round of the gardens (or
+   * the fences, or the flowers), at least `apartTiles` apart and `withinTiles` on foot of home, `workSeconds` at
+   * each (one not reached in `giveUpSeconds` is left); the ducks' shore `lakeWithinTiles` of home.
+   */
+  readonly neighbours: {
+    /** On a party evening the tea house shuts this early: it is a long walk. */
+    readonly partyFrom: number;
+    readonly stops: number;
+    readonly apartTiles: number;
+    readonly withinTiles: number;
+    readonly workSeconds: number;
+    readonly giveUpSeconds: number;
+    readonly lakeWithinTiles: number;
+  };
   /** The postman's round. */
   /** The lumberjack: his big strides on the long walks (to the bakery, the gathering, home). */
   readonly woodcutter: { readonly paceFactor: number };
@@ -2384,7 +2404,61 @@ export const ISLAND_CONFIG: IslandConfig = {
     catchShare: 0.5,
   },
   lakeLife: { fishJumpEverySeconds: 8, fishJumpSeconds: 0.9, fishJumpHeightPx: 12 },
+  neighbours: {
+    partyFrom: 0.645,
+    stops: 4,
+    apartTiles: 3,
+    withinTiles: 28,
+    workSeconds: 12,
+    giveUpSeconds: 40,
+    lakeWithinTiles: 45,
+  },
   villagerDay: {
+    // (The neighbours: by turns in the square all day, so it is never long without somebody.)
+    mother: [
+      [0.255, 'posy'],
+      [0.32, 'shop'],
+      [0.365, 'mingle'],
+      [0.42, 'mind'],
+      [0.52, 'wander'],
+      [0.57, 'mind'],
+      [0.66, 'gather'],
+      [0.85, 'home'],
+    ],
+    father: [
+      [0.245, 'mend'],
+      [0.34, 'mingle'],
+      [0.4, 'mend'],
+      [0.48, 'mind'],
+      [0.58, 'mend'],
+      [0.67, 'gather'],
+      [0.885, 'home'],
+    ],
+    grandmother: [
+      [0.27, 'knit'],
+      [0.35, 'mingle'],
+      [0.405, 'ducks'],
+      [0.54, 'knit'],
+      [0.67, 'gather'],
+      [0.83, 'home'],
+    ],
+    gardener: [
+      [0.21, 'tend'],
+      [0.35, 'mingle'],
+      [0.41, 'tend'],
+      [0.52, 'wander'],
+      [0.58, 'tend'],
+      [0.66, 'gather'],
+      [0.895, 'home'],
+    ],
+    teaHost: [
+      [0.23, 'serve'],
+      [0.295, 'shop'],
+      [0.35, 'mingle'],
+      [0.4, 'serve'],
+      [0.73, 'gather'],
+      [0.87, 'home'],
+    ],
     baker: [
       // (In the bakery, before the sun is up and again in the afternoon; the stall in between.)
       [0.18, 'oven'],

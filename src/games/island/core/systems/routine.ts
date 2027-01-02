@@ -8,13 +8,21 @@ import { toIndex, type TilePoint } from '@/shared/engine/grid';
 import type { Rng } from '@/shared/engine/random';
 import type { IslandConfig } from '../config';
 import type { Direction } from '../entities/player';
-import type { Activity, Errand, Outing, Villager, VillagerRole } from '../entities/villager';
+import {
+  isNeighbour,
+  type Activity,
+  type Errand,
+  type Outing,
+  type Villager,
+  type VillagerRole,
+} from '../entities/villager';
 import { OBJECT_REGISTRY } from '../world/objects';
 import { isWalkableTile, TileId } from '../world/tiles';
 import { villageTiles, wanderTiles } from '../world/village';
 import { getDoorFrontTile, type World, type WorldObject } from '../world/world';
 import { rainyActivity, type RainSettings } from './rainyDay';
 import { freeSpots, sitHere, sitOn, sitOnGround, standUp } from './seat';
+import type { NeighbourPlaces } from './neighbourPlaces';
 import { pastureSpots, type PastureSpots } from './pastureChores';
 import { danceMoves, festivalPlaces, type FestivalPlaces } from './festival';
 import { marketSpots, type MarketSpots } from './market';
@@ -55,6 +63,8 @@ export interface RoutinePlaces {
   readonly woodcutter: WoodcutterSpots | null;
   /** The counter and the line before the market stall (null without one). */
   readonly market: MarketSpots | null;
+  /** The neighbours' (worked out last, off all the others'; null without a village). */
+  readonly neighbours: NeighbourPlaces | null;
 }
 
 /** Where the postman stands at the post office: by the parcels, and by the letterbox; and his
@@ -130,6 +140,13 @@ const ACTIVITIES: readonly Activity[] = [
   'leave',
   'trade',
   'browse',
+  'tend',
+  'mend',
+  'posy',
+  'mind',
+  'knit',
+  'ducks',
+  'serve',
   'inn',
 ];
 const isActivity = (name: string): name is Activity => (ACTIVITIES as string[]).includes(name);
@@ -142,6 +159,10 @@ const ASSIGNED: ReadonlySet<Activity> = new Set<Activity>([
   'visit',
   'leave',
   'trade',
+  'tend',
+  'mend',
+  'posy',
+  'serve',
 ]);
 
 /** Outfits are roles: the farmer keeps house, the angler is the night owl, the baker bakes. */
@@ -308,7 +329,7 @@ function dockWaitSpot(
 }
 
 /** Faces from a tile towards a point (by the bigger offset). */
-function facingTowards(from: TilePoint, to: { x: number; y: number }): Direction {
+export function facingTowards(from: TilePoint, to: { x: number; y: number }): Direction {
   const dx = to.x - from.x;
   const dy = to.y - from.y;
   return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
@@ -376,6 +397,7 @@ export function routinePlaces(world: World, roam: ReadonlySet<number>): RoutineP
     post: postOfficeSpots(world, roam, bench),
     woodcutter: woodcutterSpots(world, roam),
     market,
+    neighbours: null,
   };
 }
 
@@ -503,8 +525,11 @@ export function errandFor(
     villager.role === 'lumberjack'
       ? seats.find((s) => s.bench?.kind.startsWith('stump_seat_'))
       : undefined;
+  // (There isn't a seat for everyone: the neighbours keep to the well, as on any evening.)
   const fireSeat =
-    campfire && seats.length > 0 ? (own ?? seats[gatherIndex % seats.length]) : undefined;
+    campfire && seats.length > 0 && !isNeighbour(villager.role)
+      ? (own ?? seats[gatherIndex % seats.length])
+      : undefined;
   if (fireSeat && (activity === 'gather' || activity === 'owl')) return fireSeat;
   // A festival evening: at their place for it (the night owl too, if there is no bench to play on).
   const festive = activity === 'gather' || (activity === 'owl' && !places.bench);
@@ -522,8 +547,10 @@ export function errandFor(
     case 'owl':
       if (places.bench) return benchErrand(places.bench);
       return gatherSpot ? errandAt(gatherSpot) : null;
-    case 'gather':
-      return gatherSpot ? errandAt(gatherSpot) : null;
+    case 'gather': {
+      const evening = places.neighbours?.evening.get(villager.role);
+      return evening ?? (gatherSpot ? errandAt(gatherSpot) : null);
+    }
     case 'mingle': {
       const spot = places.mingle[gatherIndex % Math.max(1, places.mingle.length)];
       return spot ? errandAt(spot) : null;
@@ -579,6 +606,19 @@ export function errandFor(
     case 'shop':
       // (their place in the line is handed in by the game)
       return places.market?.counter ?? null;
+    case 'tend':
+    case 'mend':
+    case 'posy':
+    case 'serve':
+      // (the stop they are at is handed in by the game)
+      return places.neighbours?.[activity][0] ?? null;
+    case 'mind': {
+      const [hers, his] = places.neighbours?.mind ?? [];
+      return (villager.role === 'father' ? his : hers) ?? hers ?? null;
+    }
+    case 'knit':
+    case 'ducks':
+      return places.neighbours?.[activity] ?? null;
     case 'chop':
       return places.woodcutter ? errandAt(places.woodcutter.chop) : null;
     case 'forest':
@@ -751,15 +791,15 @@ export function updateRoutine(
             : rain.raining
               ? rainyActivity(villager.role, scheduled, places.stall !== null)
               : scheduled;
-  // (Coming out of a neighbour's door: not while someone else stands on its step.)
+  // (Coming out of a door: not while someone else stands on its step. Houses are shared.)
+  const step = villager.indoorsAt ?? villager.door;
   const doorstepTaken =
     villager.hidden &&
-    villager.indoorsAt !== null &&
     crowd.villagers.some(
       (v) =>
         v !== villager &&
-        Math.floor(v.x / tileSizePx) === villager.indoorsAt?.x &&
-        Math.floor(v.y / tileSizePx) === villager.indoorsAt.y,
+        Math.floor(v.x / tileSizePx) === step.x &&
+        Math.floor(v.y / tileSizePx) === step.y,
     );
   // The rain stopped, but what they were doing is nearly over: they go on home (or stay in).
   const notWorthIt =

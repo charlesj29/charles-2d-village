@@ -1442,3 +1442,18 @@ _Superseded by D79._
   detours on one walk they now pass straight by each other.
 - **Consequences:** `villagerDay`, `laundry.hangOutAt` and `villageNight.stallOpens` changed. The baker leaves the bakery at 6 AM
   (before: 8:40); the afternoon in there stayed.
+
+## D119 — Five new neighbours (user decision)
+
+- **Context:** six villagers, each at their own work, could not fill a village of a dozen houses. The kids played with no grown-up
+  about, and the tea house had nobody to run it.
+- **Decision:** Rosa and Bruno the Carpenter, the kid's parents; Granny May at the bakery; Poppy the Gardener; and Hana of the Tea
+  House. Each has a home, a face, winter clothes, a job you can watch and things to say. They come last and take only places nobody
+  else uses, worked out from what is on the island already: nothing is added to the map. An island without a tea house has four.
+- **Their work is real:** they finish at one hedge, fence or table before going on to the next (12 seconds each). Going by the clock,
+  they spent nearly the whole day walking.
+- **Never in the way:** nobody stands in a lane, before a bench or a door, and of an evening they don't close the ring round the well
+  (`elbowRoom`, `eveningSpots`), because whoever came last could not reach their own place.
+- **Found while testing:** villagers went right round the village for somebody who had only stopped for a word. They now wait for
+  whoever will soon move on, and go round only those who are staying.
+- **Consequences:** with more people about, two may squeeze past each other in a gap one tile wide. The tests allow a moment of it.

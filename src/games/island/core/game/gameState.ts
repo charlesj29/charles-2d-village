@@ -16,6 +16,7 @@ import { createPlayer, playerFootY, type Player } from '../entities/player';
 import {
   bumpsInto,
   createVillager,
+  isNeighbour,
   LUMBERJACK_LOOK,
   POSTMAN_LOOK,
   RANCHER_LOOK,
@@ -24,8 +25,9 @@ import {
   type Errand,
   type Outing,
   type Villager,
+  type VillagerRole,
 } from '../entities/villager';
-import { villageHouses, villagerSpawns, wanderTiles } from '../world/village';
+import { doorSteps, villageHouses, villagerSpawns, wanderTiles } from '../world/village';
 import { OBJECT_REGISTRY } from '../world/objects';
 import { getDoorFrontTile, type World } from '../world/world';
 import { updatePlayerAnimation } from '../systems/animation';
@@ -84,7 +86,7 @@ import {
   stepReveal,
   type DialogReveal,
 } from '../systems/dialogReveal';
-import { doorstepTool, type DoorstepTool } from '../systems/doorstepChore';
+import { doorstepTool, gardenTool, type DoorstepTool } from '../systems/doorstepChore';
 import { kiteWeather } from '../systems/kite';
 import { startTalking, updateVillager, type Crowd, type ReadingSpot } from '../systems/wander';
 import type { Transition } from '../systems/doors';
@@ -129,6 +131,8 @@ import {
 } from './petting';
 import { skipAhead, stepQuickTour, type QuickTour } from './quickTour';
 import { isGuiding, stepGuide } from './tourGuide';
+import { leavesAWay } from '../systems/elbowRoom';
+import { createNeighbours, neighbourHomes, placeForTheEvening } from './neighbours';
 import { checkDoors, doorLocked, ISLAND_MAP, stepTransition } from './mapTravel';
 import {
   applesRipe,
@@ -211,12 +215,14 @@ import {
   type PostState,
 } from '../systems/post';
 import { createMarket, marketErrand, updateMarket, type MarketState } from '../systems/market';
-import { festivalEvening, danceMoves, festivalPartners } from '../systems/festival';
+import { festivalEvening, danceMoves } from '../systems/festival';
 import { teaErrand, teaHouseTables, teaSpots, teaToday, type TeaSpot } from '../systems/tea';
 import { boatAt, boatDay, boatPlaces, boatVisit, type BoatPlaces } from '../systems/boat';
 import { festivalTreeSpot } from '../systems/festivalTreeSpot';
 import { createLakeLanterns, lanternWater, type LakeLanterns } from '../systems/lakeLanterns';
 import { familyFlightSeconds, stepDuckTrip } from '../systems/duckTrip';
+import { neighbourPlaces, neighbourTiles, partyDay, winterDays } from '../systems/neighbourPlaces';
+import { stepRound, type Rounds } from '../systems/neighbourRounds';
 import { newYearEvening, newYearPlaces, type NewYearPlaces } from '../systems/newYear';
 import { catCall, catPlaces, type CatPlaces } from '../systems/catDay';
 import type { Call } from '../systems/pastureChores';
@@ -415,6 +421,8 @@ export interface GameState {
   heldTime: number | null;
   /** Where the village's day happens (the stall, the well, the dock end...). */
   readonly routinePlaces: RoutinePlaces;
+  /** How far the neighbours are on their rounds (the hedges, the fences, the flowers, the tables). */
+  readonly rounds: Rounds;
   /** The village's people (none if the world has no village). */
   readonly villagers: readonly Villager[];
   /** Randomness for wandering: seeded per world, so a session is reproducible. */
@@ -534,11 +542,6 @@ function createVillagers(world: World, roam: ReadonlySet<number>, tileSizePx: nu
   return villagers;
 }
 
-/** The tile before every door on the island (nobody sets a tea table there). */
-function doorSteps(world: World): TilePoint[] {
-  return world.objects.flatMap((o) => (OBJECT_REGISTRY[o.kind].door ? [getDoorFrontTile(o)] : []));
-}
-
 /** Where the merchant lands, sets up and waits (null: no boat, or no room on the plaza). */
 function planMerchant(
   world: World,
@@ -635,10 +638,6 @@ export function createGameState(
     goInside: false,
   };
   const villagers = createVillagers(world, roam, config.map.tileSizePx);
-  for (const [id, spot] of festivalPartners(villagers, places.festival, places.gather)) {
-    const villager = villagers.find((v) => v.id === id);
-    if (villager) villager.festivalSpot = spot;
-  }
   const meadow = rabbitMeadow(world, config.rabbits);
   const water = duckWater(world);
   const birdRng = createRng(world.generationSeed ^ BIRD_SEED_SALT);
@@ -649,6 +648,9 @@ export function createGameState(
     config.map.tileSizePx,
     config.afterRain.fieldPuddles,
   );
+  const homes = neighbourHomes(world, playmates?.door ?? null);
+  if (homes) villagers.push(...createNeighbours(world, homes, roam, villagers.length, config));
+  const evening = placeForTheEvening(world, roam, villagers, places);
   const animalRng = createRng(world.generationSeed ^ ANIMAL_SEED_SALT);
   const animals = createAnimals(world, home, animalRng, config.animals, config.map.tileSizePx);
   const boat = boatPlaces(world, roam, places.dockWait ? [places.dockWait.tile] : []);
@@ -790,9 +792,38 @@ export function createGameState(
         ...merchantPlan.stall.fronts.map((e) => e.goal),
       ]
     : [];
+  // The neighbours' places, off all of those.
+  const indexOf = (t: TilePoint): number => toIndex(world, t.x, t.y);
+  const neighbours =
+    homes &&
+    neighbourPlaces(
+      world,
+      roam,
+      homes,
+      places.bench,
+      new Set(playmates?.playground ?? []),
+      new Set(
+        [
+          ...dayTiles,
+          ...stallTiles,
+          ...doorSteps(world),
+          ...(places.farm ? [places.farm.stall.tile] : []),
+          ...(places.bench ? [{ x: places.bench.x, y: places.bench.y + 1 }] : []),
+          ...(visiting ? visiting.sights.map((e) => e.goal) : []),
+          ...(readingSpot(world, config)?.fronts ?? []),
+          ...(festivalTree ? [festivalTree] : []),
+          ...(picnic ? picnicTiles(picnic) : []),
+          ...(harvest ? harvestTiles(harvest) : []),
+          ...(cocoa.stand ? [cocoa.stand.tile, ...cocoa.stand.spots.map((e) => e.goal)] : []),
+        ].map(indexOf),
+      ),
+      new Set(places.gather.map((s) => indexOf(s.tile))),
+      config.neighbours,
+    );
   // Standing round the well of a morning: off everyone's errands, and the merchant's stall.
   const taken = new Set(
     [
+      ...(neighbours ? neighbourTiles(neighbours) : []),
       ...dayTiles,
       ...stallTiles,
       ...(places.farm ? [places.farm.stall.tile] : []),
@@ -800,7 +831,12 @@ export function createGameState(
       ...(readingSpot(world, config)?.fronts ?? []),
     ].map((t) => toIndex(world, t.x, t.y)),
   );
-  const mingle = places.gather.filter((s) => !taken.has(toIndex(world, s.tile.x, s.tile.y)));
+  const aside = places.gather.filter((s) => !taken.has(toIndex(world, s.tile.x, s.tile.y)));
+  // (Not in the gap between the well and the stall, as long as there is room elsewhere.)
+  const mingle = [
+    ...aside.filter((s) => leavesAWay(world, roam, s.tile)),
+    ...aside.filter((s) => !leavesAWay(world, roam, s.tile)),
+  ];
   const lakeshore = newYearPlaces(world, roam, places);
   const puddles = [...villagePuddles(world, home, config.afterRain), ...(playmates?.puddles ?? [])];
   // The path lanterns, last of all: off the doorsteps, the games and what is set up on the grass.
@@ -824,7 +860,11 @@ export function createGameState(
   for (const definition of Object.values(INTERIORS)) {
     maps.set(definition.id, buildInteriorWorld(definition));
   }
-  const routines: RoutinePlaces = { ...places, mingle };
+  const routines: RoutinePlaces = {
+    ...places,
+    mingle,
+    neighbours: neighbours && { ...neighbours, evening },
+  };
   const farm = createFarm(config.farm);
   const { startTime } = config.dayNight;
   // (Not on a wet morning: then they come out as they do in the rain.)
@@ -875,6 +915,7 @@ export function createGameState(
     newYear: false,
     heldTime: null,
     routinePlaces: routines,
+    rounds: new Map(),
     lakeIce,
     cocoa,
     bakery: createBakeryRoom(world, maps.get(BAKERY_MAP), villagers, config),
@@ -1022,7 +1063,12 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
       stepSeconds,
       config.playmates,
       state.weather.intensity >= config.rainyDay.shelterAt,
-      [...villagersAbout(state), ...state.rabbits, ...animalsAbout(state)],
+      [
+        ...villagersAbout(state),
+        ...state.rabbits,
+        ...animalsAbout(state),
+        ...forestBodies(state.forestLife, config.map.tileSizePx),
+      ],
       wetGround(state, config),
       snowingSeason(state, config),
       kiteWeather(villageTime(state), state.weather.intensity <= 0, config.playmates.kite.hours),
@@ -1617,14 +1663,26 @@ function joining(state: GameState, villager: Villager): boolean {
   return state.market.served.get(villager.id) !== state.day && baker?.activity === 'bake';
 }
 
-/** Where the game sends a villager now (the postman's round, the market's line), if anywhere. */
-function assignedErrand(state: GameState, villager: Villager): Errand | null {
+/** Where the game sends a villager now (the postman's round, the market's line, the neighbours' stops), if anywhere. */
+function assignedErrand(
+  state: GameState,
+  villager: Villager,
+  stepSeconds: number,
+  config: IslandConfig,
+): Errand | null {
   if (villager.role === 'postman' && state.post) return postErrand(state.post);
   const spots = state.routinePlaces.market;
   if (villager.activity === 'shop' && spots) {
     return marketErrand(state.market, spots, villager, state.day);
   }
-  return null;
+  return stepRound(
+    state.rounds,
+    state.routinePlaces.neighbours,
+    villager,
+    stepSeconds,
+    config.neighbours,
+    config.map.tileSizePx,
+  );
 }
 
 /** The postman's round: on to the next stop once a letter is posted. */
@@ -1649,7 +1707,10 @@ function stepPost(state: GameState, crowd: Crowd, stepSeconds: number, config: I
 }
 
 /** The lumberjack's long walks: from his cabin by the forest to the village, the campfire, home. */
-const LONG_WALKS: ReadonlySet<string> = new Set(['firewood', 'gather', 'home']);
+const LONG_WALKS: ReadonlySet<string> = new Set(['firewood', 'gather', 'home', 'tea']);
+
+/** On a lakeside evening nobody has a place at the well. */
+const NO_PLACES: ReadonlyMap<VillagerRole, Errand> = new Map();
 
 function stepVillagers(state: GameState, stepSeconds: number, config: IslandConfig): void {
   const tileSizePx = config.map.tileSizePx;
@@ -1792,6 +1853,8 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
   const merchantToday = merchantAbout(state, time, config);
   const schedule = {
     ...config.villagerDay,
+    ...(snowingSeason(state, config) ? winterDays(config.villagerDay) : {}),
+    ...(party ? partyDay(config.villagerDay, config.neighbours) : {}),
     ...(visitorToday ? {} : { visitor: AWAY_DAY }),
     ...(merchantToday ? {} : { merchant: AWAY_DAY }),
   };
@@ -1804,9 +1867,16 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     schedule,
     comeBackFor: config.rainyDay.comeBackFor,
   };
-  const places = lakeside
-    ? { ...state.routinePlaces, gather: lakeside.shore }
-    : state.routinePlaces;
+  const { routinePlaces } = state;
+  const atTheShore = routinePlaces.neighbours && {
+    ...routinePlaces.neighbours,
+    evening: NO_PLACES,
+  };
+  // (The shore has room for so many: the rest keep the village company.)
+  const placesFor = (v: Villager): RoutinePlaces =>
+    lakeside && v.id < lakeside.shore.length
+      ? { ...routinePlaces, gather: lakeside.shore, neighbours: atTheShore }
+      : routinePlaces;
   for (const villager of state.villagers) {
     // (Showing you the way to the studio: the day's chores wait.)
     if (isGuiding(state, villager)) {
@@ -1821,7 +1891,7 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     updateRoutine(
       villager,
       time,
-      places,
+      placesFor(villager),
       ground,
       here,
       state.wanderRng,
@@ -1842,7 +1912,7 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
           )
         : trader
           ? merchantErrand(villager, trader, visitorToday)
-          : assignedErrand(state, villager),
+          : assignedErrand(state, villager, stepSeconds, config),
       // (Tea comes before taking the bread home: the basket goes to tea too.)
       (stillShopping(state, villager, time, config) &&
         !(
@@ -2110,10 +2180,12 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
                 config,
               ) ??
               villagerGreeting(
-                villager.activity,
+                // (With nowhere on this island for it, they are only out for a stroll.)
+                isNeighbour(villager.role) && !villager.errand ? 'wander' : villager.activity,
                 dayPhase(villageTime(state)),
                 state.weather.intensity >= config.rainyDay.shelterAt,
                 doorstepToolNow(state, config),
+                gardenTool(seasonShown(seasonOf(state, config))),
               )),
         newsFrom(state, villager, config),
       ),

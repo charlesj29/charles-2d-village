@@ -19,7 +19,7 @@ const DRY: IslandConfig = {
 };
 const HOME = ISLAND_CONFIG.generation.authoringSeed;
 /** Before anyone sets out, and once they all sit. */
-const EARLY = 0.5;
+const EARLY = 0.45;
 const ALL_THERE = 0.685;
 
 /** Seconds of rain before the village takes it for a shower. */
@@ -97,6 +97,9 @@ describe('the spring picnic', () => {
 
   it('you sit down with them, they talk, and you keep the blanket till you get up', () => {
     const state = afternoon(HOME);
+    until(state, 0.6);
+    // (Still here: or the idle tour starts, and takes the next press for a "wake up".)
+    press(state);
     until(state, 0.66);
     comeOver(state);
     expect(state.interactTarget?.kind).toBe('picnic');

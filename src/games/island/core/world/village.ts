@@ -84,3 +84,8 @@ export function villagerSpawns(world: Pick<World, 'objects'>): TilePoint[] {
     .filter((house) => OBJECT_REGISTRY[house.kind].door)
     .map((house) => getDoorFrontTile(house));
 }
+
+/** The tile before every door on the island (nobody sets a tea table there). */
+export function doorSteps(world: World): TilePoint[] {
+  return world.objects.flatMap((o) => (OBJECT_REGISTRY[o.kind].door ? [getDoorFrontTile(o)] : []));
+}

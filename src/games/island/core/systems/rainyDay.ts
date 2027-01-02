@@ -33,6 +33,13 @@ export function rainyActivity(
     case 'postman':
     case 'lumberjack':
       return scheduled === 'lunch' ? 'home' : scheduled;
+    // (The neighbours' work is all out of doors: it can wait. The bread can't.)
+    case 'mother':
+    case 'father':
+    case 'grandmother':
+    case 'gardener':
+    case 'teaHost':
+      return scheduled === 'shop' ? 'shop' : 'home';
     // (The visitor has only today: they carry on under an umbrella. The merchant has an awning.)
     case 'keeper':
     case 'rancher':

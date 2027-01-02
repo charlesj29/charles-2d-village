@@ -26,6 +26,10 @@ export function doorstepTool(season: Season, raining: boolean): DoorstepTool {
   return tool === 'can' && raining ? 'broom' : tool;
 }
 
+/** The gardener's round of the hedges and beds: watering all summer too. */
+export const gardenTool = (season: Season): DoorstepTool =>
+  season === 'summer' ? 'can' : TOOLS[season];
+
 /** What her work heaps up beside the door this season, if anything. */
 export function doorstepHeap(season: Season): DoorstepHeap | null {
   return HEAPS[season];

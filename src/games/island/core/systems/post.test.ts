@@ -55,7 +55,8 @@ describe('the round', () => {
     const { state, post, postman } = roundAt(0.21, seed);
     const posted = new Set<number>();
     let hadBubble = false;
-    wait(state, 145, DRY, () => {
+    // (Till the gathering: on a big island the last one is posted in the late afternoon.)
+    wait(state, 147, DRY, () => {
       if (post.posting === 0) return;
       if (postman.bubble?.kind === 'letter') hadBubble = true;
       posted.add(post.next);

@@ -68,14 +68,33 @@ const tileIndexOf = (world: World, body: Player, tileSizePx: number): number =>
 
 /** Going somewhere, or kept from it: someone met head-on in a narrow gap can be squeezed past. */
 const onTheMove = (other: Villager): boolean =>
-  !other.atErrand && !other.talking && !other.chat && (other.route.length > 0 || other.jammed > 0);
+  !other.atErrand &&
+  !other.talking &&
+  !other.chat &&
+  (other.route.length > 0 || other.jammed > 0 || other.errand !== null);
 
-/** Tiles other villagers (and the player) stand on or are stepping onto right now: never walk through these. */
+/**
+ * Somebody walking further off than this (tiles) is not in the way: they will be gone by then, and going
+ * right round the village for them would be silly.
+ */
+const FAR_OFF_TILES = 5;
+
+const farOff = (villager: Villager, other: Spot, tileSizePx: number): boolean =>
+  Math.hypot(other.x - villager.x, other.y - villager.y) > FAR_OFF_TILES * tileSizePx;
+
+/** On their way somewhere, or only stopped for a word or a look: worth waiting for. */
+const soonGone = (other: Villager): boolean => !other.atErrand && !other.talking && !other.awaited;
+
+/**
+ * Tiles other villagers (and the player) stand on or are stepping onto right now: never walk through these.
+ * `staying`: only those who won't be gone in a moment.
+ */
 function occupiedTiles(
   villager: Villager,
   crowd: Crowd,
   world: World,
   tileSizePx: number,
+  staying = false,
 ): Set<number> {
   const occupied = new Set<number>();
   if (crowd.player) occupied.add(tileIndexOf(world, crowd.player, tileSizePx));
@@ -84,7 +103,13 @@ function occupiedTiles(
     for (const other of crowd.others ?? []) occupied.add(tileUnder(other, world, tileSizePx));
   }
   for (const other of crowd.villagers) {
-    if (other === villager || (villager.squeezing > 0 && onTheMove(other))) continue;
+    if (other === villager || (staying && soonGone(other))) continue;
+    // Two who ended up on one tile: the one who was here first goes on first, or neither ever would.
+    const together =
+      tileIndexOf(world, other, tileSizePx) === tileIndexOf(world, villager, tileSizePx);
+    if (together && villager.id < other.id) continue;
+    if (onTheMove(other) && (villager.squeezing > 0 || farOff(villager, other, tileSizePx)))
+      continue;
     // Someone on a bench keeps their feet in: there is room to walk past, on the way somewhere.
     if (other.sitting && other.errand?.bench && villager.errand) continue;
     occupied.add(tileIndexOf(world, other, tileSizePx));
@@ -105,9 +130,19 @@ function heldGoals(villager: Villager, crowd: Crowd, world: World): Set<number> 
 }
 
 /**
+ * A way round this many steps longer than the way on is no way round (right round the village,
+ * because someone came the other way down a lane): they wait for them instead, and squeeze past
+ * before long. Only if that doesn't help (somebody standing there) do they go the long way.
+ */
+const LONG_WAY_ROUND_STEPS = 14;
+const isLongWayRound = (route: readonly number[] | null, straight: readonly number[]): boolean =>
+  !route || route.length > straight.length + LONG_WAY_ROUND_STEPS;
+
+/**
  * A route inside the home area round blocked and occupied tiles: to `goal` if
- * given (it may be occupied for a moment, someone passing through), otherwise to
- * a random free tile nobody else is heading for. Empty if there is none.
+ * given (it may be occupied for a moment, someone passing through; and better wait for someone than
+ * go a very long way round them), otherwise to a random free tile nobody else is heading for. Empty
+ * if there is none.
  */
 function planRoute(
   villager: Villager,
@@ -120,10 +155,14 @@ function planRoute(
   const start = tileIndexOf(world, villager, tileSizePx);
   const occupied = occupiedTiles(villager, crowd, world, tileSizePx);
   const target = goal ? toIndex(world, goal.x, goal.y) : -1;
-  const stepCost = (index: number): number => {
-    if (!canWalk(villager, index) || world.blocked[index] !== 0) return Infinity;
-    return occupied.has(index) && index !== target ? Infinity : 1;
-  };
+  const costRound =
+    (people: ReadonlySet<number>) =>
+    (index: number): number => {
+      if (!canWalk(villager, index) || world.blocked[index] !== 0) return Infinity;
+      return people.has(index) && index !== target ? Infinity : 1;
+    };
+  const stepCost = costRound(occupied);
+  const staying = (): Set<number> => occupiedTiles(villager, crowd, world, tileSizePx, true);
   const taken = heldGoals(villager, crowd, world);
   const candidates = goal
     ? [target]
@@ -133,7 +172,9 @@ function planRoute(
   for (const candidate of candidates) {
     if (candidate === start || !Number.isFinite(stepCost(candidate))) continue;
     const route = findPath(world, start, candidate, stepCost);
-    if (route) return route.slice(1).map((index) => toPoint(world, index));
+    const waiting = goal ? findPath(world, start, candidate, costRound(staying())) : null;
+    const best = waiting && isLongWayRound(route, waiting) ? waiting : route;
+    if (best) return best.slice(1).map((index) => toPoint(world, index));
   }
   return [];
 }
@@ -188,12 +229,6 @@ export function planErrandRoute(
 
 /** A short pause before trying again when the way is blocked by another villager. */
 const REPLAN_PAUSE_SECONDS = 0.4;
-/**
- * A way round this many steps longer than the way on is no way round (right round the village,
- * because someone came the other way down a lane): they wait for them instead, and squeeze past
- * before long. Only if that doesn't help (somebody standing there) do they go the long way.
- */
-const LONG_WAY_ROUND_STEPS = 14;
 /** Gone round somebody this often on one walk: squeeze past instead (or the two do it for ever). */
 const DETOURS_BEFORE_SQUEEZING = 3;
 
@@ -241,9 +276,12 @@ function detour(
   const taken = (tile: TilePoint): boolean => occupied.has(toIndex(world, tile.x, tile.y));
   const route = goal ? planRoute(villager, world, crowd, rng, tileSizePx, goal) : [];
   const [first] = route;
+  const behind = first !== undefined && taken(first);
   // (Right beside the goal, with someone standing on it, the way there is no way round.)
-  const beside = route.length === 1 && first !== undefined && taken(first);
-  if (villager.squeezing <= 0 && route.length > villager.route.length + LONG_WAY_ROUND_STEPS) {
+  const beside = behind && route.length === 1;
+  const long = route.length > villager.route.length + LONG_WAY_ROUND_STEPS;
+  // (Right behind someone who will be gone in a moment: wait for them.)
+  if ((behind && !beside) || (villager.squeezing <= 0 && long)) {
     villager.pauseTime = REPLAN_PAUSE_SECONDS;
     jam(villager, REPLAN_PAUSE_SECONDS);
     return;

@@ -1,6 +1,7 @@
 import { INN_HEARTH_FRAME_COUNT, INN_ROOM_KEYS, SOUP_FRAMES, soupKey } from './paintInnRoom';
 import { MERCHANT_SETUP_FRAMES, MERCHANT_SETUP_KEY } from './paintMerchant';
 import { APPLE_FRAME_COUNT, BEE_FRAME_COUNT, ORCHARD_KEYS } from './paintOrchard';
+import { NEIGHBOUR_KEYS } from './paintNeighbourProps';
 import { describe, expect, it } from 'vitest';
 import { OBJECT_KINDS, OBJECT_REGISTRY } from '../core/world/objects';
 import { TILE_DEFINITIONS } from '../core/world/tiles';
@@ -121,7 +122,7 @@ describe('island sprites', () => {
     }
   });
 
-  it("animates only water, flowers, characters, the fire, animals, rabbits, the fox, ducks, butterflies, the cat, the broom, the washing, the sparkler, the owl, the frogs, the crab, the notice poster, the bakery's oven, dough and bun, the inn's hearth and soup, the bees, the apple, the hearts, the harvest table, the lake lanterns and footprints, paw prints and skate marks, each with its frame count", () => {
+  it("animates only water, flowers, characters, the fire, animals, rabbits, the fox, ducks, butterflies, the cat, the broom, the hammer, the knitting, the washing, the sparkler, the owl, the frogs, the crab, the notice poster, the bakery's oven, dough and bun, the inn's hearth and soup, the bees, the apple, the hearts, the harvest table, the lake lanterns and footprints, paw prints and skate marks, each with its frame count", () => {
     for (const source of paintIslandSprites()) {
       const isWater = /^tile_(deep_sea|shallow_sea|lake_water|lake_shallow)\./.test(source.key);
       const isFlower = /^flower_(red|yellow|blue|white)$/.test(source.key);
@@ -147,6 +148,8 @@ describe('island sprites', () => {
         [DUCK_KEYS.ducklingFlying, DUCK_FLY_FRAME_COUNT],
         [CRITTER_KEYS.owlFlying, Object.keys(OWL_FLYING_FRAMES).length],
         [CRITTER_KEYS.owlFlyingEyes, Object.keys(OWL_FLYING_FRAMES).length],
+        [NEIGHBOUR_KEYS.hammer, 2],
+        [NEIGHBOUR_KEYS.knitting, 2],
         [HEART_KEY, Object.keys(HEART_FRAMES).length],
         ...DEER_VIEWS.map((view) => [deerKey(view), DEER_FRAME_COUNT] as const),
         ...HEDGEHOG_VIEWS.map((view) => [hedgehogKey(view), HEDGEHOG_FRAME_COUNT] as const),

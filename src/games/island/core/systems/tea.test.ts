@@ -138,14 +138,13 @@ describe('afternoon tea at a neighbour’s doorstep', () => {
     expect(tea.guest.hidden).toBe(true);
     expect(tea.guest.indoorsAt).toEqual(tea.host.door);
     clearUp(state);
-    // The host comes out first; the guest once the doorstep is clear, out of that same door.
+    // One at a time, as the doorstep is clear (they don't live alone): the guest out of that same door.
     let firstStep: { x: number; y: number } | null = null;
     for (let i = 0; i < 10 / STEP && !firstStep; i++) {
       stepGame(state, STEP, STILL);
       if (!tea.guest.hidden) firstStep = tileOf(tea.guest);
     }
     expect(firstStep).toEqual(tea.host.door);
-    expect(tea.host.hidden).toBe(false);
   });
 });
 
@@ -230,6 +229,12 @@ describe('afternoon tea at the tea house', () => {
     const [, second] = state.teaHouse;
     const other = tea?.others[0]?.villager;
     if (!second || !other || !second.right.bench) throw new Error('no table');
+    // (Already about there: the long walk over is not what this is about.)
+    Object.assign(other, {
+      x: (second.right.goal.x + 0.5) * TILE,
+      y: (second.right.goal.y + 0.5) * TILE,
+      route: [],
+    });
     // (Not at his lunch, on the stump at home.)
     const atTea = (): boolean => other.activity === 'tea' && other.sitting !== null;
     for (let i = 0; i < (0.24 * 300) / STEP && !atTea(); i++) stepGame(state, STEP, DRY);

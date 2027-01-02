@@ -3,6 +3,7 @@
 import type { TilePoint } from '@/shared/engine/grid';
 import {
   ACTIVITY_GREETINGS,
+  GARDEN_GREETINGS,
   DOORSTEP_GREETINGS,
   DOORSTEP_RAIN_GREETINGS,
   RAIN_GREETINGS,
@@ -54,18 +55,22 @@ export function villagerTalk(
 /**
  * How a villager says hello: about what they're doing (baking, fishing...),
  * else for the time of day. The night owl greets the evening, then the night.
- * At her door the keeper talks about the season's chore (`doorstep`: what she holds).
+ * At her door the keeper talks about the season's chore (`doorstep`: what she holds), and so does the
+ * gardener (`garden`).
  */
 export function villagerGreeting(
   activity: Activity,
   phase: DayPhase,
   raining = false,
   doorstep: DoorstepTool = 'broom',
+  garden: DoorstepTool = 'can',
 ): string {
   if (activity === 'sweep' && doorstep !== 'broom') {
     const wet = raining && doorstep !== 'can' ? DOORSTEP_RAIN_GREETINGS[doorstep] : undefined;
     return wet ?? DOORSTEP_GREETINGS[doorstep];
   }
+  if (activity === 'tend' && garden !== 'can' && garden !== 'broom')
+    return GARDEN_GREETINGS[garden];
   const inRain = raining ? RAIN_GREETINGS[activity] : undefined;
   if (inRain) return inRain;
   const forActivity = activity === 'owl' ? undefined : ACTIVITY_GREETINGS[activity];

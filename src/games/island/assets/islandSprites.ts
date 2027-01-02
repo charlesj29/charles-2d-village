@@ -16,6 +16,7 @@ import { paintMerchantSprites } from './paintMerchant';
 import { paintFootprintSprites } from './paintFootprints';
 import { paintSkateMarkSprites } from './paintSkateMarks';
 import { paintIceHoleSprites } from './paintIceHole';
+import { paintNeighbourPropSprites } from './paintNeighbourProps';
 import { paintUmbrellaSprites } from './paintUmbrella';
 import { paintCabinSprites } from './paintCabin';
 import { paintCampfireSprites } from './paintCampfire';
@@ -198,6 +199,7 @@ export function paintIslandSprites(): SpriteSource[] {
     ...paintHarvestSprites(),
     ...paintSkateMarkSprites(),
     ...paintIceHoleSprites(),
+    ...paintNeighbourPropSprites(),
     ...paintUmbrellaSprites(),
     ...paintLaundrySprites(),
     ...paintWeatherSprites(),

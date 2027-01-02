@@ -13,6 +13,13 @@ const SETTLED: ReadonlySet<Activity> = new Set<Activity>([
   'mingle',
   'shop',
   'eggRun',
+  'tend',
+  'mend',
+  'posy',
+  'mind',
+  'knit',
+  'ducks',
+  'serve',
 ]);
 /** Nobody starts this close to you (tiles). */
 const ELBOW_ROOM_TILES = 2;

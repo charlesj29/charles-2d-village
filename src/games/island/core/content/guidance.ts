@@ -43,6 +43,13 @@ export const ACTIVITY_GREETINGS: Readonly<Record<string, string>> = {
   lunch: 'Best bench on the island, and a cheese sandwich.',
   mail: 'Just seeing what is in the letterbox. Somebody has been writing!',
   coopClose: 'All in? One, two, three... good night, hens.',
+  tend: 'These hedges grow when nobody is looking. I keep an eye on them.',
+  mend: 'One more nail and it will stand another winter. Mind your thumbs!',
+  posy: 'Picking a little something for the kitchen table. Smell this one!',
+  mind: 'Just watching the children run about. Where do they get the energy?',
+  knit: 'Knit one, purl one... Sit down, dear, I can talk and count.',
+  ducks: 'I come to see the ducks every day. They know me by my shawl.',
+  serve: 'Welcome to the tea house! Any table you like, they all have the good view.',
   inn: 'Off to the Sleepy Fox for a bowl of soup. Come along!',
   browse: 'Just looking, just looking. Well... maybe one little thing.',
   visit: 'Hello! I came over on the boat this morning. What a lovely little island!',
@@ -54,6 +61,12 @@ export const DOORSTEP_GREETINGS = {
   can: 'Watering the flowers by my door. Spring makes them thirsty!',
   rake: 'Raking up the leaves before the wind brings them all back.',
   shovel: 'Clearing a path to my door. Mind the ice!',
+} as const;
+
+/** The gardener, once there is nothing to water. */
+export const GARDEN_GREETINGS = {
+  rake: 'Leaves, leaves, leaves. They make good blankets for the flower beds.',
+  shovel: 'The snow is heavy on the hedges. I give them a little shake, and off it comes.',
 } as const;
 
 /** The same, out in the rain (or the snow). */
@@ -99,7 +112,7 @@ export const TIME_GREETINGS: Readonly<Record<string, string>> = {
 
 /**
  * Each villager's conversations, by look (farmer, the angler, baker, Old Tom, the postman, the lumberjack, the
- * visitor off the boat, the travelling merchant, the innkeeper). Talking again
+ * visitor off the boat, the travelling merchant, the innkeeper, then the neighbours). Talking again
  * moves on to the next one; each conversation is the pages of one message.
  */
 export const VILLAGER_TALKS: readonly (readonly (readonly string[])[])[] = [
@@ -227,6 +240,60 @@ export const VILLAGER_TALKS: readonly (readonly (readonly string[])[])[] = [
       'Late in the evening is nice too. One or two always stay for one more bowl.',
     ],
     ['The owl plays by the fire some nights. No bird. Our angler! You will see.'],
+  ],
+  // The kid's mother.
+  [
+    [
+      'The one running about with the puppy is ours. The mud is ours as well.',
+      "Charles's Workspace is {studio} of here. Every phone on that shelf has an app in it!",
+    ],
+    [
+      'I pick flowers before breakfast, while the dew is still on them.',
+      'A jam jar on the kitchen table, and the whole house feels like spring.',
+    ],
+    ['The whole village comes to the well in the evening. Stay a while, somebody always sings.'],
+  ],
+  // The kid's father, the carpenter.
+  [
+    [
+      'If it creaks, wobbles or squeaks on this island, it is mine to fix.',
+      "I had a good look at Charles's Workspace, {studio} of here. He finishes what he starts. I respect that.",
+    ],
+    ['Measure twice, cut once. Then the puppy runs off with the pencil.'],
+    [
+      'The lumberjack brings me the good planks. I built the benches in the square with them.',
+      'Go on, sit on one. Not a squeak.',
+    ],
+  ],
+  // The grandmother.
+  [
+    [
+      'Everybody calls me Granny May. You may as well, dear.',
+      'Charles is in his workspace, {studio} of here. Tell him he is to wear a scarf.',
+    ],
+    ['I taught the baker that loaf. Now it is better than mine, and I do not mind a bit.'],
+    ['A scarf for everyone before winter. That is the plan. I am on the ninth.'],
+  ],
+  // The gardener.
+  [
+    [
+      'Plants are easy. Water, sun, and a kind word. People are about the same.',
+      'The path to the workspace runs {studio} of here. Mind the flowers along the way!',
+    ],
+    ['Look under the trees in the forest. Ferns, mushrooms, and not one of them planted by me.'],
+    [
+      'The hedges by the houses are my pride. Straight as a ruler!',
+      'An hour a day, they take. Two, if somebody stops to talk.',
+    ],
+  ],
+  // The tea house's host.
+  [
+    [
+      'The water has to sing, but never shout. That is the secret of good tea.',
+      'Charles comes by when he is stuck on something. His workspace is {studio} of here.',
+    ],
+    ['Two neighbours take tea here most afternoons. They solve everything, and then forget it.'],
+    ['In the evening I close up and go down to the well. Even tea people need company.'],
   ],
 ];
 
