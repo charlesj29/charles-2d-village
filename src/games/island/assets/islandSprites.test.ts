@@ -1,4 +1,5 @@
 import { INN_HEARTH_FRAME_COUNT, INN_ROOM_KEYS, SOUP_FRAMES, soupKey } from './paintInnRoom';
+import { TEA_CUP_FRAMES, teaCupKey } from './paintTeaCorner';
 import { MERCHANT_SETUP_FRAMES, MERCHANT_SETUP_KEY } from './paintMerchant';
 import { APPLE_FRAME_COUNT, BEE_FRAME_COUNT, ORCHARD_KEYS } from './paintOrchard';
 import { NEIGHBOUR_KEYS } from './paintNeighbourProps';
@@ -122,7 +123,7 @@ describe('island sprites', () => {
     }
   });
 
-  it("animates only water, flowers, characters, the fire, animals, rabbits, the fox, ducks, butterflies, the cat, the broom, the hammer, the knitting, the washing, the sparkler, the owl, the frogs, the crab, the notice poster, the bakery's oven, dough and bun, the inn's hearth and soup, the bees, the apple, the hearts, the harvest table, the lake lanterns and footprints, paw prints and skate marks, each with its frame count", () => {
+  it("animates only water, flowers, characters, the fire, animals, rabbits, the fox, ducks, butterflies, the cat, the broom, the hammer, the knitting, the washing, the sparkler, the owl, the frogs, the crab, the notice poster, the bakery's oven, dough and bun, the inn's hearth and soup, the cups of tea, the bees, the apple, the hearts, the harvest table, the lake lanterns and footprints, paw prints and skate marks, each with its frame count", () => {
     for (const source of paintIslandSprites()) {
       const isWater = /^tile_(deep_sea|shallow_sea|lake_water|lake_shallow)\./.test(source.key);
       const isFlower = /^flower_(red|yellow|blue|white)$/.test(source.key);
@@ -139,6 +140,7 @@ describe('island sprites', () => {
         [INN_ROOM_KEYS.hearth, INN_HEARTH_FRAME_COUNT],
         [lightsKey(INN_ROOM_KEYS.hearth), INN_HEARTH_FRAME_COUNT],
         ...SEASONS.map((season) => [soupKey(season), Object.keys(SOUP_FRAMES).length] as const),
+        ...SEASONS.map((s) => [teaCupKey(s), Object.keys(TEA_CUP_FRAMES).length] as const),
         [BAKERY_KEYS.dough, DOUGH_FRAME_COUNT],
         [BAKERY_KEYS.bun, BUN_FRAME_COUNT],
         [MERCHANT_SETUP_KEY, MERCHANT_SETUP_FRAMES],

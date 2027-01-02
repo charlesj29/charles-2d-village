@@ -1548,3 +1548,18 @@ _Superseded by D79._
 - **Every tapped walk got steadier by it:** it takes the shorter axis first, so it no longer cuts corners into lanterns, and it
   doesn't snap back to the tile's middle while going round somebody.
 - **Friendship changes words only** (hellos, a heart instead of a wave, the journal's Friends page): no points, no rewards to chase.
+
+## D126 — Step inside the tea house and the post office (user decision)
+
+- **Context:** both had a front door, a host and a daily purpose, but you could only look at them from outside.
+- **The tea house** (open 5:30 AM to 8:50 PM): Hana behind her counter in the morning and around noon, out on the terrace in the afternoon.
+  Sit on a cushion and she brings the season's tea; while she is out you pour your own. Two neighbours drop in around noon.
+  Rain, and the first snow, bring afternoon tea in here.
+- **The post office** (open 5:15 AM to 9:05 PM): after the round, and again after lunch, Pip empties the letterbox and goes in to sort: letters to
+  their pigeonholes, parcels to the counter. The writing desk opens the contact page, which is what a letter is for.
+- **The favours work in there:** eggs for Hana can be handed over her counter.
+- **One way for all rooms with tables:** serving, guests and bowls are shared with the inn (`tableService.ts`), going round one's work with
+  the bakery (`roomShift.ts`), so the next room needs a layout, words and art.
+- **Found on the way:** if you stood in the doorway, guests (in the inn too) got up and could not leave. Now they keep their seats until you
+  move on. On campfire and festival days in winter the neighbours kept their summer day; fixed.
+- **Hana's and the innkeeper's words** over a cup or a bowl now come with their face and name.

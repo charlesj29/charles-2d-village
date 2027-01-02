@@ -146,6 +146,7 @@ const ACTIVITIES: readonly Activity[] = [
   'knit',
   'ducks',
   'serve',
+  'brew',
   'inn',
   'call',
 ];
@@ -625,6 +626,7 @@ export function errandFor(
         : { goal: villager.door, facing: 'up', bench: null, goInside: true };
     case 'home':
     case 'oven':
+    case 'brew':
       return { goal: villager.door, facing: 'up', bench: null, goInside: true };
     case 'wander':
       return null;
@@ -818,6 +820,7 @@ export function updateRoutine(
   const sheltering =
     villager.activity === 'home' ||
     villager.activity === 'oven' ||
+    villager.activity === 'brew' ||
     villager.activity === 'shelter' ||
     villager.activity === 'inn' ||
     villager.activity === 'laundry';

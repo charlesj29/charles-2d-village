@@ -240,6 +240,8 @@ recoloured; festivals unchanged for now.
   to the lakeshore by the dock, with fireworks over the water and their reflections in it.
 - ✅ The tea house (2026-12-11): a tea house at the edge of the village with a terrace of two laid
   tables; afternoon tea is there (inside in the rain), and you can sit down with whoever dropped in.
+- ✅ Inside the tea house and the post office (2027-01-02, D126): two rooms to walk into, Hana at her
+  counter and Pip at the sorting table.
 
 ## Later ideas
 

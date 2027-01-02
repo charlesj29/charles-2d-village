@@ -87,6 +87,8 @@ export type Activity =
   | 'knit'
   | 'ducks'
   | 'serve'
+  /** At the kettle inside her tea house (see `game/teaHouseRoom.ts`). */
+  | 'brew'
   /** In at the inn, out of the rain or late in the evening (see `systems/innEvening.ts`). */
   | 'inn'
   /** Dropping in on a friend at work (see `systems/friends.ts`). */

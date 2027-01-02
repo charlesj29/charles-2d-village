@@ -6,6 +6,8 @@ import { cellCount, toIndex, type TilePoint } from '@/shared/engine/grid';
 import type { Direction } from '../entities/player';
 import { BAKERY } from './bakery';
 import { INN } from './inn';
+import { POST_OFFICE } from './postOffice';
+import { TEA_HOUSE } from './teaHouse';
 import { computeBlockedMask } from './collision';
 import { OBJECT_REGISTRY, type ObjectKind } from './objects';
 import { tileIdForMapChar } from './tiles';
@@ -118,6 +120,8 @@ export const INTERIORS: Readonly<Record<string, InteriorDefinition>> = {
   studio: STUDIO,
   bakery: BAKERY,
   inn: INN,
+  tea_house: TEA_HOUSE,
+  post_office: POST_OFFICE,
 };
 
 /** Builds a walkable world from an interior's rows and furniture. */

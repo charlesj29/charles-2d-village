@@ -42,7 +42,8 @@ function afternoon(seed: number, config = DRY): GameState {
     mapId: 'cottage',
     timeOfDay: IDLE_HOURS[0],
     day: 2,
-    seasonStart: 'autumn',
+    // (No snow coming: then tea is out on the terrace, and nobody hurries home.)
+    seasonStart: 'spring',
   });
   return state;
 }

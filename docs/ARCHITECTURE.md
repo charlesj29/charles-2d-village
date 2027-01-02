@@ -83,7 +83,7 @@ src/
       #   walls, brick, chimneys; paintThatch; paintOpenDoors: the front doors ajar and open; paintDoorstepSeasons: wreaths and
       #   pumpkins, drawn by render/DoorstepSeasons), paintLights, paintUi,
       #   paintInterior (floor, walls, doormat), paintFurniture, paintHearths,
-      #   paintBookcases, paintStudio, paintStudioFurniture, roomTones (their shared colours); core/world/interiors.ts (rooms: cottage, studio, bakery, inn)
+      #   paintBookcases, paintStudio, paintStudioFurniture, roomTones (their shared colours); core/world/interiors.ts (rooms: cottage, studio, bakery, inn, tea house, post office)
       ui/                   # ControlsHint (fades after first walk), DebugOverlay (F3, top-right),
                             #   DayNightToggle, MusicToggle, AccessibilityMenu (reduce
                             #   motion, text size; accessibilityStorage remembers them),
@@ -953,10 +953,18 @@ flowchart LR
   at its door. In the room each has a double (`GameState.inn.doubles`, `core/game/innRoom.ts`): `innGuests.ts`
   brings them in, seats them and sees them out, `innkeeper.ts` does the round (`waitingSeats` says
   whose bowl is next, yours first), both walking with `roomWalk.ts`. While you are elsewhere, everyone
-  who is in simply sits at their place. What is said to a double counts for the villager (`residentOf`).
+  who is in simply sits at their place. What is said to a double counts for the villager (they share an id).
   `eveningOf` returns `'inn'` for an evening with nothing on out of doors. Drawn by `render/InnLife` (with
   `EveningMusic`'s `musician`); art `paintInn.ts`, `paintInnRoom.ts`, `paintInnHearth.ts`, `paintInnSeating.ts`, `paintInnFittings.ts`, `paintInnStairs.ts`,
   `innkeeperParts.ts`; words `content/inn.ts`.
+- **The tea house (D126):** a room with tables, like the inn: `core/game/tableService.ts` has what the two share (guests in and out, serving,
+  bowls; the layout as a `TableRoom`), `core/game/teaHouseRoom.ts` what is its own: Hana is the host when the
+  island's Hana is at home (activity `'brew'`), `teaCall` sends the dry-day callers, and the afternoon's tea (`systems/tea.ts`) comes in when it rains
+  or snows. Layout `core/world/teaHouse.ts`, words `content/teaHouse.ts`, drawn by `render/TeaHouseLife` (with `render/TableLife`, also the inn's), art
+  `paintTeaRoom.ts`, `paintTeaCorner.ts`.
+- **The post office (D126):** `core/game/postOfficeRoom.ts` has Pip go round the stations of `core/world/postOffice.ts` with
+  `core/systems/roomShift.ts` (shared with the baker). On the island the round ends by emptying the letterbox, then indoors (`post.ts`, `inside`). Drawn by
+  `render/PostOfficeLife` (with `render/RoomWorker`, also the baker's); words `content/postOffice.ts`, art `paintPostRoom.ts`, `paintPostCorner.ts`.
 - `GameState` is created by `IslandGame` (one per world) and passed to both `GameCanvas`
   (which drives it) and the UI overlays (which read it).
 - Dev only: `window.__islandRenderer` exposes the WebGL renderer for performance and cleanup

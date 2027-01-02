@@ -23,11 +23,12 @@ const DOORSTEP_SEEDS = [12, 29, 38];
 /** (Not on a festival evening (day 1): no tea then. These four days take each pair in turn.) */
 const TEA_DAYS = [0, 2, 3, 5];
 /**
- * (Nor on summer's last day, when the lanterns go on the lake: day 2 is in an autumn visit; nor on
- * the day of the harvest table: day 3 is in a spring one.)
+ * (Nor on summer's last day, when the lanterns go on the lake, and on autumn's last it is indoors, out
+ * of the first snow: day 2 is in a spring visit; nor on the day of the harvest table: so is day 3, and day 5 in
+ * a winter one's spring.)
  */
 const seasonStartFor = (day: number): Season =>
-  day === 2 ? 'autumn' : day === 3 ? 'spring' : 'summer';
+  day === 5 ? 'winter' : day === 2 || day === 3 ? 'spring' : 'summer';
 
 function afternoon(seed: number, day: number, config: IslandConfig = DRY): GameState {
   const state = createGameState(generateValidWorld(seed), config);
@@ -214,7 +215,8 @@ describe('afternoon tea at the tea house', () => {
 
   it('there is none on the afternoon before the lanterns on the lake', () => {
     const state = afternoon(46, 2);
-    Object.assign(state, { seasonStart: 'summer' });
+    // (From the time for tea on: who had a cup indoors before lunch has gone.)
+    Object.assign(state, { seasonStart: 'summer', timeOfDay: 0.59 });
     let anyone = false;
     for (let i = 0; i < (0.25 * DRY.dayNight.dayLengthSeconds) / STEP; i++) {
       stepGame(state, STEP, DRY);

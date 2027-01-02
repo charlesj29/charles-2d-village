@@ -9,7 +9,8 @@ import { carriesSoup } from '../systems/innkeeper';
 import { ISLAND_KEY_BINDINGS } from '../systems/controls';
 import { INN_MAP, INN_SEATS } from '../world/inn';
 import { createGameState, stepGame, type GameState } from './gameState';
-import { bowlAtSeat, innMusician, innPeople } from './innRoom';
+import { innMusician, innPeople } from './innRoom';
+import { fillAt } from './tableService';
 import { ISLAND_MAP } from './mapTravel';
 
 const STEP = 1 / 60;
@@ -169,13 +170,13 @@ describe('an evening in there', () => {
       seconds += 1;
     }
     expect(Object.values(SOUP_SERVED)).toContain(state.dialog?.pages[0]);
-    expect(bowlAtSeat(state, 0, DRY.inn)).toBe('full');
+    expect(fillAt(state.inn, 0, DRY.inn)).toBe('full');
     // Getting up again: nobody brings another to an empty chair.
     hold(state, 'Space', 0.05);
     hold(state, 'Space', 0.05);
     expect(state.player.sitting).toBeNull();
     wait(state, DRY.inn.bowlSeconds + 30);
-    expect(bowlAtSeat(state, 0, DRY.inn)).toBeNull();
+    expect(fillAt(state.inn, 0, DRY.inn)).toBeNull();
   });
 
   it('has the guests already sitting when you walk in, and off home at closing time', () => {
@@ -202,7 +203,7 @@ describe('an evening in there', () => {
       if (!owl) return;
       played = true;
       const seat = state.inn.guests.find((guest) => guest.body === owl)?.seat ?? -1;
-      expect(bowlAtSeat(state, seat, DRY.inn)).toBeNull();
+      expect(fillAt(state.inn, seat, DRY.inn)).toBeNull();
     });
     expect(played).toBe(true);
   });

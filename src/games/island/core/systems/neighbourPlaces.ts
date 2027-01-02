@@ -267,11 +267,20 @@ export const partyDay = (
 /** Out of doors all the same in winter, but there are no flowers to pick then, and the ducks are gone. */
 const NOT_IN_WINTER: ReadonlySet<string> = new Set<Activity>(['posy', 'ducks']);
 
+/** (And tea is indoors, not out on a snowy terrace.) */
 export const winterDays = ({
   mother,
   grandmother,
-}: IslandConfig['villagerDay']): Pick<IslandConfig['villagerDay'], 'mother' | 'grandmother'> => {
+  teaHost,
+}: IslandConfig['villagerDay']): Pick<
+  IslandConfig['villagerDay'],
+  'mother' | 'grandmother' | 'teaHost'
+> => {
   const instead = (day: typeof mother): typeof mother =>
     day.map(([from, what]) => [from, NOT_IN_WINTER.has(what) ? 'wander' : what]);
-  return { mother: instead(mother), grandmother: instead(grandmother) };
+  return {
+    mother: instead(mother),
+    grandmother: instead(grandmother),
+    teaHost: teaHost.map(([from, what]) => [from, what === 'serve' ? 'brew' : what]),
+  };
 };

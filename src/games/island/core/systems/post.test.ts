@@ -57,7 +57,8 @@ describe('the round', () => {
     let hadBubble = false;
     // (Till the gathering: on a big island the last one is posted in the late afternoon.)
     wait(state, 147, DRY, () => {
-      if (post.posting === 0) return;
+      // (Not the letterbox, which he empties once the round is done.)
+      if (post.posting === 0 || !post.heading) return;
       if (postman.bubble?.kind === 'letter') hadBubble = true;
       posted.add(post.next);
     });
@@ -66,13 +67,13 @@ describe('the round', () => {
     expect(post.next).toBe(post.stops.length);
   });
 
-  it('then goes back to the post office; the next day there is a new round', () => {
+  it('then empties the letterbox and goes in; the next day there is a new round', () => {
     const { state, post, postman } = roundAt(0.3);
     wait(state, 240);
     expect(post.next).toBe(post.stops.length);
-    expect(postman.atErrand).toBe(true);
-    expect(Math.floor(postman.x / TILE)).toBe(post.back.goal.x);
-    expect(Math.floor(postman.y / TILE)).toBe(post.back.goal.y);
+    expect(post.emptiedOn).toBe('deliver');
+    expect(postman.hidden).toBe(true);
+    expect(postman.door).toEqual(post.inside.goal);
     state.day = 1;
     wait(state, 0.1);
     expect(post.next).toBe(0);
@@ -80,6 +81,8 @@ describe('the round', () => {
 
   it('hands it over from the path when someone stands at their door', () => {
     const { state, post, postman } = roundAt(0.46);
+    // (A day the keeper is not having a cup at the tea house just then.)
+    state.day = 1;
     const keeper = state.villagers.find((v) => v.role === 'keeper');
     if (!keeper) throw new Error('no keeper');
     const { door } = keeper;

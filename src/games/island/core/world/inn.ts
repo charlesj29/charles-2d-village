@@ -2,8 +2,8 @@
 // it, the counter with its stools on the right, the stairs up to the rooms on the left, and two
 // tables; where each guest sits, and where the innkeeper stands for each job.
 import type { TilePoint } from '@/shared/engine/grid';
-import type { Direction } from '../entities/player';
 import type { InteriorDefinition } from './interiors';
+import { onTable as bowlAt, type RoomSeat, type RoomSpot, type TableRoom } from './tableRoom';
 
 export const INN_MAP = 'inn';
 
@@ -56,29 +56,8 @@ export const INN: InteriorDefinition = {
 /** The doormat: where the guests come in and go out. */
 export const INN_DOORMAT: TilePoint = { x: 8, y: 11 };
 
-/** Where someone stands, and which way they face there. */
-export interface InnSpot {
-  readonly tile: TilePoint;
-  readonly facing: Direction;
-}
-
-export interface InnSeat {
-  /** The chair's tile (you stand on the one below it to sit down). */
-  readonly chair: TilePoint;
-  /** Where the innkeeper brings your bowl from, and where it is set down (map px: left, bottom). */
-  readonly serve: InnSpot;
-  readonly bowl: { readonly x: number; readonly y: number };
-}
-
-const TILE = 16;
-/** A bowl on a table's near edge, by the chair on that side of it (a bowl is 9 px wide). */
-const bowlAt = (table: TilePoint, dx: number, dy: number): { x: number; y: number } => ({
-  x: table.x * TILE + dx,
-  y: table.y * TILE + dy,
-});
-
 /** In the order guests take them: by the fire first, then the tables, then the counter. */
-export const INN_SEATS: readonly InnSeat[] = [
+export const INN_SEATS: readonly RoomSeat[] = [
   {
     chair: { x: 7, y: 4 },
     serve: { tile: { x: 8, y: 5 }, facing: 'up' },
@@ -122,5 +101,12 @@ export const INN_SEATS: readonly InnSeat[] = [
 ];
 
 /** Behind the counter, and at the soup pot over the fire. */
-export const INN_COUNTER: InnSpot = { tile: { x: 14, y: 3 }, facing: 'down' };
-export const INN_POT: InnSpot = { tile: { x: 8, y: 3 }, facing: 'up' };
+export const INN_COUNTER: RoomSpot = { tile: { x: 14, y: 3 }, facing: 'down' };
+export const INN_POT: RoomSpot = { tile: { x: 8, y: 3 }, facing: 'up' };
+
+export const INN_TABLES: TableRoom = {
+  doormat: INN_DOORMAT,
+  seats: INN_SEATS,
+  counter: INN_COUNTER,
+  pot: INN_POT,
+};

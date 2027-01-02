@@ -107,17 +107,37 @@ import {
 import type { Transition } from '../systems/doors';
 import { BAKERY_MAP } from '../world/bakery';
 import { INN_MAP } from '../world/inn';
+import { POST_OFFICE_MAP } from '../world/postOffice';
+import { TEA_HOUSE_MAP } from '../world/teaHouse';
 import { buildInteriorWorld, INTERIORS } from '../world/interiors';
 import {
   bakerGreeting,
   bakeryPages,
   bakeryPeople,
   createBakeryRoom,
-  islandTileOf,
   stepBakery,
   takeBun,
   type BakeryRoom,
 } from './bakeryRoom';
+import {
+  behindPostCounter,
+  createPostOfficeRoom,
+  pipGreeting,
+  postOfficePages,
+  postOfficePeople,
+  stepPostOffice,
+  type PostOfficeRoom,
+} from './postOfficeRoom';
+import {
+  behindTeaCounter,
+  createTeaRoom,
+  stepTeaRoom,
+  teaCall,
+  teaRoomGreeting,
+  teaRoomPages,
+  teaRoomPeople,
+  type TeaRoom,
+} from './teaHouseRoom';
 import {
   behindBar,
   createInnRoom,
@@ -125,8 +145,6 @@ import {
   innOuting,
   innPages,
   innPeople,
-  innTileOf,
-  residentOf,
   stepInn,
   type InnRoom,
 } from './innRoom';
@@ -385,6 +403,10 @@ export interface GameState {
   readonly bakery: BakeryRoom;
   /** Inside the inn: who is in, the innkeeper, and the bowls of soup. */
   readonly inn: InnRoom;
+  /** Inside the tea house: who is in, Hana, and the cups of tea. */
+  readonly teaRoom: TeaRoom;
+  /** Inside the post office: Pip at work, once the round is done. */
+  readonly postOffice: PostOfficeRoom;
   /** Old Tom's orchard, and the apple you picked there. */
   readonly orchard: Orchard;
   /** The cat, the puppy and the ducks: how well they know you, and the hearts over them. */
@@ -617,7 +639,12 @@ function planMerchant(
 export function peopleHere(state: GameState): Villager[] {
   return onIsland(state)
     ? state.villagers.filter((villager) => !villager.hidden)
-    : [...bakeryPeople(state), ...innPeople(state)];
+    : [
+        ...bakeryPeople(state),
+        ...innPeople(state),
+        ...teaRoomPeople(state),
+        ...postOfficePeople(state),
+      ];
 }
 
 /** The season now, and how far the next has blended in. */
@@ -715,7 +742,12 @@ export function createGameState(
       duringTimes(config.dayNight.startTime, [config.laundry.hangOutAt, config.laundry.takeInAt]),
   );
   // Where the villagers stand for their errands (the cat naps clear of them).
-  const post = createPost(world, roam, letterbox);
+  const post = createPost(
+    world,
+    roam,
+    letterbox,
+    villagers.find((v) => v.role === 'postman')?.door ?? null,
+  );
   const dayTiles = [
     ...(post
       ? [...post.stops.flatMap((stop) => stop.spots.map((e) => e.goal)), post.back.goal]
@@ -968,6 +1000,8 @@ export function createGameState(
     cocoa,
     bakery: createBakeryRoom(world, maps.get(BAKERY_MAP), villagers, config),
     inn: createInnRoom(world, maps.get(INN_MAP), villagers, config),
+    teaRoom: createTeaRoom(world, maps.get(TEA_HOUSE_MAP), villagers, config),
+    postOffice: createPostOfficeRoom(world, maps.get(POST_OFFICE_MAP), villagers, config),
     orchard: createOrchard(world),
     petting: createPetting(),
     favours: createFavours(),
@@ -1102,6 +1136,8 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
   stepVillagers(state, stepSeconds, config);
   stepBakery(state, stepSeconds, config);
   stepInn(state, seasonShown(seasonOf(state, config)), stepSeconds, config);
+  stepTeaRoom(state, seasonShown(seasonOf(state, config)), stepSeconds, config);
+  stepPostOffice(state, stepSeconds, config);
   stepOrchard(state, stepSeconds);
   stepPetting(state, stepSeconds, config);
   stepFavours(state, config);
@@ -1744,7 +1780,7 @@ function assignedErrand(
   stepSeconds: number,
   config: IslandConfig,
 ): Errand | null {
-  if (villager.role === 'postman' && state.post) return postErrand(state.post);
+  if (villager.role === 'postman' && state.post) return postErrand(state.post, villager);
   const spots = state.routinePlaces.market;
   if (villager.activity === 'shop' && spots) {
     return marketErrand(state.market, spots, villager, state.day);
@@ -1866,7 +1902,7 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
       ? null
       : teaToday(state.day, state.villagers, state.teaSpots, state.teaHouse);
   const teaFor = (v: Villager): Errand | null =>
-    teaErrand(tea, v, time, rain.raining, config.tea, byTheFire);
+    teaErrand(tea, v, time, rain.raining, config.tea, byTheFire, snowingSeason(state, config));
   // Skating on the frozen lake (not those having tea).
   const atTea = new Set(
     tea ? [tea.host.id, tea.guest.id, ...tea.others.map((o) => o.villager.id)] : [],
@@ -1914,7 +1950,11 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
         config.merchant,
       );
     if (look) return { activity: 'browse', errand: look };
-    return innOuting(state, v, innFacts, config) ?? callFor(v);
+    return (
+      innOuting(state, v, innFacts, config) ??
+      teaCall(state, v, time, rain.raining, config.teaHouse) ??
+      callFor(v)
+    );
   };
   // Nothing else to do: dropping in on a friend.
   const callFor = (v: Villager): Outing | null => {
@@ -1963,11 +2003,14 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
   // The visitor is away unless today brings them (on the boat, so not in winter).
   const visitorToday = visitorHere(state, config);
   const merchantToday = merchantAbout(state, time, config);
-  const schedule = {
+  const ordinaryDay = {
     ...config.villagerDay,
     ...(snowingSeason(state, config) ? winterDays(config.villagerDay) : {}),
-    ...(byTheFire ? campfireDays(config.villagerDay, config.campfire) : {}),
-    ...(party ? partyDay(config.villagerDay, config.neighbours) : {}),
+  };
+  const schedule = {
+    ...ordinaryDay,
+    ...(byTheFire ? campfireDays(ordinaryDay, config.campfire) : {}),
+    ...(party ? partyDay(ordinaryDay, config.neighbours) : {}),
     ...(visitorToday ? {} : { visitor: AWAY_DAY }),
     ...(merchantToday ? {} : { merchant: AWAY_DAY }),
   };
@@ -2316,6 +2359,8 @@ function greetingOf(state: GameState, villager: Villager, config: IslandConfig):
     anglerGreeting(state, villager) ??
     bakerGreeting(state, villager, time, config) ??
     innGreeting(state, villager, time, raining, config) ??
+    teaRoomGreeting(state, villager, time, raining, config) ??
+    pipGreeting(state, villager, time, config) ??
     friendHello(state, villager, config) ??
     villagerGreeting(
       // (With nowhere on this island for it, they are only out for a stroll.)
@@ -2326,6 +2371,12 @@ function greetingOf(state: GameState, villager: Villager, config: IslandConfig):
       gardenTool(seasonShown(seasonOf(state, config))),
     )
   );
+}
+
+/** Where on the island someone is, for pointing the way: whoever is in this room is at its door. */
+function islandTileOf(state: GameState, villager: Villager, tileSizePx: number): TilePoint {
+  if (!onIsland(state) && state.returnPoint) return state.returnPoint;
+  return { x: Math.floor(villager.x / tileSizePx), y: Math.floor(villager.y / tileSizePx) };
 }
 
 /** How to reach things, and what villagers and signposts say on this island. */
@@ -2339,7 +2390,7 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
       villagerTalk(
         villager.look,
         villager.timesTalked,
-        innTileOf(state, villager) ?? islandTileOf(state, villager, tile),
+        islandTileOf(state, villager, tile),
         state.landmarks.studio,
         greetingOf(state, villager, config),
         newsFrom(state, villager, config),
@@ -2379,12 +2430,17 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
         orchardPages(state, object, time, season) ??
         bakeryPages(state, object, time, season, config) ??
         innPages(object, time, season, config) ??
+        teaRoomPages(state, object, time, season, config) ??
+        postOfficePages(state, object, time, config) ??
         keepsakePages(state, object);
       if (here) return here;
       const line = state.laundry.find((l) => l.object === object);
       return line ? [LAUNDRY_LINES[line.stage]] : null;
     },
-    behindCounter: (object) => behindBar(state, object),
+    behindCounter: (object) =>
+      behindBar(state, object) ??
+      behindTeaCounter(state, object) ??
+      behindPostCounter(state, object),
     animals: onIsland(state) ? animalsAbout(state).filter((a) => isGrazer(a.kind)) : [],
     findAt: (tile) => (onIsland(state) ? findAt(state.shore, tile) : null),
     picnicAt: (tile) => canJoinPicnic(state, tile, config),
@@ -2514,16 +2570,18 @@ function openDialog(state: GameState, config: IslandConfig): void {
     if (favour) afterFavourTalk(state, target.villager, favour, config);
     startTalking(target.villager, state.player);
     target.villager.timesTalked += 1;
-    residentOf(state, target.villager).timesTalked = target.villager.timesTalked;
+    // (What is said to them in a room counts out on the island too.)
+    const resident = state.villagers.find(({ id }) => id === target.villager.id);
+    if (resident) resident.timesTalked = target.villager.timesTalked;
   }
 }
 
 /**
- * Sitting beside a sitting villager (out on the island or in the inn, nothing else open): now and then they say
+ * Sitting beside a sitting villager (out on the island, in the inn or the tea house, nothing else open): now and then they say
  * something quiet, and give a smile.
  */
 function sitTogether(state: GameState, stepSeconds: number, config: IslandConfig): void {
-  const people = onIsland(state) ? state.villagers : innPeople(state);
+  const people = onIsland(state) ? state.villagers : peopleHere(state);
   const busy = state.dialog !== null || state.panel !== null || state.overlayOpen;
   const mate = busy
     ? null
@@ -2539,7 +2597,14 @@ function sitTogether(state: GameState, stepSeconds: number, config: IslandConfig
   const phase = dayPhase(villageTime(state));
   const night = phase === 'evening' || phase === 'night';
   state.dialog = {
-    pages: [companyLine(mate, state.company.said - 1, night)],
+    pages: [
+      companyLine(
+        mate,
+        state.company.said - 1,
+        night,
+        state.mapId === TEA_HOUSE_MAP ? 'teaRoom' : undefined,
+      ),
+    ],
     page: 0,
     from: { kind: 'villager', villager: mate },
   };

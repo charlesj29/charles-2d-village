@@ -43,10 +43,10 @@ export const INNKEEPER_AFTER_HOURS =
 
 /** Your bowl arrives: the season's soup. */
 export const SOUP_SERVED: Readonly<Record<Season, string>> = {
-  spring: '"Here you are! Spring greens and new potatoes. Careful, it is hot."',
-  summer: '"Here you are! Tomato and basil, from the village gardens. Careful, it is hot."',
-  autumn: '"Here you are! Pumpkin, with a little cream on top. Careful, it is hot."',
-  winter: '"Here you are! Leek, barley, and plenty of pepper. Careful, it is hot."',
+  spring: 'Here you are! Spring greens and new potatoes. Careful, it is hot.',
+  summer: 'Here you are! Tomato and basil, from the village gardens. Careful, it is hot.',
+  autumn: 'Here you are! Pumpkin, with a little cream on top. Careful, it is hot.',
+  winter: 'Here you are! Leek, barley, and plenty of pepper. Careful, it is hot.',
 };
 /** The pot, once you look closer. */
 export const SOUP_IN_POT: Readonly<Record<Season, string>> = {

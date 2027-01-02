@@ -1,26 +1,19 @@
 import { useFrame } from '@react-three/fiber';
 import { useCallback, useEffect, useMemo, useRef, type JSX } from 'react';
-import type { Group, Mesh } from 'three';
+import type { Mesh } from 'three';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { BAKERY_KEYS, DOUGH_FRAME_COUNT } from '../assets/paintBakery';
 import { COUNTER_LOAVES } from '../assets/paintBakeryShop';
-import { villagerSpriteKey } from '../assets/paintPlayer';
 import { STEAM_KEYS } from '../assets/paintSmoke';
 import { ISLAND_CONFIG } from '../core/config';
-import { playerFootY, type Direction } from '../core/entities/player';
 import type { GameState } from '../core/game/gameState';
-import {
-  bakerCarries,
-  bakerJob,
-  bakerWorkingAt,
-  type BakerShift,
-} from '../core/systems/bakerShift';
+import { bakerCarries, bakerJob, bakerWorkingAt } from '../core/systems/bakerShift';
 import { OBJECT_REGISTRY, type ObjectKind } from '../core/world/objects';
 import type { World } from '../core/world/world';
 import { useIslandUiStore } from '../state';
-import { CharacterSprite } from './CharacterSprite';
 import { DAYLIGHT, type LightingUniforms } from './lighting';
 import { placeTopLeft } from './rodPose';
+import { RoomWorker } from './RoomWorker';
 import { createSpriteGeometry } from './spriteGeometry';
 import {
   createMistMaterial,
@@ -29,16 +22,11 @@ import {
   setMistOpacity,
 } from './spriteMaterial';
 import { wispAt } from './steamWisps';
-import { VillagerBubbles } from './VillagerBubbles';
 import { GROUND_DECAL_Z, standingSpriteZ, worldYFromMapPx } from './worldSpace';
 
-/** The tray in the baker's hands (its top-left, from the middle of the feet), by facing. */
-const TRAY_BY_FACING = {
-  left: [-13, -6],
-  right: [-1, -6],
-  down: [-7, -5],
-  up: [-7, -7],
-} as const satisfies Record<Direction, readonly [number, number]>;
+/** What the baker takes to the oven, and brings from it. */
+const TRAYS = { dough: BAKERY_KEYS.doughTray, bread: BAKERY_KEYS.breadTray } as const;
+const LOADS = Object.values(TRAYS);
 /** The dough on the table (from its sprite's top-left), and how long each fold shows. */
 const DOUGH_AT = { x: 17, y: 4 } as const;
 const FOLD_SECONDS = 0.32;
@@ -73,76 +61,16 @@ function spriteCorner(
   return { left, top: bottom - frame.height, bottom, z: standingSpriteZ(bottom) + IN_FRONT };
 }
 
-/** The baker, with a tray in their hands on the way to the oven or the shelves. */
-function Baker({
-  shift,
-  state,
-  atlas,
-  lighting,
-}: Omit<BakeryLifeProps, 'world'> & { readonly shift: BakerShift }): JSX.Element {
-  const { baker } = shift;
-  const keyFor = useCallback((facing: Direction) => villagerSpriteKey(baker.look, facing), [baker]);
-  const trayFrame = atlas.frame(BAKERY_KEYS.doughTray);
-  const trays = useMemo(
-    () => ({
-      dough: createSpriteGeometry(atlas.frame(BAKERY_KEYS.doughTray)),
-      bread: createSpriteGeometry(atlas.frame(BAKERY_KEYS.breadTray)),
-    }),
-    [atlas],
-  );
-  const material = useMemo(() => createSpriteMaterial(atlas.texture, lighting), [atlas, lighting]);
-  useEffect(
-    () => () => {
-      trays.dough.dispose();
-      trays.bread.dispose();
-    },
-    [trays],
-  );
-  useEffect(() => () => material.dispose(), [material]);
-  const group = useRef<Group>(null);
-  const tray = useRef<Mesh>(null);
-  const people = useMemo(() => [baker], [baker]);
-
-  useFrame(() => {
-    if (group.current) group.current.visible = !baker.hidden;
-    if (!tray.current) return;
-    const load = bakerCarries(shift);
-    tray.current.visible = load !== null;
-    if (!load) return;
-    tray.current.geometry = trays[load];
-    const at = state.interpolation;
-    const x = Math.round(baker.previousX + (baker.x - baker.previousX) * at);
-    const y = baker.previousY + (baker.y - baker.previousY) * at;
-    const [dx, dy] = TRAY_BY_FACING[baker.facing];
-    // (Seen from behind, the baker is in front of it.)
-    const depth = baker.facing === 'up' ? -IN_FRONT : IN_FRONT;
-    const z = standingSpriteZ(Math.round(playerFootY(y, ISLAND_CONFIG.player))) + depth;
-    placeTopLeft(tray.current, trayFrame, x + dx, Math.round(y) + dy, z);
-  });
-
-  return (
-    <>
-      <group ref={group}>
-        <CharacterSprite
-          body={baker}
-          spriteKeyFor={keyFor}
-          state={state}
-          atlas={atlas}
-          lighting={lighting}
-        />
-        <mesh ref={tray} geometry={trays.dough} material={material} visible={false} />
-      </group>
-      <VillagerBubbles state={state} villagers={people} atlas={atlas} />
-    </>
-  );
-}
-
 /**
  * The bakery's moving parts: the baker at work, the dough being kneaded, steam over the loaves on
  * the counter and the oven's glow on the floor (strongest in the dark).
  */
 export function BakeryLife({ world, state, atlas, lighting }: BakeryLifeProps): JSX.Element {
   const { shift } = state.bakery;
+  const carries = useCallback((): string | null => {
+    const load = shift && bakerCarries(shift);
+    return load ? TRAYS[load] : null;
+  }, [shift]);
   const geometries = useMemo(
     () => ({
       dough: createSpriteGeometry(atlas.frame(BAKERY_KEYS.dough)),
@@ -206,7 +134,7 @@ export function BakeryLife({ world, state, atlas, lighting }: BakeryLifeProps): 
     setMistOpacity(materials.glow, lit * flicker);
     if (dough.current && places.table) {
       // (It has gone into the oven with the baker, till they come round again.)
-      dough.current.visible = !shift || shift.baker.hidden || bakerJob(shift) !== 'oven';
+      dough.current.visible = !shift || shift.body.hidden || bakerJob(shift) !== 'oven';
       const kneading = shift !== null && bakerWorkingAt(shift, 'knead');
       setAnimationFrame(
         materials.dough,
@@ -252,7 +180,16 @@ export function BakeryLife({ world, state, atlas, lighting }: BakeryLifeProps): 
           visible={false}
         />
       ))}
-      {shift && <Baker shift={shift} state={state} atlas={atlas} lighting={lighting} />}
+      {shift && (
+        <RoomWorker
+          body={shift.body}
+          loads={LOADS}
+          carries={carries}
+          state={state}
+          atlas={atlas}
+          lighting={lighting}
+        />
+      )}
     </group>
   );
 }

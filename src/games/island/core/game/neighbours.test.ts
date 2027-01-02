@@ -94,6 +94,8 @@ describe('the neighbours', () => {
     'each does their own work in the day, and is home in bed at night (seed %i)',
     (seed) => {
       const state = village(seed);
+      // (No snow coming: then tea is out on the terrace.)
+      Object.assign(state, { seasonStart: 'spring' });
       const done = new Map<string, Set<Activity>>();
       while (state.day === WELL_DAY && state.timeOfDay < 0.99) {
         stepGame(state, STEP, DRY);
@@ -109,7 +111,7 @@ describe('the neighbours', () => {
         // (A bench to knit on, if there is one to spare.)
         grandmother: [...(places?.knit ? (['knit'] as const) : []), 'ducks', 'gather'],
         gardener: ['tend', 'gather'],
-        teaHost: ['serve', 'shop', 'gather'],
+        teaHost: ['brew', 'serve', 'shop', 'gather'],
       };
       for (const v of neighboursOf(state)) {
         expect([...(done.get(v.role) ?? [])], v.role).toEqual(

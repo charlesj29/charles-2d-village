@@ -192,12 +192,14 @@ export function teaErrand(
   settings: TeaSettings,
   /** There is a campfire this evening: tea is over sooner. */
   campfire = false,
+  /** Snow on the terrace: inside the tea house, where there is one. */
+  winter = false,
 ): Errand | null {
   const [from, to] = campfire ? settings.beforeCampfire : [settings.from, settings.to];
   if (!tea || time < from || time >= to) return null;
   const other = tea.others.find((o) => o.villager === villager);
   if (villager !== tea.host && villager !== tea.guest && !other) return null;
-  if (raining) return tea.spot.indoors;
+  if (raining || (winter && tea.spot.furnished)) return tea.spot.indoors;
   if (other) return other.seat;
   return villager === tea.host ? tea.spot.left : tea.spot.right;
 }

@@ -1,8 +1,8 @@
 // Inside the baker's shop: the oven and the kneading table on the left, the shelves and the counter on
 // the right, a table for two by the door; and where the baker does each job (systems/bakery.ts).
 import type { TilePoint } from '@/shared/engine/grid';
-import type { Direction } from '../entities/player';
 import type { InteriorDefinition } from './interiors';
+import type { RoomSpot } from './tableRoom';
 
 export const BAKERY_MAP = 'bakery';
 
@@ -51,13 +51,10 @@ export const BAKERY_DOOR: TilePoint = { x: 7, y: 9 };
 export type BakerJob = 'knead' | 'oven' | 'shelf' | 'counter';
 
 /** The baker's round, in order: dough to the oven, bread to the shelves, a while at the counter. */
-export const BAKER_STATIONS: readonly {
-  readonly job: BakerJob;
-  readonly tile: TilePoint;
-  readonly facing: Direction;
-}[] = [
+export const BAKER_STATIONS: readonly (RoomSpot & { readonly job: BakerJob })[] = [
   { job: 'knead', tile: { x: 3, y: 4 }, facing: 'down' },
   { job: 'oven', tile: { x: 2, y: 3 }, facing: 'up' },
   { job: 'shelf', tile: { x: 8, y: 3 }, facing: 'up' },
   { job: 'counter', tile: { x: 10, y: 4 }, facing: 'down' },
 ];
+export const BAKERY_WORK = { doormat: BAKERY_DOOR, stations: BAKER_STATIONS } as const;

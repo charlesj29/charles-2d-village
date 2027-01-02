@@ -123,7 +123,7 @@ describe('the baker at work', () => {
   it('goes round all the jobs, walking smoothly and never into the furniture', () => {
     const state = inside(EARLY);
     const shift = shiftOf(state);
-    const { baker } = shift;
+    const { body: baker } = shift;
     const done = new Set<string>();
     const carried = new Set<string>();
     wait(state, 38, () => {
@@ -149,7 +149,7 @@ describe('the baker at work', () => {
 
   it('walks out by the door when it is time for the stall', () => {
     const state = inside(0.345, { x: 5, y: 7 });
-    const { baker } = shiftOf(state);
+    const { body: baker } = shiftOf(state);
     expect(baker.hidden).toBe(false);
     let last = { x: 0, y: 0 };
     wait(state, 14, () => {
@@ -163,7 +163,7 @@ describe('the baker at work', () => {
 
   it('comes in by the door, once you are out of the doorway', () => {
     const state = inside(EARLY);
-    const { baker } = shiftOf(state);
+    const { body: baker } = shiftOf(state);
     // (Just back from somewhere.)
     baker.hidden = true;
     wait(state, 3);
@@ -183,11 +183,11 @@ describe('the baker at work', () => {
     const state = inside(EARLY, { x: oven?.tile.x ?? 0, y: oven?.tile.y ?? 0 });
     const shift = shiftOf(state);
     Object.assign(shift, { station: 0, secondsLeft: 1 });
-    Object.assign(shift.baker, { x: middle(knead?.tile.x ?? 0), y: middle(knead?.tile.y ?? 0) });
+    Object.assign(shift.body, { x: middle(knead?.tile.x ?? 0), y: middle(knead?.tile.y ?? 0) });
     wait(state, 10, () => {
-      expect(bumpsInto(shift.baker, [state.player], DRY.player)).toBe(false);
+      expect(bumpsInto(shift.body, [state.player], DRY.player)).toBe(false);
     });
-    expect(shift.baker.atErrand).toBe(false);
+    expect(shift.body.atErrand).toBe(false);
     Object.assign(state.player, { x: middle(7), y: middle(7) });
     wait(state, 5);
     expect(shift.station).not.toBe(0);
@@ -203,12 +203,12 @@ describe('the baker at work', () => {
     expect(state.interactTarget?.kind).toBe('villager');
     hold(state, 'Space', 0.05);
     expect(state.dialog?.pages[0]).toBe(BAKER_AT_WORK.knead);
-    expect(shift.baker.talking).toBe(true);
+    expect(shift.body.talking).toBe(true);
     const left = shift.secondsLeft;
     wait(state, 3);
     expect(shift.secondsLeft).toBe(left);
     for (let i = 0; i < 6 && state.dialog; i++) hold(state, 'Space', 0.05);
-    expect(shift.baker.talking).toBe(false);
+    expect(shift.body.talking).toBe(false);
     wait(state, 1);
     expect(shift.secondsLeft).toBeLessThan(left);
   });

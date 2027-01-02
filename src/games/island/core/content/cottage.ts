@@ -11,7 +11,8 @@ export const SLEPT_IN = 'You slept in! Good morning. The rooster gave up on you 
 export const NO_CHAIR = 'Somewhere to sit first, then tea.';
 
 /** Where you sit together. */
-export type SeatPlace = 'bench' | 'campfire' | 'spring' | 'tea' | 'picnic' | 'harvest' | 'inn';
+export type SeatPlace =
+  'bench' | 'campfire' | 'spring' | 'tea' | 'teaRoom' | 'picnic' | 'harvest' | 'inn';
 
 /** A villager sitting beside you says one of these now and then (in turn), by place and time. */
 export const SITTING_TOGETHER: Readonly<
@@ -78,6 +79,19 @@ export const SITTING_TOGETHER: Readonly<
       'Look at that fire. You could forget what time it is.',
       'Nobody ever says much in here this late. That’s the nice part.',
       'I was nearly asleep there. Don’t tell the others.',
+    ],
+  },
+  // On a cushion inside the tea house.
+  teaRoom: {
+    day: [
+      'Two hands round the cup. That is the whole secret, Hana says.',
+      'I only meant to stay for one. This is my third.',
+      'Listen. You can hear the kettle think.',
+      'My knees are not made for cushions. The rest of me is.',
+    ],
+    night: [
+      'It is so quiet in here with the lamp on.',
+      'One more little cup, and then it is time to go.',
     ],
   },
   // On the tea house terrace (across the table, or at the next one).

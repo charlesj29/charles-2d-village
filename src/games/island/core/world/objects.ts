@@ -13,7 +13,9 @@ import { GARDEN_LOOK } from '../content/gardens';
 import { INN_CLOSED, INN_THINGS } from '../content/inn';
 import { KEEPSAKES_BARE } from '../content/keepsakes';
 import { HIVE_LOOK } from '../content/orchard';
+import { POST_OFFICE_CLOSED, POST_THINGS } from '../content/postOffice';
 import { STUDIO_PANELS, type StudioPiece } from '../content/studio';
+import { TEA_HOUSE_CLOSED, TEA_THINGS } from '../content/teaHouse';
 
 export const OBJECT_KINDS = [
   'tree_oak',
@@ -151,6 +153,25 @@ export const OBJECT_KINDS = [
   'parcel_cart',
   'watering_can',
   'milk_churns',
+  'tea_stove',
+  'tea_shelf',
+  'tea_counter',
+  'paper_lamp',
+  'tea_scroll',
+  'paper_screen',
+  'bonsai',
+  'tea_mat',
+  'low_tea_table',
+  'cushion_right',
+  'cushion_left',
+  'pigeonholes',
+  'sorting_table',
+  'parcel_shelf',
+  'post_counter',
+  'mail_sacks',
+  'route_map',
+  'writing_desk',
+  'parcel_pile',
 ] as const;
 
 export type ObjectKind = (typeof OBJECT_KINDS)[number];
@@ -642,12 +663,11 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
     "Old Tom's farmhouse. It smells of fresh hay.",
   ),
   // The postman's, just outside the village.
-  post_office: house(
-    'post_office',
-    'Post office',
-    '#c44434',
-    'The post office. The postman is out on his round most of the day.',
-  ),
+  // (You can walk in, but not at night: core/game/postOfficeRoom.ts.)
+  post_office: {
+    ...house('post_office', 'Post office', '#c44434', POST_OFFICE_CLOSED),
+    interior: 'post_office',
+  },
   // The lumberjack's, at the edge of a forest: wider, with its woodshed.
   woodcutter_cabin: {
     ...house(
@@ -738,12 +758,11 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
   },
   // The tea house in the village, and its terrace out front: two laid tables, a stool either side
   // of each (villagers drop in for tea in the afternoon; anyone may sit).
-  tea_house: house(
-    'tea_house',
-    'Tea house',
-    '#2f7868',
-    'The tea house. Tea on the terrace every afternoon, and inside when it rains.',
-  ),
+  // You can walk in by day (core/game/teaHouseRoom.ts).
+  tea_house: {
+    ...house('tea_house', 'Tea house', '#2f7868', TEA_HOUSE_CLOSED),
+    interior: 'tea_house',
+  },
   // The village inn: you can walk in from the morning until late (core/game/innRoom.ts), and what
   // stands in there (core/world/inn.ts).
   inn: {
@@ -804,6 +823,86 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
     ...solid('painting_fox', 'Painting', 'structure', '#c8763a', { width: 2, height: 1 }),
     wallMounted: true,
     interaction: says(...INN_THINGS.painting),
+  },
+  // Inside the tea house (core/world/teaHouse.ts).
+  tea_stove: {
+    ...solid('tea_stove', 'Stove', 'structure', '#8a7f78', { width: 2, height: 1 }),
+    litAtNight: true,
+    interaction: says('The kettle hums on the stove.'),
+  },
+  tea_shelf: {
+    ...solid('tea_shelf', 'Tea shelf', 'structure', '#7a4a28', { width: 3, height: 1 }),
+    interaction: says(...TEA_THINGS.shelf),
+  },
+  tea_counter: {
+    ...solid('tea_counter', 'Counter', 'structure', '#2f7868', { width: 4, height: 1 }),
+    interaction: says(TEA_THINGS.counter),
+  },
+  paper_lamp: { ...solid('paper_lamp', 'Paper lamp', 'structure', '#f2e2b4'), litAtNight: true },
+  tea_scroll: {
+    ...solid('tea_scroll', 'Scroll', 'structure', '#f4ecd4'),
+    wallMounted: true,
+    interaction: says(TEA_THINGS.scroll),
+  },
+  paper_screen: {
+    ...solid('paper_screen', 'Paper screen', 'structure', '#ece4d4', { width: 3, height: 1 }),
+    interaction: says(TEA_THINGS.screen),
+  },
+  bonsai: {
+    ...solid('bonsai', 'Bonsai', 'structure', '#3a8a4a'),
+    interaction: says(TEA_THINGS.bonsai),
+  },
+  tea_mat: {
+    ...decoration('tea_mat', 'Straw mat', 'ground', '#b9b878'),
+    footprint: { width: 6, height: 3 },
+  },
+  low_tea_table: {
+    ...solid('low_tea_table', 'Low table', 'structure', '#77462a', { width: 2, height: 1 }),
+    interaction: says(TEA_THINGS.table),
+  },
+  cushion_right: {
+    ...solid('cushion_right', 'Cushion', 'structure', '#3c8a76'),
+    spriteKey: 'tea_cushion',
+    interaction: { sit: true, faces: 'right' },
+  },
+  cushion_left: {
+    ...solid('cushion_left', 'Cushion', 'structure', '#3c8a76'),
+    spriteKey: 'tea_cushion',
+    interaction: { sit: true, faces: 'left' },
+  },
+  // Inside the post office (core/world/postOffice.ts). The desk opens the contact page.
+  pigeonholes: {
+    ...solid('pigeonholes', 'Pigeonholes', 'structure', '#a3683a', { width: 4, height: 1 }),
+    interaction: says('A box for everyone on the island.'),
+  },
+  sorting_table: {
+    ...solid('sorting_table', 'Sorting table', 'structure', '#a3683a', { width: 3, height: 1 }),
+    interaction: says(POST_THINGS.sorting),
+  },
+  parcel_shelf: {
+    ...solid('parcel_shelf', 'Parcel shelf', 'structure', '#7a4a28', { width: 3, height: 1 }),
+    interaction: says(...POST_THINGS.parcels),
+  },
+  post_counter: {
+    ...solid('post_counter', 'Counter', 'structure', '#33477c', { width: 4, height: 1 }),
+    interaction: says('A brass bell, and a pair of scales.'),
+  },
+  mail_sacks: {
+    ...solid('mail_sacks', 'Mail sacks', 'structure', '#dcc094', { width: 2, height: 1 }),
+    interaction: says(POST_THINGS.sacks),
+  },
+  route_map: {
+    ...solid('route_map', 'Map of the round', 'structure', '#b88250', { width: 2, height: 1 }),
+    wallMounted: true,
+    interaction: says("Pip's round, in red wool on a map of the island."),
+  },
+  writing_desk: {
+    ...solid('writing_desk', 'Writing desk', 'structure', '#77462a', { width: 2, height: 1 }),
+    interaction: { panel: 'contact' },
+  },
+  parcel_pile: {
+    ...solid('parcel_pile', 'Parcels', 'structure', '#c48c4c', { width: 2, height: 1 }),
+    interaction: says(POST_THINGS.pile),
   },
   // The gardens (generation/steps/dressGardens.ts). A hedge's pieces join up (objectSpriteKeys).
   hedge: {

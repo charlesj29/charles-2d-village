@@ -7,7 +7,7 @@ import { CARDINAL_DIRECTIONS, toIndex, toPoint, type TilePoint } from '@/shared/
 import type { IslandConfig } from '../config';
 import { LETTER_FOR_YOU, LETTERS } from '../content/letters';
 import type { Direction } from '../entities/player';
-import type { Errand, Villager } from '../entities/villager';
+import type { Activity, Errand, Villager } from '../entities/villager';
 import { OBJECT_REGISTRY } from '../world/objects';
 import { villageHouses } from '../world/village';
 import { getDoorFrontTile, type World, type WorldObject } from '../world/world';
@@ -27,8 +27,12 @@ export interface PostStop {
 
 export interface PostState {
   readonly stops: readonly PostStop[];
-  /** Back at the post office, by its letterbox (once every letter is out). */
+  /** Back at the post office, by its letterbox (once every letter is out)... */
   readonly back: Errand;
+  /** ...and in at its door, once that is emptied. */
+  readonly inside: Errand;
+  /** What he was on (the round, or the afternoon's post) when he last emptied the letterbox. */
+  emptiedOn: Activity | null;
   /** Which stop is next (past the last one: the round is done). */
   next: number;
   /** Which place at that stop he makes for. */
@@ -144,6 +148,8 @@ export function createPost(
   world: World,
   roam: ReadonlySet<number>,
   back: Errand | null,
+  /** His front door. */
+  door: TilePoint | null = null,
 ): PostState | null {
   if (!back) return null;
   const at = (e: Errand): number => toIndex(world, e.goal.x, e.goal.y);
@@ -174,6 +180,8 @@ export function createPost(
   return {
     stops,
     back,
+    inside: door ? { ...errand(door, 'up'), goInside: true } : back,
+    emptiedOn: null,
     next: 0,
     heading,
     posting: 0,
@@ -213,6 +221,22 @@ export function walksBriskly(postman: Villager): boolean {
   );
 }
 
+/** The round is done: what people have left in the letterbox, before he goes in with it. */
+function emptyLetterbox(
+  post: PostState,
+  postman: Villager,
+  stepSeconds: number,
+  { postSeconds }: PostSettings,
+): void {
+  const there = onHisRound(postman) && postman.atErrand && postman.errand === post.back;
+  if (!there || postman.talking || postman.chat) return;
+  if (post.posting === 0) postman.bubble = { kind: 'letter', seconds: postSeconds };
+  post.posting += stepSeconds;
+  if (post.posting < postSeconds) return;
+  post.emptiedOn = postman.activity;
+  post.posting = 0;
+}
+
 /**
  * One step of the round, before the routine moves him. Nothing goes on while he talks.
  */
@@ -229,10 +253,12 @@ export function updatePost(
 ): void {
   if (day !== post.day) {
     post.day = day;
+    post.emptiedOn = null;
     goTo(post, 0);
   }
   const stop = post.stops[post.next];
   const heading = post.heading;
+  if (!heading) emptyLetterbox(post, postman, stepSeconds, settings);
   if (!stop || !heading || !onHisRound(postman) || postman.talking || postman.chat) return;
   if (postman.atErrand && postman.errand === heading) {
     if (post.posting === 0) {
@@ -280,7 +306,7 @@ export function takeLetter(post: PostState): void {
   post.lettersRead += 1;
 }
 
-/** Where the round takes him now: the next stop, or back to the post office. */
-export function postErrand(post: PostState): Errand {
-  return post.heading ?? post.back;
+/** Where the round takes him now: the next stop, or back to the post office (and in, with the letterbox empty). */
+export function postErrand(post: PostState, postman: Villager): Errand {
+  return post.heading ?? (post.emptiedOn === postman.activity ? post.inside : post.back);
 }

@@ -86,7 +86,13 @@ export function seatPlace(villager: Villager): SeatPlace {
 }
 
 /** What they say this time (the lines take turns, a little different for each villager). */
-export function companyLine(villager: Villager, said: number, night: boolean): string {
-  const lines = SITTING_TOGETHER[seatPlace(villager)][night ? 'night' : 'day'];
+export function companyLine(
+  villager: Villager,
+  said: number,
+  night: boolean,
+  /** In a room that says so (otherwise: by what they sit on). */
+  place: SeatPlace = seatPlace(villager),
+): string {
+  const lines = SITTING_TOGETHER[place][night ? 'night' : 'day'];
   return lines[(villager.id + said) % lines.length] ?? '';
 }

@@ -8,19 +8,29 @@ import { OBJECT_REGISTRY } from '../world/objects';
 import { getDoorFrontTile, type WorldObject } from '../world/world';
 import { bakeryOpen } from './bakeryRoom';
 import { villageTime, type GameState } from './gameState';
+import { postOfficeOpen } from './postOfficeRoom';
+import { teaHouseOpen } from './teaHouseRoom';
 
 export const ISLAND_MAP = 'island';
 /** The Developer's Studio's interior id (its marker shows until the first visit). */
 export const STUDIO_MAP = 'studio';
 
-/** Locked just now, though you can walk in at other times (the bakery and the inn, at night). */
-export const doorLocked = (
-  state: GameState,
-  building: WorldObject,
-  config: IslandConfig,
-): boolean =>
-  (building.kind === 'house_bakery' && !bakeryOpen(villageTime(state), config.bakery)) ||
-  (building.kind === 'inn' && !innOpen(villageTime(state), config.inn));
+/** Locked just now, though you can walk in at other times (the bakery, the inn and their like, at night). */
+export function doorLocked(state: GameState, building: WorldObject, config: IslandConfig): boolean {
+  const time = villageTime(state);
+  switch (building.kind) {
+    case 'house_bakery':
+      return !bakeryOpen(time, config.bakery);
+    case 'inn':
+      return !innOpen(time, config.inn);
+    case 'tea_house':
+      return !teaHouseOpen(time, config.teaHouse);
+    case 'post_office':
+      return !postOfficeOpen(time, config.postOffice);
+    default:
+      return false;
+  }
+}
 
 /**
  * Starts a transition when the player walks up into an enterable door, or

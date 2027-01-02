@@ -38,8 +38,10 @@ export function rainyActivity(
     case 'father':
     case 'grandmother':
     case 'gardener':
-    case 'teaHost':
       return scheduled === 'shop' ? 'shop' : 'home';
+    // (Everybody wants a hot cup now.)
+    case 'teaHost':
+      return scheduled === 'shop' ? 'shop' : 'brew';
     // (The visitor has only today: they carry on under an umbrella. The merchant has an awning.)
     case 'keeper':
     case 'rancher':
@@ -82,6 +84,7 @@ export function wearsRaincoat(villager: Villager, raining: boolean): boolean {
     villager.activity !== 'shelter' &&
     villager.activity !== 'home' &&
     villager.activity !== 'oven' &&
+    villager.activity !== 'brew' &&
     // At the stall they stand under its awning.
     !(villager.activity === 'bake' && villager.atErrand) &&
     // In the hot spring, rain is just part of the soak.

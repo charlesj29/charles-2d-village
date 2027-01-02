@@ -49,10 +49,14 @@ import { MerchantPack, MerchantStall } from './MerchantStall';
 import { CottageTea } from './CottageTea';
 import { BakeryLife } from './BakeryLife';
 import { InnLife } from './InnLife';
+import { PostOfficeLife } from './PostOfficeLife';
+import { TeaHouseLife } from './TeaHouseLife';
 import { AnimalLove } from './AnimalLove';
 import { Keepsakes } from './Keepsakes';
 import { BAKERY_MAP } from '../core/world/bakery';
 import { INN_MAP } from '../core/world/inn';
+import { POST_OFFICE_MAP } from '../core/world/postOffice';
+import { TEA_HOUSE_MAP } from '../core/world/teaHouse';
 import { PathLanterns } from './PathLanterns';
 import { LightMap } from './LightMap';
 import { VillageLights } from './VillageLights';
@@ -340,6 +344,12 @@ export function GameCanvas({ game, faces, favourPictures }: GameCanvasProps): JS
       )}
       {mapId === INN_MAP && (
         <InnLife world={world} state={game} atlas={atlas} lighting={lighting} />
+      )}
+      {mapId === TEA_HOUSE_MAP && (
+        <TeaHouseLife world={world} state={game} atlas={atlas} lighting={lighting} />
+      )}
+      {mapId === POST_OFFICE_MAP && (
+        <PostOfficeLife state={game} atlas={atlas} lighting={lighting} />
       )}
       <SnackInHand snack={BUN} state={game} atlas={atlas} lighting={lighting} />
       <SnackInHand snack={APPLE} state={game} atlas={atlas} lighting={lighting} />

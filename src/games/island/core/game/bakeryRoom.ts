@@ -1,7 +1,6 @@
 // The bakery you can walk into: when its door is open, the baker at work in there whenever they are
 // indoors on the island, and the warm bun you take from the counter and carry off with you.
 import { createRng, type Rng } from '@/shared/engine/random';
-import type { TilePoint } from '@/shared/engine/grid';
 import type { IslandConfig } from '../config';
 import {
   BAKER_AFTER_HOURS,
@@ -16,6 +15,7 @@ import {
 import { createVillager, type Villager } from '../entities/villager';
 import { bakerJob, stepBaker, stepBakerUnseen, type BakerShift } from '../systems/bakerShift';
 import { duringTimes } from '../systems/dayNight';
+import { floorOf } from '../systems/roomWalk';
 import { tookBun } from '../systems/noticing';
 import type { Season } from '../systems/seasons';
 import { BAKERY_DOOR, BAKERY_MAP } from '../world/bakery';
@@ -47,11 +47,11 @@ export function createBakeryRoom(
     null;
   let shift: BakerShift | null = null;
   if (resident && room) {
-    const floor = [...room.blocked.keys()].filter((i) => room.blocked[i] === 0);
+    const floor = floorOf(room);
     const tile = config.map.tileSizePx;
     const baker = createVillager(resident.id, resident.look, BAKERY_DOOR, floor, tile, 'baker');
     baker.hidden = true;
-    shift = { baker, station: 0, secondsLeft: config.bakery.workSeconds.knead };
+    shift = { body: baker, station: 0, secondsLeft: config.bakery.workSeconds.knead };
   }
   return {
     shift,
@@ -67,7 +67,7 @@ export const bakeryOpen = (time: number, settings: IslandConfig['bakery']): bool
 
 /** Everyone in the room with you (the baker, if in), when you are in the bakery. */
 export function bakeryPeople(state: GameState): Villager[] {
-  const baker = state.bakery.shift?.baker;
+  const baker = state.bakery.shift?.body;
   return state.mapId === BAKERY_MAP && baker && !baker.hidden ? [baker] : [];
 }
 
@@ -111,8 +111,8 @@ export function bakeryPages(
   if (object.kind !== 'bakery_counter') return null;
   if (state.bakery.bunSeconds > 0) return [BUN_ENOUGH];
   const { shift } = state.bakery;
-  if (!shift || shift.baker.hidden) return BUN_NOTE;
-  return bakerJob(shift) === 'counter' && shift.baker.atErrand ? BUN_SERVED : BUN_CALLED;
+  if (!shift || shift.body.hidden) return BUN_NOTE;
+  return bakerJob(shift) === 'counter' && shift.body.atErrand ? BUN_SERVED : BUN_CALLED;
 }
 
 /** The baker's hello in here (undefined: this isn't them, in here). */
@@ -123,14 +123,6 @@ export function bakerGreeting(
   config: IslandConfig,
 ): string | undefined {
   const { shift } = state.bakery;
-  if (!shift || villager !== shift.baker) return undefined;
+  if (!shift || villager !== shift.body) return undefined;
   return bakeryOpen(time, config.bakery) ? BAKER_AT_WORK[bakerJob(shift)] : BAKER_AFTER_HOURS;
-}
-
-/** Where on the island someone is, for pointing the way: the baker in here is at the bakery's door. */
-export function islandTileOf(state: GameState, villager: Villager, tileSizePx: number): TilePoint {
-  if (villager === state.bakery.shift?.baker && state.bakery.resident) {
-    return state.bakery.resident.door;
-  }
-  return { x: Math.floor(villager.x / tileSizePx), y: Math.floor(villager.y / tileSizePx) };
 }

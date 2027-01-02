@@ -719,6 +719,33 @@ export interface IslandConfig {
     readonly glowFlicker: number;
     readonly company: number;
   };
+  /**
+   * The tea house you can walk into: the door is `open` between these times of day. Hana, at `keeperPace`,
+   * spends `workSeconds` on each job; a cup lasts `bowlSeconds`, and whoever stays gets another
+   * `againAfterSeconds` after it. Now and then somebody says something (`chatEverySeconds`, for
+   * `chatSeconds`). `callers`: who drops in on a dry day and when, one list a day in turn.
+   */
+  readonly teaHouse: {
+    readonly open: readonly [from: number, to: number];
+    readonly keeperPace: number;
+    readonly workSeconds: Readonly<Record<'counter' | 'stir' | 'ladle' | 'serve', number>>;
+    readonly bowlSeconds: number;
+    readonly againAfterSeconds: number;
+    readonly chatEverySeconds: Range;
+    readonly chatSeconds: number;
+    readonly callers: readonly (readonly {
+      readonly role: 'keeper' | 'owl' | 'grandmother' | 'gardener';
+      readonly during: readonly [from: number, to: number];
+    }[])[];
+  };
+  /**
+   * The post office you can walk into: the door is `open` between these times of day; how long Pip stays
+   * at each job in there (seconds), once the round is done.
+   */
+  readonly postOffice: {
+    readonly open: readonly [from: number, to: number];
+    readonly workSeconds: Readonly<Record<'sort' | 'pigeonholes' | 'parcels' | 'counter', number>>;
+  };
   readonly cocoa: {
     readonly hours: readonly [from: number, to: number];
     readonly from: number;
@@ -2241,6 +2268,29 @@ export const ISLAND_CONFIG: IslandConfig = {
     glowFlicker: 0.12,
     company: 2,
   },
+  teaHouse: {
+    open: [0.23, 0.87],
+    keeperPace: 1.9,
+    workSeconds: { counter: 11, stir: 6, ladle: 2.2, serve: 0.8 },
+    bowlSeconds: 40,
+    againAfterSeconds: 30,
+    chatEverySeconds: { min: 5, max: 12 },
+    chatSeconds: 2.4,
+    callers: [
+      [
+        { role: 'grandmother', during: [0.445, 0.55] },
+        { role: 'keeper', during: [0.45, 0.545] },
+      ],
+      [
+        { role: 'owl', during: [0.49, 0.58] },
+        { role: 'gardener', during: [0.48, 0.57] },
+      ],
+    ],
+  },
+  postOffice: {
+    open: [0.22, 0.88],
+    workSeconds: { sort: 9, pigeonholes: 5, parcels: 4, counter: 10 },
+  },
   cocoa: {
     hours: [0.42, 0.94],
     from: 0.7,
@@ -2556,7 +2606,7 @@ export const ISLAND_CONFIG: IslandConfig = {
       [0.4, 'mend'],
       [0.485, 'home'],
       [0.56, 'mind'],
-      [0.61, 'mend'],
+      [0.625, 'mend'],
       [0.67, 'gather'],
       [0.885, 'home'],
     ],
@@ -2580,10 +2630,12 @@ export const ISLAND_CONFIG: IslandConfig = {
       [0.895, 'home'],
     ],
     teaHost: [
-      [0.23, 'serve'],
+      // (Behind her counter in the tea house, then out to the terrace for the afternoon's tea.)
+      [0.23, 'brew'],
       [0.295, 'shop'],
       [0.35, 'mingle'],
-      [0.4, 'serve'],
+      [0.4, 'brew'],
+      [0.57, 'serve'],
       [0.73, 'gather'],
       [0.87, 'home'],
     ],
@@ -2638,8 +2690,8 @@ export const ISLAND_CONFIG: IslandConfig = {
     postman: [
       [0.21, 'sort'],
       [0.235, 'deliver'],
-      [0.55, 'lunch'],
-      [0.63, 'mail'],
+      [0.57, 'lunch'],
+      [0.62, 'mail'],
       [0.7, 'gather'],
       [0.88, 'home'],
     ],
