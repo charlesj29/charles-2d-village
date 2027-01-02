@@ -258,7 +258,8 @@ import {
 import { createCompany, companyLine, updateCompany, type Company } from '../systems/company';
 import { senseRain, type RainSense } from '../systems/rainyDay';
 import { updateSky, type SkyState } from '../systems/sky';
-import { campfireEvening } from '../systems/campfire';
+import { campfireDays, campfireSeating } from '../systems/campfireSeating';
+import { campfireEvening, skatingUntil } from '../systems/campfire';
 import { roosterCrowing } from '../systems/rooster';
 import {
   laundryJob,
@@ -665,6 +666,9 @@ export function createGameState(
   const homes = neighbourHomes(world, playmates?.door ?? null);
   if (homes) villagers.push(...createNeighbours(world, homes, roam, villagers.length, config));
   const evening = placeForTheEvening(world, roam, villagers, places);
+  const fire = world.objects.find((object) => object.kind === 'campfire');
+  const seating = fire && campfireSeating(villagers, places.campfireSeats, fire);
+  for (const villager of villagers) villager.campfireSeat = seating?.get(villager.id) ?? null;
   const animalRng = createRng(world.generationSeed ^ ANIMAL_SEED_SALT);
   const animals = createAnimals(world, home, animalRng, config.animals, config.map.tileSizePx);
   const boat = boatPlaces(world, roam, places.dockWait ? [places.dockWait.tile] : []);
@@ -961,6 +965,7 @@ export function createGameState(
       places.campfireSeats.map((seat) => seat.goal),
       boat?.watch ?? null,
       [...errandTiles, ...stallTiles, ...(harvest ? harvestTiles(harvest) : [])],
+      villagers.flatMap((v) => (v.campfireSeat ? [v.campfireSeat.goal] : [])),
     ),
     sky: { amount: 0, topSeconds: 0, view: 'sky' },
     ranchersIsland: worldThroughGate(world, places.pasture),
@@ -1801,13 +1806,15 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
       picnicUntil(state.day, config),
       config.villagerDay,
     );
+  const byTheFire = campfireEvening(state.day, config.campfire);
   // No tea on the afternoon of a picnic or the harvest table, nor on a festival, New Year or lantern evening: it would run into it
   // (the two would miss the start; the lake is a long walk).
   const tea =
     festival || lakeside || picnic || harvestToday(state, config)
       ? null
       : teaToday(state.day, state.villagers, state.teaSpots, state.teaHouse);
-  const teaFor = (v: Villager): Errand | null => teaErrand(tea, v, time, rain.raining, config.tea);
+  const teaFor = (v: Villager): Errand | null =>
+    teaErrand(tea, v, time, rain.raining, config.tea, byTheFire);
   // Skating on the frozen lake (not those having tea).
   const atTea = new Set(
     tea ? [tea.host.id, tea.guest.id, ...tea.others.map((o) => o.villager.id)] : [],
@@ -1819,10 +1826,18 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
   const cocoaOut = cocoaStandNow(state);
   const party = festival !== null || lakeside !== null;
   const guests = cocoaOut
-    ? cocoaGuests(cocoaOut, skaters, state.villagers, party, config.skating.to, config.cocoa)
+    ? cocoaGuests(
+        cocoaOut,
+        skaters,
+        state.villagers,
+        party,
+        skatingUntil(state.day, config),
+        config.cocoa,
+        byTheFire,
+      )
     : [];
   const cocoaFor = (v: Villager): Errand | null =>
-    cocoaErrand(cocoaOut, v, guests, time, rain.raining, config.cocoa);
+    cocoaErrand(cocoaOut, v, guests, time, rain.raining);
   const outingFor = (v: Villager): Outing | null => {
     const blanket = picnicFor(v);
     if (blanket) return { activity: 'picnic', errand: blanket };
@@ -1899,6 +1914,7 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
   const schedule = {
     ...config.villagerDay,
     ...(snowingSeason(state, config) ? winterDays(config.villagerDay) : {}),
+    ...(byTheFire ? campfireDays(config.villagerDay, config.campfire) : {}),
     ...(party ? partyDay(config.villagerDay, config.neighbours) : {}),
     ...(visitorToday ? {} : { visitor: AWAY_DAY }),
     ...(merchantToday ? {} : { merchant: AWAY_DAY }),
@@ -1908,7 +1924,7 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     day: state.day,
     time,
     raining: rain.raining,
-    party: party || campfireEvening(state.day, config.campfire),
+    party: party || byTheFire,
     schedule,
     comeBackFor: config.rainyDay.comeBackFor,
   };
@@ -1944,7 +1960,7 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
       tileSizePx,
       rain,
       // (Nobody sits round the fire in the rain.)
-      campfireEvening(state.day, config.campfire) && !rain.raining,
+      byTheFire && !rain.raining,
       villager.role === 'keeper' ? laundry : null,
       visitor
         ? visitorErrand(
@@ -1976,12 +1992,24 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     if (villager.role === 'postman' && walksBriskly(villager) && !villager.atErrand) {
       villager.speedFactor = Math.max(villager.speedFactor, config.post.paceFactor);
     }
-    // (The tea house is further off than a neighbour's doorstep: they step out to get there.)
-    if (villager.activity === 'tea' && tea?.spot.furnished && !villager.atErrand) {
+    // (The tea house is further off than a neighbour's doorstep: they step out to get there; and to
+    // either of them when there is a campfire to go on to.)
+    const briskTea = villager.activity === 'tea' && (tea?.spot.furnished === true || byTheFire);
+    if (briskTea && !villager.atErrand) {
       villager.speedFactor = Math.max(villager.speedFactor, config.tea.housePace);
     }
     if (villager.activity === 'picnic' && !villager.atErrand) {
       villager.speedFactor = Math.max(villager.speedFactor, config.picnic.pace);
+    }
+    const fireside = villager.errand === villager.campfireSeat || villager.activity === 'home';
+    if (byTheFire && fireside && !rain.raining && !villager.atErrand) {
+      villager.speedFactor = Math.max(villager.speedFactor, config.campfire.pace);
+    }
+    if (villager.activity === 'skate' && !villager.atErrand) {
+      villager.speedFactor = Math.max(villager.speedFactor, config.skating.pace);
+    }
+    if (villager.activity === 'cocoa' && !villager.atErrand) {
+      villager.speedFactor = Math.max(villager.speedFactor, config.cocoa.pace);
     }
     if (villager.activity === 'harvest' && !villager.atErrand) {
       villager.speedFactor = Math.max(villager.speedFactor, config.harvest.pace);

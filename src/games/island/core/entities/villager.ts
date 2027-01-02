@@ -181,6 +181,8 @@ export interface Villager extends Player {
   indoorsAt: TilePoint | null;
   /** Where they are on a festival evening (a place to dance, or a seat to watch from). */
   festivalSpot: Errand | null;
+  /** Their own seat on a campfire evening. */
+  campfireSeat: Errand | null;
   /** Gone home to get out of the rain (rather than for the night). */
   rainedIn: boolean;
 }
@@ -281,6 +283,7 @@ export function createVillager(
     groceries: false,
     indoorsAt: null,
     festivalSpot: null,
+    campfireSeat: null,
     rainedIn: false,
   };
 }

@@ -5,6 +5,7 @@
 import { toIndex } from '@/shared/engine/grid';
 import type { IslandConfig } from '../config';
 import type { Errand, Villager, VillagerRole } from '../entities/villager';
+import { skatingUntil } from '../systems/campfire';
 import type { MovementIntent } from '../systems/controls';
 import { iceRink, iceSheet, isIceAt, type IceSheet, type Rink } from '../systems/iceRink';
 import { movePlayer } from '../systems/movement';
@@ -133,7 +134,7 @@ export function skateErrand(
   const { rink, frozen } = state.lakeIce;
   if (!rink || !frozen || raining || !skaters.has(villager.id)) return null;
   const t = time - Math.floor(time);
-  if (t < config.skating.from || t >= config.skating.to) return null;
+  if (t < config.skating.from || t >= skatingUntil(state.day, config)) return null;
   return { goal: rink.entry, facing: rink.facing, bench: null, goInside: false };
 }
 

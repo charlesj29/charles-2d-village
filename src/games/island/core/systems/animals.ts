@@ -459,9 +459,11 @@ function comeWhenCalled(
   const spot = indexOf(world, place.x, place.y, tileSizePx);
   if (here === spot) {
     if (Math.hypot(place.x - animal.x, place.y - animal.y) <= ARRIVE_PX) {
+      // (Somebody standing right there: no lying down on their feet. It waits for them to go.)
+      const shared = animal.kind === 'cat' && occupied.has(here) && animal.pose !== 'sleep';
       animal.target = null;
       animal.facing = called.facing;
-      animal.pose = called.pose ?? 'idle';
+      animal.pose = shared ? 'idle' : (called.pose ?? 'idle');
       // (Old Tom's animals stand still for him; the cat just sits, or naps.)
       animal.tended = called.spot !== null && animal.kind !== 'cat';
       return true;

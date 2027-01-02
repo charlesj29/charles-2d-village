@@ -602,6 +602,10 @@ export interface IslandConfig {
     readonly villagers: number;
     readonly from: number;
     readonly to: number;
+    /** ...and sooner with a campfire to walk to. */
+    readonly toBeforeCampfire: number;
+    /** How briskly they walk there, against a stroll. */
+    readonly pace: number;
     readonly villagerTilesPerSecond: number;
     readonly clearancePx: number;
     readonly minRadiusTiles: number;
@@ -699,6 +703,10 @@ export interface IslandConfig {
     readonly hours: readonly [from: number, to: number];
     readonly from: number;
     readonly until: number;
+    /** From when till when with a campfire to walk to. */
+    readonly beforeCampfire: readonly [from: number, until: number];
+    /** How briskly they walk there, against a stroll. */
+    readonly pace: number;
     readonly cupSeconds: number;
   };
   /**
@@ -747,7 +755,8 @@ export interface IslandConfig {
     readonly pace: number;
     readonly reachTiles: number;
     readonly guests: readonly {
-      readonly role: 'keeper' | 'owl' | 'postman' | 'lumberjack';
+      readonly role:
+        'keeper' | 'owl' | 'postman' | 'lumberjack' | 'gardener' | 'mother' | 'grandmother';
       readonly from: number;
     }[];
     readonly lookSeconds: number;
@@ -912,10 +921,16 @@ export interface IslandConfig {
     readonly maxSeaTiles: number;
     /** Generation: picks at random among this many of the spots nearest the village. */
     readonly choices: number;
+    /** Generation: so many seats round it, where there is room: one for everybody in the village, for you, and a spare. */
+    readonly seats: number;
     /** When it burns (island time, 0..1; from dusk round to dawn). */
     readonly litTimes: readonly [number, number];
     /** The village gathers round it every this many evenings (the first one too); 0: never. */
     readonly everyDays: number;
+    /** That evening they all set out by `setOut` and stay till `homeFrom`; the beach is a long walk, so they step out (`pace` against a stroll). */
+    readonly setOut: number;
+    readonly homeFrom: number;
+    readonly pace: number;
     /** How bright its light is in full dark (1: a lamp post; see `lamplight`), and how much it flickers. */
     readonly glowStrength: number;
     readonly glowFlicker: number;
@@ -1362,9 +1377,14 @@ export interface IslandConfig {
   };
   /**
    * Afternoon tea (times of day: 0.62 = about 3 PM). To the tea house they walk at `housePace`
-   * against a stroll (it's further than a neighbour's doorstep).
+   * against a stroll (it's further than a neighbour's doorstep). Sooner with a campfire to walk to.
    */
-  readonly tea: { readonly from: number; readonly to: number; readonly housePace: number };
+  readonly tea: {
+    readonly from: number;
+    readonly to: number;
+    readonly beforeCampfire: readonly [from: number, to: number];
+    readonly housePace: number;
+  };
   readonly post: {
     /** His pace on the round, against a stroll. */
     readonly paceFactor: number;
@@ -2121,6 +2141,8 @@ export const ISLAND_CONFIG: IslandConfig = {
     villagers: 2,
     from: 0.58,
     to: 0.76,
+    toBeforeCampfire: 0.69,
+    pace: 1.5,
     villagerTilesPerSecond: 2.6,
     clearancePx: 14,
     minRadiusTiles: 1.5,
@@ -2175,7 +2197,14 @@ export const ISLAND_CONFIG: IslandConfig = {
     glowFlicker: 0.12,
     company: 2,
   },
-  cocoa: { hours: [0.42, 0.94], from: 0.7, until: 0.84, cupSeconds: 45 },
+  cocoa: {
+    hours: [0.42, 0.94],
+    from: 0.7,
+    until: 0.84,
+    beforeCampfire: [0.6, 0.74],
+    pace: 1.5,
+    cupSeconds: 45,
+  },
   benchBirds: {
     firstAfterSeconds: 5,
     everySeconds: 3,
@@ -2202,6 +2231,9 @@ export const ISLAND_CONFIG: IslandConfig = {
       { role: 'owl', from: 0.49 },
       { role: 'postman', from: 0.55 },
       { role: 'lumberjack', from: 0.5 },
+      { role: 'gardener', from: 0.43 },
+      { role: 'mother', from: 0.46 },
+      { role: 'grandmother', from: 0.52 },
     ],
     lookSeconds: 9,
     giveUpSeconds: 30,
@@ -2280,8 +2312,12 @@ export const ISLAND_CONFIG: IslandConfig = {
     minGapTiles: 4,
     maxSeaTiles: 3,
     choices: 3,
+    seats: 13,
     litTimes: [0.68, 0.25],
     everyDays: 3,
+    setOut: 0.66,
+    homeFrom: 0.9,
+    pace: 1.5,
     glowStrength: 1.5,
     glowFlicker: 0.08,
     sparks: 5,
@@ -2589,7 +2625,7 @@ export const ISLAND_CONFIG: IslandConfig = {
   post: { paceFactor: 1.9, postSeconds: 3, waitSeconds: 8, giveUpSeconds: 45 },
   woodcutter: { paceFactor: 1.5 },
   market: { serveSeconds: 3, joinTiles: 3 },
-  tea: { from: 0.62, to: 0.74, housePace: 1.6 },
+  tea: { from: 0.62, to: 0.74, beforeCampfire: [0.57, 0.7], housePace: 1.6 },
   fishing: { biteAfterSeconds: [4, 10], biteWindowSeconds: 1.1, rainWaitFactor: 0.6 },
   shore: {
     findsPerDay: 5,

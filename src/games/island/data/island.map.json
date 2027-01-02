@@ -1017,7 +1017,9 @@
         ["hedge",12,1],
         ["hedge",12,0],
         ["hedge",13,5],
-        ["hedge",14,5]
+        ["hedge",14,5],
+        ["log_stool_right",28,4],
+        ["log_bench",28,2]
       ]
     },
     {
@@ -1115,7 +1117,11 @@
         ["flower_yellow",7,8],
         ["grass_tuft",1,9],
         ["log_stool_left",1,5],
-        ["log_bench",0,3]
+        ["log_bench",0,3],
+        ["log_stool_left",3,4],
+        ["stump_seat_left",3,6],
+        ["stump_seat_up",0,7],
+        ["stump_seat_up",1,8]
       ]
     }
   ]

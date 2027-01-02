@@ -1,5 +1,6 @@
 import type { IslandConfig } from '../config';
 import { createInitialContext, type GenerationContext, type GenerationStep } from './context';
+import { addCampfireSeats } from './steps/addCampfireSeats';
 import { assignTerrain } from './steps/assignTerrain';
 import { carveLake } from './steps/carveLake';
 import { chooseSpawn } from './steps/chooseSpawn';
@@ -80,6 +81,7 @@ export const GENERATION_STEPS: readonly GenerationStep[] = [
   placeInn,
   layDoorPaths,
   dressGardens,
+  addCampfireSeats,
   chooseSpawn,
 ];
 

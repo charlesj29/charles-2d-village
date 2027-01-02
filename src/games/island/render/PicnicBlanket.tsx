@@ -1,14 +1,15 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, type JSX } from 'react';
 import type { Group, Mesh } from 'three';
+import type { TilePoint } from '@/shared/engine/grid';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { PICNIC_KEYS } from '../assets/paintPicnic';
 import { ISLAND_CONFIG } from '../core/config';
 import { playerFootY } from '../core/entities/player';
 import type { Villager } from '../core/entities/villager';
 import type { GameState } from '../core/game/gameState';
-import { picnicNow } from '../core/game/picnicDay';
-import { BLANKET_TILES } from '../core/systems/picnic';
+import { picnicNow, secondBlanketNow } from '../core/game/picnicDay';
+import { BLANKET_TILES, blanketOf } from '../core/systems/picnic';
 import type { LightingUniforms } from './lighting';
 import { placeTopLeft } from './rodPose';
 import { createSpriteGeometry } from './spriteGeometry';
@@ -28,15 +29,44 @@ interface PicnicBlanketProps {
   readonly lighting: LightingUniforms;
 }
 
-const bringsBasket = (v: Villager): boolean =>
-  v.activity === 'picnic' && !v.atErrand && !v.hidden && !v.groceries && !v.carrying;
+/** Where each blanket lies while it is out. */
+const WHICH = [
+  {
+    key: PICNIC_KEYS.blanket,
+    now: (state: GameState): TilePoint | null => picnicNow(state, ISLAND_CONFIG)?.blanket ?? null,
+  },
+  { key: PICNIC_KEYS.second, now: secondBlanketNow },
+] as const;
+
+const bringsBasket = (v: Villager, blanket: number): boolean =>
+  v.activity === 'picnic' &&
+  blanketOf(v) === blanket &&
+  !v.atErrand &&
+  !v.hidden &&
+  !v.groceries &&
+  !v.carrying;
 
 /**
- * The spring picnic: the blanket with lunch on it while anyone sits there, and the basket, carried over
- * by the first to come.
+ * The spring picnic: the blankets with lunch on them while anyone sits there (the neighbours have their
+ * own), and the baskets, each carried over by the first to come.
  */
-export function PicnicBlanket({ state, atlas, lighting }: PicnicBlanketProps): JSX.Element {
-  const blanketFrame = atlas.frame(PICNIC_KEYS.blanket);
+export function PicnicBlanket(props: PicnicBlanketProps): JSX.Element {
+  return (
+    <>
+      {WHICH.map(({ key }, i) => (
+        <Blanket key={key} {...props} which={i === 0 ? 0 : 1} />
+      ))}
+    </>
+  );
+}
+
+interface BlanketProps extends PicnicBlanketProps {
+  readonly which: 0 | 1;
+}
+
+/** One of them, and its basket. */
+function Blanket({ state, atlas, lighting, which }: BlanketProps): JSX.Element {
+  const blanketFrame = atlas.frame(WHICH[which].key);
   const basketFrame = atlas.frame(PICNIC_KEYS.basket);
   const blanketGeometry = useMemo(() => createSpriteGeometry(blanketFrame), [blanketFrame]);
   const basketGeometry = useMemo(() => createSpriteGeometry(basketFrame), [basketFrame]);
@@ -52,14 +82,14 @@ export function PicnicBlanket({ state, atlas, lighting }: PicnicBlanketProps): J
   useFrame(() => {
     if (!laid.current || !blanket.current || !basket.current || !carried.current) return;
     const tile = ISLAND_CONFIG.map.tileSizePx;
-    const picnic = picnicNow(state, ISLAND_CONFIG);
-    laid.current.visible = picnic !== null;
+    const at = WHICH[which].now(state);
+    laid.current.visible = at !== null;
     // Whoever is first there brings the basket (unless their arms are full already).
-    const bringer = picnic ? undefined : state.villagers.find(bringsBasket);
+    const bringer = at ? undefined : state.villagers.find((v) => bringsBasket(v, which));
     carried.current.visible = bringer !== undefined;
-    if (picnic) {
-      const left = picnic.blanket.x * tile;
-      const top = picnic.blanket.y * tile;
+    if (at) {
+      const left = at.x * tile;
+      const top = at.y * tile;
       const size = BLANKET_TILES * tile;
       const inset = { x: (size - blanketFrame.width) / 2, y: (size - blanketFrame.height) / 2 };
       placeTopLeft(blanket.current, blanketFrame, left + inset.x, top + inset.y, GROUND_DECAL_Z);
@@ -73,9 +103,9 @@ export function PicnicBlanket({ state, atlas, lighting }: PicnicBlanketProps): J
       );
     }
     if (!bringer) return;
-    const at = state.interpolation;
-    const x = Math.round(bringer.previousX + (bringer.x - bringer.previousX) * at);
-    const smoothY = bringer.previousY + (bringer.y - bringer.previousY) * at;
+    const between = state.interpolation;
+    const x = Math.round(bringer.previousX + (bringer.x - bringer.previousX) * between);
+    const smoothY = bringer.previousY + (bringer.y - bringer.previousY) * between;
     const feetZ = standingSpriteZ(Math.round(playerFootY(smoothY, ISLAND_CONFIG.player)));
     placeTopLeft(
       carried.current,

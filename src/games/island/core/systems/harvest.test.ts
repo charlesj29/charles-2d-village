@@ -54,7 +54,9 @@ describe('the harvest table’s place', () => {
       const seats = [...place.seats.map((s) => s.goal), place.yours];
       expect(place.seats).toHaveLength(HARVESTERS.length);
       expect(new Set(seats.map((s) => `${String(s.x)},${String(s.y)}`)).size).toBe(seats.length);
-      for (const seat of seats) expect(place.benches).toContainEqual(seat);
+      // (On the benches, and the last two on stools at the ends of the table.)
+      const places = [...place.benches, ...place.ends.map((end) => end.goal)];
+      for (const seat of seats) expect(places).toContainEqual(seat);
     }
     expect(found).toBeGreaterThan(seeds.length - 2);
   });

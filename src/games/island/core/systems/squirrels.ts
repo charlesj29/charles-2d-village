@@ -216,13 +216,20 @@ function stepOnGround(squirrel: Squirrel, step: Step): void {
   }
   if (!squirrel.dash) nextDash(squirrel, step);
   if (squirrel.dash && inTheWay(squirrel, squirrel.dash.to, step)) {
-    // (Somebody right there: another tree, or it stays put until they have passed.)
+    // (Somebody right there: another tree, or round them by way of some open spot, or it stays put
+    // until they have passed.)
     const tree = nearestTree(squirrel, step);
-    if (!tree || inTheWay(squirrel, beforeTrunk(tree), step)) {
+    const way =
+      tree && !inTheWay(squirrel, beforeTrunk(tree), step)
+        ? { to: beforeTrunk(tree), tree }
+        : squirrel.fleeing
+          ? openSpot(squirrel, step)
+          : null;
+    if (!way) {
       squirrel.speedPx = 0;
       return;
     }
-    squirrel.dash = { to: beforeTrunk(tree), tree };
+    squirrel.dash = way;
   }
   if (squirrel.dash) run(squirrel, squirrel.dash, step);
 }
@@ -230,10 +237,11 @@ function stepOnGround(squirrel: Squirrel, step: Step): void {
 /** Up the nearest tree it can get to without running past anybody (none in a straight line: on, then up). */
 function flee(squirrel: Squirrel, step: Step): void {
   const tree = nearestTree(squirrel, step);
-  if (!tree) return;
+  const way = tree ? { to: beforeTrunk(tree), tree } : openSpot(squirrel, step);
+  if (!way) return;
   squirrel.fleeing = true;
   squirrel.pause = null;
-  squirrel.dash = { to: beforeTrunk(tree), tree };
+  squirrel.dash = way;
 }
 
 function nearestTree(squirrel: Squirrel, { world, scares, tileSizePx }: Step): ClimbTree | null {
@@ -247,6 +255,36 @@ function nearestTree(squirrel: Squirrel, { world, scares, tileSizePx }: Step): C
     if (cost < least) [best, least] = [tree, cost];
   }
   return best;
+}
+
+/**
+ * Running from somebody between it and its trees: round them, by the spot with the shortest clear way
+ * up one. None (they stand at the foot of its only tree): at least away from them.
+ */
+function openSpot(squirrel: Squirrel, step: Step): Squirrel['dash'] {
+  const { world, scares, tileSizePx } = step;
+  const clear = (from: Spot, to: Spot): boolean =>
+    scares.every((who) => awayFromDash(who, from, to) >= TOO_NEAR_PX) &&
+    clearDash(world, from, to, tileSizePx);
+  const nearest = (from: Spot): number =>
+    Math.min(...scares.map((who) => Math.hypot(who.x - from.x, who.y - from.y)));
+  let best: Spot | null = null;
+  let least = Infinity;
+  let refuge: Spot | null = null;
+  let safest = nearest(squirrel) + TOO_NEAR_PX;
+  for (const spot of squirrel.place.spots) {
+    const there = Math.hypot(spot.x - squirrel.x, spot.y - squirrel.y);
+    if (there >= least || there < TOO_NEAR_PX || !clear(squirrel, spot)) continue;
+    const away = nearest(spot);
+    if (away > safest) [refuge, safest] = [spot, away];
+    for (const tree of squirrel.place.trees) {
+      const foot = beforeTrunk(tree);
+      const way = there + Math.hypot(foot.x - spot.x, foot.y - spot.y);
+      if (way < least && clear(spot, foot)) [best, least] = [spot, way];
+    }
+  }
+  const to = best ?? refuge;
+  return to && { to, tree: null };
 }
 
 /** Is somebody standing (or walking) right where it would run next? */
@@ -327,7 +365,9 @@ function run(squirrel: Squirrel, { to, tree }: NonNullable<Squirrel['dash']>, st
     squirrel.mode = 'up';
     return;
   }
-  rest(squirrel, stopKind(squirrel, settings), step);
+  // (Still running from somebody: it looks for a tree from here.)
+  if (squirrel.fleeing) squirrel.fleeing = false;
+  else rest(squirrel, stopKind(squirrel, settings), step);
 }
 
 function stopKind({ rng, hasNut }: Squirrel, settings: SquirrelSettings): SquirrelPause {

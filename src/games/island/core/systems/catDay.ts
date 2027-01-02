@@ -2,7 +2,7 @@
 // night owl fishes (in hope of a fish), and on campfire nights asleep by the fire. Outside
 // those it pads round the village as before (and walks home if it has wandered off). It
 // goes there the way the pasture animals answer Old Tom (see `Call`). Pure.
-import { toIndex, type TilePoint } from '@/shared/engine/grid';
+import { floodFill, isInBounds, toIndex, type TilePoint } from '@/shared/engine/grid';
 import { hashCoords } from '@/shared/engine/random';
 import type { IslandConfig } from '../config';
 import type { Villager } from '../entities/villager';
@@ -48,6 +48,8 @@ export function catPlaces(
   dockWatch: { readonly tile: TilePoint; readonly facing: Facing } | null,
   /** Where villagers stand for their errands: no nap within a tile of these. */
   keepClear: readonly TilePoint[] = [],
+  /** Those of the campfire's stands that villagers walk to of an evening (the others are for you). */
+  sitters: readonly TilePoint[] = campfireStands,
 ): CatPlaces {
   const blockedAt = (x: number, y: number): boolean =>
     x < 0 ||
@@ -76,28 +78,51 @@ export function catPlaces(
   return {
     naps,
     dock: dockWatch,
-    campfire: fire ? fireside(world, fire, campfireStands) : null,
+    campfire: fire ? fireside(world, fire, campfireStands, sitters) : null,
   };
 }
 
-/** A free tile right beside the fire ring, not a seat or where a sitter stands. */
+/**
+ * A free tile right beside the fire ring, not a seat or where a sitter stands. Lying there it is in
+ * nobody's way: everybody still gets to their seat round it, and as few as can be step past its nose.
+ */
 function fireside(
   world: World,
   fire: WorldObject,
   stands: readonly TilePoint[],
+  sitters: readonly TilePoint[],
 ): { tile: TilePoint; facing: Facing } | null {
   const { width, height } = OBJECT_REGISTRY[fire.kind].footprint;
+  const free = (x: number, y: number): boolean =>
+    isInBounds(world, x, y) &&
+    world.blocked[toIndex(world, x, y)] === 0 &&
+    !stands.some((s) => s.x === x && s.y === y);
+  // How many of the sitters are cut off from the village with the cat on this tile, or have it at their feet.
+  const inTheWay = (cat: TilePoint): number => {
+    const spot = toIndex(world, cat.x, cat.y);
+    const reached = floodFill(
+      world,
+      [toIndex(world, world.spawn.x, world.spawn.y)],
+      (i) => i !== spot && world.blocked[i] === 0,
+    );
+    const cutOff = stands.filter((s) => reached[toIndex(world, s.x, s.y)] !== 1).length;
+    const atFeet = sitters.filter(
+      (s) => Math.abs(s.x - cat.x) + Math.abs(s.y - cat.y) === 1,
+    ).length;
+    return cutOff * (stands.length + 1) + atFeet;
+  };
+  let best: TilePoint | null = null;
+  let least = Infinity;
   const middle = { x: fire.x + width / 2 - 0.5, y: fire.y + height / 2 - 0.5 };
   for (let y = fire.y - 1; y <= fire.y + height; y++) {
     for (let x = fire.x - 1; x <= fire.x + width; x++) {
       const inside = x >= fire.x && x < fire.x + width && y >= fire.y && y < fire.y + height;
-      if (inside || x < 0 || y < 0 || x >= world.width || y >= world.height) continue;
-      if (world.blocked[toIndex(world, x, y)] !== 0) continue;
-      if (stands.some((s) => s.x === x && s.y === y)) continue;
-      return { tile: { x, y }, facing: towards({ x, y }, middle) };
+      if (inside || !free(x, y)) continue;
+      const trouble = inTheWay({ x, y });
+      if (trouble < least) [best, least] = [{ x, y }, trouble];
     }
   }
-  return null;
+  return best && { tile: best, facing: towards(best, middle) };
 }
 
 /**

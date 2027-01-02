@@ -14,8 +14,8 @@ import { distanceFromBusy, isClear, makesWay, reachedFromCabin } from '../quietS
  *     R F F l     R / l: stools facing right / left, at the fire's sides
  *     . F F .     F: the fire ring (2×2)
  *
- * Six places: for everyone in the village, Old Tom, and you, with one to spare. The open tiles
- * stay walkable: people stand there before sitting down.
+ * Six places; the stumps round it come later (placeCampfireStump.ts, addCampfireSeats.ts), till there
+ * is one for everybody. The open tiles stay walkable: people stand there before sitting down.
  */
 export const CAMPFIRE_PATCH = { width: 4, height: 4 } as const;
 const PIECES: readonly { readonly kind: ObjectKind; readonly x: number; readonly y: number }[] = [

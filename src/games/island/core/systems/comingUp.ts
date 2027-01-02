@@ -4,7 +4,7 @@
 // and when; the words are in content/comingUp.ts.
 import type { IslandConfig } from '../config';
 import { auroraNight } from './aurora';
-import { campfireEvening } from './campfire';
+import { campfireEvening, skatingUntil } from './campfire';
 import { glowingSeaNight } from './glowingSea';
 import { harvestDay, harvestHours } from './harvest';
 import { merchantDay } from './merchant';
@@ -104,7 +104,7 @@ function happeningsOn(
     add('harvest', ...harvestHours(day, settings));
   }
   if (facts.hasRink && amountAt(skating.from, 'winter') >= skating.fromWinter) {
-    add('skating', skating.from, skating.to);
+    add('skating', skating.from, skatingUntil(day, settings));
   }
   const evening = eveningOf(day, settings, facts);
   const starts: Readonly<Record<Evening, number>> = {

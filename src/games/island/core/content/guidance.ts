@@ -32,7 +32,7 @@ export const ACTIVITY_GREETINGS: Readonly<Record<string, string>> = {
   tea: 'Tea? Sit down, there is always another cup.',
   skate: 'The ice is thick as a door this winter! Round and round we go... mind the bumpy bit.',
   cocoa: 'Nothing beats cocoa after the ice. There is plenty in the pot: help yourself!',
-  picnic: 'Come and sit with us! There is far too much cake for four.',
+  picnic: 'Come and sit with us! There is far too much cake for us.',
   harvest: 'Harvest table today! Find a seat, there is plenty for everyone.',
   shop: 'The rye goes fast in the mornings. Fingers crossed!',
   chop: 'Stand back, chips fly! This lot is for the bakery oven.',

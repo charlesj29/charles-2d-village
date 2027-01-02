@@ -1488,3 +1488,18 @@ _Superseded by D79._
   island is there as soon as before (within 0.3 s). It lies under the portfolio's pages (`isolation` on `.world-page`), so a direct
   link's page is never covered by it.
 - **Left alone:** widening the browser window shows a strip of sea blue for about 0.1 s until the next picture is drawn.
+
+## D122 — Events for a village of eleven
+
+- **Context:** the five new neighbours (D119) had no part in the older events. At the campfire there were seven seats, and the user noticed
+  that not everybody came and sat down. A simulated count of every event on three islands showed the same at the harvest table and the picnic.
+- **Campfire:** thirteen seats where there were seven: eleven villagers, you, and one to spare (an island with less room has twelve). Everybody has
+  a seat of their own: the kid's parents side by side on a log, the stool beside the fire left for you.
+- **The way there was the other half of it.** The beach is a long walk, and some came as others left. On a campfire day tea, skating and cocoa end
+  sooner, everybody sets out by 3:50 PM at a brisk pace, and nobody goes home before 9:30 PM (but Old Tom, who shuts the hens in).
+- **Harvest table:** all eleven, nine on the benches beside you and two on stools at the ends, with five more dishes.
+- **Picnic:** a second, blue blanket for the neighbours, where there is room for one. Old Tom and the postman are at work.
+- **Cocoa stand:** four places, and the neighbours come by to watch the skaters. The merchant has more people looking.
+- **Left alone:** festivals, lanterns and New Year (all eleven came already), and the inn, where a few come in turns.
+- **Found on the way:** the cat's place by the fire was on the way to the keeper's seat; a cat could lie down on somebody's feet; a
+  squirrel froze when you stood between it and its only tree.

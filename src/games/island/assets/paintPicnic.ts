@@ -7,12 +7,18 @@ import {
   hexToRgba,
   setPixel,
   type PixelCanvas,
+  type Rgba,
 } from '@/shared/render/pixelCanvas';
 import { stamp } from './paint';
 import { lit, rngFor } from './roomTones';
 import { rimAround } from './timber';
 
-export const PICNIC_KEYS = { blanket: 'picnic_blanket', basket: 'picnic_basket' } as const;
+export const PICNIC_KEYS = {
+  blanket: 'picnic_blanket',
+  /** The neighbours'. */
+  second: 'picnic_blanket_blue',
+  basket: 'picnic_basket',
+} as const;
 
 /** Just inside its three by three tiles. */
 const WIDTH = 46;
@@ -29,6 +35,14 @@ const CLOTH = {
   fringe: hexToRgba('#f0dcc0'),
   fringeDark: hexToRgba('#c8a98c'),
 } as const;
+/** The neighbours' is blue. */
+const BLUE_CLOTH = {
+  ...CLOTH,
+  pink: hexToRgba('#b4cfe6'),
+  red: hexToRgba('#7aa3cf'),
+  hem: hexToRgba('#5a82b4'),
+} as const;
+type Cloth = Readonly<Record<keyof typeof CLOTH, Rgba>>;
 /** Where the colours cross, the weave shows: every other thread this much darker. */
 const WEAVE = 0.965;
 
@@ -109,7 +123,7 @@ const SET_OUT: readonly (readonly [rows: readonly string[], x: number, y: number
   [SANDWICHES, 17, 27],
 ];
 
-function paintCloth(canvas: PixelCanvas): void {
+function paintCloth(canvas: PixelCanvas, cloth: Cloth): void {
   const rng = rngFor('picnic');
   for (let y = 1; y < HEIGHT - 1; y++) {
     for (let x = 0; x < WIDTH; x++) {
@@ -117,14 +131,14 @@ function paintCloth(canvas: PixelCanvas): void {
       if (!inside) {
         // A hem, and beyond it at either end a fringe of threads.
         if (x === 0 || x === WIDTH - 1) {
-          if (y > 1 && y < HEIGHT - 2 && y % 2 === 0) setPixel(canvas, x, y, CLOTH.fringe);
-          else if (y > 1 && y < HEIGHT - 2) setPixel(canvas, x, y, CLOTH.fringeDark);
-        } else setPixel(canvas, x, y, CLOTH.hem);
+          if (y > 1 && y < HEIGHT - 2 && y % 2 === 0) setPixel(canvas, x, y, cloth.fringe);
+          else if (y > 1 && y < HEIGHT - 2) setPixel(canvas, x, y, cloth.fringeDark);
+        } else setPixel(canvas, x, y, cloth.hem);
         continue;
       }
       const across = Math.floor((x - EDGE_PX) / CHECK_PX) % 2 === 0;
       const along = Math.floor((y - EDGE_PX) / CHECK_PX) % 2 === 0;
-      const check = across && along ? CLOTH.red : across || along ? CLOTH.pink : CLOTH.white;
+      const check = across && along ? cloth.red : across || along ? cloth.pink : cloth.white;
       const weave = across !== along && (x + y) % 2 === 0 ? WEAVE : 1;
       setPixel(canvas, x, y, lit(check, weave));
     }
@@ -145,13 +159,13 @@ function paintCloth(canvas: PixelCanvas): void {
   }
 }
 
-function blanket(): PixelCanvas {
+function blanket(cloth: Cloth): PixelCanvas {
   const canvas = createPixelCanvas(WIDTH, HEIGHT);
-  paintCloth(canvas);
+  paintCloth(canvas, cloth);
   for (const [rows, x, y] of SET_OUT) {
     // Each throws a little shade on the cloth under it.
     const width = rows[0]?.length ?? 0;
-    for (let dx = 1; dx < width; dx++) setPixel(canvas, x + dx, y + rows.length, CLOTH.hem);
+    for (let dx = 1; dx < width; dx++) setPixel(canvas, x + dx, y + rows.length, cloth.hem);
     stamp(canvas, x, y, rows, FOOD);
   }
   return canvas;
@@ -184,7 +198,8 @@ export function paintPicnicSprites(): SpriteSource[] {
   stamp(basket, 1, 0, BASKET, WICKER);
   rimAround(basket);
   return [
-    { key: PICNIC_KEYS.blanket, frames: [blanket()] },
+    { key: PICNIC_KEYS.blanket, frames: [blanket(CLOTH)] },
+    { key: PICNIC_KEYS.second, frames: [blanket(BLUE_CLOTH)] },
     { key: PICNIC_KEYS.basket, frames: [basket] },
   ];
 }

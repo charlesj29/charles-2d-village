@@ -544,7 +544,8 @@ flowchart LR
   `render/PicnicBlanket`, art `assets/paintPicnic.ts`, words in `cottage.ts` (`SITTING_TOGETHER`),
   `guidance.ts` and `gossip.ts`. Config `picnic`.
   Harvest table: `core/systems/harvest.ts` says which day (`harvestDay`: never the merchant's) and till when
-  (`harvestHours`), and finds the 5×3 tiles (`harvestPlace`: bench, table, bench; seats, yours, the two ends).
+  (`harvestHours`), and finds the 5×3 tiles (`harvestPlace`: bench, table, bench; seats, yours, and a stool at either end
+  where people can still get round it).
   `core/game/harvestDay.ts` (`GameState.harvest`) puts it up while helpers stand at its ends (`stepHarvest`,
   `setUp` 0..1), sends everyone (`harvestErrand`, activity `'harvest'`, an `Outing`), and keeps whose dishes are
   on it. It is one of `standingThings` (the benches solid for all but the villagers) and `planTap`'s `table`;
@@ -709,6 +710,11 @@ flowchart LR
   the gathering and the night owl to `routinePlaces.campfireSeats` instead of the well and the
   plaza bench. `render/Campfire` draws flames, sparks (untinted), its light (a flickering light source) and day smoke; `render/seatLift.ts` lifts
   sitters (and the guitar in `EveningMusic`). Sound: the `fire` layer outdoors, near the lit fire.
+- **A seat for everybody (D122):** `generation/steps/addCampfireSeats.ts` (last but the spawn) puts stumps and logs round
+  the fire till there are `campfire.seats`, the best places first, with room to walk left between. `core/systems/campfireSeating.ts`:
+  who sits where (`Villager.campfireSeat`, set once per island) and `campfireDays`, everybody's day when it ends at the fire
+  (out in good time, nobody home early). `catDay.ts` keeps the cat's place by the fire off the way to the seats. Tea, skating, cocoa,
+  the picnic and the harvest table all end sooner on such a day.
 - **Calm (D67):** `core/systems/weather.ts` (clear spells, showers with an eased intensity,
   `rainyTint` used by `DayNightLighting`); `render/Rain` (instanced streaks sized to the view,
   lake rings) and `render/CloudShadows`. `core/systems/tour.ts` (stops, `tourPoint`) and

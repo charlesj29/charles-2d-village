@@ -16,7 +16,7 @@ export interface HarvestPlace {
   /** The table's tiles, left to right, and the benches' behind and before it. */
   readonly table: readonly TilePoint[];
   readonly benches: readonly TilePoint[];
-  /** The villagers' places, in the order of `HARVESTERS`. */
+  /** The villagers' places, in the order of `HARVESTERS` (the last two sit on stools at its ends, if people still get round it). */
   readonly seats: readonly Errand[];
   /** Yours: in the middle, behind the table. */
   readonly yours: TilePoint;
@@ -32,12 +32,17 @@ export const HARVESTERS: readonly VillagerRole[] = [
   'lumberjack',
   'postman',
   'rancher',
+  'mother',
+  'father',
+  'grandmother',
+  'gardener',
+  'teaHost',
 ];
 export const TABLE_TILES = 5;
 const MIDDLE = Math.floor(TABLE_TILES / 2);
 /** Rows: the bench behind, the table, the bench before it. */
 const ROWS = 3;
-/** Where each sits: how far along, and in which row (facing the table). */
+/** Where each sits on the benches: how far along, and in which row (facing the table). */
 const SEATS: readonly (readonly [along: number, row: 0 | 2])[] = [
   [1, 0],
   [3, 0],
@@ -45,6 +50,9 @@ const SEATS: readonly (readonly [along: number, row: 0 | 2])[] = [
   [0, 2],
   [4, 2],
   [0, 0],
+  [1, 2],
+  [2, 2],
+  [3, 2],
 ];
 /** A tree this close below it would hide it behind its crown. */
 const CLEAR_BELOW = 3;
@@ -114,11 +122,28 @@ export function harvestPlace(
       best = { x, y, away };
     }
   }
-  return best && layOut(best.x, best.y);
+  if (!best) return null;
+  const { x, y } = best;
+  // Somebody at either end as well, if people still get to both benches some other way.
+  const taken = new Set(
+    Array.from({ length: (TABLE_TILES + 2) * ROWS }, (_, i) => ({
+      x: x - 1 + (i % (TABLE_TILES + 2)),
+      y: y + Math.floor(i / (TABLE_TILES + 2)),
+    }))
+      .filter((t) => t.y === y + 1 || (t.x >= x && t.x < x + TABLE_TILES))
+      .map((t) => toIndex(world, t.x, t.y)),
+  );
+  const around = floodFill(
+    world,
+    [toIndex(world, well.x, well.y)],
+    (i) => roam.has(i) && !taken.has(i),
+  );
+  const getsTo = (row: number): boolean => around[toIndex(world, x + MIDDLE, row)] === 1;
+  return layOut(x, y, getsTo(y - 1) && getsTo(y + ROWS));
 }
 
-/** Everything's place, from the top-left tile. */
-function layOut(x: number, y: number): HarvestPlace {
+/** Everything's place, from the top-left tile (`stools`: somebody sits at either end, too). */
+function layOut(x: number, y: number, stools: boolean): HarvestPlace {
   const row = (dy: number): TilePoint[] =>
     Array.from({ length: TABLE_TILES }, (_, dx) => ({ x: x + dx, y: y + dy }));
   const end = (dx: number, facing: 'left' | 'right'): Errand => ({
@@ -127,21 +152,26 @@ function layOut(x: number, y: number): HarvestPlace {
     bench: null,
     goInside: false,
   });
+  const head = (errand: Errand): Errand => ({ ...errand, sitFacing: errand.facing });
+  const ends = [end(-1, 'right'), end(TABLE_TILES, 'left')] as const;
   return {
     table: row(1),
     benches: [...row(0), ...row(2)],
-    seats: SEATS.map(([along, dy]) => {
-      const facing = dy === 0 ? 'down' : 'up';
-      return {
-        goal: { x: x + along, y: y + dy },
-        facing,
-        bench: null,
-        goInside: false,
-        sitFacing: facing,
-      };
-    }),
+    seats: [
+      ...SEATS.map(([along, dy]): Errand => {
+        const facing = dy === 0 ? 'down' : 'up';
+        return {
+          goal: { x: x + along, y: y + dy },
+          facing,
+          bench: null,
+          goInside: false,
+          sitFacing: facing,
+        };
+      }),
+      ...(stools ? ends.map(head) : []),
+    ],
     yours: { x: x + MIDDLE, y },
-    ends: [end(-1, 'right'), end(TABLE_TILES, 'left')],
+    ends,
   };
 }
 

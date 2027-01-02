@@ -9,7 +9,6 @@ import type { Rng } from '@/shared/engine/random';
 import type { IslandConfig } from '../config';
 import type { Direction } from '../entities/player';
 import {
-  isNeighbour,
   type Activity,
   type Errand,
   type Outing,
@@ -464,9 +463,6 @@ function farmSpots(
   };
 }
 
-/** How far from the campfire (tiles) its seats are looked for. */
-const CAMPFIRE_SEAT_RADIUS = 3;
-
 /**
  * The campfire's seats as errands: stand just below a seat tile (the log has
  * two), then sit on it, facing the way the seat faces.
@@ -476,11 +472,7 @@ function campfireSeatErrands(world: World, roam: ReadonlySet<number>): Errand[] 
   if (!fire) return [];
   const seats = world.objects.filter(
     (o) =>
-      (o.kind === 'log_bench' ||
-        o.kind.startsWith('log_stool_') ||
-        o.kind.startsWith('stump_seat_')) &&
-      Math.abs(o.x - fire.x) <= CAMPFIRE_SEAT_RADIUS &&
-      Math.abs(o.y - fire.y) <= CAMPFIRE_SEAT_RADIUS,
+      o.kind === 'log_bench' || o.kind.startsWith('log_stool_') || o.kind.startsWith('stump_seat_'),
   );
   const errands: Errand[] = [];
   for (const seat of seats) {
@@ -521,16 +513,9 @@ export function errandFor(
   const gatherSpot = places.gather[gatherIndex % Math.max(1, places.gather.length)];
   // A campfire evening: the gathering (and the night owl) sit round the fire instead.
   const seats = places.campfireSeats;
-  // (The lumberjack sits on his own stump; the others take the log seats in turn.)
-  const own =
-    villager.role === 'lumberjack'
-      ? seats.find((s) => s.bench?.kind.startsWith('stump_seat_'))
-      : undefined;
-  // (There isn't a seat for everyone: the neighbours keep to the well, as on any evening.)
-  const fireSeat =
-    campfire && seats.length > 0 && !isNeighbour(villager.role)
-      ? (own ?? seats[gatherIndex % seats.length])
-      : undefined;
+  const fireSeat = campfire
+    ? (villager.campfireSeat ?? seats[gatherIndex % Math.max(1, seats.length)])
+    : undefined;
   if (fireSeat && (activity === 'gather' || activity === 'owl')) return fireSeat;
   // A festival evening: at their place for it (the night owl too, if there is no bench to play on).
   const festive = activity === 'gather' || (activity === 'owl' && !places.bench);

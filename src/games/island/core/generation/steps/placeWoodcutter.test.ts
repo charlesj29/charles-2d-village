@@ -103,9 +103,8 @@ describe("the lumberjack's stump at the campfire", () => {
     (seed) => {
       const world = generateValidWorld(seed);
       const fire = world.objects.find((o) => o.kind === 'campfire');
-      const stumps = world.objects.filter((o) => o.kind.startsWith('stump_seat_'));
-      expect(stumps).toHaveLength(1);
-      const [stump] = stumps;
+      // (His is the first; the others' come after it: see addCampfireSeats.test.ts.)
+      const stump = world.objects.find((o) => o.kind.startsWith('stump_seat_'));
       if (!fire || !stump) throw new Error('no stump');
       expect(Math.abs(stump.x - fire.x)).toBeLessThanOrEqual(3);
       expect(Math.abs(stump.y - fire.y)).toBeLessThanOrEqual(3);

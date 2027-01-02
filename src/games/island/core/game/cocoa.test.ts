@@ -105,22 +105,20 @@ describe('cocoa by the rink', () => {
     },
   );
 
-  it('on a campfire evening the postman has a cup too, beside the only skater', () => {
-    const state = winter(HOME, DRY.cocoa.from - 0.02);
-    const postman = state.villagers.find((v) => v.role === 'postman');
-    if (!postman) throw new Error('no postman');
-    while (state.timeOfDay < DRY.cocoa.until - 0.01 && !hasCocoa(postman)) {
-      stepGame(state, STEP, DRY);
-    }
-    expect(hasCocoa(postman)).toBe(true);
-    const cups = new Set<number>();
-    while (state.timeOfDay < DRY.cocoa.until) {
+  it('the neighbours come to watch the skating over a cup, and are off in time for the campfire', () => {
+    const [from, until] = DRY.cocoa.beforeCampfire;
+    const state = winter(HOME, from - 0.02);
+    const cups = new Set<string>();
+    let most = 0;
+    while (state.timeOfDay < until + 0.001) {
       stepGame(state, STEP, DRY);
       const now = state.villagers.filter(hasCocoa);
-      if (now.length > 1) now.forEach((v) => cups.add(v.id));
+      now.forEach((v) => cups.add(v.role));
+      most = Math.max(most, now.length);
     }
-    expect(cups.size).toBe(2);
-    expect(cups).toContain(postman.id);
+    expect([...cups]).toEqual(expect.arrayContaining(['mother', 'grandmother']));
+    expect(most).toBeGreaterThan(1);
+    expect(state.villagers.some((v) => v.activity === 'cocoa')).toBe(false);
   });
 
   it('keeps what it says to a page', () => {

@@ -105,6 +105,31 @@ describe('the squirrels', () => {
     }
   });
 
+  it('get away from you even when you stand between them and their tree', () => {
+    const state = island(HOME_SEED, 0.4);
+    let [cornered, gotAway] = [0, 0];
+    for (const s of state.forestLife.squirrels.all) {
+      const away = (): number => Math.hypot(s.tree.x - s.x, s.tree.y - s.y);
+      const foraging = (): boolean => s.mode === 'ground' && s.pause !== null && away() > 2 * TILE;
+      for (let i = 0; i < 60 / STEP && !foraging(); i++) stepGame(state, STEP, WOODS);
+      const gap = away();
+      if (!foraging()) continue;
+      const [dx, dy] = [(s.tree.x - s.x) / gap, (s.tree.y - s.y) / gap];
+      placePlayer(state, s.x + dx * 1.8 * TILE, s.y + dy * 1.8 * TILE);
+      for (let i = 0; i < 2 / STEP; i++) {
+        stepGame(state, STEP, WOODS);
+        state.forestLife.squirrels.stillSeconds = 0;
+      }
+      // (Up another tree, or as far off as the trees round it let it.)
+      const fromYou = Math.hypot(s.x - state.player.x, s.y - state.player.y);
+      if ((s.mode as string) !== 'ground' || fromYou > 2.2 * TILE) gotAway += 1;
+      cornered += 1;
+    }
+    // (One may be in a nook with you across the only way out: it sits tight.)
+    expect(cornered).toBeGreaterThan(3);
+    expect(gotAway).toBeGreaterThanOrEqual(cornered - 1);
+  });
+
   it('run up a tree from you, and nobody is on the ground at night', () => {
     const state = island(HOME_SEED, 0.4);
     const { all } = state.forestLife.squirrels;
@@ -112,7 +137,8 @@ describe('the squirrels', () => {
     for (const s of all) {
       for (let i = 0; i < 40 / STEP && s.mode !== 'ground'; i++) stepGame(state, STEP, WOODS);
       if (s.mode !== 'ground') continue;
-      placePlayer(state, s.x + 3 * TILE, s.y);
+      // (From the side away from its tree: at the foot of it, see below.)
+      placePlayer(state, s.x + (s.tree.x > s.x ? -3 : 3) * TILE, s.y);
       let nearest = Infinity;
       for (let i = 0; i < 4 / STEP && (s.mode as string) !== 'leaves'; i++) {
         stepGame(state, STEP, WOODS);

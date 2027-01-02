@@ -12,23 +12,41 @@ import { activityAt } from './routine';
 export interface Picnic {
   /** The blanket's top-left tile (it covers `BLANKET_TILES` each way). */
   readonly blanket: TilePoint;
-  /** The villagers' places, down its two sides. */
+  /** The neighbours' own, close by (null: no room for it there). */
+  readonly second: TilePoint | null;
+  /** The villagers' places, in the order of `PICNICKERS`: down the sides of the first, then round the second. */
   readonly seats: readonly Errand[];
   /** Yours: at the top, looking out over the food. */
   readonly yours: TilePoint;
 }
 
 /** Who comes, in the order of their places (each once they are free). */
-export const PICNICKERS: readonly VillagerRole[] = ['keeper', 'owl', 'baker', 'lumberjack'];
+export const PICNICKERS: readonly VillagerRole[] = [
+  'keeper',
+  'owl',
+  'baker',
+  'lumberjack',
+  'mother',
+  'father',
+  'grandmother',
+  'gardener',
+  'teaHost',
+];
+/** So many of them sit on the first blanket. */
+const ON_THE_FIRST = 4;
 export const BLANKET_TILES = 3;
+/** The two blankets are at most this far apart (tiles between their corners). */
+const TOGETHER_TILES = 7;
 /** All the ground a picnic takes up. */
-export const picnicTiles = ({ blanket }: Picnic): TilePoint[] =>
+export const picnicTiles = ({ blanket, second }: Picnic): TilePoint[] =>
+  (second ? [blanket, second] : [blanket]).flatMap(tilesOf);
+const tilesOf = (blanket: TilePoint): TilePoint[] =>
   Array.from({ length: BLANKET_TILES ** 2 }, (_, i) => ({
     x: blanket.x + (i % BLANKET_TILES),
     y: blanket.y + Math.floor(i / BLANKET_TILES),
   }));
 /** Nobody sets out this near the end (a fraction of the day): it would be over when they got there. */
-const LAST_CALL = 0.04;
+const LAST_CALL = 0.03;
 /** They finish these first (the stall, the bread, the firewood). */
 const BUSY: ReadonlySet<string> = new Set(['bake', 'shop', 'firewood']);
 /** How far from the well it may be (tiles). */
@@ -64,36 +82,79 @@ export function picnicPlace(
     const object = id === NO_OBJECT ? undefined : world.objects[id];
     return object !== undefined && OBJECT_REGISTRY[object.kind].category === 'tree';
   };
-  let best: { blanket: TilePoint; score: number } | null = null;
+  const spots: { blanket: TilePoint; score: number }[] = [];
   for (let y = well.y - WITHIN_TILES; y <= well.y + WITHIN_TILES; y++) {
     for (let x = well.x - WITHIN_TILES; x <= well.x + WITHIN_TILES; x++) {
       const away = Math.hypot(x + 1 - well.x, y + 1 - well.y);
-      if (away > WITHIN_TILES || (best && away >= best.score)) continue;
+      if (away > WITHIN_TILES) continue;
       // The blanket and a tile all round it.
       if (!every(x - 1, y - 1, BLANKET_TILES + 2, BLANKET_TILES + 2, free)) continue;
       const below = y + BLANKET_TILES + 1;
       const hidden = !every(x - 1, below, BLANKET_TILES + 2, CLEAR_BELOW, (a, b) => !isTree(a, b));
       if (hidden) continue;
       const score = away + (treeGap(x, y, isTree) - 1) * TREE_MATTERS;
-      if (!best || score < best.score) best = { blanket: { x, y }, score };
+      spots.push({ blanket: { x, y }, score });
     }
   }
-  if (!best) return null;
-  const { x, y } = best.blanket;
-  const seat = (dx: number, dy: number, facing: 'left' | 'right'): Errand => ({
-    goal: { x: x + dx, y: y + dy },
-    facing,
-    bench: null,
-    goInside: false,
-    sitFacing: facing,
-    onGround: true,
-  });
+  spots.sort((a, b) => a.score - b.score);
+  // The best place with another close by for the neighbours; without one, the best for a single blanket.
+  const apart = (a: TilePoint, b: TilePoint): number =>
+    Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+  const closeTo = (first: TilePoint): TilePoint | null => {
+    const near = spots
+      .map(({ blanket: b }) => ({ b, tiles: apart(first, b) }))
+      // (A way through between the two.)
+      .filter(({ tiles }) => tiles > BLANKET_TILES && tiles <= TOGETHER_TILES);
+    return near.reduce((best, next) => (next.tiles < best.tiles ? next : best), near[0] ?? NO_SPOT)
+      .b;
+  };
+  let blanket = spots[0]?.blanket;
+  let second: TilePoint | null = null;
+  for (const spot of spots) {
+    second = closeTo(spot.blanket);
+    if (!second) continue;
+    blanket = spot.blanket;
+    break;
+  }
+  if (!blanket) return null;
+  const top = { x: 1, y: 0 } as const;
   return {
-    blanket: best.blanket,
-    seats: [seat(0, 2, 'right'), seat(2, 2, 'left'), seat(0, 1, 'right'), seat(2, 1, 'left')],
-    yours: { x: x + 1, y },
+    blanket,
+    second,
+    seats: [
+      ...SIDES.map((side) => seatOn(blanket, ...side)),
+      // (Nobody keeps the top of theirs free for you: you have a place on the first.)
+      ...(second
+        ? [...SIDES.map((side) => seatOn(second, ...side)), seatOn(second, top.x, top.y, 'down')]
+        : []),
+    ],
+    yours: { x: blanket.x + top.x, y: blanket.y + top.y },
   };
 }
+
+const NO_SPOT = { b: null, tiles: Infinity } as const;
+
+/** The places down the sides of a blanket, facing in. */
+const SIDES: readonly (readonly [dx: number, dy: number, facing: 'left' | 'right'])[] = [
+  [0, 2, 'right'],
+  [2, 2, 'left'],
+  [0, 1, 'right'],
+  [2, 1, 'left'],
+];
+
+const seatOn = (
+  { x, y }: TilePoint,
+  dx: number,
+  dy: number,
+  facing: 'left' | 'right' | 'down',
+): Errand => ({
+  goal: { x: x + dx, y: y + dy },
+  facing,
+  bench: null,
+  goInside: false,
+  sitFacing: facing,
+  onGround: true,
+});
 
 function every(
   left: number,
@@ -117,6 +178,7 @@ function treeGap(x: number, y: number, isTree: (x: number, y: number) => boolean
   return TREE_WITHIN + 1;
 }
 
+/** On the first blanket, where your place is. */
 export const onBlanket = (picnic: Picnic, tile: TilePoint): boolean =>
   tile.x >= picnic.blanket.x &&
   tile.y >= picnic.blanket.y &&
@@ -140,6 +202,10 @@ export function picnicErrand(
   if (place < 0 || BUSY.has(activityAt(schedule[villager.role], t))) return null;
   return picnic.seats[place] ?? null;
 }
+
+/** Whose blanket (0: the first, 1: the neighbours')? */
+export const blanketOf = (villager: Villager): 0 | 1 =>
+  PICNICKERS.indexOf(villager.role) < ON_THE_FIRST ? 0 : 1;
 
 /** Sat down on the blanket. */
 export const isPicnicking = (villager: Villager): boolean =>

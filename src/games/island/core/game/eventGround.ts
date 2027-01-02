@@ -29,6 +29,7 @@ export function eventGround(state: Omit<GameState, 'forestLife'>): Set<number> {
     errands.forEach((errand) => errand && clear(errand.goal));
 
   if (state.picnic) clear(state.picnic.blanket, BLANKET_TILES);
+  if (state.picnic?.second) clear(state.picnic.second, BLANKET_TILES);
   const { harvest, merchant, routinePlaces: places } = state;
   if (harvest.place) {
     [...harvest.place.table, ...harvest.place.benches].forEach((tile) => clear(tile));

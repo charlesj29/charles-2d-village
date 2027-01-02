@@ -190,8 +190,11 @@ export function teaErrand(
   time: number,
   raining: boolean,
   settings: TeaSettings,
+  /** There is a campfire this evening: tea is over sooner. */
+  campfire = false,
 ): Errand | null {
-  if (!tea || time < settings.from || time >= settings.to) return null;
+  const [from, to] = campfire ? settings.beforeCampfire : [settings.from, settings.to];
+  if (!tea || time < from || time >= to) return null;
   const other = tea.others.find((o) => o.villager === villager);
   if (villager !== tea.host && villager !== tea.guest && !other) return null;
   if (raining) return tea.spot.indoors;

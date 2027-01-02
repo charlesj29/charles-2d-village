@@ -15,6 +15,7 @@ import { playerFootY, type Direction } from '../core/entities/player';
 import type { VillagerRole } from '../core/entities/villager';
 import type { GameState } from '../core/game/gameState';
 import { HARVEST_BOARDS_FROM, harvestCarried } from '../core/game/harvestDay';
+import { isAtHarvest } from '../core/systems/harvest';
 import type { LightingUniforms } from './lighting';
 import { placeTopLeft } from './rodPose';
 import { createSpriteGeometry } from './spriteGeometry';
@@ -31,6 +32,8 @@ interface HarvestTableProps {
 const TABLE_FOOT_PX = 14;
 const BACK_BENCH_FOOT_PX = 11;
 const FRONT_BENCH_FOOT_PX = 10;
+/** The stools', from the top of the table's row: up under those who sit sideways on them. */
+const STOOL_FOOT_PX = 7;
 /** (Before those who sit on it, though: their backs are to us.) */
 const FRONT_BENCH_DEPTH_PX = 14;
 /** The dishes stand on the table: drawn just before it, the nearer ones over the farther. */
@@ -53,6 +56,7 @@ export function HarvestTable({ state, atlas, lighting }: HarvestTableProps): JSX
     () => ({
       table: createSpriteGeometry(frame),
       bench: createSpriteGeometry(benchFrame),
+      stool: createSpriteGeometry(atlas.frame(HARVEST_KEYS.stool)),
       shadow: createSpriteGeometry(atlas.frame(SHADOW_KEYS.large)),
     }),
     [atlas, frame, benchFrame],
@@ -70,15 +74,25 @@ export function HarvestTable({ state, atlas, lighting }: HarvestTableProps): JSX
   useEffect(() => () => tableMaterial.dispose(), [tableMaterial]);
   useEffect(() => () => material.dispose(), [material]);
   useEffect(() => () => shadowMaterial.dispose(), [shadowMaterial]);
+  const atTheEnds = useMemo(
+    () => (place ? place.seats.filter((seat) => seat.goal.y === place.ends[0].goal.y) : []),
+    [place],
+  );
   const group = useRef<Group>(null);
   const benches = useRef<Group>(null);
+  const stools = useRef<Group>(null);
 
   useFrame(() => {
-    if (!group.current || !benches.current) return;
+    if (!group.current || !benches.current || !stools.current) return;
     const { setUp } = state.harvest;
     group.current.visible = setUp > 0;
     benches.current.visible = setUp >= HARVEST_BOARDS_FROM;
     setAnimationFrame(tableMaterial, harvestStage(setUp));
+    // (Everyone at the ends brings their own stool: it is there while they sit on it.)
+    stools.current.children.forEach((stool, i) => {
+      const seat = atTheEnds[i];
+      stool.visible = state.villagers.some((v) => v.errand === seat && isAtHarvest(v));
+    });
   });
 
   const [first] = place?.table ?? [];
@@ -125,6 +139,21 @@ export function HarvestTable({ state, atlas, lighting }: HarvestTableProps): JSX
             )}
           />
         </group>
+      </group>
+      <group ref={stools}>
+        {atTheEnds.map(({ goal }) => (
+          <mesh
+            key={goal.x}
+            geometry={geometries.stool}
+            material={material}
+            visible={false}
+            position={[
+              (goal.x + 0.5) * tile,
+              worldYFromMapPx(top + STOOL_FOOT_PX) + benchFrame.height / 2,
+              standingSpriteZ(top + STOOL_FOOT_PX),
+            ]}
+          />
+        ))}
       </group>
       {HARVEST_DISHES.map((role) => (
         <Dish

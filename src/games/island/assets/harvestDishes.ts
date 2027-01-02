@@ -1,6 +1,6 @@
 // What each villager brings to the harvest table (the same picture in their arms and on the table): a
-// lattice pie, a fish on a platter, a basket of rolls, a jug of cider, cheese and grapes on a board, and
-// Old Tom's big pumpkin. And the plates waiting at every place. Each has a soft rim of its own colour.
+// lattice pie, a fish on a platter, a basket of rolls, a jug of cider, cheese and grapes on a board, Old
+// Tom's big pumpkin; from the neighbours flowers, corn, a honey cake, a salad and a pot of tea. And the plates waiting at every place. Each has a soft rim of its own colour.
 import { createPixelCanvas, hexToRgba, type PixelCanvas } from '@/shared/render/pixelCanvas';
 import type { VillagerRole } from '../core/entities/villager';
 import { stamp } from './paint';
@@ -117,6 +117,60 @@ const PUMPKIN = [
   '....OOOOOOO....',
 ];
 
+// prettier-ignore
+const FLOWERS = [
+  '.rr.aa.',
+  'rRraOia',
+  '.rryyA.',
+  '.gyYyg.',
+  '..gGg..',
+  '..ete..',
+  '.ecccC.',
+  '.EcCCE.',
+  '..EEE..',
+];
+// prettier-ignore
+const CORN = [
+  '..zz...zz...',
+  '.zyyz.zyyzg.',
+  'zyhyYzyhyYgG',
+  'zyyhyYyhyyGg',
+  'gzyyYgzyyYgG',
+  'qgGggwgGggwq',
+  '.qwwwwwwwWq.',
+  '..qqqqqqqq..',
+];
+// prettier-ignore
+const HONEY_CAKE = [
+  '...iyi...',
+  '.ohyyyho.',
+  'ohyhyyhlo',
+  'obyblybbo',
+  'odbbbbbdo',
+  'qwwwwwwWq',
+  '.qqqqqqq.',
+];
+// prettier-ignore
+const SALAD = [
+  '...gg.rr.gg.',
+  '.gGhgrRrgGg.',
+  'ngrrgGggarGn',
+  'NngrRgaagGnN',
+  'NnnnnnnnnnnN',
+  '.NnnnnnnnnN.',
+  '..NNNNNNNN..',
+];
+// prettier-ignore
+const TEAPOT = [
+  '....U....',
+  '..UuuuU..',
+  '.UwwwuuUU',
+  'UUuwuuuxU',
+  '.UUuuuUxU',
+  '..UuuuUU.',
+  '..UUUUU..',
+];
+
 /** What each brings, and where it stands on the table (px: its middle, and its foot from the top). */
 interface Dish {
   readonly rows: readonly string[];
@@ -130,6 +184,12 @@ const DISHES: Readonly<Partial<Record<VillagerRole, Dish>>> = {
   rancher: { rows: PUMPKIN, x: 38, footY: 14 },
   baker: { rows: BREAD, x: 56, footY: 14 },
   owl: { rows: FISH, x: 61, footY: 7 },
+  // (The neighbours' go in the gaps.)
+  mother: { rows: FLOWERS, x: 20, footY: 7 },
+  grandmother: { rows: HONEY_CAKE, x: 38, footY: 6 },
+  teaHost: { rows: TEAPOT, x: 48, footY: 8 },
+  father: { rows: CORN, x: 7, footY: 15 },
+  gardener: { rows: SALAD, x: 70, footY: 15 },
 };
 export const HARVEST_DISHES = Object.keys(DISHES) as readonly VillagerRole[];
 export const harvestDishKey = (role: VillagerRole): string => `harvest_dish_${role}`;

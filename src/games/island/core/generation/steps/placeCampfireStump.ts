@@ -17,7 +17,7 @@ const PLACES: readonly { readonly kind: ObjectKind; readonly x: number; readonly
 ];
 
 /**
- * The lumberjack's own stump by the campfire: with him the village is six, and you make seven.
+ * The lumberjack's own stump by the campfire (the neighbours' come after it: see addCampfireSeats.ts).
  * It goes in the walkway round the fire, where the way past and the tile in front of it (where
  * the sitter stands before sitting down) stay open. Nothing else moves.
  */

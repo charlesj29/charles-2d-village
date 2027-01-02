@@ -4,14 +4,14 @@
 // who goes to it when. Pure.
 import { floodFill, isInBounds, toIndex, type TilePoint } from '@/shared/engine/grid';
 import type { IslandConfig } from '../config';
-import type { Errand, Villager } from '../entities/villager';
+import type { Errand, Villager, VillagerRole } from '../entities/villager';
 import { TileId } from '../world/tiles';
 import type { World } from '../world/world';
 import { duringTimes } from './dayNight';
 
 export interface CocoaStand {
   readonly tile: TilePoint;
-  /** Either side of it, facing it: where they stand with their cups. */
+  /** Either side of it, and before it: where they stand with their cups. */
   readonly spots: readonly Errand[];
 }
 
@@ -50,13 +50,21 @@ export function cocoaStand(
   }
   if (!best) return null;
   const { tile } = best;
-  const beside = (dx: number, facing: 'left' | 'right'): Errand => ({
-    goal: { x: tile.x + dx, y: tile.y },
+  const beside = (dx: number, dy: number, facing: 'left' | 'right'): Errand => ({
+    goal: { x: tile.x + dx, y: tile.y + dy },
     facing,
     bench: null,
     goInside: false,
   });
-  return { tile, spots: [beside(-1, 'right'), beside(1, 'left')] };
+  return {
+    tile,
+    spots: [
+      beside(-1, 0, 'right'),
+      beside(1, 0, 'left'),
+      beside(-1, 1, 'right'),
+      beside(1, 1, 'left'),
+    ],
+  };
 }
 
 function around(x: number, y: number): TilePoint[] {
@@ -65,16 +73,20 @@ function around(x: number, y: number): TilePoint[] {
   );
 }
 
+/** Who comes to watch the skating over a cup, in this order, as far as there is a place. */
+const WATCHERS: readonly VillagerRole[] = ['mother', 'grandmother', 'postman'];
+
 /** Who comes for a cup today, and from when (the island clock); in the order of their places. */
 export interface CocoaGuest {
   readonly id: number;
   readonly from: number;
+  readonly until: number;
 }
 
 /**
- * Today's guests: the skaters once the skating is over (`skatingEnds`), and if that leaves a place
- * beside the stand, the postman, his round done (he watches the skating over his cup; not on an
- * evening with a `party` he'd miss the start of).
+ * Today's guests: the skaters once the skating is over (`skatingEnds`), and in the places that leaves
+ * those who come to watch (the neighbours, and the postman, his round done; not on an evening with a
+ * `party` they'd miss the start of).
  */
 export function cocoaGuests(
   stand: CocoaStand,
@@ -83,30 +95,33 @@ export function cocoaGuests(
   party: boolean,
   skatingEnds: number,
   settings: IslandConfig['cocoa'],
+  /** There is a campfire this evening: it is all over sooner. */
+  campfire = false,
 ): readonly CocoaGuest[] {
-  const postman = villagers.find((v) => v.role === 'postman');
-  const guests = [...skaters].map((id) => ({ id, from: skatingEnds }));
-  if (postman && !party) guests.push({ id: postman.id, from: settings.from });
-  return guests.slice(0, stand.spots.length);
+  const [from, until] = campfire ? settings.beforeCampfire : [settings.from, settings.until];
+  const watchers = WATCHERS.flatMap((role) => villagers.find((v) => v.role === role) ?? []);
+  return [
+    ...[...skaters].map((id) => ({ id, from: skatingEnds, until })),
+    ...(party ? [] : watchers.map(({ id }) => ({ id, from, until }))),
+  ].slice(0, stand.spots.length);
 }
 
 /** Is the pot hot just now? */
 export const cocoaIsHot = (time: number, settings: IslandConfig['cocoa']): boolean =>
   duringTimes(time, settings.hours);
 
-/** Over to the stand for a cup, till `until` (null: not one of the `guests`, or not the time). */
+/** Over to the stand for a cup (null: not one of the `guests`, or not the time). */
 export function cocoaErrand(
   stand: CocoaStand | null,
   villager: Villager,
   guests: readonly CocoaGuest[],
   time: number,
   raining: boolean,
-  settings: IslandConfig['cocoa'],
 ): Errand | null {
   const place = guests.findIndex((guest) => guest.id === villager.id);
   const guest = guests[place];
   if (!stand || !guest || raining) return null;
-  return duringTimes(time, [guest.from, settings.until]) ? (stand.spots[place] ?? null) : null;
+  return duringTimes(time, [guest.from, guest.until]) ? (stand.spots[place] ?? null) : null;
 }
 
 /** Standing there with a cup in hand. */

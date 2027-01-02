@@ -10,7 +10,7 @@ const snow = Array.from({ length: 9 }, () => ','.repeat(9));
 const entry = { x: 4, y: 1 };
 
 describe('the cocoa stand', () => {
-  it('stands a little way from the ice, with open ground all round and a place on either side', () => {
+  it('stands a little way from the ice, with open ground all round and two places on either side', () => {
     const world = makeTestWorld(snow);
     const stand = cocoaStand(world, roamTiles(world), entry, NOWHERE);
     if (!stand) throw new Error('no stand');
@@ -19,6 +19,8 @@ describe('the cocoa stand', () => {
     expect(spots.map((s) => [s.goal.x - tile.x, s.goal.y - tile.y, s.facing])).toEqual([
       [-1, 0, 'right'],
       [1, 0, 'left'],
+      [-1, 1, 'right'],
+      [1, 1, 'left'],
     ]);
   });
 

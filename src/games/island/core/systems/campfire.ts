@@ -10,6 +10,12 @@ export function campfireLit(time: number, settings: Settings): boolean {
   return duringTimes(time, settings.litTimes);
 }
 
+/** When the skating on the lake ends: sooner with a campfire to walk to. */
+export const skatingUntil = (
+  day: number,
+  { skating, campfire }: Pick<IslandConfig, 'skating' | 'campfire'>,
+): number => (campfireEvening(day, campfire) ? skating.toBeforeCampfire : skating.to);
+
 /** The village gathers at the campfire every `everyDays` evenings, starting with the first. */
 export function campfireEvening(day: number, settings: Settings): boolean {
   return settings.everyDays > 0 && day % settings.everyDays === 0;

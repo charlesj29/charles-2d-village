@@ -3,7 +3,7 @@
 import type { TilePoint } from '@/shared/engine/grid';
 import type { IslandConfig } from '../config';
 import { campfireEvening } from '../systems/campfire';
-import { isPicnicking, onBlanket, type Picnic } from '../systems/picnic';
+import { blanketOf, isPicnicking, onBlanket, type Picnic } from '../systems/picnic';
 import { sitOnGround } from '../systems/seat';
 import { seasonAmount, type SeasonNow } from '../systems/seasons';
 import type { GameState } from './gameState';
@@ -41,9 +41,16 @@ export function picnicNow(state: GameState, config: IslandConfig): Picnic | null
   const { picnic } = state;
   if (!picnic) return null;
   const out =
-    state.villagers.some(isPicnicking) || isYourPlace(state, picnic, config.map.tileSizePx);
+    state.villagers.some((v) => isPicnicking(v) && blanketOf(v) === 0) ||
+    isYourPlace(state, picnic, config.map.tileSizePx);
   return out ? picnic : null;
 }
+
+/** The neighbours' blanket, while any of them sits on it. */
+export const secondBlanketNow = (state: GameState): TilePoint | null =>
+  state.villagers.some((v) => isPicnicking(v) && blanketOf(v) === 1)
+    ? (state.picnic?.second ?? null)
+    : null;
 
 /** May the player sit down with them from this tile (a tile of the blanket)? */
 export function canJoinPicnic(state: GameState, tile: TilePoint, config: IslandConfig): boolean {

@@ -54,7 +54,7 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
   (`carveStream`) and the tea house (`placeTeaHouse`) (and the flower arch, `placeFlowerArch`, and the blossom lane, `plantBlossomLane`, and the orchard, `plantOrchard`, and the inn, `placeInn`) are the optional places: a seed without room
   for one has none (tea is then on a neighbour's doorstep), and a brook meets `validateStream.ts`. The lighthouse (`placeLighthouse`) is on every island: its search
   loosens until a shore spot fits, and validation rejects an island without one.
-  Every door has a path to it (`layDoorPaths`). The gardens (`dressGardens`: hedges, flowers along the walls, a bicycle…) come after that, last before
+  Every door has a path to it (`layDoorPaths`). The gardens (`dressGardens`: hedges, flowers along the walls, a bicycle…) come after that, then the campfire's extra seats (`addCampfireSeats`), last before
   `chooseSpawn`, and only where they change nobody's places; the flagstones on the lanes are drawn, not on the map (`render/stoneLanes.ts`).
   A village has its notice board and a farm its windmill (both checked by validation).
   `bakedIsland.test.ts` must stay green.

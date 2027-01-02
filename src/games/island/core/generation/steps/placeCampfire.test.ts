@@ -7,6 +7,7 @@ import { createInitialContext } from '../context';
 import { GENERATION_STEPS } from '../pipeline';
 import { generateValidWorld } from '../testUtils';
 import { validateGeneration } from '../validate';
+import { addCampfireSeats } from './addCampfireSeats';
 import { CAMPFIRE_PATCH, placeCampfire } from './placeCampfire';
 import { placeCampfireStump } from './placeCampfireStump';
 
@@ -55,8 +56,10 @@ describe('the beach campfire', () => {
   );
 
   it('is added near the end: only its patch (and a sandy strip to the beach) changes', () => {
-    // (The lumberjack's stump by the fire comes with it: see placeCampfireStump.test.ts.)
-    const all = GENERATION_STEPS.filter((step) => step !== placeCampfireStump);
+    // (The stumps round the fire come with it: see placeWoodcutter.test.ts and addCampfireSeats.test.ts.)
+    const all = GENERATION_STEPS.filter(
+      (step) => step !== placeCampfireStump && step !== addCampfireSeats,
+    );
     const steps = all.filter((step) => step !== placeCampfire);
     const without = steps.reduce((c, step) => step(c), createInitialContext(46, ISLAND_CONFIG));
     const withFire = all.reduce((c, step) => step(c), createInitialContext(46, ISLAND_CONFIG));

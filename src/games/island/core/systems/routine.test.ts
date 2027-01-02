@@ -91,8 +91,9 @@ describe('the village day', () => {
     // (What the rain spoils is spent at the inn: a word by the well, a stroll, a book, the gathering.)
     [0.36, { keeper: 'home', baker: 'bake', owl: 'fish', rancher: 'eggRun' }],
     [0.54, { keeper: 'inn', baker: 'bake', owl: 'inn', rancher: 'brush' }],
-    [0.6, { keeper: 'inn', baker: 'bake', owl: 'soak', rancher: 'watch' }],
-    // (The first day's afternoon tea is the keeper's and the baker's: indoors, in the rain.)
+    // (The first day's afternoon tea is the keeper's and the baker's: indoors, in the rain; sooner
+    // than other days', as it ends at the campfire.)
+    [0.6, { keeper: 'tea', baker: 'tea', owl: 'soak', rancher: 'watch' }],
     [0.65, { keeper: 'tea', baker: 'tea', owl: 'soak', rancher: 'pastureCheck' }],
     [0.74, { keeper: 'inn', baker: 'inn', owl: 'inn', rancher: 'inn' }],
   ] as const)('in the rain everyone is at their work for the time of day (%f)', (time, doing) => {

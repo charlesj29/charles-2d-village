@@ -28,6 +28,7 @@ export const HARVEST_KEYS = {
   table: 'harvest_table',
   bench: 'harvest_bench',
   boards: 'harvest_boards',
+  stool: 'harvest_stool',
 } as const;
 /** Trestles; the boards on them; laid. */
 export const HARVEST_TABLE_FRAMES = 3;
@@ -90,7 +91,7 @@ function paintBoards(canvas: PixelCanvas): void {
   fillRect(canvas, 1, TOP_ROWS, WIDTH - 2, 1, ROOM.oak.outline);
 }
 
-/** Places along the table (px): everyone's plate, behind it and (at the ends) before it. */
+/** Places along the table (px): everyone's plate, behind it and before it. */
 const PLATES: readonly (readonly [x: number, y: number])[] = [
   [3, 1],
   [19, 1],
@@ -98,6 +99,9 @@ const PLATES: readonly (readonly [x: number, y: number])[] = [
   [51, 1],
   [67, 1],
   [3, 9],
+  [19, 9],
+  [35, 9],
+  [51, 9],
   [67, 9],
 ];
 
@@ -169,6 +173,16 @@ function bench(): PixelCanvas {
   return canvas;
 }
 
+/** What they sit on at the table's ends. */
+function stool(): PixelCanvas {
+  const canvas = createPixelCanvas(12, BENCH_HEIGHT);
+  const rng = rngFor('harvest stool');
+  for (const x of [2, 8]) upright(canvas, x, 4, 2, 3, ROOM.walnut, rng);
+  board(canvas, 1, 1, 10, 3, ROOM.oak, rng);
+  rimAround(canvas);
+  return canvas;
+}
+
 /** Two boards under one arm. */
 function carriedBoards(): PixelCanvas {
   const canvas = createPixelCanvas(24, 5);
@@ -186,6 +200,7 @@ export function paintHarvestSprites(): SpriteSource[] {
       frames: Array.from({ length: HARVEST_TABLE_FRAMES }, (_, stage) => table(stage)),
     },
     { key: HARVEST_KEYS.bench, frames: [bench()] },
+    { key: HARVEST_KEYS.stool, frames: [stool()] },
     { key: HARVEST_KEYS.boards, frames: [carriedBoards()] },
     ...HARVEST_DISHES.map((role) => ({ key: harvestDishKey(role), frames: [paintDish(role)] })),
   ];

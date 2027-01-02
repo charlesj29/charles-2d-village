@@ -4,7 +4,7 @@ import { ISLAND_CONFIG } from '../config';
 import { createGameState } from '../game/gameState';
 import { generateValidWorld } from '../generation/testUtils';
 import { TileId } from '../world/tiles';
-import { BLANKET_TILES, onBlanket, PICNICKERS, picnicPlace } from './picnic';
+import { BLANKET_TILES, onBlanket, PICNICKERS, picnicPlace, picnicTiles } from './picnic';
 import { roamTiles } from './routine';
 import { makeTestWorld } from './testWorld';
 
@@ -17,13 +17,18 @@ describe('where the picnic is', () => {
     const world = makeTestWorld(meadow);
     const picnic = picnicPlace(world, roamTiles(world), well, NOWHERE);
     if (!picnic) throw new Error('no picnic');
-    const { blanket, seats, yours } = picnic;
+    const { blanket, second, seats, yours } = picnic;
     expect(seats).toHaveLength(PICNICKERS.length);
     const places = [...seats.map((s) => s.goal), yours];
     expect(new Set(places.map((p) => `${String(p.x)},${String(p.y)}`)).size).toBe(places.length);
-    expect(places.every((p) => onBlanket(picnic, p))).toBe(true);
+    for (const place of places) expect(picnicTiles(picnic)).toContainEqual(place);
+    // (The first four are on yours; the others have a blanket of their own beside it.)
+    expect(seats.slice(0, 4).every((s) => onBlanket(picnic, s.goal))).toBe(true);
+    expect(second).not.toBeNull();
     for (const seat of seats) {
-      expect(seat.facing).toBe(seat.goal.x === blanket.x ? 'right' : 'left');
+      const left = onBlanket(picnic, seat.goal) ? blanket.x : second?.x;
+      const across = seat.goal.x === (left ?? 0) + 1;
+      expect(seat.facing).toBe(across ? 'down' : seat.goal.x === left ? 'right' : 'left');
       expect(seat.onGround).toBe(true);
     }
     expect(yours).toEqual({ x: blanket.x + 1, y: blanket.y });
