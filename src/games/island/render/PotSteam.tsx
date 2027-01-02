@@ -26,12 +26,15 @@ interface PotSteamProps {
     readonly up: number;
     readonly risePx: number;
   };
+  /** Only while this is so (left out: always). */
+  readonly steaming?: () => boolean;
   readonly atlas: SpriteAtlas;
   readonly lighting: LightingUniforms;
 }
 
 /** Steam from something on the stove, always just off the boil. */
-export function PotSteam({ world, from, atlas, lighting }: PotSteamProps): JSX.Element | null {
+export function PotSteam(props: PotSteamProps): JSX.Element | null {
+  const { world, from, steaming, atlas, lighting } = props;
   const stove = useMemo(() => world.objects.find((o) => o.kind === from.kind), [world, from]);
   const geometries = useMemo(
     () => STEAM_KEYS.map((key) => createSpriteGeometry(atlas.frame(key))),
@@ -54,7 +57,7 @@ export function PotSteam({ world, from, atlas, lighting }: PotSteamProps): JSX.E
     wisps.current.forEach((mesh, i) => {
       if (!mesh) return;
       const wisp = wispAt(clock.elapsedTime, i / WISPS, from.risePx);
-      mesh.visible = wisp !== null;
+      mesh.visible = wisp !== null && (!steaming || steaming());
       if (!wisp) return;
       mesh.geometry = geometries[wisp.shape] ?? mesh.geometry;
       const top = foot - from.up - wisp.risePx;

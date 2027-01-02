@@ -1,9 +1,9 @@
 // Where each object's soft shadow goes. Light comes from the top-left, so
 // shadows sit at the object's base, nudged right (and buildings' shadows peek
 // out to the right and below). Pure, so placement is unit-tested.
-import { SHADOW_KEYS } from '../assets/paintShadows';
+import { SHADOW_KEYS, SHADOW_WIDTHS } from '../assets/paintShadows';
 import { OBJECT_REGISTRY, type ObjectKind } from '../core/world/objects';
-import type { WorldObject } from '../core/world/world';
+import type { World, WorldObject } from '../core/world/world';
 import type { SpriteInstance } from './objectSprites';
 import { SHADOW_Z, worldYFromMapPx } from './worldSpace';
 
@@ -76,6 +76,18 @@ export const SHADOW_SPECS: Partial<Readonly<Record<ObjectKind, ShadowSpec>>> = {
   flour_cart: { key: SHADOW_KEYS.large, offsetX: 2, offsetY: -1 },
   sieve_table: { key: SHADOW_KEYS.large, offsetX: 2, offsetY: -1 },
   grain_sacks: { key: SHADOW_KEYS.large, offsetX: 2, offsetY: -1 },
+  your_pot: { key: SHADOW_KEYS.small, offsetX: 1, offsetY: -1 },
+  big_leaves: { key: SHADOW_KEYS.small, offsetX: 1, offsetY: -1 },
+  rocking_chair: { key: SHADOW_KEYS.small, offsetX: 1, offsetY: -1 },
+  bedside: { key: SHADOW_KEYS.small, offsetX: 1, offsetY: -1 },
+  washstand: { key: SHADOW_KEYS.small, offsetX: 1, offsetY: -1 },
+  lost_box: { key: SHADOW_KEYS.large, offsetX: 2, offsetY: -1 },
+  seedling_table: { key: SHADOW_KEYS.large, offsetX: 2, offsetY: -1 },
+  carving_bench: { key: SHADOW_KEYS.large, offsetX: 2, offsetY: -1 },
+  bram_table: { key: SHADOW_KEYS.large, offsetX: 2, offsetY: -1 },
+  log_stack: { key: SHADOW_KEYS.large, offsetX: 2, offsetY: -1 },
+  guest_desk: { key: SHADOW_KEYS.large, offsetX: 2, offsetY: -1 },
+  old_suitcase: { key: SHADOW_KEYS.small, offsetX: 2, offsetY: -1 },
   toy_box: { key: SHADOW_KEYS.large, offsetX: 2, offsetY: -1 },
   hen_basket: { key: SHADOW_KEYS.small, offsetX: 1, offsetY: -1 },
   tea_table: { key: SHADOW_KEYS.small, offsetX: 2, offsetY: -1 },
@@ -115,17 +127,27 @@ export const SHADOW_SPECS: Partial<Readonly<Record<ObjectKind, ShadowSpec>>> = {
 /** The player's shadow, relative to the bottom of the feet. */
 export const PLAYER_SHADOW: ShadowSpec = { key: SHADOW_KEYS.small, offsetX: 1, offsetY: -1 };
 
-/** Shadow instances grouped by sprite key (one instanced mesh each). */
+/** A room's floor, from its left wall to its right (map px; undefined: outdoors, where nothing is in the way). */
+export const floorSpan = (
+  { indoor, width }: Pick<World, 'indoor' | 'width'>,
+  tileSizePx: number,
+): readonly [number, number] | undefined =>
+  indoor ? [tileSizePx, (width - 1) * tileSizePx] : undefined;
+
+/** Shadow instances grouped by sprite key (one instanced mesh each); indoors they stay on the floor. */
 export function placeObjectShadows(
   objects: readonly WorldObject[],
   tileSizePx: number,
+  floor?: readonly [from: number, to: number],
 ): Map<string, SpriteInstance[]> {
   const groups = new Map<string, SpriteInstance[]>();
   for (const object of objects) {
     const spec = SHADOW_SPECS[object.kind];
     if (!spec) continue;
     const { footprint } = OBJECT_REGISTRY[object.kind];
-    const centerX = (object.x + footprint.width / 2) * tileSizePx + spec.offsetX;
+    const wanted = (object.x + footprint.width / 2) * tileSizePx + spec.offsetX;
+    const half = (SHADOW_WIDTHS[spec.key] ?? 0) / 2;
+    const centerX = floor ? Math.max(floor[0] + half, Math.min(floor[1] - half, wanted)) : wanted;
     const footY = (object.y + footprint.height) * tileSizePx + spec.offsetY;
     const group = groups.get(spec.key) ?? [];
     group.push({ x: centerX, y: worldYFromMapPx(footY), z: SHADOW_Z });

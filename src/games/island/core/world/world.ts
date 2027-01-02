@@ -1,4 +1,5 @@
 import type { TilePoint } from '@/shared/engine/grid';
+import type { Direction } from '../entities/player';
 import { OBJECT_REGISTRY, type ObjectKind } from './objects';
 import type { Village } from './village';
 import type { WallStyle } from './wallStyle';
@@ -43,6 +44,15 @@ export interface World {
   readonly indoor?: boolean;
   /** A room's back wall, where it isn't papered. */
   readonly walls?: WallStyle;
+  /** Where a room's door leads, if not out on to the island (upstairs at the inn: down the stairs). */
+  readonly leadsTo?: RoomExit;
+}
+
+/** A way out of a room: to which map, where you stand there, and facing which way. */
+export interface RoomExit {
+  readonly mapId: string;
+  readonly tile: TilePoint;
+  readonly facing: Direction;
 }
 
 /** The walkable tile directly in front of (below) a building's door. */

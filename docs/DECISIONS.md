@@ -1599,3 +1599,45 @@ _Superseded by D79._
 - **Something to do:** pull the rope and the stones grind for a while; a sack of flour lands on the bakery's cart. Three a day, then the cart is full.
 - **Always open.** The door's old words moved inside, to the gears.
 - **Walls of its own:** a room can now say what its back wall is made of (`WallStyle`: papered, limewashed stone, logs).
+
+## D130 — Poppy and Nell's house, half jungle, half tidy (user: "any rooms u think of")
+
+- **Context:** the user was away and asked for the rest of the rooms, trusting the design. This was the last closed house in the village.
+- **The room** is two halves with a chalk line between them: Nell's brooms by size, a made bed and lanterns; Poppy's seedlings, ferns and
+  hammock. The plants have begun to cross the line.
+- **Things that stay yours:** a pot you may water once a day. It comes on overnight, from a seed to a flower in four waterings, and waits if
+  you forget it. It is remembered between visits (`island.rooms`), with the day, so reloading doesn't make it grow.
+- **Also:** lanterns to light, a lost property box with something else in it every day, and a map that says where three people are right now.
+- **Shared code:** `game/housemates.ts` is who is in and what they do, taken out of the family's house and used by Bram's cabin too.
+- **Whose house:** wherever Poppy lives, unless that is the family's house already. Nell is there only if she lives there. On a few dice-button
+  islands one house stays closed (Nell by herself), which also keeps the knock at a shut door for favours.
+
+## D131 — Bram's cabin in the woods (user: "any rooms u think of")
+
+- **The smallest room:** logs all round, an iron stove, a bed under a wool blanket with ears, a knitted bear for a rug (nobody was hunted).
+- **Something new each day:** Bram carves a forest animal a day, six in turn. Today's is on the bench and its place on the shelf is empty.
+- **Something to do:** put a log on; the fire leaps up, the kettle steams, and there is tea.
+
+## D132 — A room upstairs at the inn (user: "any rooms u think of")
+
+- **The stairs lead somewhere now.** A piece of furniture can lead to another room (`{ leadsTo }`), and a room's door can lead to a
+  place other than the island (`InteriorDefinition.leadsTo`). The way out on to the island (`returnPoint`) is kept meanwhile.
+- **The window is the point of it:** the lake by day, at sundown, at night and under ice, and a sail that comes and goes. It is a picture, not
+  the real lake: the room is small, and the real view would show nobody much.
+- **The bed works** like your own, with its own good morning. Nobody stays in it: the boat's visitor leaves the same evening.
+- **The guest book** keeps your name, also between visits.
+
+## D133 — What the check of every room found (2027-01-02)
+
+- **Snow indoors:** snow sprites are chosen by key, and `rocking_chair` began with `rock`. Nothing indoors gets snow now, whatever its key.
+- **Shadows on the walls:** a shadow is wider than its piece and spilled over the wall beside it, in older rooms too. Indoors they are kept on the
+  floor (`floorSpan`; `objectShadows.test.ts` goes through every room).
+- **Guests in the way:** a guest could stand where Poppy had to pass and shut her in. `homeSpots.test.ts` checks for every home that with all
+  the guests in, everybody can still reach everything they do.
+- **Pinned in a doorway:** whoever stood just where you came in overlapped you, and every step counted as a bump, the step away too.
+  `stepsInto` only counts steps further in, for you and for the villagers.
+- **Face to face on the doormat:** neither could pass. They step back outside and come in again later (`meetsYouInTheDoorway`).
+- **All night by the fire:** Bram got up from the log beside the night owl, walked along the owl's knees, and stood there until morning. Off a seat
+  you go to the middle of the tile first, then sideways (`stepTowards`). `walkApart.test.ts` covers these three.
+- **A clear moon in the rain:** the window upstairs at the inn now has a view for rain, by day and by night (`paintLakeView.ts`).
+- Found by a made-up visitor who walks, taps and presses at random for days, on 11 islands and in all seasons (a script, not in the repo).

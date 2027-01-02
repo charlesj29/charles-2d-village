@@ -33,6 +33,7 @@ export function actionLabel(game: GameState): string | null {
   }
   if (interactTarget.panel) return 'Look';
   if (interactTarget.sleep) return 'Sleep';
+  if (interactTarget.leadsTo) return 'Go up';
   if (interactTarget.tea) return 'Make tea';
   if (interactTarget.apple && applesRipe(seasonShown(seasonOf(game, ISLAND_CONFIG)))) return 'Pick';
   return READABLE.has(interactTarget.object.kind) ? 'Read' : 'Look';

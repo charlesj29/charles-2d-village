@@ -83,7 +83,7 @@ src/
       #   walls, brick, chimneys; paintThatch; paintOpenDoors: the front doors ajar and open; paintDoorstepSeasons: wreaths and
       #   pumpkins, drawn by render/DoorstepSeasons), paintLights, paintUi,
       #   paintInterior (floor, walls, doormat), paintFurniture, paintHearths,
-      #   paintBookcases, paintStudio, paintStudioFurniture, roomTones (their shared colours); core/world/interiors.ts (rooms: cottage, studio, bakery, inn, tea house, post office, farmhouse, the family's house, the windmill)
+      #   paintBookcases, paintStudio, paintStudioFurniture, roomTones (their shared colours); core/world/interiors.ts (rooms: cottage, studio, bakery, inn, tea house, post office, farmhouse, the family's house, the windmill, Poppy and Nell's, Bram's cabin, upstairs at the inn)
       ui/                   # ControlsHint (fades after first walk), DebugOverlay (F3, top-right),
                             #   DayNightToggle, MusicToggle, AccessibilityMenu (reduce
                             #   motion, text size; accessibilityStorage remembers them),
@@ -976,6 +976,15 @@ flowchart LR
 - **Inside the windmill (D129):** `core/game/mill.ts` (the stones' time, the day's sacks), layout `core/world/millRoom.ts`, words
   `content/mill.ts`. `render/MillLife` turns the gears with `windStrength()` and moves the rest (timing in `render/millMotion.ts`, pure); art
   `paintMillWorks.ts` (gears, stones), `paintMillRoom.ts`.
+- **Poppy and Nell's house (D130), Bram's cabin (D131):** `core/game/gardenerHouse.ts` (your pot, the lanterns, the map's pins) and
+  `core/game/bramsCabin.ts` (the stove), layouts and words in `world/` and `content/` under the same names. Who is in and what they are at:
+  `core/game/housemates.ts`, shared with the family's house ("indoors behind that door" = in the room). Drawn by `render/GardenerHouseLife`
+  and `render/BramsCabinLife`; art `paintNellsHalf.ts`, `paintJungle.ts`, `paintGrowing.ts`, `paintCabinRoom.ts`, `paintCarvings.ts`.
+  Guests' spots must leave everybody a way through (`world/homeSpots.test.ts`).
+- **Upstairs at the inn (D132):** `core/world/innRoom.ts`. An interaction `{ leadsTo }` takes you to another room (`mapTravel.takeStairs`), and
+  `InteriorDefinition.leadsTo` is where a room's door leads if not out on to the island. `render/GuestRoomLife` lays the sunset, the night, the rain
+  and the ice over the window's view (`render/lakeView.ts`, pure); art `paintGuestRoom.ts` and `paintLakeView.ts`. The pot and the guest book are remembered by
+  `visitMemory.rememberRooms`.
 - **Back walls:** `InteriorDefinition.walls` (`core/world/wallStyle.ts`) picks the wall's sprites (`assets/paintRoomWalls.ts`, `wallPieces`); the
   window is in the same place in each, so sunbeams and the night sky fit all of them.
 - `GameState` is created by `IslandGame` (one per world) and passed to both `GameCanvas`

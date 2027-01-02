@@ -305,3 +305,20 @@ export function bumpsInto(body: Player, others: readonly Player[], size: HitboxS
   const box = hitboxAt(body.x, body.y, size);
   return others.some((other) => other !== body && overlaps(box, hitboxAt(other.x, other.y, size)));
 }
+
+/**
+ * True if `body`'s step takes it into any of `others`: overlapping, and more so than before the step.
+ * So two who do overlap (you come in by a door just where somebody stands) can always walk apart.
+ */
+export function stepsInto(body: Player, others: readonly Player[], size: HitboxSize): boolean {
+  const gap = (x: number, y: number, other: Player): number =>
+    Math.max(
+      Math.abs(other.x - x) / size.hitboxWidthPx,
+      Math.abs(other.y - y) / size.hitboxHeightPx,
+    );
+  return others.some(
+    (other) =>
+      bumpsInto(body, [other], size) &&
+      gap(body.x, body.y, other) < gap(body.previousX, body.previousY, other),
+  );
+}

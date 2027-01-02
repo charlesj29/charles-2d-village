@@ -2,6 +2,8 @@
 // tea at the table. Plain functions on the game state, run by the fixed step.
 import type { IslandConfig } from '../config';
 import { GOOD_MORNING, NOT_SLEEPY, SLEPT_IN } from '../content/cottage';
+import { SLEPT_IN_UPSTAIRS, WOKE_UPSTAIRS } from '../content/innRoom';
+import { GUEST_ROOM_MAP } from '../world/innRoom';
 import { OBJECT_REGISTRY } from '../world/objects';
 import type { WorldObject } from '../world/world';
 import { duringTimes } from '../systems/dayNight';
@@ -57,7 +59,11 @@ export function stepSleep(state: GameState, stepSeconds: number, config: IslandC
     sleep.elapsed = 0;
   } else if (sleep.phase === 'in' && sleep.elapsed >= fade) {
     state.sleep = null;
-    state.dialog = { pages: [sleep.late ? SLEPT_IN : GOOD_MORNING], page: 0 };
+    const [early, late] =
+      state.mapId === GUEST_ROOM_MAP
+        ? [WOKE_UPSTAIRS, SLEPT_IN_UPSTAIRS]
+        : [GOOD_MORNING, SLEPT_IN];
+    state.dialog = { pages: [sleep.late ? late : early], page: 0 };
   }
 }
 

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { WorldObject } from '../core/world/world';
-import { placeObjectShadows, SHADOW_SPECS } from './objectShadows';
+import { SHADOW_WIDTHS } from '../assets/paintShadows';
+import { buildInteriorWorld, INTERIORS } from '../core/world/interiors';
+import { floorSpan, placeObjectShadows, SHADOW_SPECS } from './objectShadows';
 import { SHADOW_Z } from './worldSpace';
 
 const TILE = 16;
@@ -15,6 +17,22 @@ describe('placeObjectShadows', () => {
     expect(spec.offsetX).toBeGreaterThan(0);
     expect(shadow.y).toBe(-((6 + 1) * TILE + spec.offsetY));
     expect(shadow.z).toBe(SHADOW_Z);
+  });
+
+  it('keeps them off the walls indoors', () => {
+    for (const definition of Object.values(INTERIORS)) {
+      const room = buildInteriorWorld(definition);
+      const floor = floorSpan(room, TILE);
+      if (!floor) throw new Error('no floor');
+      for (const [key, shadows] of placeObjectShadows(room.objects, TILE, floor)) {
+        const half = (SHADOW_WIDTHS[key] ?? 0) / 2;
+        expect(half, key).toBeGreaterThan(0);
+        for (const { x } of shadows) {
+          expect(x - half).toBeGreaterThanOrEqual(floor[0]);
+          expect(x + half).toBeLessThanOrEqual(floor[1]);
+        }
+      }
+    }
   });
 
   it('casts no shadow for flat decorations', () => {

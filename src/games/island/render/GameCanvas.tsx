@@ -51,6 +51,9 @@ import { BakeryLife } from './BakeryLife';
 import { InnLife } from './InnLife';
 import { PostOfficeLife } from './PostOfficeLife';
 import { FamilyHouseLife } from './FamilyHouseLife';
+import { GardenerHouseLife } from './GardenerHouseLife';
+import { BramsCabinLife } from './BramsCabinLife';
+import { GuestRoomLife } from './GuestRoomLife';
 import { MillLife } from './MillLife';
 import { FarmhouseLife } from './FarmhouseLife';
 import { TeaHouseLife } from './TeaHouseLife';
@@ -60,6 +63,9 @@ import { BAKERY_MAP } from '../core/world/bakery';
 import { INN_MAP } from '../core/world/inn';
 import { POST_OFFICE_MAP } from '../core/world/postOffice';
 import { FAMILY_HOUSE_MAP } from '../core/world/familyHouse';
+import { GARDENER_HOUSE_MAP } from '../core/world/gardenerHouse';
+import { BRAMS_CABIN_MAP } from '../core/world/bramsCabin';
+import { GUEST_ROOM_MAP } from '../core/world/innRoom';
 import { MILL_MAP } from '../core/world/millRoom';
 import { FARMHOUSE_MAP } from '../core/world/farmhouse';
 import { TEA_HOUSE_MAP } from '../core/world/teaHouse';
@@ -369,6 +375,13 @@ export function GameCanvas({ game, faces, favourPictures }: GameCanvasProps): JS
       {mapId === FAMILY_HOUSE_MAP && (
         <FamilyHouseLife world={world} state={game} atlas={atlas} lighting={lighting} />
       )}
+      {mapId === GARDENER_HOUSE_MAP && (
+        <GardenerHouseLife world={world} state={game} atlas={atlas} lighting={lighting} />
+      )}
+      {mapId === BRAMS_CABIN_MAP && (
+        <BramsCabinLife world={world} state={game} atlas={atlas} lighting={lighting} />
+      )}
+      {mapId === GUEST_ROOM_MAP && <GuestRoomLife world={world} state={game} atlas={atlas} />}
       {mapId === POST_OFFICE_MAP && (
         <PostOfficeLife state={game} atlas={atlas} lighting={lighting} />
       )}

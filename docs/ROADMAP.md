@@ -247,6 +247,9 @@ recoloured; festivals unchanged for now.
 - ✅ Inside the family's house (2027-01-02, D128): a toy to finish on Bruno's bench, Rosa's flowers, the kid
   at the crayons and a guitar to strum.
 - ✅ Inside the windmill (2027-01-02, D129): gears that turn with the wind, and flour to grind for the bakery.
+- ✅ Poppy and Nell's house (2027-01-02, D130): half jungle, half tidy, and a pot of your own to water.
+- ✅ Bram's cabin (2027-01-02, D131): another carved animal every day, and a stove to feed.
+- ✅ A room upstairs at the inn (2027-01-02, D132): a bed, a guest book and a window over the lake.
 
 ## Later ideas
 

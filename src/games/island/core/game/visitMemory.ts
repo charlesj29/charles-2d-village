@@ -5,6 +5,7 @@
 import { hitboxAt, type Direction } from '../entities/player';
 import type { IslandConfig } from '../config';
 import { FISH_IDS, type FishId } from '../content/fish';
+import { POT_STAGES } from '../content/gardenerHouse';
 import { FRIEND_IDS, type FriendId } from '../content/petting';
 import { FAVOUR_IDS, type FavourId } from '../content/favours';
 import { MOMENT_IDS, type MomentId } from '../content/moments';
@@ -14,6 +15,7 @@ import { SEASONS, type Season } from '../systems/seasons';
 import { cameBack } from '../systems/noticing';
 import { boxHitsBlocked } from '../systems/movement';
 import type { GameState } from './gameState';
+import type { YourPot } from './gardenerHouse';
 import { ISLAND_MAP } from './mapTravel';
 
 /** Where you were and when, on the home island. */
@@ -67,6 +69,15 @@ export interface FriendsMemory {
 export interface FavoursMemory {
   readonly version: 1;
   readonly done: readonly (readonly [FavourId, number])[];
+}
+
+/** What you've left behind in other people's rooms: how far your pot has come, your name in the guest book. */
+export interface RoomsMemory {
+  readonly version: 1;
+  readonly pot: YourPot;
+  /** The day it was then: the pot comes on overnight, not for coming back in a minute. */
+  readonly day: number;
+  readonly signed: boolean;
 }
 
 const DIRECTIONS: readonly string[] = ['down', 'up', 'left', 'right'];
@@ -254,6 +265,29 @@ export function recallFavours(state: GameState, memory: unknown): void {
       state.favours.done.set(id, Math.floor(count));
     }
   }
+}
+
+export function rememberRooms(state: GameState): RoomsMemory {
+  return {
+    version: 1,
+    pot: { ...state.gardenerHouse.pot },
+    day: state.gardenerHouse.day,
+    signed: state.guestRoom.signed,
+  };
+}
+
+/** Your pot (on another day it has come on since, if you'd watered it) and your name in the book, back again. */
+export function recallRooms(state: GameState, memory: unknown): void {
+  if (!isRecord(memory) || memory.version !== 1) return;
+  if (memory.signed === true) state.guestRoom.signed = true;
+  if (!isRecord(memory.pot)) return;
+  const { stage, watered } = memory.pot;
+  if (!isNumber(stage) || stage < 0) return;
+  const { gardenerHouse } = state;
+  const { pot } = gardenerHouse;
+  pot.stage = Math.min(POT_STAGES - 1, Math.floor(stage));
+  pot.watered = watered === true;
+  if (isNumber(memory.day)) gardenerHouse.day = Math.floor(memory.day);
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;

@@ -5,9 +5,12 @@
 import { cellCount, toIndex, type TilePoint } from '@/shared/engine/grid';
 import type { Direction } from '../entities/player';
 import { BAKERY } from './bakery';
+import { BRAMS_CABIN } from './bramsCabin';
 import { FAMILY_HOUSE } from './familyHouse';
 import { FARMHOUSE } from './farmhouse';
+import { GARDENER_HOUSE } from './gardenerHouse';
 import { INN } from './inn';
+import { GUEST_ROOM } from './innRoom';
 import { MILL } from './millRoom';
 import { POST_OFFICE } from './postOffice';
 import { TEA_HOUSE } from './teaHouse';
@@ -15,12 +18,14 @@ import { computeBlockedMask } from './collision';
 import { OBJECT_REGISTRY, type ObjectKind } from './objects';
 import { tileIdForMapChar } from './tiles';
 import type { WallStyle } from './wallStyle';
-import { NO_OBJECT, type World, type WorldObject } from './world';
+import { NO_OBJECT, type RoomExit, type World, type WorldObject } from './world';
 
 export interface InteriorDefinition {
   readonly id: string;
   /** What its back wall is made of (papered, if it doesn't say). */
   readonly walls?: WallStyle;
+  /** Where its door leads (out on to the island, if it doesn't say). */
+  readonly leadsTo?: RoomExit;
   readonly rows: readonly string[];
   readonly furniture: readonly {
     readonly kind: ObjectKind;
@@ -131,6 +136,9 @@ export const INTERIORS: Readonly<Record<string, InteriorDefinition>> = {
   farmhouse: FARMHOUSE,
   family_house: FAMILY_HOUSE,
   windmill: MILL,
+  gardener_house: GARDENER_HOUSE,
+  brams_cabin: BRAMS_CABIN,
+  guest_room: GUEST_ROOM,
 };
 
 /** Builds a walkable world from an interior's rows and furniture. */
@@ -172,5 +180,6 @@ export function buildInteriorWorld(definition: InteriorDefinition): World {
     village: null,
     indoor: true,
     ...(definition.walls && { walls: definition.walls }),
+    ...(definition.leadsTo && { leadsTo: definition.leadsTo }),
   };
 }

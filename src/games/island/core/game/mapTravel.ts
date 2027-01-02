@@ -5,10 +5,13 @@ import type { MovementIntent } from '../systems/controls';
 import { innOpen } from '../systems/innEvening';
 import { doorAhead, onDoormat, placePlayer, startTransition } from '../systems/doors';
 import { FAMILY_HOUSE_MAP } from '../world/familyHouse';
+import { GARDENER_HOUSE_MAP } from '../world/gardenerHouse';
 import { getDoorFrontTile, type WorldObject } from '../world/world';
 import { bakeryOpen } from './bakeryRoom';
+import { bramsCabinOpen } from './bramsCabin';
 import { familyHouseOpen } from './familyHouse';
 import { farmhouseOpen } from './farmhouseRoom';
+import { gardenerHouseOpen } from './gardenerHouse';
 import { villageTime, type GameState } from './gameState';
 import { postOfficeOpen } from './postOfficeRoom';
 import { roomBehind } from './roomBehind';
@@ -32,12 +35,14 @@ export function doorLocked(state: GameState, building: WorldObject, config: Isla
       return !postOfficeOpen(time, config.postOffice);
     case 'farmhouse':
       return !farmhouseOpen(time, config.farmhouse);
+    case 'woodcutter_cabin':
+      return !bramsCabinOpen(time, config.bramsCabin);
     default:
-      return (
-        roomBehind(state, building) === FAMILY_HOUSE_MAP &&
-        !familyHouseOpen(time, config.familyHouse)
-      );
+      break;
   }
+  const room = roomBehind(state, building);
+  if (room === FAMILY_HOUSE_MAP) return !familyHouseOpen(time, config.familyHouse);
+  return room === GARDENER_HOUSE_MAP && !gardenerHouseOpen(time, config.gardenerHouse);
 }
 
 /** Can you walk in there just now? (If not, its door says why.) */
@@ -56,7 +61,12 @@ export function checkDoors(
   const { player, world } = state;
   const tileSizePx = config.map.tileSizePx;
   if (world.indoor) {
-    if (!onDoormat(world, player, tileSizePx) || !state.returnPoint) return false;
+    if (!onDoormat(world, player, tileSizePx)) return false;
+    if (world.leadsTo) {
+      state.transition = startTransition(world.leadsTo);
+      return true;
+    }
+    if (!state.returnPoint) return false;
     state.transition = startTransition({
       mapId: ISLAND_MAP,
       tile: state.returnPoint,
@@ -74,6 +84,13 @@ export function checkDoors(
   const { x, y } = room.spawn;
   state.transition = startTransition({ mapId: interiorId, tile: { x, y }, facing: 'up' });
   return true;
+}
+
+/** Up the stairs, to another room in the same building. */
+export function takeStairs(state: GameState, mapId: string): void {
+  const room = state.maps.get(mapId);
+  if (!room) return;
+  state.transition = startTransition({ mapId, tile: room.spawn, facing: 'up' });
 }
 
 /**

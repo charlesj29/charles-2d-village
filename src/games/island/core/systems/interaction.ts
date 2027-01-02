@@ -41,6 +41,8 @@ export type InteractTarget =
       readonly sit?: boolean;
       /** The bed: off to sleep. */
       readonly sleep?: boolean;
+      /** Stairs: up to that room. */
+      readonly leadsTo?: string;
       /** The table: a cup of tea. */
       readonly tea?: boolean;
       /** The bakery's counter: a warm bun. */
@@ -243,6 +245,9 @@ export function findInteractTarget(
   if (live) return { kind: 'object', object, pages: live };
   if ('sit' in interaction) return { kind: 'object', object, pages: [], sit: true };
   if ('sleep' in interaction) return { kind: 'object', object, pages: [], sleep: true };
+  if ('leadsTo' in interaction) {
+    return { kind: 'object', object, pages: [], leadsTo: interaction.leadsTo };
+  }
   if ('tea' in interaction) return { kind: 'object', object, pages: [], tea: true };
   if ('panel' in interaction) {
     const page = interaction.pagePerTile ? tileX - object.x : 0;

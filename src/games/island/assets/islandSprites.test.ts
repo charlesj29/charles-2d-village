@@ -1,3 +1,8 @@
+import { POT_STAGES } from '../core/content/gardenerHouse';
+import { STOVE_BLAZE_KEY, STOVE_FRAMES } from './paintCabinRoom';
+import { VIEW_BOAT_KEY } from './paintLakeView';
+import { POT_PLANT_KEY } from './paintJungle';
+import { FLAME_FRAMES, LANTERN_FLAMES_KEY } from './paintNellsHalf';
 import { STONE_FRAMES, STONES_TURNING_KEY } from './paintMillWorks';
 import { TOYS } from '../core/content/familyHouse';
 import { TOY_FRAMES, toyKey } from './paintFamilyCorners';
@@ -149,6 +154,12 @@ describe('island sprites', () => {
         [BAKERY_KEYS.dough, DOUGH_FRAME_COUNT],
         [BAKERY_KEYS.bun, BUN_FRAME_COUNT],
         [STONES_TURNING_KEY, STONE_FRAMES],
+        ['iron_stove', STOVE_FRAMES],
+        [lightsKey('iron_stove'), STOVE_FRAMES],
+        [STOVE_BLAZE_KEY, STOVE_FRAMES],
+        [LANTERN_FLAMES_KEY, FLAME_FRAMES],
+        [POT_PLANT_KEY, POT_STAGES],
+        [VIEW_BOAT_KEY, 2],
         ...TOYS.map((toy) => [toyKey(toy), TOY_FRAMES] as const),
         [MERCHANT_SETUP_KEY, MERCHANT_SETUP_FRAMES],
         [ORCHARD_KEYS.bee, BEE_FRAME_COUNT],

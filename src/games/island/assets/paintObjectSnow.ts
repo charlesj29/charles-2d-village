@@ -30,7 +30,8 @@ const UNDER_ROOF: readonly (readonly [match: RegExp, topShare: number])[] = [
   [/^well$/, 0.25],
 ];
 const SNOW_DEPTHS: readonly (readonly [match: RegExp, depth: number])[] = [
-  [/^(rock|stump|haystack|beehive)/, DEEP],
+  // (Not the rocking chair: that is indoors.)
+  [/^(rock(?!ing)|stump|haystack|beehive)/, DEEP],
   [
     /^(fence|bench|log_bench|log_stool|well$|lamp_post$|mailbox|sign$|wood_pile|barrel$|crate$|stone_lantern$|path_lantern$|chopping_block$|flower_pot$|feed_trough$|pasture_trough$|market_stall|notice_board$|pasture_gate$|pasture_swung_gate$|lookout_(left|up|right)$|hot_spring$|hedge_|bicycle$|flower_barrow$|bird_bath$|parcel_cart$|watering_can$|milk_churns$)/,
     SHALLOW,

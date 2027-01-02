@@ -14,7 +14,7 @@ import { createRng, type Rng } from '@/shared/engine/random';
 import type { IslandConfig } from '../config';
 import { createPlayer, playerFootY, type Player } from '../entities/player';
 import {
-  bumpsInto,
+  stepsInto,
   createVillager,
   isNeighbour,
   LUMBERJACK_LOOK,
@@ -108,7 +108,9 @@ import type { Transition } from '../systems/doors';
 import { BAKERY_MAP } from '../world/bakery';
 import { INN_MAP } from '../world/inn';
 import { POST_OFFICE_MAP } from '../world/postOffice';
+import { BRAMS_CABIN_MAP } from '../world/bramsCabin';
 import { FAMILY_HOUSE_MAP } from '../world/familyHouse';
+import { GARDENER_HOUSE_MAP } from '../world/gardenerHouse';
 import { FARMHOUSE_MAP } from '../world/farmhouse';
 import { TEA_HOUSE_MAP } from '../world/teaHouse';
 import { buildInteriorWorld, INTERIORS } from '../world/interiors';
@@ -139,6 +141,25 @@ import {
   stepFamilyHouse,
   type FamilyHouse,
 } from './familyHouse';
+import {
+  afterTending,
+  createGardenerHouse,
+  gardenerGreeting,
+  gardenerPages,
+  gardenerPeople,
+  stepGardenerHouse,
+  type GardenerHouse,
+} from './gardenerHouse';
+import {
+  afterStoking,
+  cabinGreeting,
+  cabinPages,
+  cabinPeople,
+  createBramsCabin,
+  stepBramsCabin,
+  type BramsCabin,
+} from './bramsCabin';
+import { afterReading, createGuestRoom, guestRoomPages, type GuestRoom } from './guestRoom';
 import { afterMilling, createMill, millPages, stepMill, type Mill } from './mill';
 import {
   behindWorktable,
@@ -200,7 +221,7 @@ import { skipAhead, stepQuickTour, type QuickTour } from './quickTour';
 import { isGuiding, stepGuide } from './tourGuide';
 import { leavesAWay } from '../systems/elbowRoom';
 import { createNeighbours, neighbourHomes, placeForTheEvening, noCallersHere } from './neighbours';
-import { canWalkIn, checkDoors, ISLAND_MAP, stepTransition } from './mapTravel';
+import { canWalkIn, checkDoors, ISLAND_MAP, stepTransition, takeStairs } from './mapTravel';
 import {
   applesRipe,
   createOrchard,
@@ -431,6 +452,12 @@ export interface GameState {
   readonly farmhouse: FarmhouseRoom;
   /** Inside the kid's family's house: who is home, the toy on the bench, the guitar. */
   readonly familyHouse: FamilyHouse;
+  /** Inside Poppy and Nell's house: who is home, your pot, the lanterns. */
+  readonly gardenerHouse: GardenerHouse;
+  /** Inside Bram's cabin: who is there, and the stove. */
+  readonly bramsCabin: BramsCabin;
+  /** Upstairs at the inn: the guest book. */
+  readonly guestRoom: GuestRoom;
   /** Inside the windmill: the stones, and the day's flour. */
   readonly mill: Mill;
   /** Old Tom's orchard, and the apple you picked there. */
@@ -677,6 +704,8 @@ export function peopleHere(state: GameState): Villager[] {
         ...postOfficePeople(state),
         ...farmhousePeople(state),
         ...familyPeople(state),
+        ...gardenerPeople(state),
+        ...cabinPeople(state),
       ];
 }
 
@@ -969,6 +998,7 @@ export function createGameState(
   for (const definition of Object.values(INTERIORS)) {
     maps.set(definition.id, buildInteriorWorld(definition));
   }
+  const familyHouse = createFamilyHouse(world, maps.get(FAMILY_HOUSE_MAP), villagers, config);
   const routines: RoutinePlaces = {
     ...places,
     mingle,
@@ -1037,7 +1067,16 @@ export function createGameState(
     postOffice: createPostOfficeRoom(world, maps.get(POST_OFFICE_MAP), villagers, config),
     farmhouse: createFarmhouseRoom(world, maps.get(FARMHOUSE_MAP), villagers, config),
     mill: createMill(0),
-    familyHouse: createFamilyHouse(world, maps.get(FAMILY_HOUSE_MAP), villagers, config),
+    familyHouse,
+    gardenerHouse: createGardenerHouse(
+      world,
+      maps.get(GARDENER_HOUSE_MAP),
+      villagers,
+      familyHouse.house,
+      config,
+    ),
+    bramsCabin: createBramsCabin(world, maps.get(BRAMS_CABIN_MAP), villagers, config),
+    guestRoom: createGuestRoom(),
     orchard: createOrchard(world),
     petting: createPetting(),
     favours: createFavours(),
@@ -1176,6 +1215,8 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
   stepPostOffice(state, stepSeconds, config);
   stepFarmhouse(state, seasonShown(seasonOf(state, config)), stepSeconds, config);
   stepFamilyHouse(state, stepSeconds, config);
+  stepGardenerHouse(state, stepSeconds, config);
+  stepBramsCabin(state, stepSeconds, config);
   stepMill(state.mill, state.day, stepSeconds);
   stepOrchard(state, stepSeconds);
   stepPetting(state, stepSeconds, config);
@@ -1293,7 +1334,7 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
       ? state.pathLanterns.map((lantern) => lanternFoot(lantern, tileSizePx))
       : [];
     if (
-      bumpsInto(player, villagersHere, config.player) ||
+      stepsInto(player, villagersHere, config.player) ||
       bumpsIntoSmall(player, smallHere, config.player) ||
       bumpsIntoSmall(player, lanternFeet, config.player, LANTERN_BODY)
     ) {
@@ -2405,6 +2446,8 @@ function greetingOf(state: GameState, villager: Villager, config: IslandConfig):
     pipGreeting(state, villager, time, config) ??
     farmhouseGreeting(state, villager, time, raining, config) ??
     familyGreeting(state, villager, time, config) ??
+    gardenerGreeting(state, villager, time, config) ??
+    cabinGreeting(state, villager, time, config) ??
     friendHello(state, villager, config) ??
     villagerGreeting(
       // (With nowhere on this island for it, they are only out for a stroll.)
@@ -2473,6 +2516,9 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
         postOfficePages(state, object, time, config) ??
         farmhousePages(state, object, time, season, config) ??
         familyPages(state, object, time, config) ??
+        gardenerPages(state, object, time, config) ??
+        cabinPages(state, object, time, config) ??
+        guestRoomPages(state, object) ??
         millPages(state, object, config) ??
         keepsakePages(state, object);
       if (here) return here;
@@ -2540,6 +2586,10 @@ function openDialog(state: GameState, config: IslandConfig): void {
     state.panel = target.panel;
     return;
   }
+  if (target.kind === 'object' && target.leadsTo) {
+    takeStairs(state, target.leadsTo);
+    return;
+  }
   if (target.kind === 'object' && target.sleep) {
     goToBed(state, config.sleep);
     return;
@@ -2595,6 +2645,9 @@ function openDialog(state: GameState, config: IslandConfig): void {
   }
   if (target.kind === 'object') {
     afterUsing(state, target.object, config);
+    afterTending(state, target.object);
+    afterStoking(state, target.object, config);
+    afterReading(state, target.object);
     afterMilling(state, target.object, config);
   }
   if (target.kind === 'object' && target.bun) takeBun(state, config);

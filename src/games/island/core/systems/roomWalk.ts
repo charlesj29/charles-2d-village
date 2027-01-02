@@ -65,6 +65,18 @@ export const blocksTheWayOut = (player: Player, doormat: TilePoint, tileSizePx: 
   Math.hypot(player.x / tileSizePx - doormat.x - 0.5, player.y / tileSizePx - doormat.y - 0.5) <
   IN_THE_WAY_TILES;
 
+/** Face to face with you in the doorway, neither could pass: they step back out, and come in again later. */
+export const meetsYouInTheDoorway = (
+  body: Villager,
+  player: Player,
+  doormat: TilePoint,
+  tileSizePx: number,
+): boolean =>
+  !body.hidden &&
+  !body.talking &&
+  standsOnTile(body, doormat, tileSizePx) &&
+  blocksTheWayOut(player, doormat, tileSizePx);
+
 /** Nearer the doormat than this (tiles), somebody is in the doorway: whoever comes next waits outside. */
 const DOORWAY_TILES = 2;
 
@@ -96,6 +108,10 @@ export function comeAndGo(
     placeInRoom(body, doormat, tile);
     Object.assign(body, { hidden: false, atErrand: false, errand: null, facing: 'up' });
     body.bubble = { kind: 'wave', seconds: config.social.waveSeconds };
+  }
+  if (meetsYouInTheDoorway(body, crowd.player, doormat, tile)) {
+    Object.assign(body, { hidden: true, bubble: null });
+    return false;
   }
   if (onDuty || blocksTheWayOut(crowd.player, doormat, tile)) return true;
   const out = { goal: doormat, facing: 'down' } as const;

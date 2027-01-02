@@ -8,22 +8,32 @@ import { ISLAND_KEY_BINDINGS } from '../systems/controls';
 import { placePlayer } from '../systems/doors';
 import { takeOn } from '../systems/favours';
 import { tileOf } from '../systems/tapToWalk';
+import { generateValidWorld } from '../generation/testUtils';
 import { loadBakedIsland } from '../world/bakedIsland';
 import { getDoorFrontTile } from '../world/world';
 import { favourMark, favourNote } from './favourNote';
 import { favourGoal, landmarkNear } from './favourWay';
+import { BRAMS_CABIN_MAP } from '../world/bramsCabin';
 import { FAMILY_HOUSE_MAP } from '../world/familyHouse';
+import { GARDENER_HOUSE_MAP } from '../world/gardenerHouse';
 import { createGameState, stepGame, tapAt, walkForFavour, type GameState } from './gameState';
 
 const STEP = 1 / 60;
+/** An island where Nell lives by herself, in a house nobody walks into. */
+const NELL_ALONE_SEED = 3;
 const TILE = ISLAND_CONFIG.map.tileSizePx;
 const DRY: IslandConfig = {
   ...ISLAND_CONFIG,
   weather: { ...ISLAND_CONFIG.weather, startChance: 0, rainingOnArrival: 0 },
 };
 
-function carrying(id: FavourId, timeOfDay = 0.45, seconds = 2): GameState {
-  const state = createGameState(loadBakedIsland(), DRY, 1);
+function carrying(
+  id: FavourId,
+  timeOfDay = 0.45,
+  seconds = 2,
+  island = loadBakedIsland(),
+): GameState {
+  const state = createGameState(island, DRY, 1);
   Object.assign(state, { timeOfDay, seasonStart: 'summer' });
   for (let i = 0; i < seconds / STEP; i++) stepGame(state, STEP, DRY);
   state.favours.today = [];
@@ -81,9 +91,9 @@ describe('walking there for you', () => {
   });
 
   it('waits for whoever stepped onto the doorstep as you came, and knocks once they are gone', () => {
-    const state = carrying('canForPoppy');
-    const [poppy, nell] = [byRole(state, 'gardener'), byRole(state, 'keeper')];
-    Object.assign(poppy, { hidden: true, indoorsAt: null, pauseTime: 90, route: [] });
+    const state = carrying('flowersForNell', 0.45, 2, generateValidWorld(NELL_ALONE_SEED));
+    const [nell, tom] = [byRole(state, 'keeper'), byRole(state, 'rancher')];
+    Object.assign(nell, { hidden: true, indoorsAt: null, pauseTime: 90, route: [] });
     walkForFavour(state);
     const goal = favourGoal(state, DRY);
     if (goal?.kind !== 'thing') throw new Error('not at the door');
@@ -93,32 +103,40 @@ describe('walking there for you', () => {
     for (let i = 0; i < 90 / STEP && !comes(); i++) stepGame(state, STEP, DRY);
     expect(comes()).toBe(true);
     for (let i = 0; i < 3 / STEP; i++) {
-      Object.assign(nell, { ...at, hidden: false, pauseTime: 5, route: [], sitting: null });
+      Object.assign(tom, { ...at, hidden: false, pauseTime: 5, route: [], sitting: null });
       stepGame(state, STEP, DRY);
     }
     expect(state.dialog).toBeNull();
-    nell.x += 20 * TILE;
-    Object.assign(poppy, { hidden: true, indoorsAt: null, pauseTime: 90, route: [] });
+    tom.x += 20 * TILE;
+    Object.assign(nell, { hidden: true, indoorsAt: null, pauseTime: 90, route: [] });
     walkOn(state);
-    expect(state.dialog?.pages).toEqual([FAVOURS.canForPoppy.thanks]);
+    expect(state.dialog?.pages).toEqual([FAVOURS.flowersForNell.thanks]);
   });
 
-  it('goes in where the door is open: Bruno gets his in his own front room', () => {
-    const state = carrying('oakForBruno');
-    const bruno = byRole(state, 'father');
-    const atHome = (): void => {
-      Object.assign(bruno, { hidden: true, indoorsAt: null, pauseTime: 90, route: [] });
-    };
-    atHome();
-    walkForFavour(state);
-    for (let i = 0; i < 90 / STEP && state.favours.walk && !state.dialog; i++) {
+  it.each([
+    ['oakForBruno', 'father', FAMILY_HOUSE_MAP],
+    ['canForPoppy', 'gardener', GARDENER_HOUSE_MAP],
+    ['flowersForNell', 'keeper', GARDENER_HOUSE_MAP],
+    ['teaForBram', 'lumberjack', BRAMS_CABIN_MAP],
+  ] as const)(
+    'goes in where the door is open, and finds them in their room (%s)',
+    (id, role, room) => {
+      const state = carrying(id);
+      const who = byRole(state, role);
+      const atHome = (): void => {
+        Object.assign(who, { hidden: true, indoorsAt: null, pauseTime: 90, route: [] });
+      };
       atHome();
-      stepGame(state, STEP, DRY);
-    }
-    expect(state.mapId).toBe(FAMILY_HOUSE_MAP);
-    expect(state.dialog?.pages).toEqual([FAVOURS.oakForBruno.thanks]);
-    expect(state.favours.active).toBeNull();
-  });
+      walkForFavour(state);
+      for (let i = 0; i < 90 / STEP && state.favours.walk && !state.dialog; i++) {
+        atHome();
+        stepGame(state, STEP, DRY);
+      }
+      expect(state.mapId).toBe(room);
+      expect(state.dialog?.pages).toEqual([FAVOURS[id].thanks]);
+      expect(state.favours.active).toBeNull();
+    },
+  );
 
   it('goes into the bakery for a bun, and up to the counter', () => {
     const state = carrying('bunForBram');

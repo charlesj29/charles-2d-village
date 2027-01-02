@@ -17,7 +17,7 @@ import { LanternLights } from './LanternLights';
 import { HouseLights, MarketStall } from './VillageNightObjects';
 import { HOUSE_LIGHT_KEYS, MARKET_STALL_KEY } from './villageNight';
 import { createSwayMaterial, isSwayingSprite, setBreeze } from './swayMaterial';
-import { placeObjectShadows } from './objectShadows';
+import { floorSpan, placeObjectShadows } from './objectShadows';
 import { placeObjectSprites } from './objectSprites';
 import { objectSpriteKey } from './objectSpriteKeys';
 import { SpriteBatch } from './SpriteBatch';
@@ -34,6 +34,7 @@ import {
 const FIRE_SPRITE_KEYS: ReadonlySet<string> = new Set([
   'fireplace',
   'fireplace_small',
+  'iron_stove',
   BAKERY_KEYS.oven,
   INN_ROOM_KEYS.hearth,
 ]);
@@ -157,7 +158,8 @@ export function WorldObjects({
   );
   const snowBatches = useMemo(
     () =>
-      batches
+      // (It doesn't snow indoors.)
+      (world.indoor ? [] : batches)
         .filter(([key]) => atlas.has(roofSnowKey(key)))
         // (the market stall draws its own, swapping with it at night; the pasture gate's swings with it)
         .filter(([key]) => !(sceneTime && key === MARKET_STALL_KEY))
@@ -166,10 +168,10 @@ export function WorldObjects({
           const over = instances.map((i) => ({ ...i, z: i.z + SNOW_Z_OFFSET }));
           return [roofSnowKey(key), over] as const;
         }),
-    [batches, atlas, sceneTime],
+    [batches, atlas, sceneTime, world],
   );
   const shadowBatches = useMemo(
-    () => [...placeObjectShadows(world.objects, tileSizePx)],
+    () => [...placeObjectShadows(world.objects, tileSizePx, floorSpan(world, tileSizePx))],
     [world, tileSizePx],
   );
 

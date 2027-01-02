@@ -54,6 +54,11 @@ import { paintHearthSprites } from './paintHearths';
 import { paintFurnitureSprites } from './paintFurniture';
 import { paintGrazerSprites } from './paintGrazers';
 import { paintInteriorSprites } from './paintInterior';
+import { paintCabinRoomSprites } from './paintCabinRoom';
+import { paintCarvingSprites } from './paintCarvings';
+import { paintGuestRoomSprites } from './paintGuestRoom';
+import { paintJungleSprites } from './paintJungle';
+import { paintNellsHalfSprites } from './paintNellsHalf';
 import { paintMillRoomSprites } from './paintMillRoom';
 import { paintMillWorkSprites } from './paintMillWorks';
 import { paintRoomWallSprites } from './paintRoomWalls';
@@ -197,6 +202,11 @@ export function paintIslandSprites(): SpriteSource[] {
     ...paintTeaRoomSprites(),
     ...paintFamilyHouseSprites(),
     ...paintFamilyCornerSprites(),
+    ...paintNellsHalfSprites(),
+    ...paintJungleSprites(),
+    ...paintCabinRoomSprites(),
+    ...paintCarvingSprites(),
+    ...paintGuestRoomSprites(),
     ...paintFarmKitchenSprites(),
     ...paintFarmTableSprites(),
     ...paintTeaCornerSprites(),

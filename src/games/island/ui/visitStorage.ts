@@ -9,6 +9,7 @@ import {
   recallMoments,
   recallOrchard,
   recallPlace,
+  recallRooms,
   recallShore,
   welcomeBack,
 } from '../core/game/visitMemory';
@@ -23,6 +24,8 @@ export const ORCHARD_KEY = 'island.orchard';
 export const FRIENDS_KEY = 'island.animalFriends';
 /** The favours you've done the villagers. */
 export const FAVOURS_KEY = 'island.favours';
+/** Your pot at Poppy's, and your name in the inn's guest book. */
+export const ROOMS_KEY = 'island.rooms';
 /** The keeper has offered the quick tour, and had an answer. */
 export const TOUR_KEY = 'island.quickTourOffered';
 
@@ -58,6 +61,7 @@ export function restoreVisit(game: GameState, isHome: boolean): void {
   recallOrchard(game, readStored(ORCHARD_KEY));
   recallFriends(game, readStored(FRIENDS_KEY));
   recallFavours(game, readStored(FAVOURS_KEY));
+  recallRooms(game, readStored(ROOMS_KEY));
   if (!isHome) return;
   const calendar = calendarSeason(new Date().getMonth());
   const place = readStored(PLACE_KEY);

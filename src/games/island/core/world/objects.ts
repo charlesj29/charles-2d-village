@@ -16,6 +16,16 @@ import { HIVE_LOOK } from '../content/orchard';
 import { POST_OFFICE_CLOSED, POST_THINGS } from '../content/postOffice';
 import { STUDIO_PANELS, type StudioPiece } from '../content/studio';
 import { MILL_THINGS, ROPE_PULLED, STONES_STILL } from '../content/mill';
+import { benchWords, CABIN_ASLEEP, CABIN_THINGS, shelfWords } from '../content/bramsCabin';
+import {
+  GARDENER_THINGS,
+  gardenerThings,
+  LANTERNS_LIT,
+  lostBox,
+  mapWords,
+  POT_WATERED,
+} from '../content/gardenerHouse';
+import { GUEST_BOOK, GUEST_ROOM_THINGS } from '../content/innRoom';
 import { CRAYONS, FAMILY_THINGS, guitarWords, rodWords, toyBox } from '../content/familyHouse';
 import { FARM_THINGS, FARMHOUSE_CLOSED } from '../content/farmhouse';
 import { TEA_HOUSE_CLOSED, TEA_THINGS } from '../content/teaHouse';
@@ -205,6 +215,39 @@ export const OBJECT_KINDS = [
   'sieve_table',
   'grain_sacks',
   'flour_spill',
+  // ...inside Poppy and Nell's house
+  'broom_rack',
+  'village_map',
+  'neat_bed',
+  'lantern_bench',
+  'lost_box',
+  'seedling_table',
+  'your_pot',
+  'hanging_ferns',
+  'big_leaves',
+  'hammock',
+  'jungle_pots',
+  'house_line',
+  'halves_table',
+  // ...inside Bram's cabin
+  'log_bed',
+  'carved_shelf',
+  'iron_stove',
+  'log_stack',
+  'snowshoes',
+  'bear_rug',
+  'rocking_chair',
+  'carving_bench',
+  'wood_curls',
+  'bram_table',
+  // ...and upstairs at the inn
+  'guest_bed',
+  'bedside',
+  'lake_window',
+  'window_seat',
+  'washstand',
+  'guest_desk',
+  'old_suitcase',
 ] as const;
 
 export type ObjectKind = (typeof OBJECT_KINDS)[number];
@@ -277,6 +320,8 @@ export type Interaction =
   | { readonly panel: PanelId; readonly pagePerTile?: boolean }
   /** The bed: sleep until morning (in the evening and at night). */
   | { readonly sleep: true }
+  /** Stairs: up to that room. */
+  | { readonly leadsTo: string }
   /** A table: sit down to a cup of tea. */
   | { readonly tea: true }
   /** The bakery's counter: take a warm bun. */
@@ -702,13 +747,9 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
   },
   // The lumberjack's, at the edge of a forest: wider, with its woodshed.
   woodcutter_cabin: {
-    ...house(
-      'woodcutter_cabin',
-      "Lumberjack's cabin",
-      '#6a4630',
-      "The lumberjack's cabin. It smells of fresh-cut pine.",
-    ),
+    ...house('woodcutter_cabin', "Lumberjack's cabin", '#6a4630', CABIN_ASLEEP),
     footprint: { width: 6, height: 3 },
+    interior: 'brams_cabin',
   },
   chopping_block: {
     ...solid('chopping_block', 'Chopping block', 'structure', '#b88a52'),
@@ -811,7 +852,8 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
   },
   inn_stairs: {
     ...solid('inn_stairs', 'Stairs', 'structure', '#8a5a30', { width: 3, height: 1 }),
-    interaction: says(INN_THINGS.stairs),
+    // (To the room over the lake, core/world/innRoom.ts.)
+    interaction: { leadsTo: 'guest_room' },
   },
   inn_shelf: {
     ...solid('inn_shelf', 'Shelves', 'structure', '#7a4a28', { width: 4, height: 1 }),
@@ -1023,6 +1065,135 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
   grain_sacks: {
     ...solid('grain_sacks', 'Grain', 'structure', '#c49c62', { width: 2, height: 1 }),
     interaction: says(...MILL_THINGS.sacks),
+  },
+  // Inside Poppy and Nell's house (core/world/gardenerHouse.ts; core/game/gardenerHouse.ts says more).
+  broom_rack: {
+    ...solid('broom_rack', 'Brooms', 'structure', '#a3683a', { width: 2, height: 1 }),
+    interaction: says(gardenerThings(true).brooms),
+  },
+  village_map: {
+    ...solid('village_map', 'Map', 'structure', '#f1e6cb', { width: 2, height: 1 }),
+    wallMounted: true,
+    interaction: says(...mapWords([])),
+  },
+  neat_bed: {
+    ...solid('neat_bed', 'Bed', 'structure', '#4c7690', { width: 2, height: 2 }),
+    interaction: says(gardenerThings(true).bed),
+  },
+  lantern_bench: {
+    ...solid('lantern_bench', 'Lanterns', 'structure', '#d8a82c', { width: 3, height: 1 }),
+    interaction: says(LANTERNS_LIT),
+  },
+  lost_box: {
+    ...solid('lost_box', 'Lost and found', 'structure', '#b88a52', { width: 2, height: 1 }),
+    interaction: says(...lostBox(0)),
+  },
+  seedling_table: {
+    ...solid('seedling_table', 'Seedlings', 'structure', '#62b05a', { width: 2, height: 1 }),
+    interaction: says(GARDENER_THINGS.seedlings),
+  },
+  your_pot: {
+    ...solid('your_pot', 'Your pot', 'structure', '#c9663c'),
+    interaction: says(...POT_WATERED),
+  },
+  hanging_ferns: {
+    ...solid('hanging_ferns', 'Ferns', 'structure', '#3a8a4a', { width: 2, height: 1 }),
+    wallMounted: true,
+    interaction: says(GARDENER_THINGS.ferns),
+  },
+  big_leaves: {
+    ...solid('big_leaves', 'Big leaves', 'structure', '#3a8a4a'),
+    interaction: says(GARDENER_THINGS.bigLeaves),
+  },
+  hammock: {
+    ...solid('hammock', 'Hammock', 'structure', '#dc6a54', { width: 3, height: 1 }),
+    interaction: says(...GARDENER_THINGS.hammock),
+  },
+  jungle_pots: {
+    ...solid('jungle_pots', 'Potted jungle', 'structure', '#3a8a4a', { width: 3, height: 1 }),
+    interaction: says(GARDENER_THINGS.pots),
+  },
+  house_line: {
+    ...decoration('house_line', 'Chalk line', 'ground', '#f8f3e8'),
+    footprint: { width: 1, height: 5 },
+  },
+  halves_table: {
+    ...solid('halves_table', 'Table', 'structure', '#c08a52', { width: 3, height: 1 }),
+    interaction: says(GARDENER_THINGS.table),
+  },
+  // Inside Bram's cabin (core/world/bramsCabin.ts; core/game/bramsCabin.ts says more).
+  log_bed: {
+    ...solid('log_bed', 'Bed', 'structure', '#77462a', { width: 2, height: 2 }),
+    interaction: says(...CABIN_THINGS.bed),
+  },
+  carved_shelf: {
+    ...solid('carved_shelf', 'Carvings', 'structure', '#d8b07a', { width: 3, height: 1 }),
+    wallMounted: true,
+    interaction: says(...shelfWords(0)),
+  },
+  iron_stove: {
+    ...solid('iron_stove', 'Stove', 'structure', '#4a4852', { width: 2, height: 1 }),
+    interaction: says(CABIN_THINGS.stove),
+    litAtNight: true,
+  },
+  log_stack: {
+    ...solid('log_stack', 'Firewood', 'structure', '#b88a52', { width: 2, height: 1 }),
+    interaction: says(CABIN_THINGS.logs),
+  },
+  snowshoes: {
+    ...solid('snowshoes', 'Snowshoes', 'structure', '#c08a52'),
+    wallMounted: true,
+    interaction: says(CABIN_THINGS.snowshoes),
+  },
+  bear_rug: {
+    ...decoration('bear_rug', 'Knitted bear', 'ground', '#96603a'),
+    footprint: { width: 3, height: 2 },
+  },
+  rocking_chair: {
+    ...solid('rocking_chair', 'Rocking chair', 'structure', '#a3683a'),
+    interaction: { sit: true, faces: 'left' },
+  },
+  carving_bench: {
+    ...solid('carving_bench', 'Carving', 'structure', '#a3683a', { width: 2, height: 1 }),
+    interaction: says(...benchWords(0, false)),
+  },
+  wood_curls: {
+    ...decoration('wood_curls', 'Wood shavings', 'ground', '#ead09e'),
+    footprint: { width: 4, height: 1 },
+  },
+  bram_table: {
+    ...solid('bram_table', 'Table', 'structure', '#77462a', { width: 2, height: 1 }),
+    interaction: says(CABIN_THINGS.table),
+  },
+  // Upstairs at the inn (core/world/innRoom.ts).
+  guest_bed: {
+    ...solid('guest_bed', 'Bed', 'structure', '#4f7fa8', { width: 2, height: 2 }),
+    interaction: { sleep: true },
+  },
+  bedside: {
+    ...solid('bedside', 'Bedside table', 'structure', '#a3683a'),
+    interaction: says(GUEST_ROOM_THINGS.bedside),
+    litAtNight: true,
+  },
+  lake_window: {
+    ...solid('lake_window', 'Window', 'structure', '#8fc0dc', { width: 3, height: 1 }),
+    wallMounted: true,
+  },
+  window_seat: {
+    ...solid('window_seat', 'Window seat', 'structure', '#a3683a', { width: 3, height: 1 }),
+    interaction: { sit: true, faces: 'up' },
+  },
+  washstand: {
+    ...solid('washstand', 'Washstand', 'structure', '#ece4d4'),
+    interaction: says(GUEST_ROOM_THINGS.washstand),
+  },
+  guest_desk: {
+    ...solid('guest_desk', 'Guest book', 'structure', '#a3683a', { width: 2, height: 1 }),
+    interaction: says(...GUEST_BOOK),
+  },
+  old_suitcase: {
+    ...solid('old_suitcase', 'Suitcase', 'structure', '#96603a'),
+    interaction: says(...GUEST_ROOM_THINGS.suitcase),
   },
   // Inside the post office (core/world/postOffice.ts). The desk opens the contact page.
   pigeonholes: {

@@ -1,17 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { pressKey, releaseKey } from '@/shared/engine/input';
 import { ISLAND_CONFIG, type IslandConfig } from '../config';
-import {
-  ALL_ASLEEP,
-  FAVOURS,
-  gotIt,
-  type FavourId,
-  type NeighbourlyRole,
-} from '../content/favours';
+import { ALL_ASLEEP, FAVOURS, gotIt, type NeighbourlyRole } from '../content/favours';
 import { FRIEND_WORDS } from '../content/neighbourly';
 import { ISLAND_KEY_BINDINGS } from '../systems/controls';
 import { takeOn } from '../systems/favours';
 import type { Villager } from '../entities/villager';
+import { generateValidWorld } from '../generation/testUtils';
 import { loadBakedIsland } from '../world/bakedIsland';
 import { placePlayer } from '../systems/doors';
 import { favourMark, favourNote } from './favourNote';
@@ -21,6 +16,7 @@ import { offerQuickTour } from './quickTour';
 import { recallFavours, rememberFavours } from './visitMemory';
 
 const STEP = 1 / 60;
+const NELL_ALONE_SEED = 3;
 const TILE = ISLAND_CONFIG.map.tileSizePx;
 const DRY: IslandConfig = {
   ...ISLAND_CONFIG,
@@ -40,8 +36,12 @@ function readAll(state: GameState): void {
   for (let i = 0; i < 20 && state.dialog; i++) press(state);
   expect(state.dialog).toBeNull();
 }
-function arrive(timeOfDay = 0.45, season: GameState['seasonStart'] = 'summer'): GameState {
-  const state = createGameState(loadBakedIsland(), DRY, 1);
+function arrive(
+  timeOfDay = 0.45,
+  season: GameState['seasonStart'] = 'summer',
+  island = loadBakedIsland(),
+): GameState {
+  const state = createGameState(island, DRY, 1);
   Object.assign(state, { timeOfDay, seasonStart: season });
   wait(state, STEP);
   state.favours.today = [];
@@ -152,34 +152,22 @@ describe('something for a neighbour', () => {
     expect(FRIEND_WORDS.baker.hellos).toContain(hello);
   });
 
-  it('can be handed over at the door of anybody at home behind a shut one', () => {
-    for (const role of ['keeper', 'lumberjack', 'gardener'] as const) {
-      const id = (
-        {
-          keeper: 'flowersForNell',
-          lumberjack: 'teaForBram',
-          gardener: 'canForPoppy',
-        } as const satisfies Record<typeof role, FavourId>
-      )[role];
-      const state = arrive();
-      const who = byRole(state, role);
-      const home = (): void => {
-        clearAway(state, who);
-        Object.assign(who, { hidden: true, indoorsAt: null, pauseTime: 9, route: [] });
-      };
-      takeOn(state.favours, id, 0);
-      home();
-      placePlayer(state.player, who.door, 'up', TILE);
-      const note = favourNote(state, DRY);
-      expect(note, role).toMatchObject({ where: 'at home', heading: null });
-      press(state);
-      expect(state.dialog?.pages, role).toEqual([FAVOURS[id].thanks]);
-      expect(state.dialog?.from, role).toEqual({ kind: 'villager', villager: who });
-      expect(state.favours.doorHeld, role).toEqual(who.door);
-      readAll(state);
-      stepGame(state, STEP, DRY);
-      expect(state.favours.doorHeld).toBeNull();
-    }
+  it('can be handed over at the door of somebody at home behind a shut one', () => {
+    // (On this island Nell lives by herself, in a house nobody walks into.)
+    const state = arrive(0.45, 'summer', generateValidWorld(NELL_ALONE_SEED));
+    const who = byRole(state, 'keeper');
+    takeOn(state.favours, 'flowersForNell', 0);
+    clearAway(state, who);
+    Object.assign(who, { hidden: true, indoorsAt: null, pauseTime: 9, route: [] });
+    placePlayer(state.player, who.door, 'up', TILE);
+    expect(favourNote(state, DRY)).toMatchObject({ where: 'at home', heading: null });
+    press(state);
+    expect(state.dialog?.pages).toEqual([FAVOURS.flowersForNell.thanks]);
+    expect(state.dialog?.from).toEqual({ kind: 'villager', villager: who });
+    expect(state.favours.doorHeld).toEqual(who.door);
+    readAll(state);
+    stepGame(state, STEP, DRY);
+    expect(state.favours.doorHeld).toBeNull();
   });
 
   it('waits until morning when they are asleep', () => {

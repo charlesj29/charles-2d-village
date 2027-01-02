@@ -3,7 +3,9 @@
 // Set up CONFIG
 import type { FractalNoiseOptions } from '@/shared/engine/noise';
 import type { FishingSettings } from './systems/fishing';
+import type { BramJob } from './world/bramsCabin';
 import type { FamilyJob } from './world/familyHouse';
+import type { GardenerJob } from './world/gardenerHouse';
 
 /** An inclusive whole-number range. */
 export interface Range {
@@ -774,6 +776,17 @@ export interface IslandConfig {
     readonly open: readonly [from: number, to: number];
     readonly workSeconds: Readonly<Record<FamilyJob, number>>;
     readonly strumSeconds: number;
+  };
+  /** Poppy and Nell's house: when its door is open, and how long they spend on each thing at home. */
+  readonly gardenerHouse: {
+    readonly open: readonly [from: number, to: number];
+    readonly workSeconds: Readonly<Record<GardenerJob, number>>;
+  };
+  /** Bram's cabin: the same; and how long the stove blazes once you have put a log on. */
+  readonly bramsCabin: {
+    readonly open: readonly [from: number, to: number];
+    readonly workSeconds: Readonly<Record<BramJob, number>>;
+    readonly blazeSeconds: number;
   };
   readonly cocoa: {
     readonly hours: readonly [from: number, to: number];
@@ -2348,6 +2361,16 @@ export const ISLAND_CONFIG: IslandConfig = {
     open: [0.22, 0.935],
     workSeconds: { flowers: 10, table: 7, fire: 9, kid: 6, bench: 16, window: 7, visit: 20 },
     strumSeconds: 7,
+  },
+  gardenerHouse: {
+    open: [0.22, 0.935],
+    // prettier-ignore
+    workSeconds: { seedlings: 12, jungle: 10, ferns: 7, table: 7, lanterns: 14, map: 8, brooms: 6, visit: 20 },
+  },
+  bramsCabin: {
+    open: [0.22, 0.935],
+    workSeconds: { carve: 16, stove: 8, logs: 6, table: 9, visit: 20 },
+    blazeSeconds: 16,
   },
   cocoa: {
     hours: [0.42, 0.94],

@@ -11,7 +11,7 @@ import { toIndex, toPoint, type TilePoint } from '@/shared/engine/grid';
 import { findPath } from '@/shared/engine/pathfinding';
 import type { Rng } from '@/shared/engine/random';
 import { hitboxAt, type Direction, type Player } from '../entities/player';
-import { bumpsInto, overlaps, type Villager } from '../entities/villager';
+import { stepsInto, overlaps, type Villager } from '../entities/villager';
 import type { World } from '../world/world';
 import {
   bumpsIntoSmall,
@@ -238,13 +238,24 @@ function rest(villager: Villager, rng: Rng, settings: WanderSettings): void {
   villager.restTime = rng.range(settings.minRestSeconds, settings.maxRestSeconds);
 }
 
-/** One axis at a time (4-way, like the player): line up on x, then walk along y. */
+/** The next waypoint is the tile beside them, in the same row (routes go one tile at a time). */
+const isSideways = (villager: Villager, target: Spot, tileSizePx: number): boolean =>
+  Math.abs(target.x - villager.x) > tileSizePx / 2;
+
+/**
+ * One axis at a time (4-way, like the player): line up on x, then walk along y. On to a tile beside them
+ * the other way about: up from a seat they step out first, not along over the knees of whoever sits next.
+ */
 function stepTowards(
   villager: Villager,
-  target: { x: number; y: number },
+  target: Spot,
+  tileSizePx: number,
 ): { dx: number; dy: number; facing: Direction } {
   const offX = target.x - villager.x;
   const offY = target.y - villager.y;
+  if (isSideways(villager, target, tileSizePx) && offY !== 0) {
+    return { dx: 0, dy: Math.sign(offY), facing: offY > 0 ? 'down' : 'up' };
+  }
   if (Math.abs(offX) > ARRIVE_PX / 2) {
     return { dx: Math.sign(offX), dy: 0, facing: offX > 0 ? 'right' : 'left' };
   }
@@ -421,7 +432,10 @@ export function updateVillager(
     villager.moving = true;
     return;
   }
-  const step = stepTowards(villager, target);
+  if (isSideways(villager, target, tileSizePx) && Math.abs(target.y - villager.y) <= stepPx) {
+    villager.y = target.y;
+  }
+  const step = stepTowards(villager, target, tileSizePx);
   villager.facing = step.facing;
   const speed = {
     ...movement,
@@ -437,7 +451,7 @@ export function updateVillager(
   );
   movePlayer(villager, { ...step, run: false }, world, stepSeconds, speed, tileSizePx);
   if (
-    bumpsInto(villager, inTheWay, movement) ||
+    stepsInto(villager, inTheWay, movement) ||
     (villager.squeezing <= 0 && bumpsIntoSmall(villager, crowd.others ?? [], movement)) ||
     bumpsIntoSmall(villager, crowd.solid ?? [], movement)
   ) {
@@ -449,7 +463,7 @@ export function updateVillager(
     detour(villager, world, crowd, rng, settings, tileSizePx);
     return;
   }
-  if (crowd.player && bumpsInto(villager, [crowd.player], movement)) {
+  if (crowd.player && stepsInto(villager, [crowd.player], movement)) {
     // The player is in the way: step back and wait; give up if it lasts.
     villager.x = villager.previousX;
     villager.y = villager.previousY;

@@ -8,6 +8,7 @@ import {
   rememberMoments,
   rememberOrchard,
   rememberPlace,
+  rememberRooms,
   rememberShore,
 } from '../core/game/visitMemory';
 import { calendarSeason } from '../core/systems/seasons';
@@ -18,6 +19,7 @@ import {
   MOMENTS_KEY,
   ORCHARD_KEY,
   PLACE_KEY,
+  ROOMS_KEY,
   SHORE_KEY,
   store,
 } from './visitStorage';
@@ -37,6 +39,7 @@ export function VisitMemory({ game, isHome }: VisitMemoryProps): null {
       store(ORCHARD_KEY, rememberOrchard(game));
       store(FRIENDS_KEY, rememberFriends(game));
       store(FAVOURS_KEY, rememberFavours(game));
+      store(ROOMS_KEY, rememberRooms(game));
       if (!isHome) return;
       const place = rememberPlace(
         game,

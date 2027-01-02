@@ -10,7 +10,6 @@ export const INN_CLOSED =
 /** Looking at things in there. */
 export const INN_THINGS = {
   hearth: 'A big fire, and a bigger pot. Whatever is in it, it smells wonderful.',
-  stairs: 'Up to the three little rooms, for anyone the evening boat leaves behind.',
   shelf: 'Mugs, jugs, and a row of bottles: cider, elderflower, ginger beer.',
   bar: 'The counter, polished by years of elbows. Take a seat, and the soup comes to you.',
   table: 'A sturdy oak table with a candle in a bottle.',

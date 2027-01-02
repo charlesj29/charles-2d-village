@@ -10,7 +10,7 @@ import type { RoomSeat, TableRoom } from '../world/tableRoom';
 import type { World } from '../world/world';
 import { updatePlayerAnimation } from './animation';
 import type { ServingSettings } from './innkeeper';
-import { blocksTheWayOut, placeInRoom, walkInRoom } from './roomWalk';
+import { blocksTheWayOut, meetsYouInTheDoorway, placeInRoom, walkInRoom } from './roomWalk';
 import { sitOn, standUp } from './seat';
 
 export interface InnGuest {
@@ -148,6 +148,10 @@ export function stepGuest(
     body.hidden = false;
     body.facing = 'up';
     say(body, 'wave', config.social.waveSeconds);
+  }
+  if (!leaving && meetsYouInTheDoorway(body, player, doormat, tile)) {
+    Object.assign(body, { hidden: true, bubble: null });
+    return true;
   }
   if (body.sitting) {
     body.previousX = body.x;
