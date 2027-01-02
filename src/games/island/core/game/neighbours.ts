@@ -90,6 +90,15 @@ const beforeBenches = (world: World): TilePoint[] =>
       { x: x + 1, y: y + 1 },
     ]);
 
+/** Where nobody stops for a chat: on and round the doorsteps, before the benches, in the line at the stall. */
+export function noCallersHere(world: World, line: readonly Errand[]): ReadonlySet<number> {
+  const atTheDoors = doorSteps(world).flatMap(({ x, y }) =>
+    [-1, 0, 1].flatMap((dx) => [0, 1, 2].map((dy) => ({ x: x + dx, y: y + dy }))),
+  );
+  const tiles = [...atTheDoors, ...beforeBenches(world), ...line.map((e) => e.goal)];
+  return new Set(tiles.map((t) => toIndex(world, t.x, t.y)));
+}
+
 /**
  * Gives everyone their place for the festival, and the neighbours theirs for any evening (returned):
  * those who were here before them first.

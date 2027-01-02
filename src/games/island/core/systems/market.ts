@@ -182,7 +182,8 @@ export function updateMarket(
     front.atErrand &&
     front.errand === spots.counter &&
     !front.talking &&
-    !front.chat;
+    // (A word with the baker meanwhile is part of it.)
+    (!front.chat || front.chat.partner === baker.id);
   if (!ready) {
     market.serving = 0;
     return;

@@ -88,7 +88,13 @@ import {
 } from '../systems/dialogReveal';
 import { doorstepTool, gardenTool, type DoorstepTool } from '../systems/doorstepChore';
 import { kiteWeather } from '../systems/kite';
-import { startTalking, updateVillager, type Crowd, type ReadingSpot } from '../systems/wander';
+import {
+  inTileMiddle,
+  startTalking,
+  updateVillager,
+  type Crowd,
+  type ReadingSpot,
+} from '../systems/wander';
 import type { Transition } from '../systems/doors';
 import { BAKERY_MAP } from '../world/bakery';
 import { INN_MAP } from '../world/inn';
@@ -132,7 +138,7 @@ import {
 import { skipAhead, stepQuickTour, type QuickTour } from './quickTour';
 import { isGuiding, stepGuide } from './tourGuide';
 import { leavesAWay } from '../systems/elbowRoom';
-import { createNeighbours, neighbourHomes, placeForTheEvening } from './neighbours';
+import { createNeighbours, neighbourHomes, placeForTheEvening, noCallersHere } from './neighbours';
 import { checkDoors, doorLocked, ISLAND_MAP, stepTransition } from './mapTravel';
 import {
   applesRipe,
@@ -263,6 +269,8 @@ import {
   type LaundryLine,
 } from '../systems/laundry';
 import { settleIn } from '../systems/settleIn';
+import { callOnFriend, createCalls, expectsCaller, type Calls } from '../systems/friends';
+import { createOverhearing, updateOverhearing, type Overhearing } from '../systems/overhearing';
 import { updateSocial } from '../systems/villagerSocial';
 import {
   activityAt,
@@ -270,6 +278,7 @@ import {
   roamTiles,
   roleFor,
   routinePlaces,
+  timeLeftAt,
   updateRoutine,
   type RoutinePlaces,
 } from '../systems/routine';
@@ -423,6 +432,11 @@ export interface GameState {
   readonly routinePlaces: RoutinePlaces;
   /** How far the neighbours are on their rounds (the hedges, the fences, the flowers, the tables). */
   readonly rounds: Rounds;
+  /** Who is dropping in on whom, and where nobody stops to do that. */
+  readonly calls: Calls;
+  readonly noCallers: ReadonlySet<number>;
+  /** The villagers' chat you can follow, standing near them. */
+  readonly overhearing: Overhearing;
   /** The village's people (none if the world has no village). */
   readonly villagers: readonly Villager[];
   /** Randomness for wandering: seeded per world, so a session is reproducible. */
@@ -916,6 +930,9 @@ export function createGameState(
     heldTime: null,
     routinePlaces: routines,
     rounds: new Map(),
+    calls: createCalls(),
+    noCallers: noCallersHere(world, routines.market?.line ?? []),
+    overhearing: createOverhearing(),
     lakeIce,
     cocoa,
     bakery: createBakeryRoom(world, maps.get(BAKERY_MAP), villagers, config),
@@ -1682,6 +1699,7 @@ function assignedErrand(
     stepSeconds,
     config.neighbours,
     config.map.tileSizePx,
+    expectsCaller(state.calls, villager.id),
   );
 }
 
@@ -1711,6 +1729,14 @@ const LONG_WALKS: ReadonlySet<string> = new Set(['firewood', 'gather', 'home', '
 
 /** On a lakeside evening nobody has a place at the well. */
 const NO_PLACES: ReadonlyMap<VillagerRole, Errand> = new Map();
+
+/** Not on a doorstep, in the line at the stall or in a lane: others want to get by. */
+function roomToStop(state: GameState, island: World, v: Villager, tileSizePx: number): boolean {
+  // (They stop in the middle of a tile: of the next one, when they are past this one's.)
+  const here = { x: Math.floor(v.x / tileSizePx), y: Math.floor(v.y / tileSizePx) };
+  const tile = inTileMiddle(v, tileSizePx) ? here : (v.route[0] ?? here);
+  return !state.noCallers.has(toIndex(island, tile.x, tile.y)) && leavesAWay(island, v.roam, tile);
+}
 
 function stepVillagers(state: GameState, stepSeconds: number, config: IslandConfig): void {
   const tileSizePx = config.map.tileSizePx;
@@ -1821,7 +1847,26 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
         config.merchant,
       );
     if (look) return { activity: 'browse', errand: look };
-    return innOuting(state, v, innFacts, config);
+    return innOuting(state, v, innFacts, config) ?? callFor(v);
+  };
+  // Nothing else to do: dropping in on a friend.
+  const callFor = (v: Villager): Outing | null => {
+    const strolling =
+      !rain.raining &&
+      !festival &&
+      (v.activity === 'wander' || v.activity === 'call') &&
+      activityAt(schedule[v.role], time) === 'wander';
+    const scene = {
+      world: island,
+      villagers: state.villagers,
+      keepOff: state.noCallers,
+      secondsLeft: (who: Villager) =>
+        timeLeftAt(schedule[who.role], time) * config.dayNight.dayLengthSeconds,
+      tileSizePx,
+      walkTilesPerSecond: config.villagers.walkSpeedTilesPerSecond,
+    };
+    const errand = callOnFriend(state.calls, v, strolling, scene, stepSeconds, config.friends);
+    return errand && { activity: 'call', errand };
   };
   const playerTile = crowd.player
     ? { x: Math.floor(crowd.player.x / tileSizePx), y: Math.floor(crowd.player.y / tileSizePx) }
@@ -1944,6 +1989,9 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     if ((trader || villager.activity === 'browse') && !villager.atErrand) {
       villager.speedFactor = Math.max(villager.speedFactor, config.merchant.pace);
     }
+    if (villager.activity === 'call' && !villager.atErrand) {
+      villager.speedFactor = Math.max(villager.speedFactor, config.friends.pace);
+    }
     if (villager.activity === 'inn' && !villager.atErrand) {
       villager.speedFactor = Math.max(villager.speedFactor, config.inn.pace);
     }
@@ -1996,6 +2044,27 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     state.wanderRng,
     stepSeconds,
     config.social,
+    tileSizePx,
+    (v) => !rain.raining && !festival && roomToStop(state, island, v, tileSizePx),
+  );
+  const listening =
+    onIsland(state) &&
+    !state.dialog &&
+    !state.panel &&
+    !state.overlayOpen &&
+    !state.tour &&
+    state.quickTour?.phase !== 'asking';
+  updateOverhearing(
+    state.overhearing,
+    {
+      villagers: state.villagers,
+      player: listening ? state.player : null,
+      time,
+      season: seasonShown(seasonOf(state, config)),
+      seed: state.world.generationSeed,
+    },
+    stepSeconds,
+    config.overhearing,
     tileSizePx,
   );
 }

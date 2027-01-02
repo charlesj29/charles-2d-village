@@ -54,6 +54,36 @@ describe('village social life', () => {
     expect(far.chat).toBeNull();
   });
 
+  it('whoever strolls by has a word with somebody at work, who does not go looking for one', () => {
+    const gardener = villagerAt(0, 5, 5);
+    gardener.activity = 'tend';
+    gardener.atErrand = true;
+    const mender = villagerAt(1, 6, 5);
+    mender.activity = 'mend';
+    mender.atErrand = true;
+    run([gardener, mender], 0.1);
+    expect(gardener.chat).toBeNull();
+    const stroller = villagerAt(2, 4, 5);
+    run([gardener, mender, stroller], 0.1);
+    expect(gardener.chat?.partner).toBe(2);
+    expect(mender.chat).toBeNull();
+  });
+
+  it('say hello in passing without stopping, and not again for a while', () => {
+    const walker = villagerAt(0, 5, 5);
+    walker.moving = true;
+    walker.activity = 'home';
+    const baker = villagerAt(1, 6, 5);
+    baker.activity = 'bake';
+    run([walker, baker], 0.1);
+    expect([walker.bubble?.kind, baker.bubble?.kind]).toEqual(['wave', 'smile']);
+    expect(walker.chat).toBeNull();
+    expect(walker.moving).toBe(true);
+    run([walker, baker], settings.greetSeconds + 1);
+    expect(walker.bubble).toBeNull();
+    expect(baker.bubble).toBeNull();
+  });
+
   it('wave at the player who comes near, then not again for a while', () => {
     const v = villagerAt(0, 5, 5);
     run([v], 0.1, { x: 6, y: 5 });

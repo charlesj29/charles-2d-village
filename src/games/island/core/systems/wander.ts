@@ -306,7 +306,7 @@ function detour(
 }
 
 /** Half way between two tiles they would be out of reach from the tile beside them. */
-const inTileMiddle = ({ x, y }: Spot, tileSizePx: number): boolean =>
+export const inTileMiddle = ({ x, y }: Spot, tileSizePx: number): boolean =>
   [x, y].every((at) => Math.abs(((at / tileSizePx) % 1) - 0.5) * tileSizePx < ARRIVE_PX / 2);
 
 const wayTo = (from: Spot, to: Spot): Direction => {
@@ -314,6 +314,29 @@ const wayTo = (from: Spot, to: Spot): Direction => {
   if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? 'right' : 'left';
   return dy > 0 ? 'down' : 'up';
 };
+
+/** Stopped for a word on the way: on to the middle of the tile first, in nobody's way and within reach. */
+function takeLastSteps(
+  villager: Villager,
+  world: World,
+  crowd: Crowd,
+  stepSeconds: number,
+  settings: WanderSettings,
+  tileSizePx: number,
+): void {
+  const [next] = villager.route;
+  if (!next || inTileMiddle(villager, tileSizePx)) return;
+  if (occupiedTiles(villager, crowd, world, tileSizePx).has(toIndex(world, next.x, next.y))) return;
+  const target = { x: (next.x + 0.5) * tileSizePx, y: (next.y + 0.5) * tileSizePx };
+  const [dx, dy] = [target.x - villager.x, target.y - villager.y];
+  const far = Math.hypot(dx, dy);
+  // (Between two neighbouring tiles that are both open: nothing to bump into.)
+  if (far > tileSizePx) return;
+  const step = Math.min(far, settings.walkSpeedTilesPerSecond * tileSizePx * stepSeconds);
+  villager.x += (dx / far) * step;
+  villager.y += (dy / far) * step;
+  villager.moving = true;
+}
 
 export function updateVillager(
   villager: Villager,
@@ -330,7 +353,11 @@ export function updateVillager(
   villager.previousY = villager.y;
   villager.moving = false;
   villager.squeezing = Math.max(0, villager.squeezing - stepSeconds);
-  if (villager.talking || villager.chat) return;
+  if (villager.talking) return;
+  if (villager.chat) {
+    takeLastSteps(villager, world, crowd, stepSeconds, settings, tileSizePx);
+    return;
+  }
   if (villager.awaited && inTileMiddle(villager, tileSizePx)) {
     if (crowd.player) villager.facing = wayTo(villager, crowd.player);
     return;

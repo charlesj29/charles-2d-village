@@ -88,7 +88,9 @@ export type Activity =
   | 'ducks'
   | 'serve'
   /** In at the inn, out of the rain or late in the evening (see `systems/innEvening.ts`). */
-  | 'inn';
+  | 'inn'
+  /** Dropping in on a friend at work (see `systems/friends.ts`). */
+  | 'call';
 
 /** Somewhere to be for an activity, and how to be there. */
 export interface Errand {
@@ -155,12 +157,19 @@ export interface Villager extends Player {
   /** Indoors for the night: not drawn, not solid, not talking. */
   hidden: boolean;
   /** Chatting with another villager (their id), for this many more seconds. */
-  chat: { readonly partner: number; seconds: number } | null;
+  chat: {
+    readonly partner: number;
+    seconds: number;
+    /** You can hear it: their words instead of the little bubbles (`systems/overhearing.ts`). */
+    aloud?: boolean;
+  } | null;
   /** A little speech bubble over their head (chatting, humming, waving), for this long. */
   bubble: { readonly kind: BubbleKind; seconds: number } | null;
   /** Seconds before the next chat, the next wave at the player, the next hum at a chore. */
   chatCooldown: number;
   waveCooldown: number;
+  /** ...and the next hello in passing to a neighbour. */
+  greetCooldown: number;
   humIn: number;
   /** Walking pace against a stroll (1; more when hurrying out of the rain). */
   speedFactor: number;
@@ -265,6 +274,7 @@ export function createVillager(
     bubble: null,
     chatCooldown: 0,
     waveCooldown: 0,
+    greetCooldown: 0,
     humIn: 5 + id * 3,
     speedFactor: 1,
     carrying: false,

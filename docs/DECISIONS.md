@@ -1457,3 +1457,19 @@ _Superseded by D79._
 - **Found while testing:** villagers went right round the village for somebody who had only stopped for a word. They now wait for
   whoever will soon move on, and go round only those who are staying.
 - **Consequences:** with more people about, two may squeeze past each other in a gap one tile wide. The tests allow a moment of it.
+
+## D120 — People who know each other (user decision)
+
+- **Context:** with market mornings and five neighbours there were people about, but they mostly walked past each other. In two days
+  on the home island almost nobody had a word between 10 AM and 3 PM, which is when a first visit looks round.
+- **Decision:** everyone has a first name (Nell, Finn, Oscar, Pip, Bram, Marco, Greta; the neighbours had theirs). They wave and smile in
+  passing, stop for a word when they meet on the way or pass somebody at work, chat over the bakery's counter, and drop in on a friend
+  when they have an hour to themselves.
+- **You can listen in:** near two who chat, their words appear over their heads, two to four short lines by turns. Nothing you need to
+  know, so nothing waits for you: walk off and it is gone.
+- **Real text, not pixels:** the words are a small DOM bubble over the canvas, moved each frame without React, so they are readable at
+  any zoom and follow the text size setting.
+- **Not too much:** one conversation at a time, a quiet ten seconds after it, and each comes round again only when the others that fit have been
+  heard. No words during a message, a page, the idle tour or the quick tour's question.
+- **Found while testing:** callers often arrived as their friend left. They now choose somebody who will still be there, and a neighbour on
+  a round waits for them. A chat in front of a house held up the kid, so nobody stops near a door, in a lane or in the line.

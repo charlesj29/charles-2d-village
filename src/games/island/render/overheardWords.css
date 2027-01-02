@@ -1,0 +1,51 @@
+/* What two villagers say to each other, when you stand near (render/OverheardWords.tsx): the message box's paper,
+   small, with a tail. --tail: how far along its lower edge the tail points down. */
+.island-overheard {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(15rem, calc(100% - 1rem));
+  padding: 0.3rem 0.65rem 0.4rem;
+  border: 2px solid #3a2416;
+  border-radius: 0.55rem;
+  background: #fff6e0;
+  color: #3a2416;
+  font-family: var(--game-font);
+  font-size: calc(0.9rem * var(--island-text-scale, 1));
+  line-height: 1.3;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.island-overheard.is-shown {
+  opacity: 1;
+  animation: island-overheard-in 0.18s ease-out;
+}
+
+.island-overheard b {
+  display: block;
+  color: #a5561f;
+  font-size: 0.82em;
+}
+
+.island-overheard::after {
+  position: absolute;
+  bottom: -6px;
+  left: calc(var(--tail, 50%) - 7px);
+  width: 8px;
+  height: 8px;
+  border: solid #3a2416;
+  border-width: 0 2px 2px 0;
+  background: #fff6e0;
+  content: '';
+  transform: rotate(45deg);
+}
+
+@keyframes island-overheard-in {
+  from {
+    opacity: 0;
+  }
+}

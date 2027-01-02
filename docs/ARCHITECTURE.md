@@ -407,6 +407,12 @@ flowchart LR
   to stop. `elbowRoom.ts` (`leavesAWay`) and `eveningSpots.ts` keep them out of everybody's way. Art: `assets/motherParts.ts`,
   `fatherParts.ts`, `grandmotherParts.ts`, `gardenerParts.ts`, `teaHostParts.ts`; the hammer, knitting and posy
   (`paintNeighbourProps.ts`) are drawn by `render/NeighbourProps`.
+- **People who know each other (D120):** `core/systems/villagerSocial.ts`: a hello in passing (`greetInPassing`), a word on the way
+  (`stopForAWord`: only where `roomToStop` says so, `gameState.ts`; `wander.ts` `takeLastSteps` walks them to the middle of a tile
+  first), over the fence (`CHATTY_CHORES`) or the stall's counter. `core/systems/friends.ts` (`GameState.calls`): the `call` activity,
+  dropping in on somebody who will be at work long enough. `core/systems/overhearing.ts` (`GameState.overhearing`): which conversation
+  (`core/content/chatter.ts`) the chat nearest you turns into, line by line; `render/OverheardWords` shows it as a DOM bubble over the
+  speaker (`overheardPlace.ts`, `overheardWords.css`).
 - **Market morning:** `core/systems/market.ts`: `marketSpots` (`routinePlaces.market`: the counter and the
   line behind it), `MarketState` (`GameState.market`: the queue, who is served today, their way home),
   `updateMarket` (before the routine: the line, serving) and `marketErrand` (handed to `updateRoutine` as

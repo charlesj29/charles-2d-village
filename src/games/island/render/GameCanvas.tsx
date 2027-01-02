@@ -75,6 +75,7 @@ import { NeighbourProps } from './NeighbourProps';
 import { HarvestTable } from './HarvestTable';
 import { PicnicBlanket } from './PicnicBlanket';
 import { PlayerFishing } from './PlayerFishing';
+import { OverheardWords } from './OverheardWords';
 import { VillagerBubbles } from './VillagerBubbles';
 import { BreadSteam } from './BreadSteam';
 import { Butterflies } from './Butterflies';
@@ -356,6 +357,7 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       )}
       {mapId === ISLAND_MAP && <Snowman state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <VillagerBubbles state={game} atlas={atlas} />}
+      {mapId === ISLAND_MAP && <OverheardWords state={game} />}
       {mapId === ISLAND_MAP && (
         <BreadSteam world={world} state={game} atlas={atlas} lighting={lighting} />
       )}

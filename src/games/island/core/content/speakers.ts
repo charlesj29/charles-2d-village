@@ -2,21 +2,25 @@
 import type { VillagerRole } from '../entities/villager';
 
 export const SPEAKER_NAMES: Readonly<Record<VillagerRole, string>> = {
-  keeper: 'The Keeper',
-  owl: 'The Angler',
-  baker: 'The Baker',
+  keeper: 'Nell the Keeper',
+  owl: 'Finn the Angler',
+  baker: 'Oscar the Baker',
   rancher: 'Old Tom',
-  postman: 'The Postman',
-  lumberjack: 'The Lumberjack',
+  postman: 'Pip the Postman',
+  lumberjack: 'Bram the Lumberjack',
   visitor: 'The Visitor',
-  merchant: 'The Merchant',
-  innkeeper: 'The Innkeeper',
+  merchant: 'Marco the Merchant',
+  innkeeper: 'Greta the Innkeeper',
   mother: 'Rosa',
   father: 'Bruno the Carpenter',
   grandmother: 'Granny May',
   gardener: 'Poppy the Gardener',
   teaHost: 'Hana of the Tea House',
 };
+
+/** What their neighbours call them: 'Nell the Keeper' is just Nell. */
+export const firstName = (role: VillagerRole): string =>
+  SPEAKER_NAMES[role].replace(/ (the|of) .*$/, '');
 
 /** Something off the line or the beach: a kind new to your journal, or one you know. */
 export const ITEM_TAGS = {

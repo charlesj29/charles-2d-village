@@ -1224,6 +1224,12 @@ export interface IslandConfig {
     readonly humSeconds: number;
     /** Of the fisher's hums, the share that show off a caught fish instead (0..1). */
     readonly catchShare: number;
+    /** Passing each other (within this many tiles): a wave and a smile this long, and not again for a while. */
+    readonly greetRangeTiles: number;
+    readonly greetSeconds: number;
+    readonly greetCooldownSeconds: number;
+    /** Two who meet on the way stop for a word this long (where there is room to). */
+    readonly passingChatSeconds: number;
   };
   /** Life on the lake: now and then a fish leaps out (about how often, how long, how high). */
   readonly lakeLife: {
@@ -1250,6 +1256,30 @@ export interface IslandConfig {
       readonly (readonly [start: number, activity: string])[]
     >
   >;
+  /**
+   * Dropping in on a friend at work (`systems/friends.ts`): at most `withinTiles` off, for `staySeconds`
+   * at most; `restSeconds` of strolling before the next; not there after `giveUpSeconds`: never mind. They
+   * step out (`pace`), or the day is over before they have sat down.
+   */
+  readonly friends: {
+    readonly withinTiles: number;
+    readonly staySeconds: number;
+    readonly restSeconds: number;
+    readonly giveUpSeconds: number;
+    readonly pace: number;
+  };
+  /**
+   * Overhearing a chat (`systems/overhearing.ts`): from `hearTiles` near, until you are `leaveTiles` off;
+   * each line stays long enough to read; `quietSeconds` before the next conversation.
+   */
+  readonly overhearing: {
+    readonly hearTiles: number;
+    readonly leaveTiles: number;
+    readonly minSeconds: number;
+    readonly baseSeconds: number;
+    readonly perLetterSeconds: number;
+    readonly quietSeconds: number;
+  };
   /**
    * The neighbours' days out (`systems/neighbourPlaces.ts`): at most `stops` to a round of the gardens (or
    * the fences, or the flowers), at least `apartTiles` apart and `withinTiles` on foot of home, `workSeconds` at
@@ -2394,7 +2424,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     chatSeconds: 6,
     chatTurnSeconds: 1.5,
     gatherChatRangeTiles: 5,
-    chatCooldownSeconds: 15,
+    chatCooldownSeconds: 12,
     waveRangeTiles: 2.5,
     waveSeconds: 1.8,
     waveCooldownSeconds: 40,
@@ -2402,6 +2432,19 @@ export const ISLAND_CONFIG: IslandConfig = {
     humMaxSeconds: 20,
     humSeconds: 2.5,
     catchShare: 0.5,
+    greetRangeTiles: 1.8,
+    greetSeconds: 1.4,
+    greetCooldownSeconds: 40,
+    passingChatSeconds: 4.5,
+  },
+  friends: { withinTiles: 26, staySeconds: 16, restSeconds: 8, giveUpSeconds: 30, pace: 1.5 },
+  overhearing: {
+    hearTiles: 3.5,
+    leaveTiles: 5,
+    minSeconds: 2.4,
+    baseSeconds: 1.2,
+    perLetterSeconds: 0.045,
+    quietSeconds: 10,
   },
   lakeLife: { fishJumpEverySeconds: 8, fishJumpSeconds: 0.9, fishJumpHeightPx: 12 },
   neighbours: {
@@ -2421,7 +2464,7 @@ export const ISLAND_CONFIG: IslandConfig = {
       [0.365, 'mingle'],
       [0.42, 'mind'],
       [0.52, 'wander'],
-      [0.57, 'mind'],
+      [0.58, 'mind'],
       [0.66, 'gather'],
       [0.85, 'home'],
     ],
@@ -2437,7 +2480,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     grandmother: [
       [0.27, 'knit'],
       [0.35, 'mingle'],
-      [0.405, 'ducks'],
+      [0.39, 'ducks'],
       [0.54, 'knit'],
       [0.67, 'gather'],
       [0.83, 'home'],

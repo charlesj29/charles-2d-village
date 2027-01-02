@@ -9,6 +9,7 @@ import type { Season } from '../systems/seasons';
  * comes before their conversation). Wandering, it's just the time of day.
  */
 export const ACTIVITY_GREETINGS: Readonly<Record<string, string>> = {
+  call: 'Just dropping in on a friend. That is what an afternoon is for!',
   bake: "Morning! The bread's still warm.",
   water: 'Morning! Just fetching water for the day.',
   sweep: "Keeping the doorstep tidy. Lovely day, isn't it?",

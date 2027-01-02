@@ -10,8 +10,8 @@ import { createSpriteMaterial } from './spriteMaterial';
 import { worldYFromMapPx } from './worldSpace';
 
 /** The bubble's tail sits just above the head: villagers are 24 px tall, lifted 8 on a seat. */
-const HEAD_ABOVE_FEET_PX = 25;
-const SEAT_LIFT_PX = 8;
+export const HEAD_ABOVE_FEET_PX = 25;
+export const SEAT_LIFT_PX = 8;
 /** A little to the side of the head, so the tail points at the speaker. */
 const BESIDE_HEAD_PX = 6;
 /** Above everything on the ground (trees, roofs), below the weather. */

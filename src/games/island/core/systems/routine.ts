@@ -148,6 +148,7 @@ const ACTIVITIES: readonly Activity[] = [
   'ducks',
   'serve',
   'inn',
+  'call',
 ];
 const isActivity = (name: string): name is Activity => (ACTIVITIES as string[]).includes(name);
 
@@ -567,8 +568,9 @@ export function errandFor(
     case 'trade':
     case 'browse':
     case 'inn':
+    case 'call':
       // (the line to see to, the table, the bank by the rink, the cocoa stand, the blanket, the harvest table, the shore by the dock, the
-      // visitor's next sight and the shore to wait on, the merchant's stall, the inn's door: handed in by the game)
+      // visitor's next sight and the shore to wait on, the merchant's stall, the inn's door, beside a friend: handed in by the game)
       return null;
     case 'coopOpen':
     case 'coopClose':

@@ -38,6 +38,8 @@ export function stepRound(
   stepSeconds: number,
   settings: Settings,
   tileSizePx: number,
+  /** A friend is on their way over: they don't go on without them. */
+  waiting = false,
 ): Errand | null {
   const { activity } = villager;
   if (!places || !isRound(activity)) {
@@ -55,7 +57,8 @@ export function stepRound(
   const here = villager.atErrand && villager.errand === stops[round.stop];
   if (here) round.worked += stepSeconds;
   else round.walked += stepSeconds;
-  if (round.worked >= settings.workSeconds || round.walked >= settings.giveUpSeconds) {
+  const done = round.worked >= settings.workSeconds && !waiting;
+  if (done || round.walked >= settings.giveUpSeconds) {
     Object.assign(round, { stop: (round.stop + 1) % stops.length, worked: 0, walked: 0 });
   }
   return stops[round.stop] ?? null;
