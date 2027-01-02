@@ -100,7 +100,7 @@ describe('who drops in', () => {
     wait(state, 60, WET);
     expect(dropIns(state).length).toBeGreaterThanOrEqual(4);
     // (Past midnight, closing time.)
-    wait(state, (1.12 - state.timeOfDay) * 300, WET);
+    wait(state, (1.12 - state.timeOfDay) * DRY.dayNight.dayLengthSeconds, WET);
     expect(dropIns(state)).toEqual([]);
     const abed = state.villagers.filter((v) => v.role !== 'owl');
     expect(abed.every((v) => v.hidden)).toBe(true);
@@ -111,7 +111,7 @@ describe('who drops in', () => {
     const count = (day: number): GameState => {
       const state = started(0.72, DRY, day);
       state.newYear = false;
-      wait(state, (0.9 - 0.72) * 300);
+      wait(state, (0.9 - 0.72) * DRY.dayNight.dayLengthSeconds);
       return state;
     };
     const roles = dropIns(count(5)).map((v) => v.role);
@@ -124,7 +124,7 @@ describe('who drops in', () => {
     const roles = new Set<string>();
     for (let day = 0; day < 5; day++) {
       const state = started(0.88, DRY, day);
-      wait(state, 25);
+      wait(state, 0.08 * DRY.dayNight.dayLengthSeconds);
       const guests = dropIns(state).filter((v) => v.role !== 'owl');
       expect(guests.length).toBeLessThanOrEqual(DRY.inn.lateGuests);
       guests.forEach((v) => roles.add(v.role));

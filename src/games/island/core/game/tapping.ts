@@ -118,10 +118,10 @@ export function goRound(
   if (!walk?.tapped || walk.stuckSeconds < GO_ROUND_AFTER || rounds >= MOST_ROUNDS) return;
   const target = walk.after?.aimedAt ?? walk.tapped;
   const here = tileOf(player, tileSizePx);
-  const avoid = others
+  const wentRound = others
     .filter(({ x, y }) => Math.hypot(x - player.x, y - player.y) < IN_THE_WAY_TILES * tileSizePx)
-    .filter((other) => other !== walk.after?.who)
-    .map((other) => tileOf(other, tileSizePx));
+    .filter((other) => other !== walk.after?.who);
+  const avoid = wentRound.map((other) => tileOf(other, tileSizePx));
   // (So close that there is no room to turn: a step back first.)
   const back = avoid.some((tile) => sameTile(tile, here)) ? tileBehind(here, player.facing) : null;
   const middle = back && { x: (back.x + 0.5) * tileSizePx, y: (back.y + 0.5) * tileSizePx };
@@ -132,6 +132,7 @@ export function goRound(
     route: back ? [back, ...way.route] : way.route,
     tapped: walk.tapped,
     rounds: rounds + 1,
+    wentRound,
     after: walk.after,
   };
 }
@@ -143,7 +144,7 @@ export function goRound(
 export function keepAfter(
   state: GameState,
   people: readonly Villager[],
-  planTo: (tile: TilePoint) => AutoWalk | null,
+  planTo: (tile: TilePoint, avoid?: readonly TilePoint[]) => AutoWalk | null,
   config: IslandConfig,
 ): void {
   const { tileSizePx } = config.map;
@@ -168,13 +169,16 @@ export function keepAfter(
   const tile = tileOf(who, tileSizePx);
   const { aimedAt } = walk.after;
   if (tile.x === aimedAt.x && tile.y === aimedAt.y) return;
-  const next = planTo(tile);
+  // (Round whoever it has gone round already, or it would walk into them again.)
+  const avoid = (walk.wentRound ?? []).map((other) => tileOf(other, tileSizePx));
+  const next = (avoid.length > 0 ? planTo(tile, avoid) : null) ?? planTo(tile);
   if (next) {
     state.autoWalk = {
       ...next,
       stuckSeconds: walk.stuckSeconds,
       tapped: walk.tapped,
       rounds: walk.rounds,
+      wentRound: walk.wentRound,
       after: { who, aimedAt: tile },
     };
   }

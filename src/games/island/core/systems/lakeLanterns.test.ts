@@ -125,7 +125,10 @@ describe('lanterns on the lake', () => {
     state.weather.raining = true;
     state.weather.intensity = 1;
     state.weather.timeLeft = 1000;
-    until(state, 0.83 + (DRY.rainyDay.reactSeconds + SETTINGS.fadeSeconds + 1) / 300);
+    until(
+      state,
+      0.83 + (DRY.rainyDay.reactSeconds + SETTINGS.fadeSeconds + 1) / DRY.dayNight.dayLengthSeconds,
+    );
     expect(lanterns?.afloat).toHaveLength(0);
     const { count } = lanterns ?? { count: -1 };
     until(state, 0.88);

@@ -38,6 +38,8 @@ export interface AutoWalk {
   /** The tile that was tapped for it, and how often it has been planned again round somebody in the way. */
   readonly tapped?: TilePoint;
   readonly rounds?: number;
+  /** Whoever it went round: still in mind when the way is planned again to somebody who walks on. */
+  readonly wentRound?: readonly Spot[];
   /** At a walk however far it is (the quick tour: nobody runs ahead of the keeper). */
   readonly strolls?: boolean;
 }

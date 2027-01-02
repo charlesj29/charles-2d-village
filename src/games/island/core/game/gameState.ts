@@ -1059,7 +1059,12 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
     config.geese,
   );
   stepIdleTour(state, stepSeconds, config);
-  keepAfter(state, peopleHere(state), (tile) => walkToTile(state, tile, config), config);
+  keepAfter(
+    state,
+    peopleHere(state),
+    (tile, avoid) => walkToTile(state, tile, config, avoid),
+    config,
+  );
   goRound(
     state,
     [...peopleHere(state), ...smallOnesHere(state, config)],

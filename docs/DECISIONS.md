@@ -1503,3 +1503,15 @@ _Superseded by D79._
 - **Left alone:** festivals, lanterns and New Year (all eleven came already), and the inn, where a few come in turns.
 - **Found on the way:** the cat's place by the fire was on the way to the keeper's seat; a cat could lie down on somebody's feet; a
   squirrel froze when you stood between it and its only tree.
+
+## D123 — A day of eight minutes
+
+- **Context:** with five more villagers the island felt busy rather than calm. Counted over simulated summer days, more than half of them were
+  walking at any time between 10 AM and 4 PM: the walks take real seconds, and a day of five minutes left little time in between.
+- **Decision:** a day lasts 8 minutes. Walking, animals, weather and everything else that moves keep their pace; people get to stay. What fills
+  a part of the day in real seconds stretches with it: visits to friends, the neighbours' work, looking at the merchant's goods, the lake lanterns
+  (they would have burned out before the last was set), and a longer rest between strolls. The dance keeps its tempo.
+- **Result:** about a quarter fewer on the move, before D124.
+- **Consequence:** a season is 24 minutes, and the first campfire is four minutes into a first visit instead of two and a half. Sleeping in the
+  cottage still skips ahead.
+- **Found on the way:** a chick whose place beside its mother fell outside the fence stood on top of her. It now takes another side.

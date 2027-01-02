@@ -27,7 +27,7 @@ function evening(seed: number, config = FOXY, day = 2): GameState {
 
 /** Steps on until the fox is out in the open (its visit), or gives up after a night. */
 function untilFoxOut(state: GameState): Visit {
-  for (let i = 0; i < 110 / STEP; i++) {
+  for (let i = 0; i < (0.37 * FOXY.dayNight.dayLengthSeconds) / STEP; i++) {
     stepGame(state, STEP, FOXY);
     const { visit } = state.fox;
     if (visit && Math.hypot(visit.x - visit.from.x, visit.y - visit.from.y) > 4 * TILE)
@@ -48,7 +48,7 @@ describe('the shy fox', () => {
       const dens = state.foxPlaces.dens.map((den) => `${String(den.x)},${String(den.y)}`);
       let visits = 0;
       let last: Visit | null = null;
-      for (let i = 0; i < 150 / STEP; i++) {
+      for (let i = 0; i < (0.5 * FOXY.dayNight.dayLengthSeconds) / STEP; i++) {
         stepGame(state, STEP, FOXY);
         const { visit } = state.fox;
         if (visit !== last) {

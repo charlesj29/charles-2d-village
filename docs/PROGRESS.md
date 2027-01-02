@@ -101,6 +101,8 @@
   No more flash on the way to another island, or before the first one ✅ (D121) 2027-01-02, pushed.
   Events for a bigger village: a seat for everybody at the campfire, the harvest table, the picnic and the cocoa stand ✅ (D122)
   2027-01-02, pushed.
+- **A calmer village (agreed 2027-01-02, built directly):** a slower day, 8 minutes instead of 5 ✅ (D123)
+  2027-01-02, pushed.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 

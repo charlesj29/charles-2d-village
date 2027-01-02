@@ -228,7 +228,7 @@ flowchart LR
   `dialog` (the open page as the box shows it, mirrored from `GameState.dialog` by `GameLoop` through
   `render/dialogView.ts`, only when it changes).
 - **Day/night:** `GameState.timeOfDay` (0 = midnight, 0.5 = noon) advances every step
-  (`dayNight.dayLengthSeconds`, 12 min; starts 0.33). `core/systems/dayNight.ts` turns time and
+  (`dayNight.dayLengthSeconds`, 8 min; starts 0.33). `core/systems/dayNight.ts` turns time and
   mode (`auto` / `day` / `night`, a zustand UI flag set by `ui/DayNightToggle`) into a `Lighting`
   (tint + lights). `render/DayNightLighting` eases towards it each frame and writes shared
   uniforms (`render/lighting.ts`: `uTint`, `uLightsOn`) that every world material multiplies by,

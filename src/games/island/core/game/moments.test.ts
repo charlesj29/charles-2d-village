@@ -16,7 +16,11 @@ const TILE = ISLAND_CONFIG.map.tileSizePx;
 /** Steps on until `time` of the day (0..1), today or the next. */
 function stepUntil(state: GameState, time: number, watch: () => void = () => undefined): void {
   const steps = DRY.dayNight.dayLengthSeconds / STEP;
-  for (let i = 0; i < steps && Math.abs(state.timeOfDay - time) > STEP / 300; i++) {
+  for (
+    let i = 0;
+    i < steps && Math.abs(state.timeOfDay - time) > STEP / DRY.dayNight.dayLengthSeconds;
+    i++
+  ) {
     stepGame(state, STEP, DRY);
     watch();
   }

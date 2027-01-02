@@ -79,7 +79,7 @@ describe('festival evenings', () => {
       let pairsSeen = false;
       let musician = false;
       let tomSitting = false;
-      for (let i = 0; i < (0.22 * 300) / STEP; i++) {
+      for (let i = 0; i < (0.22 * DRY.dayNight.dayLengthSeconds) / STEP; i++) {
         stepGame(state, STEP, DRY);
         const dancers = state.villagers.filter(dancing);
         for (const a of dancers) {

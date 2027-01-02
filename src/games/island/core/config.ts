@@ -1317,7 +1317,7 @@ export interface IslandConfig {
   readonly market: { readonly serveSeconds: number; readonly joinTiles: number };
   /**
    * Festival evenings (in turn with the campfire's and the well's): every `everyDays` days, from day
-   * `offsetDays`. Dancing in beats (a fraction of the day each; 0.0017 = about half a second): this
+   * `offsetDays`. Dancing in beats (a fraction of the day each: about half a second, so change it with `dayNight.dayLengthSeconds`): this
    * many to a dance, this many resting. Lanterns and flags are up `decorated` (times of day),
    * fireworks go up `fireworks`, one every `fireworkEverySeconds`; the kid's sparkler until `sparklerUntil`.
    */
@@ -1954,7 +1954,7 @@ export const ISLAND_CONFIG: IslandConfig = {
       everyPx: 8,
       boltingEveryPx: 13,
       max: 360,
-      fadeSeconds: 330,
+      fadeSeconds: 530,
       snowingFadeFactor: 8,
     },
   },
@@ -2217,7 +2217,7 @@ export const ISLAND_CONFIG: IslandConfig = {
   visitor: {
     everyBoats: 2,
     offsetBoats: 0,
-    lookSeconds: { min: 7, max: 12 },
+    lookSeconds: { min: 11, max: 19 },
     giveUpSeconds: 40,
     evening: { arriveAt: 0.67, mooredAt: 0.7, leaveAt: 0.75, goneAt: 0.78 },
   },
@@ -2235,7 +2235,7 @@ export const ISLAND_CONFIG: IslandConfig = {
       { role: 'mother', from: 0.46 },
       { role: 'grandmother', from: 0.52 },
     ],
-    lookSeconds: 9,
+    lookSeconds: 14,
     giveUpSeconds: 30,
     lastCall: 0.025,
   },
@@ -2261,13 +2261,13 @@ export const ISLAND_CONFIG: IslandConfig = {
     season: 'summer',
     hours: [0.74, 0.15],
     setting: [0.78, 0.885],
-    everySeconds: 1.4,
+    everySeconds: 2.2,
     perVillager: 6,
     most: 22,
     reachTiles: 13,
     lowerSeconds: 0.9,
-    driftSeconds: 28,
-    burnSeconds: { min: 42, max: 54 },
+    driftSeconds: 40,
+    burnSeconds: { min: 68, max: 86 },
     fadeSeconds: 3,
     glowOpacity: 0.95,
   },
@@ -2335,7 +2335,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     crateEvery: 0.012,
     cratesGoneAt: 0.62,
   },
-  farm: { grainSeconds: 25, eggsPerMorning: 3, collectSeconds: 3, haySeconds: 30 },
+  farm: { grainSeconds: 40, eggsPerMorning: 3, collectSeconds: 3, haySeconds: 48 },
   laundry: { hangOutAt: 0.23, takeInAt: 0.5, pieceSeconds: 1.2 },
   meteorShower: {
     everyDays: 4,
@@ -2433,8 +2433,8 @@ export const ISLAND_CONFIG: IslandConfig = {
     blinkSeconds: 0.14,
   },
   dayNight: {
-    // One full day (dawn → day → dusk → night) in real seconds, e.g. 300 = 5 minutes.
-    dayLengthSeconds: 300,
+    // One full day (dawn → day → dusk → night) in real seconds: 480 = 8 minutes.
+    dayLengthSeconds: 480,
     startTime: 0.33,
     transitionSharpness: 2.5,
   },
@@ -2450,8 +2450,8 @@ export const ISLAND_CONFIG: IslandConfig = {
   interaction: { reachPx: 8, animalReachPx: 26 },
   villagers: {
     walkSpeedTilesPerSecond: 1.5,
-    minRestSeconds: 2,
-    maxRestSeconds: 6,
+    minRestSeconds: 5,
+    maxRestSeconds: 14,
     giveUpSeconds: 1.5,
   },
   rainyDay: { shelterAt: 0.35, hurryFactor: 1.7, reactSeconds: 5, comeBackFor: 0.05 },
@@ -2473,7 +2473,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     greetCooldownSeconds: 40,
     passingChatSeconds: 4.5,
   },
-  friends: { withinTiles: 26, staySeconds: 16, restSeconds: 8, giveUpSeconds: 30, pace: 1.5 },
+  friends: { withinTiles: 26, staySeconds: 26, restSeconds: 8, giveUpSeconds: 30, pace: 1.5 },
   overhearing: {
     hearTiles: 3.5,
     leaveTiles: 5,
@@ -2488,7 +2488,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     stops: 4,
     apartTiles: 3,
     withinTiles: 28,
-    workSeconds: 12,
+    workSeconds: 22,
     giveUpSeconds: 40,
     lakeWithinTiles: 45,
   },
@@ -2647,7 +2647,7 @@ export const ISLAND_CONFIG: IslandConfig = {
   festival: {
     everyDays: 3,
     offsetDays: 1,
-    danceBeat: 0.0017,
+    danceBeat: 0.00106,
     danceBeats: 24,
     restBeats: 10,
     decorated: [0.6, 0.93],

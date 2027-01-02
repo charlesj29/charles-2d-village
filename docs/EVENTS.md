@@ -4,10 +4,10 @@ Everything there is to see on the island, with the time, the season and the plac
 
 ## How time works
 
-- **The clock** is at the top right. One island day takes **5 real minutes**, so one island hour
-  is about 12 seconds. A first visit starts on day 1, a little before 8 AM.
-- **A season lasts 3 days** (15 real minutes): spring, summer, autumn, winter. A whole year is 12
-  days, or one real hour.
+- **The clock** is at the top right. One island day takes **8 real minutes**, so one island hour
+  is about 20 seconds. A first visit starts on day 1, a little before 8 AM.
+- **A season lasts 3 days** (24 real minutes): spring, summer, autumn, winter. A whole year is 12
+  days, or a little over an hour and a half.
 - **The first season follows the real calendar:** December to February starts in winter, March to
   May in spring, June to August in summer, September to November in autumn.
 - **On the 3rd day of a season the next one blends in.** From noon that day the island already

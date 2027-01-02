@@ -106,7 +106,7 @@ describe('afternoon tea at a neighbour’s doorstep', () => {
         expect(tea.spot.furnished).toBe(false);
         expect(tea.others).toEqual([]);
         let together = false;
-        for (let i = 0; i < (0.26 * 300) / STEP; i++) {
+        for (let i = 0; i < (0.26 * DRY.dayNight.dayLengthSeconds) / STEP; i++) {
           stepGame(state, STEP, DRY);
           const { host, guest } = tea;
           if (
@@ -172,7 +172,7 @@ describe('afternoon tea at the tea house', () => {
       if (!other || !second) throw new Error('nobody dropped in');
       expect(other.seat).toBe(second.left);
       const sat = { host: false, guest: false, other: false };
-      for (let i = 0; i < (0.3 * 300) / STEP; i++) {
+      for (let i = 0; i < (0.3 * DRY.dayNight.dayLengthSeconds) / STEP; i++) {
         stepGame(state, STEP, DRY);
         const seated = (v: (typeof state.villagers)[number], stool: number): boolean =>
           v.activity === 'tea' && v.sitting !== null && tileOf(v).x === stool;
@@ -216,7 +216,7 @@ describe('afternoon tea at the tea house', () => {
     const state = afternoon(46, 2);
     Object.assign(state, { seasonStart: 'summer' });
     let anyone = false;
-    for (let i = 0; i < (0.25 * 300) / STEP; i++) {
+    for (let i = 0; i < (0.25 * DRY.dayNight.dayLengthSeconds) / STEP; i++) {
       stepGame(state, STEP, DRY);
       anyone ||= state.villagers.some((v) => v.activity === 'tea');
     }
@@ -237,7 +237,8 @@ describe('afternoon tea at the tea house', () => {
     });
     // (Not at his lunch, on the stump at home.)
     const atTea = (): boolean => other.activity === 'tea' && other.sitting !== null;
-    for (let i = 0; i < (0.24 * 300) / STEP && !atTea(); i++) stepGame(state, STEP, DRY);
+    for (let i = 0; i < (0.24 * DRY.dayNight.dayLengthSeconds) / STEP && !atTea(); i++)
+      stepGame(state, STEP, DRY);
     expect(other.sitting).not.toBeNull();
     // The player takes the free stool across the table.
     Object.assign(state, { mapId: 'island' });

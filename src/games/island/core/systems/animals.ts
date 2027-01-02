@@ -620,9 +620,20 @@ export function updateAnimal(
   }
   // A chick out and about trots after its mother (and pecks about when it's close).
   if (leader && rest === 'free' && !animal.fleeing) {
-    const wanted = { x: leader.x + animal.followOffset.x, y: leader.y + animal.followOffset.y };
-    const inRun = home.has(indexOf(world, wanted.x, wanted.y, tileSizePx));
-    const goal = inRun ? wanted : { x: leader.x, y: leader.y };
+    // (By the fence its own side may be outside the run: then another side of her, not on top of her.)
+    const { x: dx, y: dy } = animal.followOffset;
+    const sides = [
+      [dx, dy],
+      [dx, -dy],
+      [-dx, dy],
+      [-dx, -dy],
+    ] as const;
+    const goal = sides
+      .map(([x, y]) => ({ x: leader.x + x, y: leader.y + y }))
+      .find((spot) => home.has(indexOf(world, spot.x, spot.y, tileSizePx))) ?? {
+      x: leader.x,
+      y: leader.y,
+    };
     if (Math.hypot(goal.x - animal.x, goal.y - animal.y) > FOLLOW_PX) animal.target = goal;
     else {
       animal.target = null;

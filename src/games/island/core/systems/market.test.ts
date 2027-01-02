@@ -39,7 +39,7 @@ describe('market morning', () => {
     const shoppers = ['keeper', 'owl'].map((role) => byRole(state, role));
     let twoAtCounter = false;
     let carried = false;
-    for (let i = 0; i < (0.42 * 300) / STEP; i++) {
+    for (let i = 0; i < (0.42 * DRY.dayNight.dayLengthSeconds) / STEP; i++) {
       stepGame(state, STEP, DRY);
       // (Not whoever has their bread and squeezes past the next one on the way out.)
       const waiting = state.villagers.filter(
