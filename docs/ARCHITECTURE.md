@@ -83,7 +83,7 @@ src/
       #   walls, brick, chimneys; paintThatch; paintOpenDoors: the front doors ajar and open; paintDoorstepSeasons: wreaths and
       #   pumpkins, drawn by render/DoorstepSeasons), paintLights, paintUi,
       #   paintInterior (floor, walls, doormat), paintFurniture, paintHearths,
-      #   paintBookcases, paintStudio, paintStudioFurniture, roomTones (their shared colours); core/world/interiors.ts (rooms: cottage, studio, bakery, inn, tea house, post office, farmhouse)
+      #   paintBookcases, paintStudio, paintStudioFurniture, roomTones (their shared colours); core/world/interiors.ts (rooms: cottage, studio, bakery, inn, tea house, post office, farmhouse, the family's house)
       ui/                   # ControlsHint (fades after first walk), DebugOverlay (F3, top-right),
                             #   DayNightToggle, MusicToggle, AccessibilityMenu (reduce
                             #   motion, text size; accessibilityStorage remembers them),
@@ -969,6 +969,11 @@ flowchart LR
   home (activity `'cook'` at midday), `farmCall` sends the day's tableful (activity `'dinner'`). Drawn by `render/FarmhouseLife`
   (`render/PotSteam` is shared with the tea house's kettle); words `content/farmhouse.ts`, art `paintFarmKitchen.ts`, `paintFarmTable.ts`,
   colours `farmTones.ts`. `world/tableRoom.test.ts` checks that a full table leaves the way to the door open.
+- **The family's house (D128):** `core/game/roomBehind.ts` says which room is behind a building's door (the registry's `interior`, or the kid's
+  family's, whose house differs by island; ask it or `mapTravel.canWalkIn`, not the registry). `core/game/familyHouse.ts`: everybody hidden at
+  that door is in the room, each going round a `Workplace` of `core/world/familyHouse.ts` (`roomShift.ts`, which now also minds the others in
+  the room); the day's toy, the guitar. Drawn by `render/FamilyHouseLife` (`render/pieceCorner.ts` finds a piece of furniture on
+  screen, also for the bakery); words `content/familyHouse.ts`, art `paintFamilyHouse.ts`, `paintFamilyCorners.ts`.
 - `GameState` is created by `IslandGame` (one per world) and passed to both `GameCanvas`
   (which drives it) and the UI overlays (which read it).
 - Dev only: `window.__islandRenderer` exposes the WebGL renderer for performance and cleanup

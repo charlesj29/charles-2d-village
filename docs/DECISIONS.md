@@ -1579,3 +1579,14 @@ _Superseded by D79._
 - **A full table may never shut anybody in:** people sitting take up the tile below their chair. `tableRoom.test.ts` now checks, for the inn, the
   tea house and the farmhouse, that the door, the work and every table can be reached with every seat taken. The tea house failed it (two of
   its cushions), so both rooms have a row of floor more by the door.
+
+## D128 — A real home to visit: inside the family's house (user decision)
+
+- **Context:** the user asked for more rooms. So far they were workplaces or places to eat; this is the first home of somebody else's.
+- **Which house** differs from island to island (the kid's family take any village house), so it isn't in the registry: `game/roomBehind.ts`
+  asks for a building's own room first, then whether it is theirs. Where they live over the bakery there is none: its door leads to the shop.
+- **Always something to do:** they are out for much of the day, so the room has things of its own. Help with the toy on Bruno's bench (three
+  goes, another toy each day, the finished ones stand on the toy box), strum the guitar, look at the kid's drawings.
+- **Nobody's day changed for it.** Whoever is at home on the island is in the room: Rosa and Bruno around midday and after
+  dark, the kid over the crayons from early evening, Finn if he lives there, and friends who have dropped in.
+- **The door** (5:15 AM to 10:25 PM) shuts when the first lamps in the village go out. Favours are handed over inside while it is open.

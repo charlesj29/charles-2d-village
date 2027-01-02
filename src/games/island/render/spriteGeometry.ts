@@ -19,6 +19,14 @@ export function leftOfFrame(frame: AtlasFrame, width: number): AtlasFrame {
   return { ...frame, width: shown, u1 };
 }
 
+/** One frame of a strip, as a frame of its own (it stays still whatever the material's frame is). */
+export const stillFrame = (frame: AtlasFrame, index: number): AtlasFrame => ({
+  ...frame,
+  u0: frame.u0 + frame.frameStrideU * index,
+  u1: frame.u1 + frame.frameStrideU * index,
+  frameCount: 1,
+});
+
 /** Points an existing sprite geometry at another frame of the same size (e.g. a new facing). */
 export function setSpriteGeometryFrame(geometry: PlaneGeometry, frame: AtlasFrame): void {
   const uv = geometry.getAttribute('uv') as BufferAttribute;

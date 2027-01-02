@@ -4,6 +4,7 @@ import { soundAllowed } from '@/shared/audio/soundAllowed';
 import { ISLAND_CONFIG } from '../core/config';
 import { seasonOf, snowingSeason, wetGround, type GameState } from '../core/game/gameState';
 import { innMusician, innVoices } from '../core/game/innRoom';
+import { strummedGuitar } from '../core/game/familyHouse';
 import { farmhouseVoices } from '../core/game/farmhouseRoom';
 import { teaRoomVoices } from '../core/game/teaHouseRoom';
 import { seasonLife } from '../core/systems/seasons';
@@ -135,7 +136,9 @@ export function AmbientSound({ game }: { readonly game: GameState }): null {
         distances,
         settings,
         ISLAND_CONFIG.map.tileSizePx,
-        game.mapId === ISLAND_MAP ? eveningMusician(game.villagers) : innMusician(game),
+        game.mapId === ISLAND_MAP
+          ? eveningMusician(game.villagers)
+          : (innMusician(game) ?? strummedGuitar(game)),
         campfireLit(shownTime(mode, game.timeOfDay), ISLAND_CONFIG.campfire),
         soundSources(game, night, critters.owl, critters.frogs),
       );

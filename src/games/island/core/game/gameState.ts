@@ -108,6 +108,7 @@ import type { Transition } from '../systems/doors';
 import { BAKERY_MAP } from '../world/bakery';
 import { INN_MAP } from '../world/inn';
 import { POST_OFFICE_MAP } from '../world/postOffice';
+import { FAMILY_HOUSE_MAP } from '../world/familyHouse';
 import { FARMHOUSE_MAP } from '../world/farmhouse';
 import { TEA_HOUSE_MAP } from '../world/teaHouse';
 import { buildInteriorWorld, INTERIORS } from '../world/interiors';
@@ -129,6 +130,15 @@ import {
   stepPostOffice,
   type PostOfficeRoom,
 } from './postOfficeRoom';
+import {
+  afterUsing,
+  createFamilyHouse,
+  familyGreeting,
+  familyPages,
+  familyPeople,
+  stepFamilyHouse,
+  type FamilyHouse,
+} from './familyHouse';
 import {
   behindWorktable,
   createFarmhouseRoom,
@@ -189,7 +199,7 @@ import { skipAhead, stepQuickTour, type QuickTour } from './quickTour';
 import { isGuiding, stepGuide } from './tourGuide';
 import { leavesAWay } from '../systems/elbowRoom';
 import { createNeighbours, neighbourHomes, placeForTheEvening, noCallersHere } from './neighbours';
-import { checkDoors, doorLocked, ISLAND_MAP, stepTransition } from './mapTravel';
+import { canWalkIn, checkDoors, ISLAND_MAP, stepTransition } from './mapTravel';
 import {
   applesRipe,
   createOrchard,
@@ -420,6 +430,8 @@ export interface GameState {
   readonly postOffice: PostOfficeRoom;
   /** Inside Old Tom's farmhouse: him at the range, who has come to dinner, the bowls. */
   readonly farmhouse: FarmhouseRoom;
+  /** Inside the kid's family's house: who is home, the toy on the bench, the guitar. */
+  readonly familyHouse: FamilyHouse;
   /** Old Tom's orchard, and the apple you picked there. */
   readonly orchard: Orchard;
   /** The cat, the puppy and the ducks: how well they know you, and the hearts over them. */
@@ -663,6 +675,7 @@ export function peopleHere(state: GameState): Villager[] {
         ...teaRoomPeople(state),
         ...postOfficePeople(state),
         ...farmhousePeople(state),
+        ...familyPeople(state),
       ];
 }
 
@@ -1022,6 +1035,7 @@ export function createGameState(
     teaRoom: createTeaRoom(world, maps.get(TEA_HOUSE_MAP), villagers, config),
     postOffice: createPostOfficeRoom(world, maps.get(POST_OFFICE_MAP), villagers, config),
     farmhouse: createFarmhouseRoom(world, maps.get(FARMHOUSE_MAP), villagers, config),
+    familyHouse: createFamilyHouse(world, maps.get(FAMILY_HOUSE_MAP), villagers, config),
     orchard: createOrchard(world),
     petting: createPetting(),
     favours: createFavours(),
@@ -1159,6 +1173,7 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
   stepTeaRoom(state, seasonShown(seasonOf(state, config)), stepSeconds, config);
   stepPostOffice(state, stepSeconds, config);
   stepFarmhouse(state, seasonShown(seasonOf(state, config)), stepSeconds, config);
+  stepFamilyHouse(state, stepSeconds, config);
   stepOrchard(state, stepSeconds);
   stepPetting(state, stepSeconds, config);
   stepFavours(state, config);
@@ -2386,6 +2401,7 @@ function greetingOf(state: GameState, villager: Villager, config: IslandConfig):
     teaRoomGreeting(state, villager, time, raining, config) ??
     pipGreeting(state, villager, time, config) ??
     farmhouseGreeting(state, villager, time, raining, config) ??
+    familyGreeting(state, villager, time, config) ??
     friendHello(state, villager, config) ??
     villagerGreeting(
       // (With nowhere on this island for it, they are only out for a stroll.)
@@ -2458,6 +2474,7 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
         teaRoomPages(state, object, time, season, config) ??
         postOfficePages(state, object, time, config) ??
         farmhousePages(state, object, time, season, config) ??
+        familyPages(state, object, time, config) ??
         keepsakePages(state, object);
       if (here) return here;
       const line = state.laundry.find((l) => l.object === object);
@@ -2577,6 +2594,7 @@ function openDialog(state: GameState, config: IslandConfig): void {
     const { x, y } = target.object;
     loveHearts(state, 'cottageCat', { x: (x + 0.5) * tileSizePx, y: (y + 1) * tileSizePx });
   }
+  if (target.kind === 'object') afterUsing(state, target.object, config);
   if (target.kind === 'object' && target.bun) takeBun(state, config);
   if (target.kind === 'object' && target.apple) {
     pickApple(state, seasonShown(seasonOf(state, config)), config);
@@ -2778,7 +2796,7 @@ function walkToTile(
     tile,
     config.map.tileSizePx,
     standsHere(state),
-    (building) => doorLocked(state, building, config),
+    (building) => canWalkIn(state, building, config),
     onIsland(state) ? harvestThings(state, true) : [],
     avoid,
   );

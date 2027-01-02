@@ -4,12 +4,14 @@ import type { IslandConfig } from '../config';
 import type { MovementIntent } from '../systems/controls';
 import { innOpen } from '../systems/innEvening';
 import { doorAhead, onDoormat, placePlayer, startTransition } from '../systems/doors';
-import { OBJECT_REGISTRY } from '../world/objects';
+import { FAMILY_HOUSE_MAP } from '../world/familyHouse';
 import { getDoorFrontTile, type WorldObject } from '../world/world';
 import { bakeryOpen } from './bakeryRoom';
+import { familyHouseOpen } from './familyHouse';
 import { farmhouseOpen } from './farmhouseRoom';
 import { villageTime, type GameState } from './gameState';
 import { postOfficeOpen } from './postOfficeRoom';
+import { roomBehind } from './roomBehind';
 import { teaHouseOpen } from './teaHouseRoom';
 
 export const ISLAND_MAP = 'island';
@@ -31,9 +33,16 @@ export function doorLocked(state: GameState, building: WorldObject, config: Isla
     case 'farmhouse':
       return !farmhouseOpen(time, config.farmhouse);
     default:
-      return false;
+      return (
+        roomBehind(state, building) === FAMILY_HOUSE_MAP &&
+        !familyHouseOpen(time, config.familyHouse)
+      );
   }
 }
+
+/** Can you walk in there just now? (If not, its door says why.) */
+export const canWalkIn = (state: GameState, building: WorldObject, config: IslandConfig): boolean =>
+  roomBehind(state, building) !== undefined && !doorLocked(state, building, config);
 
 /**
  * Starts a transition when the player walks up into an enterable door, or
@@ -56,8 +65,9 @@ export function checkDoors(
     return true;
   }
   if (intent.dy !== -1) return false;
-  const building = doorAhead(world, player, config.player, config.interaction.reachPx, tileSizePx);
-  const interiorId = building ? OBJECT_REGISTRY[building.kind].interior : undefined;
+  const { reachPx } = config.interaction;
+  const building = doorAhead(world, player, config.player, reachPx, tileSizePx);
+  const interiorId = building ? roomBehind(state, building) : undefined;
   const room = interiorId ? state.maps.get(interiorId) : undefined;
   if (!building || !interiorId || !room || doorLocked(state, building, config)) return false;
   state.returnPoint = getDoorFrontTile(building);

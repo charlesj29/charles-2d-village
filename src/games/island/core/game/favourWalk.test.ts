@@ -12,6 +12,7 @@ import { loadBakedIsland } from '../world/bakedIsland';
 import { getDoorFrontTile } from '../world/world';
 import { favourMark, favourNote } from './favourNote';
 import { favourGoal, landmarkNear } from './favourWay';
+import { FAMILY_HOUSE_MAP } from '../world/familyHouse';
 import { createGameState, stepGame, tapAt, walkForFavour, type GameState } from './gameState';
 
 const STEP = 1 / 60;
@@ -80,9 +81,9 @@ describe('walking there for you', () => {
   });
 
   it('waits for whoever stepped onto the doorstep as you came, and knocks once they are gone', () => {
-    const state = carrying('oakForBruno');
-    const [bruno, nell] = [byRole(state, 'father'), byRole(state, 'keeper')];
-    Object.assign(bruno, { hidden: true, indoorsAt: null, pauseTime: 90, route: [] });
+    const state = carrying('canForPoppy');
+    const [poppy, nell] = [byRole(state, 'gardener'), byRole(state, 'keeper')];
+    Object.assign(poppy, { hidden: true, indoorsAt: null, pauseTime: 90, route: [] });
     walkForFavour(state);
     const goal = favourGoal(state, DRY);
     if (goal?.kind !== 'thing') throw new Error('not at the door');
@@ -97,9 +98,26 @@ describe('walking there for you', () => {
     }
     expect(state.dialog).toBeNull();
     nell.x += 20 * TILE;
-    Object.assign(bruno, { hidden: true, indoorsAt: null, pauseTime: 90, route: [] });
+    Object.assign(poppy, { hidden: true, indoorsAt: null, pauseTime: 90, route: [] });
     walkOn(state);
+    expect(state.dialog?.pages).toEqual([FAVOURS.canForPoppy.thanks]);
+  });
+
+  it('goes in where the door is open: Bruno gets his in his own front room', () => {
+    const state = carrying('oakForBruno');
+    const bruno = byRole(state, 'father');
+    const atHome = (): void => {
+      Object.assign(bruno, { hidden: true, indoorsAt: null, pauseTime: 90, route: [] });
+    };
+    atHome();
+    walkForFavour(state);
+    for (let i = 0; i < 90 / STEP && state.favours.walk && !state.dialog; i++) {
+      atHome();
+      stepGame(state, STEP, DRY);
+    }
+    expect(state.mapId).toBe(FAMILY_HOUSE_MAP);
     expect(state.dialog?.pages).toEqual([FAVOURS.oakForBruno.thanks]);
+    expect(state.favours.active).toBeNull();
   });
 
   it('goes into the bakery for a bun, and up to the counter', () => {

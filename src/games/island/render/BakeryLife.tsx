@@ -8,10 +8,10 @@ import { STEAM_KEYS } from '../assets/paintSmoke';
 import { ISLAND_CONFIG } from '../core/config';
 import type { GameState } from '../core/game/gameState';
 import { bakerCarries, bakerJob, bakerWorkingAt } from '../core/systems/bakerShift';
-import { OBJECT_REGISTRY, type ObjectKind } from '../core/world/objects';
 import type { World } from '../core/world/world';
 import { useIslandUiStore } from '../state';
 import { DAYLIGHT, type LightingUniforms } from './lighting';
+import { pieceCorner } from './pieceCorner';
 import { placeTopLeft } from './rodPose';
 import { RoomWorker } from './RoomWorker';
 import { createSpriteGeometry } from './spriteGeometry';
@@ -22,7 +22,7 @@ import {
   setMistOpacity,
 } from './spriteMaterial';
 import { wispAt } from './steamWisps';
-import { GROUND_DECAL_Z, standingSpriteZ, worldYFromMapPx } from './worldSpace';
+import { GROUND_DECAL_Z, worldYFromMapPx } from './worldSpace';
 
 /** What the baker takes to the oven, and brings from it. */
 const TRAYS = { dough: BAKERY_KEYS.doughTray, bread: BAKERY_KEYS.breadTray } as const;
@@ -34,7 +34,6 @@ const FOLD_SECONDS = 0.32;
 const WISPS_PER_LOAF = 2;
 const RISE_PX = 8;
 const LOAF_MIDDLE_PX = 3;
-const IN_FRONT = 0.003;
 /** The glow lies on the floor, over the tiles and the rug, under anything standing. */
 const GLOW_Z = GROUND_DECAL_Z + 0.1;
 
@@ -43,22 +42,6 @@ interface BakeryLifeProps {
   readonly state: GameState;
   readonly atlas: SpriteAtlas;
   readonly lighting: LightingUniforms;
-}
-
-/** Where a piece of furniture's sprite starts (map px), and its depth. */
-function spriteCorner(
-  world: World,
-  atlas: SpriteAtlas,
-  kind: ObjectKind,
-): { left: number; top: number; bottom: number; z: number } | null {
-  const object = world.objects.find((o) => o.kind === kind);
-  if (!object) return null;
-  const tile = ISLAND_CONFIG.map.tileSizePx;
-  const { footprint, spriteKey } = OBJECT_REGISTRY[kind];
-  const frame = atlas.frame(spriteKey);
-  const bottom = (object.y + footprint.height) * tile;
-  const left = (object.x + footprint.width / 2) * tile - frame.width / 2;
-  return { left, top: bottom - frame.height, bottom, z: standingSpriteZ(bottom) + IN_FRONT };
 }
 
 /**
@@ -104,9 +87,9 @@ export function BakeryLife({ world, state, atlas, lighting }: BakeryLifeProps): 
     [materials],
   );
   const places = useMemo(() => {
-    const table = spriteCorner(world, atlas, 'dough_table');
-    const counter = spriteCorner(world, atlas, 'bakery_counter');
-    const oven = spriteCorner(world, atlas, 'brick_oven');
+    const table = pieceCorner(world, atlas, 'dough_table');
+    const counter = pieceCorner(world, atlas, 'bakery_counter');
+    const oven = pieceCorner(world, atlas, 'brick_oven');
     const wisps = counter
       ? COUNTER_LOAVES.xs.flatMap((x) =>
           Array.from({ length: WISPS_PER_LOAF }, (_, i) => ({

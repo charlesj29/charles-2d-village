@@ -15,6 +15,7 @@ import { KEEPSAKES_BARE } from '../content/keepsakes';
 import { HIVE_LOOK } from '../content/orchard';
 import { POST_OFFICE_CLOSED, POST_THINGS } from '../content/postOffice';
 import { STUDIO_PANELS, type StudioPiece } from '../content/studio';
+import { CRAYONS, FAMILY_THINGS, guitarWords, rodWords, toyBox } from '../content/familyHouse';
 import { FARM_THINGS, FARMHOUSE_CLOSED } from '../content/farmhouse';
 import { TEA_HOUSE_CLOSED, TEA_THINGS } from '../content/teaHouse';
 
@@ -184,6 +185,16 @@ export const OBJECT_KINDS = [
   'farm_boots',
   'rag_rug',
   'hen_basket',
+  'toy_bench',
+  'kids_drawings',
+  'vase_table',
+  'bunk_bed',
+  'family_table',
+  'house_guitar',
+  'rod_stand',
+  'small_stool',
+  'drawing_table',
+  'toy_box',
 ] as const;
 
 export type ObjectKind = (typeof OBJECT_KINDS)[number];
@@ -927,6 +938,47 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
   hen_basket: {
     ...solid('hen_basket', 'Hen', 'structure', '#b0652e'),
     interaction: says(...FARM_THINGS.hen),
+  },
+  // Inside the kid's family's house (core/world/familyHouse.ts; core/game/familyHouse.ts says more).
+  toy_bench: {
+    ...solid('toy_bench', "Bruno's bench", 'structure', '#a3683a', { width: 3, height: 1 }),
+    interaction: says(FAMILY_THINGS.bench),
+  },
+  kids_drawings: {
+    ...solid('kids_drawings', 'Drawings', 'structure', '#f8f3e8', { width: 2, height: 1 }),
+    wallMounted: true,
+    interaction: says(...FAMILY_THINGS.drawings),
+  },
+  vase_table: {
+    ...solid('vase_table', 'Flowers', 'structure', '#62b05a', { width: 2, height: 1 }),
+    interaction: says(FAMILY_THINGS.flowers),
+  },
+  bunk_bed: {
+    ...solid('bunk_bed', 'Bunk bed', 'structure', '#4c7690', { width: 2, height: 1 }),
+    interaction: says(...FAMILY_THINGS.bunk),
+  },
+  family_table: {
+    ...solid('family_table', 'Table', 'structure', '#c08a52', { width: 3, height: 1 }),
+    interaction: says(FAMILY_THINGS.table),
+  },
+  house_guitar: {
+    ...solid('house_guitar', 'Guitar', 'structure', '#d08a44'),
+    interaction: says(...guitarWords(false)),
+  },
+  rod_stand: {
+    ...solid('rod_stand', 'Fishing rods', 'structure', '#77462a'),
+    interaction: says(rodWords(false)),
+  },
+  small_stool: {
+    ...solid('small_stool', 'Little stool', 'structure', '#c4483c'),
+  },
+  drawing_table: {
+    ...solid('drawing_table', 'Crayons', 'structure', '#ecd078', { width: 2, height: 1 }),
+    interaction: says(...CRAYONS),
+  },
+  toy_box: {
+    ...solid('toy_box', 'Toy box', 'structure', '#4c7690', { width: 2, height: 1 }),
+    interaction: says(toyBox(0)),
   },
   // Inside the post office (core/world/postOffice.ts). The desk opens the contact page.
   pigeonholes: {

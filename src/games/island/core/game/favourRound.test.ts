@@ -152,12 +152,11 @@ describe('something for a neighbour', () => {
     expect(FRIEND_WORDS.baker.hellos).toContain(hello);
   });
 
-  it('can be handed over at the door of anybody at home', () => {
-    for (const role of ['keeper', 'father', 'lumberjack', 'gardener'] as const) {
+  it('can be handed over at the door of anybody at home behind a shut one', () => {
+    for (const role of ['keeper', 'lumberjack', 'gardener'] as const) {
       const id = (
         {
           keeper: 'flowersForNell',
-          father: 'oakForBruno',
           lumberjack: 'teaForBram',
           gardener: 'canForPoppy',
         } as const satisfies Record<typeof role, FavourId>

@@ -35,7 +35,7 @@ import { BAKERY_MAP } from '../world/bakery';
 import { OBJECT_REGISTRY } from '../world/objects';
 import { getDoorFrontTile, type WorldObject } from '../world/world';
 import { seasonOf, villageTime, type GameState } from './gameState';
-import { doorLocked, ISLAND_MAP } from './mapTravel';
+import { canWalkIn, ISLAND_MAP } from './mapTravel';
 import { applesRipe } from './orchardLife';
 
 const isSame = (a: TilePoint, b: TilePoint): boolean => a.x === b.x && a.y === b.y;
@@ -233,10 +233,9 @@ function atHomeFor(state: GameState, object: WorldObject, config: IslandConfig):
     const shop = island.objects.find((o) => o.kind === 'house_bakery');
     return shop && isSame(getDoorFrontTile(shop), door) ? who : null;
   }
-  const { door: hasDoor, interior } = OBJECT_REGISTRY[object.kind];
-  if (!hasDoor || !isSame(getDoorFrontTile(object), door)) return null;
+  if (!OBJECT_REGISTRY[object.kind].door || !isSame(getDoorFrontTile(object), door)) return null;
   // (Where you can walk in, you do.)
-  return interior && !doorLocked(state, object, config) ? null : who;
+  return canWalkIn(state, object, config) ? null : who;
 }
 
 /** What a thing comes to, when it's part of a favour: an apple to pick, a door to knock at. */

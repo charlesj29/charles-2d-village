@@ -244,6 +244,8 @@ recoloured; festivals unchanged for now.
   counter and Pip at the sorting table.
 - ✅ Inside Old Tom's farmhouse (2027-01-02, D127): dinner at midday round one long table, and a hen in a
   basket.
+- ✅ Inside the family's house (2027-01-02, D128): a toy to finish on Bruno's bench, Rosa's flowers, the kid
+  at the crayons and a guitar to strum.
 
 ## Later ideas
 

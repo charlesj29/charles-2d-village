@@ -104,13 +104,12 @@ function footprintTiles(object: WorldObject): TilePoint[] {
 function objectGoals(
   world: World,
   object: WorldObject,
-  locked: boolean,
+  canEnter: boolean,
 ): { goals: Goal[]; arrival: Arrival } {
   const definition = OBJECT_REGISTRY[object.kind];
   if (definition.door) {
     const front = { x: object.x + definition.door.x, y: object.y + definition.door.y + 1 };
-    const arrival: Arrival =
-      definition.interior && !locked ? 'enter' : definition.interaction ? 'interact' : 'stop';
+    const arrival: Arrival = canEnter ? 'enter' : definition.interaction ? 'interact' : 'stop';
     return { goals: [{ tile: front, facing: 'up' }], arrival };
   }
   const talks = Boolean(definition.interaction ?? definition.signpost);
@@ -294,8 +293,9 @@ export function planTap(
   tileSizePx: number,
   /** Where things stand that are put up for a season, to walk up to and use. */
   stands: readonly TilePoint[] = [],
-  /** A door you can't walk in at just now (the bakery's, at night): up to it, to read why. */
-  isLocked: (building: WorldObject) => boolean = () => false,
+  /** A door you can walk in at just now. (At any other, the bakery's at night say: up to it, to read why.) */
+  canEnter: (building: WorldObject) => boolean = ({ kind }) =>
+    OBJECT_REGISTRY[kind].interior !== undefined,
   /** One big thing put up for a day, to walk up to from any side (the harvest table and its benches). */
   table: readonly TilePoint[] = [],
   /** Tiles to keep off: somebody stands there. */
@@ -318,7 +318,7 @@ export function planTap(
     if (thing.kind === 'stand') goals = withRoom(goals, villagers, tileSizePx);
     arrival = 'interact';
   } else if (thing?.kind === 'object') {
-    ({ goals, arrival } = objectGoals(ground, thing.object, isLocked(thing.object)));
+    ({ goals, arrival } = objectGoals(ground, thing.object, canEnter(thing.object)));
   } else if (isOpen(ground, tile.x, tile.y)) {
     goals = [{ tile, facing: null }];
   } else {

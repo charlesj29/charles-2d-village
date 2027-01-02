@@ -1,5 +1,5 @@
-// Going in and out of buildings. Walking up into an enterable door (registry:
-// `interior`) fades out, swaps to that room and fades back in with you just
+// Going in and out of buildings. Walking up into an enterable door (see
+// game/roomBehind.ts) fades out, swaps to that room and fades back in with you just
 // inside; stepping onto the doormat takes you back out in front of the door.
 // The swap happens while the screen is dark, so it never shows.
 import { isInBounds, toIndex, type TilePoint } from '@/shared/engine/grid';
@@ -23,7 +23,7 @@ export interface Transition {
   readonly to: Destination;
 }
 
-/** The building whose enterable door is right in front of the player, if any. */
+/** The building whose door is right in front of the player, if any. */
 export function doorAhead(
   world: World,
   player: Player,
@@ -37,8 +37,8 @@ export function doorAhead(
   if (!isInBounds(world, x, y)) return null;
   const object = world.objects[world.occupancy[toIndex(world, x, y)] ?? NO_OBJECT];
   if (!object) return null;
-  const { door, interior } = OBJECT_REGISTRY[object.kind];
-  if (!door || !interior) return null;
+  const { door } = OBJECT_REGISTRY[object.kind];
+  if (!door) return null;
   return x === object.x + door.x && y === object.y + door.y ? object : null;
 }
 

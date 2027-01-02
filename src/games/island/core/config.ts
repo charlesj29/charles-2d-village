@@ -3,6 +3,7 @@
 // Set up CONFIG
 import type { FractalNoiseOptions } from '@/shared/engine/noise';
 import type { FishingSettings } from './systems/fishing';
+import type { FamilyJob } from './world/familyHouse';
 
 /** An inclusive whole-number range. */
 export interface Range {
@@ -764,6 +765,15 @@ export interface IslandConfig {
       readonly role: 'mother' | 'father' | 'grandmother' | 'gardener' | 'owl';
       readonly during: readonly [from: number, to: number];
     }[])[];
+  };
+  /**
+   * The kid's family's house, which you can walk into: the door is `open` while they are up. At home they
+   * spend `workSeconds` on each thing; the guitar sounds for `strumSeconds` once you have strummed it.
+   */
+  readonly familyHouse: {
+    readonly open: readonly [from: number, to: number];
+    readonly workSeconds: Readonly<Record<FamilyJob, number>>;
+    readonly strumSeconds: number;
   };
   readonly cocoa: {
     readonly hours: readonly [from: number, to: number];
@@ -2329,6 +2339,12 @@ export const ISLAND_CONFIG: IslandConfig = {
         { role: 'grandmother', during: [0.505, 0.615] },
       ],
     ],
+  },
+  familyHouse: {
+    // (While there is a light on: see `villageNight`.)
+    open: [0.22, 0.935],
+    workSeconds: { flowers: 10, table: 7, fire: 9, kid: 6, bench: 16, window: 7, visit: 20 },
+    strumSeconds: 7,
   },
   cocoa: {
     hours: [0.42, 0.94],

@@ -86,6 +86,8 @@ export interface ShiftMoments<Job extends string> {
   readonly arrive?: (job: Job) => void;
   /** One step of the job itself. */
   readonly work?: (job: Job) => void;
+  /** Whoever else is in the room, to walk round. */
+  readonly others?: readonly Villager[];
 }
 
 /** One fixed step while the player is in the room too. */
@@ -102,7 +104,7 @@ export function stepShift<Job extends string>(
   moments: ShiftMoments<Job> = {},
 ): void {
   const { body } = shift;
-  const crowd = { player, villagers: [] };
+  const crowd = { player, villagers: moments.others ?? [] };
   if (!comeAndGo(body, onDuty, place.doormat, room, crowd, rng, stepSeconds, config)) return;
   const { job, tile, facing } = stationOf(shift, place);
   const wasThere = body.atErrand;
