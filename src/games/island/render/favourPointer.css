@@ -1,0 +1,68 @@
+/* Somebody you have something for, out of view (render/FavourPointer.tsx): their face at the edge of the screen and a
+   point the way they are (--angle). Over a door or a thing in view: above it, pointing down. */
+.island-favour-pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  pointer-events: none;
+  user-select: none;
+  visibility: hidden;
+}
+
+.island-favour-pointer::before {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  margin: -8px 0 0 -8px;
+  border: 8px solid transparent;
+  border-right-width: 0;
+  border-left: 11px solid #3a2416;
+  content: '';
+  transform: rotate(var(--angle, 0deg)) translateX(27px);
+}
+
+.island-favour-pointer span {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 3px solid #3a2416;
+  border-radius: 50%;
+  background: #fff6e0;
+  box-shadow: inset 0 0 0 2px #f0b13c;
+}
+
+.island-favour-pointer img {
+  position: absolute;
+  inset: 5px 3px 0;
+  width: 32px;
+  height: 33px;
+  object-fit: contain;
+  object-position: bottom;
+  image-rendering: pixelated;
+}
+
+.island-favour-pointer.is-thing img {
+  inset: 6px;
+  width: 26px;
+  height: 26px;
+  object-position: center;
+}
+
+.island-favour-pointer.is-over {
+  animation: island-favour-bob 1.2s steps(2, jump-none) infinite alternate;
+}
+
+.island-favour-pointer.is-calm {
+  animation: none;
+}
+
+@keyframes island-favour-bob {
+  to {
+    translate: 0 -3px;
+  }
+}

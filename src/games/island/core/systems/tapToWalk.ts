@@ -30,6 +30,8 @@ export interface AutoWalk {
   pushSeconds: number;
   /** Seconds spent not getting any closer (someone in the way). */
   stuckSeconds: number;
+  /** The short way onto the next tile's line was held up: the other way first. */
+  longWayFirst?: boolean;
   /** Where the player was at the last step, to notice being stuck. */
   lastX: number;
   lastY: number;
@@ -353,18 +355,46 @@ export function walkTo(
   return best && { ...setOut(best, arrival, from), strolls: true };
 }
 
+/** Held up this long (seconds), the last little nudge onto the line may be what it is caught on. */
+const NUDGE_OFF_AFTER = 0.2;
+
 /**
- * One axis at a time (4-way): along x until lined up with the target (then it snaps onto the line,
- * so it never rocks across it), then along y.
+ * One axis at a time (4-way), the shorter way first: planned from beside the middle of a tile, a walk
+ * gets onto its line before it follows it (or it would cut the corner, into whatever stands there).
+ * Lined up, it snaps onto the line, so it never rocks across it; not when it is `stuck`: then it goes
+ * on beside it (the nudge had it bump into a cat lying there). And `longWayFirst` when the short way is
+ * where somebody stands.
  */
-function towards(player: Player, target: TilePoint): MovementIntent {
+function towards(
+  player: Player,
+  target: TilePoint,
+  stuck: boolean,
+  longWayFirst: boolean,
+): MovementIntent {
   const offX = target.x - player.x;
-  if (Math.abs(offX) > SNAP_PX) {
-    return { dx: Math.sign(offX), dy: 0, run: false, facing: offX > 0 ? 'right' : 'left' };
-  }
-  player.x = target.x;
   const offY = target.y - player.y;
-  return { dx: 0, dy: Math.sign(offY), run: false, facing: offY > 0 ? 'down' : 'up' };
+  const [awayX, awayY] = [Math.abs(offX), Math.abs(offY)];
+  const alongX: MovementIntent = {
+    dx: Math.sign(offX),
+    dy: 0,
+    run: false,
+    facing: offX > 0 ? 'right' : 'left',
+  };
+  const alongY: MovementIntent = {
+    dx: 0,
+    dy: Math.sign(offY),
+    run: false,
+    facing: offY > 0 ? 'down' : 'up',
+  };
+  if (awayX > SNAP_PX && awayY > SNAP_PX) {
+    return awayX <= awayY !== longWayFirst ? alongX : alongY;
+  }
+  if (awayX > SNAP_PX) {
+    if (!stuck) player.y = target.y;
+    return alongX;
+  }
+  if (!stuck) player.x = target.x;
+  return alongY;
 }
 
 const STILL: MovementIntent = { dx: 0, dy: 0, run: false, facing: undefined };
@@ -408,6 +438,7 @@ export function followWalk(
       player.y = centre.y;
       walk.route.shift();
       walk.stuckSeconds = 0;
+      walk.longWayFirst = false;
       return followWalk(walk, player, 0, tileSizePx);
     }
     // Moved less than half a pixel since the last step: something is in the way.
@@ -416,7 +447,10 @@ export function followWalk(
     walk.lastY = player.y;
     walk.stuckSeconds = moved < 0.5 && stepSeconds > 0 ? walk.stuckSeconds + stepSeconds : 0;
     if (walk.stuckSeconds > GIVE_UP_SECONDS) return { kind: 'done' };
-    const intent = towards(player, centre);
+    const stuck = walk.stuckSeconds > NUDGE_OFF_AFTER;
+    // (Kept to until the next tile: back to the short way, it would be held up by them again.)
+    if (stuck) walk.longWayFirst = true;
+    const intent = towards(player, centre, stuck, walk.longWayFirst === true);
     const run = !walk.strolls && walk.route.length >= RUN_FROM_TILES;
     return { kind: 'move', intent: { ...intent, run } };
   }

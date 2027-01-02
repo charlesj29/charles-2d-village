@@ -90,7 +90,8 @@ src/
                             #   DialogBox (messages), ScreenFade (door transitions),
                             #   ZoomButtons (phones), ResumeView (+ ResumeButton), DevSeedBadge,
                             #   FishJournalView (+ FishJournalButton, J; pages Fish, Shore,
-                            #   Moments; ←/→ turn), MomentNote (a new moment),
+                            #   Moments, Friends; ←/→ turn), MomentNote (a new moment),
+                            #   FriendNote (a new friend), FavourNote (what you carry, to whom),
                             #   PostcardView (+ PostcardButton, P; postcardPainter frames it,
                             #   clockFace: the clock's time and season marks, shared),
                             #   WorldErrorPanel,
@@ -420,6 +421,16 @@ flowchart LR
   open door over the house and whoever steps through, cut to the doorway (`doorFigure.ts`); meanwhile their own sprite is hidden.
   `render/WindowShadows` (`windowShadow.ts`) has as many shadows behind a house's lit windows as people at home, `ChimneySmoke` smokes by
   who is in, and `homeLit` (`villageNight.ts`) is the one place that says whether a home's windows are lit.
+- **You belong here (D125):** `core/content/favours.ts` (who asks, for whom, what, the words) and `core/systems/favours.ts`
+  (`GameState.favours`, pure): the day's favours, the one you've taken on, and the friendships, which are counted from `done`
+  rather than kept. `core/game/favourRound.ts` is the round itself (asking, fetching, handing over, knocking), `favourNote.ts` the
+  marks and where somebody is right now. `findInteractTarget` runs every step, so the talk functions are pure and
+  `afterFavourTalk` acts once the dialog opens. Words of friends: `content/neighbourly.ts`; the journal's page:
+  `core/systems/friendsJournal.ts`. Drawn by `render/FavourInHands` and `VillagerBubbles` (kinds `'ask'`, `'parcel'`), art
+  `assets/paintFavourItems.ts`. Saved by `rememberFavours`/`recallFavours`. **Finding them:** `core/game/favourWay.ts` says
+  where to go now (a person, a door or tree, the dock, out of the room), `favourWalk.ts` walks there (`favours.walk`, set by
+  `walkForFavour` from the note, which is a button), `content/whereabouts.ts` has the words. `render/FavourPointer` is the
+  marker, a DOM element moved each frame; `edgePlace.ts` keeps it clear of the clock and the buttons.
 - **Market morning:** `core/systems/market.ts`: `marketSpots` (`routinePlaces.market`: the counter and the
   line behind it), `MarketState` (`GameState.market`: the queue, who is served today, their way home),
   `updateMarket` (before the routine: the line, serving) and `marketErrand` (handed to `updateRoutine` as

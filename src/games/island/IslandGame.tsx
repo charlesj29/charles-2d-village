@@ -14,6 +14,7 @@ import { linkStart } from './linkStart';
 import { loadWorld } from './loadWorld';
 import { GameCanvas } from './render/GameCanvas';
 import { fishPictures } from './render/fishPictures';
+import { favourPictures, villagerFaces } from './render/favourPictures';
 import { momentPictures } from './render/momentPictures';
 import { shorePictures } from './render/shorePictures';
 import { useIslandUiStore } from './state';
@@ -31,6 +32,8 @@ import { IslandSwitcher } from './ui/IslandSwitcher';
 import { MusicToggle } from './ui/MusicToggle';
 import { QuickTour } from './ui/QuickTour';
 import { ResumeButton } from './ui/ResumeView';
+import { FavourNote } from './ui/FavourNote';
+import { FriendNote } from './ui/FriendNote';
 import { FishJournalButton, FishJournalView } from './ui/FishJournal';
 import { MomentNote } from './ui/MomentNote';
 import { LoadingCover } from './ui/LoadingCover';
@@ -101,6 +104,8 @@ export function IslandGame({
   const pictures = useMemo(() => fishPictures(), []);
   const findPictures = useMemo(() => shorePictures(), []);
   const seenPictures = useMemo(() => momentPictures(), []);
+  const favourItems = useMemo(() => favourPictures(), []);
+  const faces = useMemo(() => villagerFaces(game), [game]);
 
   // A new island starts outdoors with no message, in the dark, and fades in.
   useLayoutEffect(() => {
@@ -139,13 +144,14 @@ export function IslandGame({
   }
   return (
     <>
-      <GameCanvas game={game} />
+      <GameCanvas game={game} faces={faces} favourPictures={favourItems} />
       {/* Right over the island, under the buttons. */}
       <SkyView game={game} />
       {/* Top right: the clock, what's coming up, and the F3 readout under them. */}
       <div className={`island-top-right${calmClass}`}>
         {ISLAND_CONFIG.debug.showClock && <GameClock game={game} />}
         {ISLAND_CONFIG.comingUp.enabled && <ComingUpNote game={game} />}
+        <FavourNote game={game} pictures={favourItems} faces={faces} />
         <DebugOverlay game={game} />
       </div>
       <AmbientSound game={game} />
@@ -155,6 +161,7 @@ export function IslandGame({
       <DialogBox game={game} />
       <QuickTour game={game} />
       <MomentNote game={game} pictures={seenPictures} />
+      <FriendNote game={game} faces={faces} />
       {/* Phones get the D-pad and interact button; otherwise the controls list. */}
       {showTouchControls ? (
         <TouchControls game={game} />
@@ -188,6 +195,7 @@ export function IslandGame({
         pictures={pictures}
         shorePictures={findPictures}
         momentPictures={seenPictures}
+        faces={faces}
       />
       <PostcardView game={game} seed={seed} />
       <LoadingCover>{loadingScreen}</LoadingCover>

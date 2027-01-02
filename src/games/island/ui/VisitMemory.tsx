@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { ISLAND_CONFIG } from '../core/config';
 import type { GameState } from '../core/game/gameState';
 import {
+  rememberFavours,
   rememberFish,
   rememberFriends,
   rememberMoments,
@@ -11,6 +12,7 @@ import {
 } from '../core/game/visitMemory';
 import { calendarSeason } from '../core/systems/seasons';
 import {
+  FAVOURS_KEY,
   FISH_KEY,
   FRIENDS_KEY,
   MOMENTS_KEY,
@@ -34,6 +36,7 @@ export function VisitMemory({ game, isHome }: VisitMemoryProps): null {
       store(MOMENTS_KEY, rememberMoments(game));
       store(ORCHARD_KEY, rememberOrchard(game));
       store(FRIENDS_KEY, rememberFriends(game));
+      store(FAVOURS_KEY, rememberFavours(game));
       if (!isHome) return;
       const place = rememberPlace(
         game,

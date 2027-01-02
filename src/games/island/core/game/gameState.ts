@@ -72,6 +72,14 @@ import { createDuckFamily, duckWater, updateDuckFamily, type DuckFamily } from '
 import { followWalk, planTap, walkLeftPx, type AutoWalk } from '../systems/tapToWalk';
 import { stepTapMark, type TapMark } from '../systems/tapMark';
 import { aimTap, goRound, keepAfter, markFor } from './tapping';
+import {
+  endFavourWalk,
+  handingTo,
+  inTheWay,
+  reachedThem,
+  startingWalk,
+  stepFavourWalk,
+} from './favourWalk';
 import { cocoaErrand, cocoaGuests, cocoaIsHot, cocoaStand } from '../systems/cocoaStand';
 import { browseErrand, createLookers, merchantStall, type MerchantPlan } from '../systems/merchant';
 import { harvestPlace, harvestTiles } from '../systems/harvest';
@@ -137,6 +145,17 @@ import {
   throwCrumbs,
   type Petting,
 } from './petting';
+import {
+  afterFavourTalk,
+  doFavourThing,
+  favourTalk,
+  favourThing,
+  friendHello,
+  gotShell,
+  isFriend,
+  openFavours,
+  stepFavours,
+} from './favourRound';
 import { skipAhead, stepQuickTour, type QuickTour } from './quickTour';
 import { isGuiding, stepGuide } from './tourGuide';
 import { leavesAWay } from '../systems/elbowRoom';
@@ -274,6 +293,7 @@ import {
 import { settleIn } from '../systems/settleIn';
 import { callOnFriend, createCalls, expectsCaller, type Calls } from '../systems/friends';
 import { createOverhearing, updateOverhearing, type Overhearing } from '../systems/overhearing';
+import { createFavours, type Favours } from '../systems/favours';
 import { updateSocial } from '../systems/villagerSocial';
 import {
   activityAt,
@@ -369,6 +389,8 @@ export interface GameState {
   readonly orchard: Orchard;
   /** The cat, the puppy and the ducks: how well they know you, and the hearts over them. */
   readonly petting: Petting;
+  /** Small favours for the villagers, and how well they know you. */
+  readonly favours: Favours;
   /** The quick tour for busy visitors: asking, or under way (null: not on one). */
   quickTour: QuickTour | null;
   /** Sitting beside a villager who is sitting too: now and then they say something. */
@@ -592,7 +614,7 @@ function planMerchant(
 }
 
 /** The people where the player is: the villagers out and about, or whoever is in that room. */
-function peopleHere(state: GameState): Villager[] {
+export function peopleHere(state: GameState): Villager[] {
   return onIsland(state)
     ? state.villagers.filter((villager) => !villager.hidden)
     : [...bakeryPeople(state), ...innPeople(state)];
@@ -948,6 +970,7 @@ export function createGameState(
     inn: createInnRoom(world, maps.get(INN_MAP), villagers, config),
     orchard: createOrchard(world),
     petting: createPetting(),
+    favours: createFavours(),
     picnic,
     harvest: createHarvest(harvest),
     farm,
@@ -1081,6 +1104,14 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
   stepInn(state, seasonShown(seasonOf(state, config)), stepSeconds, config);
   stepOrchard(state, stepSeconds);
   stepPetting(state, stepSeconds, config);
+  stepFavours(state, config);
+  stepFavourWalk(
+    state,
+    groundUnderfoot(state),
+    (tile) => walkToTile(state, tile, config),
+    stepSeconds,
+    config,
+  );
   stepAnimals(state, stepSeconds, config);
   stepRabbits(state, stepSeconds, config);
   stepDucks(state, stepSeconds, config);
@@ -1166,6 +1197,7 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
     let walkLeft: number | null = null;
     if (intent.facing) {
       state.autoWalk = null;
+      endFavourWalk(state);
     } else if (state.autoWalk) {
       const step = followWalk(state.autoWalk, player, stepSeconds, tileSizePx);
       if (step.kind === 'move') {
@@ -1196,13 +1228,22 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
       player.moving = false;
       stopGliding(player.skate);
     }
+    const settings = interactionSettings(state, config);
     state.interactTarget = findInteractTarget(
       state.world,
       player,
       villagersHere,
-      interactionSettings(state, config),
+      settings,
       tileSizePx,
     );
+    // Something for somebody before you: to them, not the seat beside them or the fence between.
+    if (reachedThem(state, config)) interactNow = true;
+    else if (interactNow && inTheWay(state, config)) interactNow = false;
+    const handing = handingTo(state, config);
+    if (handing && (state.favours.walk || state.interactTarget?.kind !== 'villager')) {
+      const pages = settings.villagerPages(handing);
+      state.interactTarget = { kind: 'villager', villager: handing, pages };
+    }
     if (checkDoors(state, intent, config)) {
       player.moving = false;
       state.interactTarget = null;
@@ -2085,6 +2126,7 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     config.social,
     tileSizePx,
     (v) => !rain.raining && !festival && roomToStop(state, island, v, tileSizePx),
+    (v) => isFriend(state, v.role, config),
   );
   const listening =
     onIsland(state) &&
@@ -2244,6 +2286,7 @@ export function noticeFacts(state: GameState, config: IslandConfig): NoticeFacts
     hasMerchant: state.merchant.plan !== null,
     hasHarvest: state.harvest.place !== null,
     hasInn: state.inn.visit !== null,
+    needAHand: openFavours(state, config),
     throughIce: state.lakeIce.frozen,
   };
 }
@@ -2263,6 +2306,28 @@ function hasLetterForYou(state: GameState, villager: Villager): boolean {
   return villager.role === 'postman' && state.post?.letterWaiting === true;
 }
 
+/** Hello from a villager, as things are with them (and with you) just now. */
+function greetingOf(state: GameState, villager: Villager, config: IslandConfig): string {
+  if (hasLetterForYou(state, villager)) return LETTER_WAITING;
+  const time = villageTime(state);
+  const raining = state.weather.intensity >= config.rainyDay.shelterAt;
+  return (
+    merchantGreeting(state, villager, time, config) ??
+    anglerGreeting(state, villager) ??
+    bakerGreeting(state, villager, time, config) ??
+    innGreeting(state, villager, time, raining, config) ??
+    friendHello(state, villager, config) ??
+    villagerGreeting(
+      // (With nowhere on this island for it, they are only out for a stroll.)
+      isNeighbour(villager.role) && !villager.errand ? 'wander' : villager.activity,
+      dayPhase(time),
+      raining,
+      doorstepToolNow(state, config),
+      gardenTool(seasonShown(seasonOf(state, config))),
+    )
+  );
+}
+
 /** How to reach things, and what villagers and signposts say on this island. */
 function interactionSettings(state: GameState, config: IslandConfig): InteractionSettings {
   const tile = config.map.tileSizePx;
@@ -2270,31 +2335,13 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
     ...config.player,
     ...config.interaction,
     villagerPages: (villager) =>
+      favourTalk(state, villager, greetingOf(state, villager, config), config)?.pages ??
       villagerTalk(
         villager.look,
         villager.timesTalked,
         innTileOf(state, villager) ?? islandTileOf(state, villager, tile),
         state.landmarks.studio,
-        hasLetterForYou(state, villager)
-          ? LETTER_WAITING
-          : (merchantGreeting(state, villager, villageTime(state), config) ??
-              anglerGreeting(state, villager) ??
-              bakerGreeting(state, villager, villageTime(state), config) ??
-              innGreeting(
-                state,
-                villager,
-                villageTime(state),
-                state.weather.intensity >= config.rainyDay.shelterAt,
-                config,
-              ) ??
-              villagerGreeting(
-                // (With nowhere on this island for it, they are only out for a stroll.)
-                isNeighbour(villager.role) && !villager.errand ? 'wander' : villager.activity,
-                dayPhase(villageTime(state)),
-                state.weather.intensity >= config.rainyDay.shelterAt,
-                doorstepToolNow(state, config),
-                gardenTool(seasonShown(seasonOf(state, config))),
-              )),
+        greetingOf(state, villager, config),
         newsFrom(state, villager, config),
       ),
     signPages: (sign) => signpostPages({ x: sign.x, y: sign.y }, state.landmarks),
@@ -2328,6 +2375,7 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
       const season = seasonShown(seasonOf(state, config));
       const time = villageTime(state);
       const here =
+        favourThing(state, object, config)?.dialog.pages ??
         orchardPages(state, object, time, season) ??
         bakeryPages(state, object, time, season, config) ??
         innPages(object, time, season, config) ??
@@ -2377,6 +2425,11 @@ function openDialog(state: GameState, config: IslandConfig): void {
   if (!target) return;
   state.player.moving = false;
   state.autoWalk = null;
+  const forFavour = target.kind === 'object' && doFavourThing(state, target.object, config);
+  if (forFavour) {
+    state.dialog = { ...forFavour.dialog, page: 0 };
+    return;
+  }
   if (target.kind === 'object' && target.sit) {
     const others = onIsland(state) ? state.villagers : peopleHere(state);
     if (!sitOn(state.player, target.object, tileSizePx, others)) {
@@ -2396,8 +2449,9 @@ function openDialog(state: GameState, config: IslandConfig): void {
     foundOnShore(state.deeds, target.find.kind, gameDays(state));
     const id = target.find.kind;
     const newKinds = pickUp(state.shore, target.find);
+    const forThem = gotShell(state, id);
     state.dialog = {
-      pages: pickUpPages(id, newKinds),
+      pages: [...pickUpPages(id, newKinds), ...(forThem ? [forThem] : [])],
       page: 0,
       from: { kind: 'find', id, isNew: newKinds !== null },
     };
@@ -2448,12 +2502,16 @@ function openDialog(state: GameState, config: IslandConfig): void {
     takeLetter(state.post);
   }
   if (target.kind === 'villager') {
-    const noticed = noticedBy(state, target.villager, config);
+    const greeting = greetingOf(state, target.villager, config);
+    const favour = favourTalk(state, target.villager, greeting, config);
+    const noticed = favour ? null : noticedBy(state, target.villager, config);
     if (noticed) {
       noticed.mentionedBy.push(target.villager.id);
       target.villager.bubble = { kind: 'smile', seconds: config.social.waveSeconds };
     }
-    toldTheAngler(state, target.villager);
+    // (Said only if hello was: not when they've something else on their mind.)
+    if (!favour || favour.kind === 'ask') toldTheAngler(state, target.villager);
+    if (favour) afterFavourTalk(state, target.villager, favour, config);
     startTalking(target.villager, state.player);
     target.villager.timesTalked += 1;
     residentOf(state, target.villager).timesTalked = target.villager.timesTalked;
@@ -2560,6 +2618,7 @@ export function tapAt(
     strike(state, catchTime(state, config));
     return;
   }
+  endFavourWalk(state);
   const tileSizePx = config.map.tileSizePx;
   const ground = groundUnderfoot(state);
   const aim = aimTap(
@@ -2578,6 +2637,25 @@ export function tapAt(
   const after = toThem && aim.who ? { who: aim.who, aimedAt: aim.tile } : undefined;
   state.autoWalk = walk && { ...walk, tapped: toThem ? aim.tile : tile, after };
   state.tapMark = markFor(aim, walk, point, state.player, tileSizePx);
+}
+
+/**
+ * A tap on the favour's note: off you go to whoever it is for, or to where you can get it (again: you
+ * stop). A message still open is put away; on the way up the lookout, or with a line in, it waits.
+ */
+export function walkForFavour(state: GameState): void {
+  const { favours, player } = state;
+  if (state.transition || state.panel || state.overlayOpen || state.quickTour || state.sleep)
+    return;
+  if (!favours.active || state.fishing.line || player.sitting?.climb) return;
+  if (favours.walk) {
+    endFavourWalk(state);
+    return;
+  }
+  if (state.dialog) closeDialog(state);
+  if (player.sitting) standUp(player);
+  state.autoWalk = null;
+  favours.walk = startingWalk();
 }
 
 /** Animals, children and small things you walk round, on the island. */

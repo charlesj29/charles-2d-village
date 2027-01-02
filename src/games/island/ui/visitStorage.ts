@@ -3,6 +3,7 @@ import { ISLAND_CONFIG } from '../core/config';
 import type { GameState } from '../core/game/gameState';
 import {
   recallAbsence,
+  recallFavours,
   recallFish,
   recallFriends,
   recallMoments,
@@ -13,13 +14,15 @@ import {
 } from '../core/game/visitMemory';
 import { calendarSeason } from '../core/systems/seasons';
 
-/** Where you were on the home island, and your journal: fish, shore finds, moments, apples picked and the animals' friendship (every island's). */
+/** Where you were on the home island, and your journal: fish, shore finds, moments, apples picked the animals' friendship and the villagers' (every island's). */
 export const PLACE_KEY = 'island.visit.home';
 export const FISH_KEY = 'island.fishJournal';
 export const SHORE_KEY = 'island.shoreFinds';
 export const MOMENTS_KEY = 'island.moments';
 export const ORCHARD_KEY = 'island.orchard';
 export const FRIENDS_KEY = 'island.animalFriends';
+/** The favours you've done the villagers. */
+export const FAVOURS_KEY = 'island.favours';
 /** The keeper has offered the quick tour, and had an answer. */
 export const TOUR_KEY = 'island.quickTourOffered';
 
@@ -54,6 +57,7 @@ export function restoreVisit(game: GameState, isHome: boolean): void {
   recallMoments(game, readStored(MOMENTS_KEY));
   recallOrchard(game, readStored(ORCHARD_KEY));
   recallFriends(game, readStored(FRIENDS_KEY));
+  recallFavours(game, readStored(FAVOURS_KEY));
   if (!isHome) return;
   const calendar = calendarSeason(new Date().getMonth());
   const place = readStored(PLACE_KEY);

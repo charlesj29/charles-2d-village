@@ -135,6 +135,8 @@ report.
   sun glints, and a soft blue glow on two summer nights.
 - ✅ Villagers notice you (2026-12-30): after hello they bring up your latest fish, find or journal moment, the
   bun in your hand, a long lie-in, or that you've been away.
+- ✅ You belong here (2027-01-02): two small favours a day, and villagers who become your friends, on a fourth page
+  of the journal.
 - ✅ Moments (2026-12-12): a third page in the journal ticks off the special things you've been
   there to see (a storm, snowfall, geese, fireflies, the kite, skaters, the visitor, the campfire and
   festival evenings, a meteor shower, the northern lights, New Year by the lake), with a note on

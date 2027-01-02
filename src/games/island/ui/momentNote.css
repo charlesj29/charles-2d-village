@@ -51,3 +51,9 @@
     max-width: calc(100% - 1.5rem);
   }
 }
+
+/* A new friend's face. */
+.moment-note-picture.is-face {
+  width: 32px;
+  height: 36px;
+}

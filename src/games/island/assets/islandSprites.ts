@@ -23,6 +23,7 @@ import { paintCampfireSprites } from './paintCampfire';
 import { paintWoodcutterSprites } from './paintWoodcutter';
 import { paintBlossomTreeSprites } from './paintBlossomTree';
 import { paintOrchardSprites } from './paintOrchard';
+import { paintFavourItemSprites } from './paintFavourItems';
 import { paintFlowerArchSprites } from './paintFlowerArch';
 import { paintFlowerBedSprites } from './paintFlowerBeds';
 import { paintSquareSprites } from './paintSquare';
@@ -129,6 +130,7 @@ export function paintIslandSprites(): SpriteSource[] {
     ...paintSquareSprites(),
     ...paintBlossomTreeSprites(),
     ...paintOrchardSprites(),
+    ...paintFavourItemSprites(),
     ...paintFurnitureSprites(),
     ...paintHearthSprites(),
     ...paintBookcaseSprites(),

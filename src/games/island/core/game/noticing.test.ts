@@ -13,6 +13,8 @@ const TILE = ISLAND_CONFIG.map.tileSizePx;
 const DRY: IslandConfig = {
   ...ISLAND_CONFIG,
   weather: { ...ISLAND_CONFIG.weather, startChance: 0, rainingOnArrival: 0 },
+  // Asking for a hand comes before the news.
+  favours: { ...ISLAND_CONFIG.favours, enabled: false },
 };
 const world = generateValidWorld(46);
 

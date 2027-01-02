@@ -11,6 +11,7 @@ import { caughtFish } from '../systems/noticing';
 import type { MovementIntent } from '../systems/controls';
 import type { Season } from '../systems/seasons';
 import { stopGliding } from '../systems/skating';
+import { gotFish } from './favourRound';
 import type { GameState } from './gameState';
 
 export interface DockFishing {
@@ -103,8 +104,9 @@ export function strike(state: GameState, when: CatchTime): void {
   fishing.caught.set(id, (fishing.caught.get(id) ?? 0) + 1);
   fishing.landed = id;
   caughtFish(state.deeds, id, state.day + state.timeOfDay);
+  const forThem = gotFish(state, id);
   state.dialog = {
-    pages: catchPages(id, isNew ? fishing.caught.size : null),
+    pages: [...catchPages(id, isNew ? fishing.caught.size : null), ...(forThem ? [forThem] : [])],
     page: 0,
     from: { kind: 'catch', id, isNew },
   };

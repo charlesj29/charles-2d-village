@@ -189,6 +189,9 @@ export interface Villager extends Player {
 
 /** What a villager's speech bubble shows. */
 export type BubbleKind =
+  /** They could use a hand; you have something for them. */
+  | 'ask'
+  | 'parcel'
   | 'dots'
   | 'smile'
   | 'note'

@@ -104,6 +104,7 @@
 - **A calmer village (agreed 2027-01-02, built directly):** a slower day, 8 minutes instead of 5 ✅ (D123)
   2027-01-02, pushed. Homes that are lived in: doors that swing open, a rest at home over
   midday, shadows behind the lit windows, smoke where somebody is in ✅ (D124) 2027-01-02, pushed.
+  You belong here: small favours for the villagers, who become your friends ✅ (D125) 2027-01-02, with help finding them (face, words, tap to walk, marker at the edge), pushed.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 

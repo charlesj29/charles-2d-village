@@ -3,7 +3,8 @@
 // soft shade along the bottom and right, and a tiny tail pointing down at the
 // speaker. The icons are drawn from soft round shapes with their own outline
 // (like the animals): chat dots, a smiley, a musical note, a waving hand, a
-// caught fish, a heart, a letter, a loaf of bread, a cup of tea, and a red '!' (a bite on the line).
+// caught fish, a heart, a letter, a loaf of bread, a cup of tea, a red '!' (a bite on the line), and for favours a
+// golden '!' and a parcel.
 //
 // Size: a 13×12 balloon (narrower than a character, 16, so it sits lightly over
 // a head) with well-rounded corners, holding a 9×9 icon; the tail adds two rows.
@@ -246,6 +247,38 @@ function bang(): SoftGrid {
   return g;
 }
 
+/** A plump golden one: they could use a hand. */
+function ask(): SoftGrid {
+  const g = softGrid(ICON, ICON);
+  capsule(g, 4, 1.3, 4, 4.2, 1, 'y');
+  ellipse(g, 4, 7, 1, 0.9, 'y', 'Y');
+  put(g, 3.6, 1.2, 'w');
+  outline(g);
+  return g;
+}
+
+/** A parcel tied with string: this is for them. */
+// prettier-ignore
+const PARCEL = [
+  '..r.r..',
+  'bbbrbbb',
+  'btbrbbB',
+  'rrrrrrr',
+  'bbbrbbB',
+  'BBBrBBB',
+];
+
+function parcel(): SoftGrid {
+  const g = softGrid(ICON, ICON);
+  PARCEL.forEach((row, y) => {
+    [...row].forEach((ink, x) => {
+      if (ink !== '.') put(g, x + 1, y + 1.5, ink);
+    });
+  });
+  outline(g);
+  return g;
+}
+
 function dots(): SoftGrid {
   const g = softGrid(ICON, ICON);
   for (const x of [1, 4, 7]) {
@@ -256,6 +289,8 @@ function dots(): SoftGrid {
 }
 
 const ICONS: Readonly<Record<BubbleKind, () => SoftGrid>> = {
+  ask,
+  parcel,
   dots,
   smile,
   note,
@@ -282,6 +317,8 @@ function bubble(kind: BubbleKind): PixelCanvas {
 }
 
 export const BUBBLE_KINDS: readonly BubbleKind[] = [
+  'ask',
+  'parcel',
   'dots',
   'smile',
   'note',

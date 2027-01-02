@@ -4,6 +4,8 @@ import type { Mesh } from 'three';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { BUBBLE_KINDS, BUBBLE_SPRITE, bubbleKey } from '../assets/paintBubbles';
 import type { BubbleKind, Villager } from '../core/entities/villager';
+import { ISLAND_CONFIG } from '../core/config';
+import { favourMark } from '../core/game/favourNote';
 import type { GameState } from '../core/game/gameState';
 import { createSpriteGeometry } from './spriteGeometry';
 import { createSpriteMaterial } from './spriteMaterial';
@@ -29,10 +31,13 @@ function Bubble({ villager, state, geometries, material }: BubbleProps): JSX.Ele
   useFrame(() => {
     const mesh = meshRef.current;
     if (!mesh) return;
-    const bubble = villager.bubble;
-    mesh.visible = bubble !== null && !villager.hidden;
-    if (!bubble || villager.hidden) return;
-    const geometry = geometries.get(bubble.kind);
+    // (Nothing to say just now: the mark of a favour, if you are near.)
+    const kind = villager.hidden
+      ? null
+      : (villager.bubble?.kind ?? favourMark(state, villager, ISLAND_CONFIG));
+    mesh.visible = kind !== null;
+    if (!kind) return;
+    const geometry = geometries.get(kind);
     if (geometry && mesh.geometry !== geometry) mesh.geometry = geometry;
     const t = state.interpolation;
     const x = Math.round(villager.previousX + (villager.x - villager.previousX) * t);
@@ -57,7 +62,7 @@ interface VillagerBubblesProps {
   readonly atlas: SpriteAtlas;
 }
 
-/** The speech bubbles over villagers' heads: chatting, humming, waving. */
+/** The speech bubbles over villagers' heads: chatting, humming, waving, or with a favour to ask. */
 export function VillagerBubbles({
   state,
   villagers = state.villagers,

@@ -158,6 +158,8 @@ export function updateSocial(
   tileSizePx: number,
   /** Whether somebody on their way could stop right here (and not in anybody's). */
   canStop: (v: Villager) => boolean = () => false,
+  /** Whether somebody is the player's friend: a heart instead of a wave. */
+  isFriend: (v: Villager) => boolean = () => false,
 ): void {
   for (const v of villagers) {
     v.chatCooldown = Math.max(0, v.chatCooldown - stepSeconds);
@@ -217,7 +219,7 @@ export function updateSocial(
       Math.hypot(player.x - v.x, player.y - v.y) <= settings.waveRangeTiles * tileSizePx
     ) {
       if (!v.sitting && !v.moving) v.facing = facingTowards(v, player);
-      say(v, 'wave', settings.waveSeconds);
+      say(v, isFriend(v) ? 'heart' : 'wave', settings.waveSeconds);
       v.waveCooldown = settings.waveCooldownSeconds;
       continue;
     }

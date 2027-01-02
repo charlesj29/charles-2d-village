@@ -59,6 +59,12 @@ function aheadPage(n: Notices): string {
   return `Tomorrow night: ${TOMORROW[n.tomorrow]}.${festival}${season}`;
 }
 
+function handsPage({ needAHand }: Notices): string | null {
+  if (needAHand.length === 0) return null;
+  const names = needAHand.map((name) => `*${name}*`).join(' and ');
+  return `Hands wanted! ${names} could use a little help today.`;
+}
+
 function stallPage(n: Notices): string | null {
   if (!n.stall) return null;
   return `The market stall is open from ${noticeTime(n.stall.opens)} till ${noticeTime(n.stall.closes)}.`;
@@ -162,6 +168,7 @@ function glowingSeaPage(n: Notices): string | null {
 export function noticePages(n: Notices): string[] {
   return [
     tonightPage(n),
+    handsPage(n),
     merchantPage(n),
     harvestPage(n),
     meteorPage(n),

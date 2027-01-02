@@ -4,6 +4,7 @@ import { ISLAND_CONFIG } from '../config';
 import { createGameState, stepGame, tapAt, type GameState } from '../game/gameState';
 import { buildInteriorWorld, INTERIORS } from '../world/interiors';
 import { ISLAND_KEY_BINDINGS } from './controls';
+import { followWalk } from './tapToWalk';
 import { makeTestWorld, TEST_TILE } from './testWorld';
 
 const STEP = 1 / 60;
@@ -90,6 +91,54 @@ describe('tap to walk', () => {
     const state = stateAt(9, 8);
     tap(state, 40, 40);
     expect(state.autoWalk).toBeNull();
+  });
+});
+
+describe('a walk that starts beside the middle of a tile', () => {
+  it('gets onto its line first, so it cuts no corner', () => {
+    const state = stateAt(6, 8);
+    state.player.y += 5;
+    const line = state.player.y - 5;
+    state.autoWalk = {
+      route: [{ x: 7, y: 8 }],
+      facing: null,
+      arrival: 'stop',
+      pushSeconds: 0,
+      stuckSeconds: 0,
+      lastX: state.player.x,
+      lastY: state.player.y,
+    };
+    const from = state.player.x;
+    stepGame(state, STEP, ISLAND_CONFIG);
+    expect(state.player.x).toBe(from);
+    expect(state.player.y).toBeLessThan(line + 5);
+    run(state, 1);
+    expect(tileOf(state)).toEqual([7, 8]);
+  });
+
+  it('is not nudged onto it while something holds it up', () => {
+    const { player } = stateAt(2, 2);
+    const aside = player.x + 2;
+    const walk = (stuckSeconds: number): number => {
+      Object.assign(player, { x: aside });
+      followWalk(
+        {
+          route: [{ x: 2, y: 1 }],
+          facing: null,
+          arrival: 'stop',
+          pushSeconds: 0,
+          stuckSeconds,
+          lastX: player.x,
+          lastY: player.y,
+        },
+        player,
+        STEP,
+        TEST_TILE,
+      );
+      return player.x;
+    };
+    expect(walk(0)).toBe(aside - 2);
+    expect(walk(0.4)).toBe(aside);
   });
 });
 

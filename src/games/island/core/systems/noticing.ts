@@ -1,5 +1,5 @@
 // Villagers notice what you've been up to: your latest fish, shore find or new journal moment, the
-// warm bun or the apple in your hand, that you slept in, that you haven't been by for days. Whatever is freshest
+// warm bun or the apple in your hand, a favour you did somebody, that you slept in, that you haven't been by for days. Whatever is freshest
 // comes up right after hello, once a villager, and only from the first few you talk to (each with
 // their own words); after a day it's old news. Pure: the deeds in, a line out.
 import {
@@ -13,12 +13,13 @@ import {
   shoreLines,
   SLEPT_IN_LINES,
 } from '../content/noticing';
+import { favourLines } from '../content/favours';
 import type { FishId } from '../content/fish';
 import type { MomentId } from '../content/moments';
 import type { ShoreFindId } from '../content/shore';
 import type { VillagerRole } from '../entities/villager';
 
-export type DeedKind = 'bun' | 'apple' | 'away' | 'sleptIn' | 'fish' | 'find' | 'moment';
+export type DeedKind = 'bun' | 'apple' | 'away' | 'sleptIn' | 'favour' | 'fish' | 'find' | 'moment';
 
 /** Something you did that a villager may mention. */
 export interface Deed {
@@ -29,6 +30,8 @@ export interface Deed {
   readonly lines: readonly string[];
   /** Who has mentioned it already (their ids). */
   readonly mentionedBy: number[];
+  /** Whom it was for, or about: no news to them. */
+  readonly involved?: readonly number[];
 }
 
 /** The latest of each kind (a newer fish pushes out the last one). */
@@ -51,6 +54,16 @@ export const foundOnShore = (deeds: Deeds, id: ShoreFindId, at: number): void =>
   did(deeds, 'find', shoreLines(id), at);
 export const sawMoment = (deeds: Deeds, id: MomentId, at: number): void =>
   did(deeds, 'moment', momentLines(id), at);
+
+/** You lent `name` a hand: word gets round (but `involved` know already: their ids). */
+export const didFavour = (
+  deeds: Deeds,
+  name: string,
+  involved: readonly number[],
+  at: number,
+): void => {
+  deeds.set('favour', { kind: 'favour', at, lines: favourLines(name), mentionedBy: [], involved });
+};
 
 /** Who is asking, and how things stand. */
 export interface NoticeContext {
@@ -79,6 +92,7 @@ const STRANGERS: ReadonlySet<VillagerRole> = new Set(['visitor', 'merchant']);
 function worthSaying(deed: Deed, context: NoticeContext, settings: NoticingSettings): boolean {
   const { mentionedBy, lines, kind, at } = deed;
   if (mentionedBy.includes(context.villagerId)) return false;
+  if (deed.involved?.includes(context.villagerId)) return false;
   if (kind === 'bun' || kind === 'apple') {
     const inHand = kind === 'bun' ? context.bunInHand : context.appleInHand;
     return inHand && mentionedBy.length < lines.length;

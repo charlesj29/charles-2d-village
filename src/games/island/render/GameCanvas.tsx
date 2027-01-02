@@ -29,6 +29,9 @@ import { VillagerLanterns } from './VillagerLanterns';
 import { KiteFlying } from './KiteFlying';
 import { VillagerUmbrellas } from './VillagerUmbrellas';
 import { BenchBirds } from './BenchBirds';
+import { FavourInHands } from './FavourInHands';
+import { FavourPointer } from './FavourPointer';
+import type { FavourItem, NeighbourlyRole } from '../core/content/favours';
 import { SnackInHand } from './SnackInHand';
 import { APPLE, BUN } from './snacks';
 import { SnowFootprints } from './SnowFootprints';
@@ -139,6 +142,9 @@ const WET_WASHING = 0.3;
 
 interface GameCanvasProps {
   readonly game: GameState;
+  /** Everybody's face, and the things you carry for them, as image URLs (`FavourPointer`). */
+  readonly faces: Readonly<Record<NeighbourlyRole, string>>;
+  readonly favourPictures: Readonly<Record<FavourItem, string>>;
 }
 
 /**
@@ -147,7 +153,7 @@ interface GameCanvasProps {
  * painted palette colours reach the screen unchanged; antialiasing is off
  * because it blurs pixel art.
  */
-export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
+export function GameCanvas({ game, faces, favourPictures }: GameCanvasProps): JSX.Element {
   // Re-render (and rebuild the scene) when the player goes through a door.
   const mapId = useIslandUiStore((state) => state.mapId);
   const world = game.maps.get(mapId) ?? game.world;
@@ -337,6 +343,7 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       )}
       <SnackInHand snack={BUN} state={game} atlas={atlas} lighting={lighting} />
       <SnackInHand snack={APPLE} state={game} atlas={atlas} lighting={lighting} />
+      <FavourInHands state={game} atlas={atlas} lighting={lighting} />
       <SeasonColours state={game} atlas={atlas} indoors={world.indoor === true} />
       {world.indoor && <Sunbeams world={world} state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && (
@@ -374,6 +381,7 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
       {mapId === ISLAND_MAP && (
         <BreadSteam world={world} state={game} atlas={atlas} lighting={lighting} />
       )}
+      <FavourPointer state={game} faces={faces} pictures={favourPictures} />
       <InteractPrompt state={game} atlas={atlas} />
       <TapMarks state={game} atlas={atlas} />
       {mapId === ISLAND_MAP && <AnimalSprites state={game} atlas={atlas} lighting={lighting} />}

@@ -80,6 +80,13 @@ function strip(
   return { key, frames: maps[direction].map((rows) => paintPixelMap(rows, palette)) };
 }
 
+/** One villager, standing and facing you: for the pages over the game. */
+export function paintVillagerFront(look: number): PixelCanvas | null {
+  const character = VILLAGER_CHARACTERS[look];
+  const rows = character?.maps.down[0];
+  return character && rows ? paintPixelMap(rows, character.palette) : null;
+}
+
 export function paintPlayerSprites(): SpriteSource[] {
   const player = FACINGS.map((direction) =>
     strip(playerSpriteKey(direction), PLAYER_PIXEL_MAPS, direction, PLAYER_PALETTE),

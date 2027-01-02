@@ -1,11 +1,12 @@
 // Remembering the visit between sessions (the UI keeps it in the browser): where you were on the
-// home island and the island's clock, and your journal: fish, shore finds and moments, the apples you've picked, and how well the animals know you (yours on every island). What comes
+// home island and the island's clock, and your journal: fish, shore finds and moments, the apples you've picked, how well the animals know you, and the favours you've done the villagers (yours on every island). What comes
 // back is checked before it's trusted: a place that isn't open ground any more, or anything that
 // doesn't look right, is just left out. Pure: plain data in and out; storage is the UI's.
 import { hitboxAt, type Direction } from '../entities/player';
 import type { IslandConfig } from '../config';
 import { FISH_IDS, type FishId } from '../content/fish';
 import { FRIEND_IDS, type FriendId } from '../content/petting';
+import { FAVOUR_IDS, type FavourId } from '../content/favours';
 import { MOMENT_IDS, type MomentId } from '../content/moments';
 import { SHORE_FIND_IDS, type ShoreFindId } from '../content/shore';
 import { WELCOME_BACK } from '../content/welcome';
@@ -62,6 +63,12 @@ export interface FriendsMemory {
   readonly times: Readonly<Record<FriendId, number>>;
 }
 
+/** The favours you've done, and how many times (the friendships are counted from them). */
+export interface FavoursMemory {
+  readonly version: 1;
+  readonly done: readonly (readonly [FavourId, number])[];
+}
+
 const DIRECTIONS: readonly string[] = ['down', 'up', 'left', 'right'];
 /** Don't carry an absurd day count over (a broken save): this many days at most. */
 const MOST_DAYS = 100_000;
@@ -78,6 +85,9 @@ const isMoment = (value: unknown): value is MomentId =>
   typeof value === 'string' && (MOMENT_IDS as readonly string[]).includes(value);
 const isShoreFind = (value: unknown): value is ShoreFindId =>
   typeof value === 'string' && (SHORE_FIND_IDS as readonly string[]).includes(value);
+
+const isFavour = (value: unknown): value is FavourId =>
+  typeof value === 'string' && (FAVOUR_IDS as readonly string[]).includes(value);
 
 /** Where the player is on the island (out of doors; back out of the door they went in by). */
 function islandSpot(state: GameState, tileSizePx: number): { x: number; y: number } | null {
@@ -227,6 +237,22 @@ export function recallFriends(state: GameState, memory: unknown): void {
   for (const id of FRIEND_IDS) {
     const times = memory.times[id];
     if (isNumber(times) && times > 0) state.petting.times[id] = Math.floor(times);
+  }
+}
+
+export function rememberFavours(state: GameState): FavoursMemory {
+  return { version: 1, done: [...state.favours.done] };
+}
+
+/** The villagers know you as well as they did (anything that doesn't look like a favour is left out). */
+export function recallFavours(state: GameState, memory: unknown): void {
+  if (!isRecord(memory) || memory.version !== 1 || !Array.isArray(memory.done)) return;
+  for (const entry of memory.done as unknown[]) {
+    if (!Array.isArray(entry)) continue;
+    const [id, count] = entry as unknown[];
+    if (isFavour(id) && isNumber(count) && count >= 1) {
+      state.favours.done.set(id, Math.floor(count));
+    }
   }
 }
 

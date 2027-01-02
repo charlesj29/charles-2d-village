@@ -59,6 +59,8 @@ export interface NoticeFacts {
   readonly hasHarvest?: boolean;
   /** There is an inn to walk into. */
   readonly hasInn?: boolean;
+  /** Who could use a hand today (their first names). */
+  readonly needAHand?: readonly string[];
 }
 
 /**
@@ -102,6 +104,8 @@ export interface Notices {
   readonly merchant: DayNews | null;
   /** The harvest table, on the same terms. */
   readonly harvest: DayNews | null;
+  /** Who could use a hand today (their first names). */
+  readonly needAHand: readonly string[];
   /** The inn's hours (past midnight), if there is one. */
   readonly inn: { readonly opens: number; readonly closes: number } | null;
   /** What bites at the dock (or through the ice) now, and (not yet biting) after dark or by day. */
@@ -243,6 +247,7 @@ export function noticesNow(facts: NoticeFacts, settings: NoticeSettings): Notice
     tomorrow,
     festivalInDays,
     raining: facts.raining,
+    needAHand: facts.needAHand ?? [],
     rainCouldStopIt: facts.raining && tonight !== 'well' && tonight !== 'inn',
     inn:
       facts.hasInn === true ? { opens: settings.inn.open[0], closes: settings.inn.open[1] } : null,

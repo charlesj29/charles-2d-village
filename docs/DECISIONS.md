@@ -1528,3 +1528,23 @@ _Superseded by D79._
 - **Chimneys** smoke by who is in: most at mealtimes, a little by day, hardly at all from an empty house. Your cottage, the studio and the inn
   are always warm.
 - **Found on the way:** following a villager you forgot whom you had just gone round, and could get stuck behind them.
+
+## D125 — You belong here: small favours and friends (user decision)
+
+- **Context:** the villagers had names, homes and friends, but the visitor was only ever looking on.
+- **Two favours a day**, each one errand: take something to a neighbour, or fetch a fish, an apple, a bun or a shell. Two
+  kindnesses make a friend, so a first visitor can have one within minutes.
+- **No pressure:** nothing to refuse, no timer, no failing. What you carry waits for you, and it never gets in the way of talking,
+  the studio or the quick tour.
+- **Both sides remember:** the one who asked and the one you brought it to. Whoever was nearly your friend asks first, so
+  friendships get somewhere.
+- **Always within reach:** whoever it is for may be at home, in the inn or in the bakery. Their door answers day and night, and the note
+  says where they are. Simulated on three islands, nobody was ever out of reach.
+- **Help finding them** (user request: a newcomer doesn't know who Hana is): the note shows their face, says who they are and what
+  they are by, and is a button that walks you there. Out of view, their face waits at the edge of the screen with a pointer; what is
+  to be fetched shows as itself. No line or footprints on the ground: that would spoil the look of the village.
+- **Walking there keeps at it:** after them as they walk on, through doors, and as near as there is room (handing over across a fence).
+  If somebody else is on the doorstep, you wait. Any step, tap or message of your own ends it.
+- **Every tapped walk got steadier by it:** it takes the shorter axis first, so it no longer cuts corners into lanterns, and it
+  doesn't snap back to the tile's middle while going round somebody.
+- **Friendship changes words only** (hellos, a heart instead of a wave, the journal's Friends page): no points, no rewards to chase.

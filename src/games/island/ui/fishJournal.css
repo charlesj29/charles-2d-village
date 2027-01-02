@@ -168,3 +168,21 @@
   background: #3a2416;
   color: #fff6e0;
 }
+
+/* The Friends page: faces. You know everybody by sight, so nobody is a mere shape. */
+.journal-picture.is-face {
+  width: 48px;
+  height: 54px;
+}
+
+.journal-entry.is-unknown .journal-picture.is-face {
+  filter: none;
+  opacity: 0.6;
+}
+
+.journal-heart {
+  width: 0.85rem;
+  height: 0.75rem;
+  margin-left: 0.45rem;
+  color: #d8434e;
+}

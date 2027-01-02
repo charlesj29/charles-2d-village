@@ -3,8 +3,8 @@ import { ISLAND_CONFIG } from '../core/config';
 import { comingUpWhen, HAPPENINGS } from '../core/content/comingUp';
 import { comingUpNow, type ComingUpNote as Note } from '../core/game/comingUpNow';
 import type { GameState } from '../core/game/gameState';
-import { headingAngle } from '../core/systems/compass';
 import { dayPhase } from '../core/systems/dayNight';
+import { HeadingArrow } from './HeadingArrow';
 import './comingUpNote.css';
 
 /** How often to look (ms): a few island minutes; it changes a handful of times a day. */
@@ -29,20 +29,6 @@ const isSame = (a: Line | null, b: Line | null): boolean =>
     a.note.state === b.note.state &&
     a.note.at === b.note.at &&
     a.note.heading === b.note.heading);
-
-/** A small pixel arrow, pointing right as drawn. */
-function Arrow({ heading }: { readonly heading: string }): JSX.Element {
-  return (
-    <svg
-      className="coming-up-arrow"
-      viewBox="0 0 9 9"
-      aria-hidden="true"
-      style={{ transform: `rotate(${String(headingAngle(heading))}deg)` }}
-    >
-      <path d="M0 3h4V0l5 4.5L4 9V6H0z" fill="currentColor" />
-    </svg>
-  );
-}
 
 /**
  * Under the clock: what's on now ("Now Festival on the plaza") or what's next and when ("4:15 PM
@@ -74,7 +60,7 @@ export function ComingUpNote({ game }: { readonly game: GameState }): JSX.Elemen
     >
       <span className="coming-up-when">{when}</span>
       <span>{what}</span>
-      {note.heading && <Arrow heading={note.heading} />}
+      {note.heading && <HeadingArrow heading={note.heading} />}
     </div>
   );
 }

@@ -1,9 +1,14 @@
 import { useEffect, useMemo, useState, type JSX, type MouseEvent } from 'react';
 import { JOURNAL, type FishId } from '../core/content/fish';
+import type { NeighbourlyRole } from '../core/content/favours';
+import { ISLAND_CONFIG } from '../core/config';
+import { FRIENDS_JOURNAL } from '../core/content/neighbourly';
 import { MOMENTS_JOURNAL, type MomentId } from '../core/content/moments';
 import { SHORE_JOURNAL, type ShoreFindId } from '../core/content/shore';
+import { neighbourlyHere } from '../core/game/favourRound';
 import type { GameState } from '../core/game/gameState';
 import { fishJournal } from '../core/systems/fishJournal';
+import { friendsJournal } from '../core/systems/friendsJournal';
 import { momentsJournal } from '../core/systems/momentsJournal';
 import { shoreJournal } from '../core/systems/shoreJournal';
 import { useIslandUiStore } from '../state';
@@ -14,11 +19,12 @@ const JOURNAL_KEY = 'KeyJ';
 /** ← and → turn back and on through its pages (no further than the first and the last). */
 const PAGE_KEYS: Readonly<Record<string, -1 | 1>> = { ArrowLeft: -1, ArrowRight: 1 };
 
-type Page = 'fish' | 'shore' | 'moments';
+type Page = 'fish' | 'shore' | 'moments' | 'friends';
 const PAGES: readonly { readonly id: Page; readonly label: string }[] = [
   { id: 'fish', label: JOURNAL.tab },
   { id: 'shore', label: SHORE_JOURNAL.tab },
   { id: 'moments', label: MOMENTS_JOURNAL.tab },
+  { id: 'friends', label: FRIENDS_JOURNAL.tab },
 ];
 
 function turnPage(page: Page, by: -1 | 1): Page {
@@ -42,6 +48,9 @@ interface Row {
   readonly line: string | null;
   readonly hint: string;
   readonly picture: string;
+  /** A villager's face; a heart beside the name of a friend. */
+  readonly isFace?: boolean;
+  readonly isFriend?: boolean;
 }
 
 function JournalRows({ rows }: { readonly rows: readonly Row[] }): JSX.Element {
@@ -51,10 +60,15 @@ function JournalRows({ rows }: { readonly rows: readonly Row[] }): JSX.Element {
         const known = row.count > 0;
         return (
           <li key={row.id} className={`journal-entry${known ? '' : ' is-unknown'}`}>
-            <img className="journal-picture" src={row.picture} alt="" />
+            <img
+              className={`journal-picture${row.isFace ? ' is-face' : ''}`}
+              src={row.picture}
+              alt=""
+            />
             <div className="journal-text">
               <p className="journal-name">
                 {row.title}
+                {row.isFriend && <HeartIcon />}
                 {known && <span className="journal-count">×{row.count}</span>}
               </p>
               {row.line && <p className="journal-line">{row.line}</p>}
@@ -64,6 +78,22 @@ function JournalRows({ rows }: { readonly rows: readonly Row[] }): JSX.Element {
         );
       })}
     </ul>
+  );
+}
+
+/** Beside a friend's name. */
+function HeartIcon(): JSX.Element {
+  return (
+    <svg
+      className="journal-heart"
+      viewBox="0 0 7 6"
+      role="img"
+      aria-label="Your friend"
+      shapeRendering="crispEdges"
+      fill="currentColor"
+    >
+      <path d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z" />
+    </svg>
   );
 }
 
@@ -93,7 +123,7 @@ export function FishJournalButton(): JSX.Element {
       type="button"
       className="island-hud-button island-journal-button"
       onClick={open}
-      aria-label="Journal: your catches, your finds on the beach and the moments you've seen"
+      aria-label="Journal: your catches, your finds on the beach, the moments you've seen and your friends"
       title="Journal (J)"
     >
       <FishIcon />
@@ -107,12 +137,13 @@ interface FishJournalViewProps {
   readonly pictures: Readonly<Record<FishId, string>>;
   readonly shorePictures: Readonly<Record<ShoreFindId, string>>;
   readonly momentPictures: Readonly<Record<MomentId, string>>;
+  readonly faces: Readonly<Record<NeighbourlyRole, string>>;
 }
 
 /**
- * The journal over the game, in three pages: Fish (every kind that bites at the dock, what you've
- * caught and how many, and when to try for the rest), Shore (what you've picked up on the beach) and
- * Moments (the special things you've been there to see). All kept between visits. Read from the game as it opens (the game waits while it is open, so
+ * The journal over the game, in four pages: Fish (every kind that bites at the dock, what you've
+ * caught and how many, and when to try for the rest), Shore (what you've picked up on the beach),
+ * Moments (the special things you've been there to see) and Friends (the villagers, and how well they know you). All kept between visits. Read from the game as it opens (the game waits while it is open, so
  * nothing changes underneath).
  */
 export function FishJournalView({
@@ -120,6 +151,7 @@ export function FishJournalView({
   pictures,
   shorePictures,
   momentPictures,
+  faces,
 }: FishJournalViewProps): JSX.Element | null {
   const isOpen = useIslandUiStore((state) => state.isJournalOpen);
   const [page, setPage] = useState<Page>('fish');
@@ -129,6 +161,8 @@ export function FishJournalView({
     const fish = fishJournal(game.fishing.caught);
     const shore = shoreJournal(game.shore.found);
     const moments = momentsJournal(game.moments.seen);
+    const { friendAfter } = ISLAND_CONFIG.favours;
+    const friends = friendsJournal(game.favours.done, neighbourlyHere(game), friendAfter);
     return {
       fish: {
         heading: JOURNAL.heading,
@@ -169,8 +203,23 @@ export function FishJournalView({
           picture: momentPictures[entry.id],
         })),
       },
+      friends: {
+        heading: FRIENDS_JOURNAL.heading,
+        tally: friends.tally,
+        empty: friends.empty,
+        rows: friends.entries.map((entry) => ({
+          id: entry.id,
+          count: entry.favours,
+          title: entry.title,
+          line: entry.line,
+          hint: entry.where,
+          picture: faces[entry.id],
+          isFace: true,
+          isFriend: entry.isFriend,
+        })),
+      },
     };
-  }, [isOpen, game, pictures, shorePictures, momentPictures]);
+  }, [isOpen, game, pictures, shorePictures, momentPictures, faces]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {

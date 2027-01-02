@@ -201,6 +201,24 @@ Talk to a villager and, right after hello, they may bring up what you've been do
 
 Only the first two or three villagers you talk to mention each thing, each in their own words.
 
+## Small favours, and making friends
+
+Each island day two villagers could use a hand. They have a golden **!** over their head when you come near
+(the notice board says who, too). Talk to them, and they ask:
+
+- **Take something to a neighbour:** a parcel, a warm loaf, a scarf. It is in your hands at once.
+- **Fetch something:** a fish, an apple (autumn), a bun from the bakery, or a shell from the beach.
+
+**Finding them:** the note under the clock shows what you carry, their face, who they are and where, such as
+"The tea house host, by the tea house". Press **Go** on it (or tap it) and you walk there by yourself, even if they
+walk on; **Stop**, or any step of your own, ends it. While they are out of view, their face waits at the edge of
+the screen with a pointer. In view, a small parcel shows over their head. If they are at home, knock at the door. There is no hurry: what you carry waits for you, and what you never fetched is forgotten
+after two days.
+
+After two kindnesses somebody is your **friend**. They greet you by it from then on, and wave with a heart.
+Both the one who asked and the one you brought it to remember. The journal (**J**) has a Friends page with all
+of them, and where each is to be found. It is kept for your next visit.
+
 ## Making friends with the animals
 
 Face one and press **Space** (or tap **Pet** or **Feed** on a phone). Hearts go up. After five times they are
@@ -283,7 +301,7 @@ time: wait near the trees for a while.
 | **Stargazing lookout**   | Far northwest                        | Clear nights for the Milky Way; sunrise and sunset for the sun low over the sea                                                           |
 | **Lighthouse**           | Northwest, on the shore              | 5 PM to 4:50 AM                                                                                                                           |
 
-**Buttons:** journal (**J**: fish, beach finds, moments), postcard (**P**: take and save a picture),
+**Buttons:** journal (**J**: fish, beach finds, moments, friends), postcard (**P**: take and save a picture),
 sound (**M**), another island (**R** or the dice), day and night, accessibility (calmer motion, bigger
 text), Résumé. Leave the island alone for a minute and the camera takes a slow tour.
 

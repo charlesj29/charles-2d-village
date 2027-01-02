@@ -501,6 +501,26 @@ export interface IslandConfig {
     readonly flightSeconds: number;
     readonly flightGapSeconds: number;
   };
+  /**
+   * Small favours for the villagers: how many could use a hand each day, and how many kindnesses make a
+   * friend. Something to fetch is forgotten again after `lapseDays`.
+   */
+  readonly favours: {
+    readonly enabled: boolean;
+    readonly perDay: number;
+    readonly friendAfter: number;
+    readonly lapseDays: number;
+    /** From how near you see that somebody could use a hand (tiles). */
+    readonly markTiles: number;
+    /** This near, the note under the clock needs no arrow (tiles). */
+    readonly nearTiles: number;
+    /** The note says what somebody is by if it is this near them (tiles). */
+    readonly landmarkTiles: number;
+    /** How long the heart stays over whoever you helped (seconds). */
+    readonly heartSeconds: number;
+    /** How long the note about a new friend shows (seconds). */
+    readonly noteSeconds: number;
+  };
   /** Stroking the village cat and the puppy, and crumbs for the ducks. */
   readonly petting: {
     /** How near your hand one must be (map pixels). */
@@ -2097,6 +2117,17 @@ export const ISLAND_CONFIG: IslandConfig = {
     leaveFromWinter: 0.72,
     flightSeconds: 6,
     flightGapSeconds: 0.35,
+  },
+  favours: {
+    enabled: true,
+    perDay: 2,
+    friendAfter: 2,
+    lapseDays: 2,
+    markTiles: 9,
+    nearTiles: 3,
+    landmarkTiles: 5,
+    heartSeconds: 4,
+    noteSeconds: 4.5,
   },
   petting: {
     reachPx: 12,

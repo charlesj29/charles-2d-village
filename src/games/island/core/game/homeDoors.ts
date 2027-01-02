@@ -38,7 +38,9 @@ export function stepHomeDoors(state: GameState, stepSeconds: number, config: Isl
     ? [child(p.kid, p.door), ...(p.friend ? [child(p.friend, p.friend.door)] : [])]
     : [];
   // (You: the door stands open while the screen goes dark, and behind you when you are out again.)
-  const held = state.transition && state.returnPoint ? indexOf(state.returnPoint) : null;
+  // (Or somebody you knocked for, while they talk to you.)
+  const mine = state.transition ? state.returnPoint : state.favours.doorHeld;
+  const held = mine && indexOf(mine);
   stepDoorways(
     state.doorways,
     [...grownUps, ...children],

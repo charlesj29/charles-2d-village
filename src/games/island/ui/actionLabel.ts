@@ -1,5 +1,6 @@
 // What the interact button would do right now, as a word under it.
 import { ISLAND_CONFIG } from '../core/config';
+import { favourThing } from '../core/game/favourRound';
 import { seasonOf, type GameState } from '../core/game/gameState';
 import { applesRipe } from '../core/game/orchardLife';
 import { isLookoutSeat, isSoakSeat } from '../core/systems/seat';
@@ -24,6 +25,8 @@ export function actionLabel(game: GameState): string | null {
   if (interactTarget.kind === 'find') return 'Pick up';
   if (interactTarget.kind === 'picnic' || interactTarget.kind === 'harvest') return 'Sit';
   if (interactTarget.kind === 'cocoa') return 'Cocoa';
+  const favour = favourThing(game, interactTarget.object, ISLAND_CONFIG);
+  if (favour) return favour.kind === 'take' ? 'Take' : 'Knock';
   if (interactTarget.sit) {
     if (isLookoutSeat(interactTarget.object)) return 'Climb up';
     return isSoakSeat(interactTarget.object) ? 'Soak' : 'Sit';
