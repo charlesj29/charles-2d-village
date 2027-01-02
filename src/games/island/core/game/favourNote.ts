@@ -15,6 +15,7 @@ import type { Villager } from '../entities/villager';
 import { headingTo, type Heading } from '../systems/compass';
 import { broughtFor, isNeighbourly, openFavour } from './favourRound';
 import { favourGoal, landmarkNear, whereIs } from './favourWay';
+import { outThere } from './daysOut';
 import { onIsland, playerTile, type GameState } from './gameState';
 
 /** The little mark over somebody's head: they could use a hand (once you are near), or it's for them. */
@@ -64,7 +65,9 @@ export function favourNote(state: GameState, config: IslandConfig): FavourNote |
     return { ...shared, what, face: null, who: null, where: WHERE_TO_GET[toFetch] };
   }
   const { tile, place } = whereIs(state, to, config);
-  const near = tile && !place ? landmarkNear(state, tile, config.favours.landmarkTiles) : null;
+  const near =
+    outThere(state, to) ??
+    (tile && !place ? landmarkNear(state, tile, config.favours.landmarkTiles) : null);
   return {
     ...shared,
     what: `${ITEM_NAMES[item]} for ${firstName(to)}`,

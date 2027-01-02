@@ -4,6 +4,7 @@ import type { Mesh } from 'three';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { animalKey } from '../assets/animalFrames';
 import { COCOA_KEYS } from '../assets/paintCocoa';
+import { DAY_OUT_KEYS } from '../assets/paintDaysOut';
 import {
   MERCHANT_AWNING_FROM,
   MERCHANT_FOOT_UP_PX,
@@ -104,6 +105,16 @@ function promptAnchor(
     // On the place they keep for you (over it, it would cover you, standing behind).
     const yours = state.picnic?.yours ?? { x: 0, y: 0 };
     return { x: (yours.x + 0.5) * tile, topY: (yours.y + 1) * tile };
+  }
+  if (target.kind === 'ground') {
+    return { x: (target.seat.x + 0.5) * tile, topY: (target.seat.y + 0.5) * tile };
+  }
+  if (target.kind === 'patch') {
+    return { x: (target.tile.x + 0.5) * tile, topY: target.tile.y * tile };
+  }
+  if (target.kind === 'easel') {
+    const { height } = atlas.frame(DAY_OUT_KEYS.easel);
+    return { x: (target.tile.x + 0.5) * tile, topY: (target.tile.y + 1) * tile - height };
   }
   if (target.kind === 'harvest') {
     // Over the place they keep for you, at the middle of the table.

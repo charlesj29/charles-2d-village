@@ -69,6 +69,17 @@ export type InteractTarget =
   | { readonly kind: 'wares'; readonly tile: TilePoint; readonly pages: readonly string[] }
   /** The picnic blanket: sit down with them. */
   | { readonly kind: 'picnic'; readonly pages: readonly string[] }
+  /** A place kept for you on the ground (a rug, a towel): sit down there. */
+  | { readonly kind: 'ground'; readonly seat: TilePoint; readonly pages: readonly string[] }
+  /** Something to pick in the woods (the `patch`th of them), on this tile. */
+  | {
+      readonly kind: 'patch';
+      readonly patch: number;
+      readonly tile: TilePoint;
+      readonly pages: readonly string[];
+    }
+  /** The painter's easel: a look at the picture. */
+  | { readonly kind: 'easel'; readonly tile: TilePoint; readonly pages: readonly string[] }
   /** The harvest table: sit down with them. */
   | { readonly kind: 'harvest'; readonly pages: readonly string[] }
   /** Open water off the dock: cast a line into it. */
@@ -162,6 +173,12 @@ export interface InteractionSettings extends HitboxSize {
   readonly waresAt?: (tile: TilePoint) => readonly string[] | null;
   /** Whether you could sit down on the picnic blanket from this tile of it. */
   readonly picnicAt?: (tile: TilePoint) => boolean;
+  /** The place kept for you on the rug or towel this tile belongs to. */
+  readonly groundSeatAt?: (tile: TilePoint) => TilePoint | null;
+  /** What is there to pick on this tile (the nth patch). */
+  readonly patchAt?: (tile: TilePoint) => number | null;
+  /** What the easel shows, if it stands on this tile. */
+  readonly easelAt?: (tile: TilePoint) => readonly string[] | null;
   /** Whether you could sit down to the harvest table at this tile of it. */
   readonly harvestAt?: (tile: TilePoint) => boolean;
 }
@@ -219,6 +236,14 @@ export function findInteractTarget(
   if (settings.picnicAt?.({ x: tileX, y: tileY }) || settings.picnicAt?.(feet)) {
     return { kind: 'picnic', pages: [] };
   }
+  for (const tile of [{ x: tileX, y: tileY }, feet]) {
+    const patch = settings.patchAt?.(tile) ?? null;
+    if (patch !== null) return { kind: 'patch', patch, tile, pages: [] };
+  }
+  const picture = settings.easelAt?.({ x: tileX, y: tileY });
+  if (picture) return { kind: 'easel', tile: { x: tileX, y: tileY }, pages: picture };
+  const seat = settings.groundSeatAt?.({ x: tileX, y: tileY }) ?? settings.groundSeatAt?.(feet);
+  if (seat) return { kind: 'ground', seat, pages: [] };
   if (settings.harvestAt?.({ x: tileX, y: tileY })) return { kind: 'harvest', pages: [] };
   if (!isInBounds(world, tileX, tileY)) return null;
   const id = world.occupancy[toIndex(world, tileX, tileY)] ?? NO_OBJECT;

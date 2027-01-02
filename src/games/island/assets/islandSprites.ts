@@ -10,6 +10,7 @@ import { paintSeasonToolSprites } from './paintSeasonTools';
 import { paintHandLanternSprites } from './paintHandLantern';
 import { paintKiteSprites } from './paintKite';
 import { paintHarvestSprites } from './paintHarvest';
+import { paintDayOutSprites } from './paintDaysOut';
 import { paintPicnicSprites } from './paintPicnic';
 import { paintCocoaSprites } from './paintCocoa';
 import { paintMerchantSprites } from './paintMerchant';
@@ -230,6 +231,7 @@ export function paintIslandSprites(): SpriteSource[] {
     ...paintFootprintSprites(),
     ...paintCocoaSprites(),
     ...paintMerchantSprites(),
+    ...paintDayOutSprites(),
     ...paintPicnicSprites(),
     ...paintHarvestSprites(),
     ...paintSkateMarkSprites(),

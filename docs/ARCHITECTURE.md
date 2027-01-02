@@ -985,6 +985,10 @@ flowchart LR
   `InteriorDefinition.leadsTo` is where a room's door leads if not out on to the island. `render/GuestRoomLife` lays the sunset, the night, the rain
   and the ice over the window's view (`render/lakeView.ts`, pure); art `paintGuestRoom.ts` and `paintLakeView.ts`. The pot and the guest book are remembered by
   `visitMemory.rememberRooms`.
+- **Days out (D134):** `core/systems/dayOutPlaces.ts` finds the four places when the game starts (rug and easel, patches, towels and swim, meadow);
+  `core/game/daysOut.ts` says who is out (`dayOutFor`, handed to the routine as an `Outing`), sets things up unseen and lets you sit, pick and look;
+  `systems/swim.ts` takes one swimmer in and out, `systems/flock.ts` makes the sheep (they are `Animal`s, so petting and night rest come with them).
+  Words `content/daysOut.ts`, art `paintDaysOut.ts`, drawn by `render/DaysOut` and `render/DayOutProps`.
 - **Back walls:** `InteriorDefinition.walls` (`core/world/wallStyle.ts`) picks the wall's sprites (`assets/paintRoomWalls.ts`, `wallPieces`); the
   window is in the same place in each, so sunbeams and the night sky fit all of them.
 - `GameState` is created by `IslandGame` (one per world) and passed to both `GameCanvas`

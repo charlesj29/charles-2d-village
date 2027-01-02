@@ -48,7 +48,14 @@ import {
   type InteractTarget,
   type PanelOpen,
 } from '../systems/interaction';
-import { createAnimals, isGrazer, isPoultry, updateAnimal, type Animal } from '../systems/animals';
+import {
+  createAnimals,
+  isGrazer,
+  isPoultry,
+  updateAnimal,
+  type Animal,
+  type AnimalRest,
+} from '../systems/animals';
 import {
   createRabbits,
   rabbitMeadow,
@@ -84,6 +91,8 @@ import { cocoaErrand, cocoaGuests, cocoaIsHot, cocoaStand } from '../systems/coc
 import { browseErrand, createLookers, merchantStall, type MerchantPlan } from '../systems/merchant';
 import { harvestPlace, harvestTiles } from '../systems/harvest';
 import { LANTERN_BODY, lanternFoot, pathLanterns, type PathLantern } from '../systems/pathLanterns';
+import { dayOutPlaces, NO_DAY_OUT } from '../systems/dayOutPlaces';
+import { createFlock } from '../systems/flock';
 import { picnicErrand, picnicPlace, picnicTiles, type Picnic } from '../systems/picnic';
 import { gossipFor, type GossipFacts } from '../systems/gossip';
 import { bestCatch } from '../systems/fishing';
@@ -193,6 +202,22 @@ import {
 } from './innRoom';
 import { eventGround } from './eventGround';
 import { stepHomeDoors } from './homeDoors';
+import {
+  createDaysOut,
+  dayOutFor,
+  dayOutStands,
+  easelPages,
+  groundSeatAt,
+  onALongWalk,
+  patchAt,
+  pickPatch,
+  sitOnTheGround,
+  stepDaysOut,
+  stepSwim,
+  swimmingNow,
+  tripsToday,
+  type DaysOut,
+} from './daysOut';
 import { createForestLife, forestBodies, stepForestLife, type ForestLife } from './forestLife';
 import { keepsakePages } from './keepsakes';
 import {
@@ -284,6 +309,8 @@ import {
   type DockFishing,
 } from './dockFishing';
 import { NO_CHAIR, type SeatPlace } from '../content/cottage';
+import { flockLines } from '../content/daysOut';
+import { firstName } from '../content/speakers';
 import { createFarm, updateFarm, type FarmState } from '../systems/farm';
 import {
   callFor,
@@ -436,6 +463,8 @@ export interface GameState {
   cottageTea: CottageTea | null;
   /** Where the spring picnic is laid (null: no room near this village). */
   readonly picnic: Picnic | null;
+  /** Days out to the quiet ends of the island: the places there, who is out, and what is set up. */
+  readonly daysOut: DaysOut;
   /** The autumn harvest table: where it goes, how far it is up, and what is on it. */
   readonly harvest: Harvest;
   /** The cocoa stand by the rink in winter, and the cup you took from it. */
@@ -545,6 +574,9 @@ export interface GameState {
   readonly wanderRng: Rng;
   /** The village's chickens and cat (island only), with their own rng. */
   readonly animals: readonly Animal[];
+  /** The sheep out in the far meadow, which aren't Old Tom's (none without a meadow). */
+  readonly flock: readonly Animal[];
+  readonly flockRng: Rng;
   readonly animalRng: Rng;
   /** The village tiles villagers and animals keep to. */
   readonly villageHome: ReadonlySet<number>;
@@ -610,6 +642,7 @@ const WEATHER_SEED_SALT = 0x3a1e;
 const BIRD_SEED_SALT = 0xb12d;
 const PLAY_SEED_SALT = 0x9a1d;
 const ANIMAL_SEED_SALT = 0xa41a;
+const FLOCK_SEED_SALT = 0xf10c;
 const FISH_SEED_SALT = 0xf15e;
 /** Where what they say as they sit beside you depends on the room. */
 const TABLE_TALK: Readonly<Partial<Record<string, SeatPlace>>> = {
@@ -994,6 +1027,36 @@ export function createGameState(
     ]),
     config.pathLanterns,
   );
+  // Days out to the quiet ends of the island, off all of it.
+  const daysOut = createDaysOut(
+    places.well
+      ? dayOutPlaces(
+          world,
+          roam,
+          places.well.tile,
+          new Set([
+            ...(playmates?.playground ?? []),
+            ...puddles,
+            ...[
+              ...errandTiles,
+              ...doorSteps(world),
+              ...stallTiles,
+              ...places.campfireSeats.map((seat) => seat.goal),
+              ...(neighbours ? neighbourTiles(neighbours) : []),
+              ...(visiting ? visiting.sights.map((e) => e.goal) : []),
+              ...(picnic ? picnicTiles(picnic) : []),
+              ...(harvest ? harvestTiles(harvest) : []),
+              ...(cocoa.stand ? [cocoa.stand.tile, ...cocoa.stand.spots.map((e) => e.goal)] : []),
+              ...lanterns.flatMap(({ grass }) => grass),
+            ].map(indexOf),
+          ]),
+          config.daysOut,
+          config.woodland,
+        )
+      : NO_DAY_OUT,
+  );
+  const flockRng = createRng(world.generationSeed ^ FLOCK_SEED_SALT);
+  const flock = createFlock(world, daysOut.places.meadow, animals.length, flockRng, config);
   const maps = new Map<string, World>([[ISLAND_MAP, world]]);
   for (const definition of Object.values(INTERIORS)) {
     maps.set(definition.id, buildInteriorWorld(definition));
@@ -1081,6 +1144,7 @@ export function createGameState(
     petting: createPetting(),
     favours: createFavours(),
     picnic,
+    daysOut,
     harvest: createHarvest(harvest),
     farm,
     pasture: { haySeconds: 0, gateOpen: false, tending: null },
@@ -1111,6 +1175,8 @@ export function createGameState(
     villagers,
     wanderRng,
     animals,
+    flock,
+    flockRng,
     animalRng,
     villageHome: new Set(home),
     rabbits: createRabbits(world, meadow, wanderRng, config.rabbits, config.map.tileSizePx),
@@ -1509,9 +1575,9 @@ function villagersAbout(state: GameState): Villager[] {
   return state.villagers.filter((villager) => !villager.hidden);
 }
 
-/** The chickens and the cat, except those in the hen house for the night. */
+/** The chickens, the cat and the sheep, except those in the hen house for the night. */
 function animalsAbout(state: GameState): Animal[] {
-  return state.animals.filter((animal) => !animal.hidden);
+  return [...state.animals, ...state.flock].filter((animal) => !animal.hidden);
 }
 
 /** The postman, while he stands at a stop on his round (null otherwise). */
@@ -1564,6 +1630,7 @@ function standingThings(state: GameState, config: IslandConfig, benches = true):
   if (cocoa) things.push(at(cocoa.tile.x, cocoa.tile.y));
   for (const tile of merchantStallNow(state)?.tiles ?? []) things.push(at(tile.x, tile.y));
   for (const tile of harvestThings(state, benches)) things.push(at(tile.x, tile.y));
+  for (const tile of dayOutStands(state)) things.push(at(tile.x, tile.y));
   return things;
 }
 
@@ -1752,6 +1819,51 @@ function stepAnimals(state: GameState, stepSeconds: number, config: IslandConfig
       isPoultry(animal.kind) && !state.farm.open,
       isPoultry(animal.kind) && state.farm.grainSeconds > 0,
       called,
+    );
+  }
+  const you = onIsland(state) ? onFoot(state.player) : null;
+  stepFlock(state, rest, people, feetAbout, you, stepSeconds, config);
+}
+
+/** The flock in the far meadow: grazing, or lying down together under their tree. */
+function stepFlock(
+  state: GameState,
+  rest: AnimalRest,
+  people: readonly Spot[],
+  feet: readonly Spot[],
+  you: Spot | null,
+  stepSeconds: number,
+  config: IslandConfig,
+): void {
+  const island = state.maps.get(ISLAND_MAP) ?? state.world;
+  const tile = config.map.tileSizePx;
+  for (const sheep of state.flock) {
+    const mates = animalsAbout(state).filter((a) => a !== sheep);
+    const heading = mates.flatMap((a) => (a.target && a.id < sheep.id ? [a.target] : []));
+    // (On the way to their tree the one listed first goes first, as on the farm.)
+    const free = rest === 'free';
+    // (And while they graze, a tile of grass between any two.)
+    const elbowRoom = free
+      ? mates.flatMap(({ x, y }) => [
+          { x: x - tile, y },
+          { x: x + tile, y },
+          { x, y: y - tile },
+          { x, y: y + tile },
+        ])
+      : [];
+    updateAnimal(
+      sheep,
+      island,
+      state.flockRng,
+      stepSeconds,
+      config.animals,
+      tile,
+      rest,
+      [],
+      tilesUnder([...people, ...mates, ...heading, ...elbowRoom], island, tile),
+      [...feet, ...(free ? mates : mates.filter((a) => a.id < sheep.id || a.target === null))],
+      free ? [] : mates.filter((a) => a.id > sheep.id && a.target !== null),
+      you,
     );
   }
 }
@@ -2013,12 +2125,14 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     if (blanket) return { activity: 'picnic', errand: blanket };
     const table = harvestFor(v);
     if (table) return { activity: 'harvest', errand: table };
-    const skate = skateFor(v);
+    // (Out for the day: nothing in the village calls them back before they have been.)
+    const isOut = state.daysOut.trips.has(v.id);
+    const skate = isOut ? null : skateFor(v);
     if (skate) return { activity: 'skate', errand: skate };
-    const cup = cocoaFor(v);
+    const cup = isOut ? null : cocoaFor(v);
     if (cup) return { activity: 'cocoa', errand: cup };
     // A look at what the merchant brought.
-    const stall = merchantStallNow(state);
+    const stall = isOut ? null : merchantStallNow(state);
     const look =
       stall &&
       browseErrand(
@@ -2032,6 +2146,21 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
         config.merchant,
       );
     if (look) return { activity: 'browse', errand: look };
+    // Out to the lookout, the woods, the beach or the sheep.
+    const dayOut = dayOutFor(
+      state,
+      v,
+      {
+        time,
+        raining: rain.raining,
+        eatingOut,
+        earlyEvening: party || byTheFire,
+        scheduled: activityAt(schedule[v.role], time),
+      },
+      stepSeconds,
+      config,
+    );
+    if (dayOut) return dayOut;
     return (
       innOuting(state, v, innFacts, config) ??
       teaCall(state, v, time, rain.raining, config.teaHouse) ??
@@ -2160,6 +2289,8 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
         )) ||
         // (Out on the ice: back to the bank first.)
         skatingNow(state, villager) ||
+        // (Or out of the sea.)
+        swimmingNow(state, villager) ||
         // (The stall goes back in the pack before the merchant goes.)
         packingUp(state, villager),
       teaFor(villager),
@@ -2195,6 +2326,9 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     if ((trader || villager.activity === 'browse') && !villager.atErrand) {
       villager.speedFactor = Math.max(villager.speedFactor, config.merchant.pace);
     }
+    if (onALongWalk(state, villager)) {
+      villager.speedFactor = Math.max(villager.speedFactor, config.daysOut.pace);
+    }
     if (villager.activity === 'call' && !villager.atErrand) {
       villager.speedFactor = Math.max(villager.speedFactor, config.friends.pace);
     }
@@ -2207,7 +2341,7 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     if (villager.activity === 'skate' && villager.atErrand) {
       // At the rink: out onto the ice and round (back to the bank when it's time).
       stepRinkSkater(state, villager, skateFor(villager) === null, stepSeconds, config);
-    } else {
+    } else if (!stepSwim(state, villager, stepSeconds, config)) {
       updateVillager(
         villager,
         ground,
@@ -2228,6 +2362,7 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     updatePlayerAnimation(villager, stepSeconds, config.player, tileSizePx);
     if (visitor || trader) boardTheBoat(state, villager, config, time);
   }
+  stepDaysOut(state, time, stepSeconds, config);
   stepLakeLanterns(state, time, stepSeconds, config);
   workOnTheWashing(state, config, time, stepSeconds);
   const tom = state.villagers.find((v) => v.role === 'rancher') ?? null;
@@ -2413,6 +2548,10 @@ export function noticeFacts(state: GameState, config: IslandConfig): NoticeFacts
     hasHarvest: state.harvest.place !== null,
     hasInn: state.inn.visit !== null,
     needAHand: openFavours(state, config),
+    daysOut: tripsToday(state, villageTime(state), config).map(({ to, who }) => ({
+      to,
+      who: who.map(firstName),
+    })),
     throughIce: state.lakeIce.frozen,
   };
 }
@@ -2533,10 +2672,14 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
     animals: onIsland(state) ? animalsAbout(state).filter((a) => isGrazer(a.kind)) : [],
     findAt: (tile) => (onIsland(state) ? findAt(state.shore, tile) : null),
     picnicAt: (tile) => canJoinPicnic(state, tile, config),
+    groundSeatAt: (tile) => groundSeatAt(state, tile),
+    patchAt: (tile) => patchAt(state, tile),
+    easelAt: (tile) => easelPages(state, tile),
     harvestAt: (tile) => canJoinHarvest(state, tile),
     cocoaAt: (tile) => cocoaPagesAt(state, tile, villageTime(state), config),
     waresAt: (tile) => waresPagesAt(state, tile, villageTime(state), config),
-    animalPages: (animal) => ANIMAL_LINES[animal.kind] ?? [],
+    animalPages: (animal) =>
+      (state.flock.includes(animal) ? flockLines(animal.id) : ANIMAL_LINES[animal.kind]) ?? [],
     pets: petsAbout(state),
     petReachPx: config.petting.reachPx,
     crumbsAt: (stand, faced) => crumbWater(state, stand, faced, config),
@@ -2616,6 +2759,14 @@ function openDialog(state: GameState, config: IslandConfig): void {
   }
   if (target.kind === 'picnic') {
     joinPicnic(state, tileSizePx);
+    return;
+  }
+  if (target.kind === 'ground') {
+    sitOnTheGround(state, target.seat, tileSizePx);
+    return;
+  }
+  if (target.kind === 'patch') {
+    state.dialog = { pages: pickPatch(state, target.patch, config), page: 0 };
     return;
   }
   if (target.kind === 'harvest') {
@@ -2832,7 +2983,11 @@ function smallOnesHere(state: GameState, config: IslandConfig): Spot[] {
 function standsHere(state: GameState): TilePoint[] {
   if (!onIsland(state)) return [];
   const cocoa = cocoaStandNow(state);
-  return [...(cocoa ? [cocoa.tile] : []), ...(merchantStallNow(state)?.tiles ?? [])];
+  return [
+    ...(cocoa ? [cocoa.tile] : []),
+    ...(merchantStallNow(state)?.tiles ?? []),
+    ...dayOutStands(state),
+  ];
 }
 
 /** The way to a tapped tile, and what to do there; null if there is none. */
@@ -2858,8 +3013,9 @@ function walkToTile(
   // A tap on something on the beach: walk onto it and pick it up.
   const onFind = onIsland(state) && findAt(state.shore, tile) !== null;
   // Or on the picnic blanket: over to it, and sit down with them.
-  const toPicnic = canJoinPicnic(state, tile, config);
-  return walk && (onFind || toPicnic) ? { ...walk, arrival: 'interact' } : walk;
+  const toPicnic = canJoinPicnic(state, tile, config) || groundSeatAt(state, tile) !== null;
+  const toPick = patchAt(state, tile) !== null;
+  return walk && (onFind || toPicnic || toPick) ? { ...walk, arrival: 'interact' } : walk;
 }
 
 /** A page over the game (the Résumé) opened or closed; the game waits while it is open. */

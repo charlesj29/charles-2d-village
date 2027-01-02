@@ -10,7 +10,12 @@ import type { LightingUniforms } from './lighting';
 import { PLAYER_SHADOW } from './objectShadows';
 import { seatLiftPx } from './seatLift';
 import { createSpriteGeometry, setSpriteGeometryFrame } from './spriteGeometry';
-import { createShadowMaterial, createSpriteMaterial, setAnimationFrame } from './spriteMaterial';
+import {
+  createShadowMaterial,
+  createSpriteMaterial,
+  setAnimationFrame,
+  setWaterline,
+} from './spriteMaterial';
 import { SHADOW_Z, standingSpriteZ, worldYFromMapPx } from './worldSpace';
 
 /** Someone up on the lookout sorts just in front of its foot. */
@@ -31,6 +36,8 @@ interface CharacterSpriteProps {
    * jumped unevenly against the smoothly gliding camera and looked like skipped frames).
    */
   readonly followed?: boolean;
+  /** In the water: this far down (px), and nothing of them below it. */
+  readonly sunkPx?: () => number;
 }
 
 /**
@@ -46,6 +53,7 @@ export function CharacterSprite({
   atlas,
   lighting,
   followed = false,
+  sunkPx,
 }: CharacterSpriteProps): JSX.Element {
   const meshRef = useRef<Mesh>(null);
   const shadowRef = useRef<Mesh>(null);
@@ -86,7 +94,9 @@ export function CharacterSprite({
     const y = body.previousY + (body.y - body.previousY) * t;
     const footY = snap(playerFootY(y, ISLAND_CONFIG.player));
     // Sitting on a bench: drawn up on the seat (depth stays at the feet, in front of the bench).
-    const lift = seatLiftPx(body);
+    const sunk = Math.round(sunkPx?.() ?? 0);
+    const lift = seatLiftPx(body) - sunk;
+    setWaterline(material, sunk > 0 ? worldYFromMapPx(footY) : null);
     const climb = body.sitting?.climb;
     // Gone in at the lighthouse door (up in the lamp room): not seen outside.
     mesh.visible = !(climb?.view === 'sea' && climb.onTop);
@@ -96,7 +106,7 @@ export function CharacterSprite({
       worldYFromMapPx(footY - lift) + frame.height / 2,
       standingSpriteZ(climb ? Math.max(footY, climb.footY + ON_LOOKOUT_PX) : footY),
     );
-    if (shadowRef.current) shadowRef.current.visible = !body.sitting;
+    if (shadowRef.current) shadowRef.current.visible = !body.sitting && sunk === 0;
     shadowRef.current?.position.set(
       x + PLAYER_SHADOW.offsetX,
       worldYFromMapPx(footY + PLAYER_SHADOW.offsetY),

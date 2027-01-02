@@ -2,6 +2,7 @@
 // rendering read from this object instead of hard-coding values.
 // Set up CONFIG
 import type { FractalNoiseOptions } from '@/shared/engine/noise';
+import type { VillagerRole } from './entities/villager';
 import type { FishingSettings } from './systems/fishing';
 import type { BramJob } from './world/bramsCabin';
 import type { FamilyJob } from './world/familyHouse';
@@ -649,6 +650,68 @@ export interface IslandConfig {
     readonly to: number;
     readonly toBeforeCampfire: number;
     readonly pace: number;
+  };
+  /**
+   * Days out: every dry day a few villagers go out to the quiet ends of the island. `trips` lists them by
+   * turns (a day each, by `day % 4`): who goes where, and when (times of day). On a day with a meal outdoors they are
+   * back by `backForLunch`, and before a campfire or a party by `backForEvening`. They walk there and back at `pace` times their usual speed, stay
+   * `staySeconds` at each stop, and give up on a stop they can't get to after `giveUpSeconds`; nobody sets out in the
+   * last `lastCall` of a trip.
+   *
+   * Places (tiles): painting within `lookoutWithinTiles` of the lookout; picking between `woodsFromTiles` and `woodsToTiles` from the
+   * well, in the forest from `woodsFromDepth` (0..1) in, `patches` of it (at least `fewestPatches`, or none)
+   * `patchSpacingTiles` apart within `woodsReachTiles`; the towels at least `beachFromTiles` from the well
+   * and `beachFromFireTiles` from the campfire, where one can swim within `swimWithinTiles` (worth `swimMatters`
+   * tiles further to walk, and `southMatters` more where the sea is to the south); `combStops` along the water `combSpacingTiles` apart within `combWithinTiles`; the
+   * meadow between `meadowFromTiles` and `meadowToTiles` away (each tile further worth `meadowFarMatters` tiles
+   * of grass), `meadowReachTiles` round and of at least `meadowFewestTiles`, for `sheep` sheep that
+   * lie `sheepBedsApart` from each other, and `minderStops` places for whoever minds them.
+   *
+   * The parasols are up within `parasols` (times of day) on summer days; they, like the easel, only come and go
+   * with you at least `unseenTiles` away. Swimmers go `swimTilesPerSecond`; a painting takes `paintSeconds`.
+   */
+  readonly daysOut: {
+    readonly enabled: boolean;
+    readonly trips: readonly (readonly {
+      readonly to: 'lookout' | 'woods' | 'beach' | 'meadow';
+      readonly who: readonly VillagerRole[];
+      readonly during: readonly [from: number, to: number];
+    }[])[];
+    readonly backForLunch: number;
+    readonly backForEvening: number;
+    readonly lastCall: number;
+    readonly pace: number;
+    readonly staySeconds: number;
+    readonly giveUpSeconds: number;
+    readonly lookoutWithinTiles: number;
+    readonly woodsFromTiles: number;
+    readonly woodsToTiles: number;
+    readonly woodsFromMeadowMatters: number;
+    readonly woodsFromDepth: number;
+    readonly woodsReachTiles: number;
+    readonly patches: number;
+    readonly fewestPatches: number;
+    readonly patchSpacingTiles: number;
+    readonly beachFromTiles: number;
+    readonly beachFromFireTiles: number;
+    readonly swimWithinTiles: number;
+    readonly swimMatters: number;
+    readonly southMatters: number;
+    readonly combStops: number;
+    readonly combSpacingTiles: number;
+    readonly combWithinTiles: number;
+    readonly meadowFromTiles: number;
+    readonly meadowToTiles: number;
+    readonly meadowFarMatters: number;
+    readonly meadowReachTiles: number;
+    readonly meadowFewestTiles: number;
+    readonly sheep: number;
+    readonly sheepBedsApart: number;
+    readonly minderStops: number;
+    readonly parasols: readonly [from: number, to: number];
+    readonly unseenTiles: number;
+    readonly swimTilesPerSecond: number;
+    readonly paintSeconds: number;
   };
   /**
    * The autumn harvest table, on one dry afternoon (`hours`, the island clock; till `toBeforeCampfire` when
@@ -2268,6 +2331,58 @@ export const ISLAND_CONFIG: IslandConfig = {
     markFadeSeconds: 40,
   },
   picnic: { fromSpring: 0.7, from: 0.53, to: 0.72, toBeforeCampfire: 0.69, pace: 1.5 },
+  daysOut: {
+    enabled: true,
+    // (Whoever has no tea at Hana's and no dinner at Old Tom's that day: see `teaHouse.callers` and
+    // `farmhouse.dinners`, which take turns by even and odd days.)
+    trips: [
+      [
+        { to: 'beach', who: ['mother', 'father'], during: [0.4, 0.61] },
+        { to: 'meadow', who: ['lumberjack'], during: [0.49, 0.61] },
+      ],
+      [{ to: 'lookout', who: ['lumberjack', 'keeper'], during: [0.43, 0.61] }],
+      [{ to: 'woods', who: ['lumberjack'], during: [0.49, 0.61] }],
+      [
+        { to: 'meadow', who: ['keeper'], during: [0.43, 0.61] },
+        { to: 'woods', who: ['lumberjack'], during: [0.49, 0.61] },
+      ],
+    ],
+    backForLunch: 0.525,
+    backForEvening: 0.64,
+    lastCall: 0.08,
+    pace: 2,
+    staySeconds: 11,
+    giveUpSeconds: 45,
+    lookoutWithinTiles: 14,
+    woodsFromTiles: 20,
+    woodsToTiles: 44,
+    woodsFromMeadowMatters: 0.5,
+    woodsFromDepth: 0.45,
+    woodsReachTiles: 7,
+    patches: 6,
+    fewestPatches: 3,
+    patchSpacingTiles: 3,
+    beachFromTiles: 14,
+    beachFromFireTiles: 7,
+    swimWithinTiles: 5,
+    swimMatters: 30,
+    southMatters: 25,
+    combStops: 5,
+    combSpacingTiles: 3,
+    combWithinTiles: 9,
+    meadowFromTiles: 22,
+    meadowToTiles: 52,
+    meadowFarMatters: 0.6,
+    meadowReachTiles: 5,
+    meadowFewestTiles: 36,
+    sheep: 4,
+    sheepBedsApart: 1.9,
+    minderStops: 3,
+    parasols: [0.3, 0.8],
+    unseenTiles: 17,
+    swimTilesPerSecond: 0.9,
+    paintSeconds: 50,
+  },
   harvest: {
     hours: [0.505, 0.715],
     toBeforeCampfire: 0.69,

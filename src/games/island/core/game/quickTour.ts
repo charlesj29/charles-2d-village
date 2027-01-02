@@ -201,7 +201,12 @@ function stepTheWalk(
     return;
   }
   // (Round whoever stands in the way; if that leaves no way at all, straight on and wait for them.)
-  const bodies = [...state.villagers.filter((v) => !v.hidden), ...state.animals, ...state.rabbits];
+  const bodies = [
+    ...state.villagers.filter((v) => !v.hidden),
+    ...state.animals,
+    ...state.flock,
+    ...state.rabbits,
+  ];
   const others = bodies.map((body) => tileOf(body, tile));
   // (Toe to toe on the same tile: not straight on through them, but off to a side first.)
   const here = tileOf(player, tile);

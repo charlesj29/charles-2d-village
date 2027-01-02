@@ -29,23 +29,30 @@ const VERTEX_SHADER = /* glsl */ `
 
 // Pixel art has hard alpha: discard transparent texels. Colours are only
 // multiplied by the day/night tint, or by lamplight (the canvas renders in linear/flat mode).
+// (Whoever is in the sea is drawn only above the waterline.)
 const FRAGMENT_SHADER = /* glsl */ `
   uniform sampler2D map;
+  uniform float uWaterline;
   varying vec2 vUv;
   varying vec2 vWorld;
   varying float vShows;
   ${LAMP_SHADER}
   void main() {
     vec4 color = texture2D(map, vUv);
-    if (color.a < 0.5) discard;
+    if (color.a < 0.5 || vWorld.y < uWaterline) discard;
     gl_FragColor = vec4(color.rgb * lampTint(vWorld), color.a * vShows);
   }
 `;
+
+/** Below everything on the map: nothing is cut off. */
+const HIGH_AND_DRY = -1e6;
 
 export interface SpriteMaterial extends ShaderMaterial {
   uniforms: {
     map: { value: Texture };
     uFrame: { value: number };
+    /** (Only where something can be in the water: see `setWaterline`.) */
+    uWaterline?: { value: number };
     uLightsOn: { value: number };
   } & ReturnType<typeof lampUniforms>;
 }
@@ -58,6 +65,7 @@ function spriteUniforms(
   return {
     map: { value: atlasTexture },
     uFrame: { value: 0 },
+    uWaterline: { value: HIGH_AND_DRY },
     ...lampUniforms(lighting),
     uLightsOn: lighting.uLightsOn,
   };
@@ -83,6 +91,12 @@ export function showAnimationFrameAt(
   frameCount: number,
 ): void {
   material.uniforms.uFrame.value = Math.floor(elapsedSeconds / frameSeconds) % frameCount;
+}
+
+/** In the water up to here (world y): nothing is drawn below it. Null: on dry land. */
+export function setWaterline(material: SpriteMaterial, worldY: number | null): void {
+  const { uWaterline } = material.uniforms;
+  if (uWaterline) uWaterline.value = worldY ?? HIGH_AND_DRY;
 }
 
 /** Shows a specific frame of every animated sprite drawn with this material (e.g. the player's walk cycle). */

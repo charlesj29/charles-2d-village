@@ -23,6 +23,9 @@ const SOCIAL_ACTIVITIES = new Set([
   'trade',
   'browse',
   'call',
+  'paint',
+  'beach',
+  'stroll',
 ]);
 /** Errands in the square that leave room for a word, once they stand there. */
 const TALKATIVE_ERRANDS = new Set(['water', 'shop', 'eggRun']);
@@ -52,14 +55,25 @@ const NO_HURRY: ReadonlySet<string> = new Set([
   'forest',
   'soak',
   'pastureCheck',
+  'stroll',
 ]);
 /** Chores that bring out a hum. */
-const HUMMING_CHORES = new Set(['bake', 'sweep', 'fish', 'water', 'read', 'sort', 'chop', 'stack']);
+const HUMMING_CHORES = new Set([
+  'bake',
+  'sweep',
+  'fish',
+  'water',
+  'read',
+  'sort',
+  'chop',
+  'stack',
+  'forage',
+]);
 /**
  * Gathered (the morning or the evening by the well, the night owl on its bench, over the merchant's counter): they
  * chat across a wider circle.
  */
-const GATHERED = new Set(['gather', 'mingle', 'owl', 'tea', 'trade', 'browse']);
+const GATHERED = new Set(['gather', 'mingle', 'owl', 'tea', 'trade', 'browse', 'paint', 'beach']);
 /** What a speaker shows in turn during a chat. */
 const CHAT_BUBBLES: readonly BubbleKind[] = ['dots', 'smile', 'dots', 'note'];
 /** Over tea, now and then a cup. */

@@ -90,6 +90,29 @@ then the cloth. Everyone comes with something: a pie, a baked fish, bread, cider
 pumpkin. There is a place for you in the middle. At the end it is folded up again. The notice board tells of it
 two days ahead. No washing hangs out that day, and there is no tea at the tea house.
 
+### Days out
+
+On dry days a few villagers go out to the quiet ends of the island. It goes round every four days, and the notice board
+says who is out today. Island days count from your first visit (day 1).
+
+| Island day    | Where                           | Who and when                                                               |
+| ------------- | ------------------------------- | -------------------------------------------------------------------------- |
+| **1, 5, 9…**  | The south beach                 | Rosa and Bruno, from about 9:35 AM to 2:40 PM                              |
+|               | The sheep in the western meadow | Bram, from about 11:45 AM to 2:40 PM                                       |
+| **2, 6, 10…** | By the lookout, far northwest   | Bram paints the sea and Nell keeps Bram company, about 10:20 AM to 2:40 PM |
+| **3, 7, 11…** | The woods in the southeast      | Bram picks what the season has, from about 11:45 AM to 2:40 PM             |
+| **4, 8, 12…** | The sheep in the western meadow | Nell, from about 10:20 AM to 2:40 PM                                       |
+|               | The woods in the southeast      | Bram, from about 11:45 AM to 2:40 PM                                       |
+
+They set out at the first time and need a little while to get there. On a day with the picnic or the harvest table they
+start back at about 12:35 PM.
+
+- **At the lookout** you can sit on the rug and look at the painting, which fills in while Bram works on it.
+- **At the beach in summer** there are parasols and towels (about 7:10 AM to 7:10 PM), one of them for you, and Rosa and Bruno
+  take turns to swim. In the other seasons they look for shells with a pail.
+- **In the woods** you can pick too, every day: wild garlic in spring, blueberries in summer, mushrooms in autumn and pine cones in winter.
+- **The four sheep** are in the meadow all the time. Stroke them, or find them asleep by a tree at night.
+
 ## What each season brings
 
 **Spring**

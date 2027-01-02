@@ -1,6 +1,7 @@
 // The village notice board's wording: what's on tonight and tomorrow, the season, the market
 // stall's hours, the boat, what's biting at the dock and the lighthouse (the facts come from
 // systems/noticeBoard.ts). One short page each, so the message box shows it whole.
+import type { DayOutTo } from './daysOut';
 import { FISH, type FishId } from './fish';
 import type { Evening, Notices } from '../systems/noticeBoard';
 import { clockLabel12 } from '../systems/dayNight';
@@ -63,6 +64,19 @@ function handsPage({ needAHand }: Notices): string | null {
   if (needAHand.length === 0) return null;
   const names = needAHand.map((name) => `*${name}*`).join(' and ');
   return `Hands wanted! ${names} could use a little help today.`;
+}
+
+const OFF_TO: Readonly<Record<DayOutTo, string>> = {
+  lookout: 'painting by the lookout',
+  woods: 'in the woods',
+  beach: 'on the beach',
+  meadow: 'out with the sheep',
+};
+
+function daysOutPage({ daysOut }: Notices): string | null {
+  if (daysOut.length === 0) return null;
+  const out = daysOut.map(({ to, who }) => `${who.join(' and ')} ${OFF_TO[to]}`);
+  return `Out today: ${out.join(', ')}.`;
 }
 
 function stallPage(n: Notices): string | null {
@@ -169,6 +183,7 @@ export function noticePages(n: Notices): string[] {
   return [
     tonightPage(n),
     handsPage(n),
+    daysOutPage(n),
     merchantPage(n),
     harvestPage(n),
     meteorPage(n),

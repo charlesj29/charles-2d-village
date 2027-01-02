@@ -148,11 +148,11 @@ interface AnimalSpritesProps {
   readonly lighting: LightingUniforms;
 }
 
-/** The village's chickens and cat (shown on the island only). */
+/** The village's chickens and cat, the pasture's animals and the far flock (shown on the island only). */
 export function AnimalSprites({ state, atlas, lighting }: AnimalSpritesProps): JSX.Element {
   return (
     <group>
-      {state.animals.map((animal) => (
+      {[...state.animals, ...state.flock].map((animal) => (
         <AnimalSprite
           key={animal.id}
           animal={animal}

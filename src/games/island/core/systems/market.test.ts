@@ -103,4 +103,14 @@ describe('market morning', () => {
     expect(state.market.queue).toEqual([]);
     expect(keeper.activity).not.toBe('shop');
   });
+
+  // (About one island in five has no stall.)
+  it.each([900, 9])('without a stall nobody waits for one on their doorstep (seed %i)', (seed) => {
+    const state = morning(seed);
+    expect(state.routinePlaces.market).toBeNull();
+    for (let i = 0; i < (0.3 * DRY.dayNight.dayLengthSeconds) / STEP; i++) {
+      stepGame(state, STEP, DRY);
+      expect(state.villagers.some((v) => v.activity === 'shop')).toBe(false);
+    }
+  });
 });

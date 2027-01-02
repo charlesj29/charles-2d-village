@@ -148,6 +148,11 @@ const ACTIVITIES: readonly Activity[] = [
   'dinner',
   'inn',
   'call',
+  'paint',
+  'forage',
+  'beach',
+  'herd',
+  'stroll',
 ];
 const isActivity = (name: string): name is Activity => (ACTIVITIES as string[]).includes(name);
 
@@ -554,8 +559,13 @@ export function errandFor(
     case 'inn':
     case 'dinner':
     case 'call':
+    case 'paint':
+    case 'forage':
+    case 'beach':
+    case 'herd':
+    case 'stroll':
       // (the line to see to, the table, the bank by the rink, the cocoa stand, the blanket, the harvest table, the shore by the dock, the
-      // visitor's next sight and the shore to wait on, the merchant's stall, the inn's door, beside a friend: handed in by the game)
+      // visitor's next sight and the shore to wait on, the merchant's stall, the inn's door, beside a friend, the stops of a day out: handed in by the game)
       return null;
     case 'coopOpen':
     case 'coopClose':
@@ -764,7 +774,9 @@ export function updateRoutine(
    */
   outing: Outing | null = null,
 ): void {
-  const scheduled = activityAt(schedule[villager.role], time);
+  const byTheClock = activityAt(schedule[villager.role], time);
+  // (An island without a stall: nothing to queue for, so they go about instead of waiting at their door.)
+  const scheduled = byTheClock === 'shop' && !places.market ? 'wander' : byTheClock;
   const wanted = hold
     ? villager.activity
     : meet

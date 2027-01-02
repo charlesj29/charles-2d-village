@@ -56,7 +56,9 @@ export function backToField(p: Playmates, mate: Mate, rng: Rng): void {
 export function dogTo(p: Playmates, child: ChildMate, stepSeconds: number): boolean {
   const childTile = tileOf(child, p.ground);
   const dogTile = tileOf(p.dog, p.ground);
-  if (p.dog.route.length === 0 && tileDistance(dogTile, childTile, p.ground) > 1.01) {
+  const apart = tileDistance(dogTile, childTile, p.ground);
+  // (Nor on the very tile they stand on: whoever stopped where it was heading has it move over.)
+  if (p.dog.route.length === 0 && (apart > 1.01 || apart === 0)) {
     const spot = besideTile(childTile, p.dog, p.ground, p.dog.avoid);
     if (spot !== null) routeTo(p.dog, spot, p.ground);
   }

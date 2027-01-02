@@ -92,6 +92,7 @@ import { RabbitSprites } from './RabbitSprites';
 import { RoosterCrow } from './RoosterCrow';
 import { DuckSprites } from './DuckSprites';
 import { ChoreProps } from './ChoreProps';
+import { DaysOut } from './DaysOut';
 import { NeighbourProps } from './NeighbourProps';
 import { HarvestTable } from './HarvestTable';
 import { PicnicBlanket } from './PicnicBlanket';
@@ -337,6 +338,7 @@ export function GameCanvas({ game, faces, favourPictures }: GameCanvasProps): JS
       {mapId === ISLAND_MAP && (
         <OrchardLife world={world} state={game} atlas={atlas} lighting={lighting} />
       )}
+      {mapId === ISLAND_MAP && <DaysOut state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <PicnicBlanket state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <CocoaStand state={game} atlas={atlas} lighting={lighting} />}
       {mapId === ISLAND_MAP && <CocoaCups state={game} atlas={atlas} lighting={lighting} />}

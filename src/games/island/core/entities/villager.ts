@@ -53,6 +53,13 @@ export type Activity =
   | 'tea'
   /** Skating on the frozen lake (a winter afternoon). */
   | 'skate'
+  /** Days out (`game/daysOut.ts`): at the easel by the lookout, picking in the woods, on the beach, with the sheep. */
+  | 'paint'
+  | 'forage'
+  | 'beach'
+  | 'herd'
+  /** On the way back to the village, with nothing to do there. */
+  | 'stroll'
   /** Off the ice: a cup of cocoa at the stand on the bank. */
   | 'cocoa'
   /** On the blanket under the trees (a dry spring afternoon). */

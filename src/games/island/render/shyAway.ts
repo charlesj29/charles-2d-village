@@ -79,7 +79,8 @@ export function nearestScareTiles(
   const kids = state.playmates ? [state.playmates.kid, state.playmates.friend] : [];
   for (const kid of kids) if (kid && !kid.hidden) look(kid);
   for (const rabbit of state.rabbits) look(rabbit, SMALL_ANIMAL_EXTRA_TILES);
-  for (const animal of state.animals) if (!animal.hidden) look(animal, SMALL_ANIMAL_EXTRA_TILES);
+  for (const animal of [...state.animals, ...state.flock])
+    if (!animal.hidden) look(animal, SMALL_ANIMAL_EXTRA_TILES);
   if (state.playmates) look(state.playmates.dog, SMALL_ANIMAL_EXTRA_TILES);
   return nearest;
 }

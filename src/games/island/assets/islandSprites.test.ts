@@ -54,6 +54,7 @@ import { HEART_FRAMES, HEART_KEY } from './paintPetting';
 import { SLEEPING_CAT_FRAME_COUNT, SLEEPING_CAT_KEY } from './paintCat';
 import { BROOM_FRAME_COUNT, CHORE_KEYS } from './paintChoreProps';
 import { SEASON_TOOL_KEYS } from './paintSeasonTools';
+import { DAY_OUT_KEYS } from './paintDaysOut';
 import { HARVEST_KEYS } from './paintHarvest';
 import { KITE_FRAME_COUNT, KITE_KEYS } from './paintKite';
 import { FOOTPRINT_FRAME_COUNT, FOOTPRINT_KEYS, PAW_PRINT_KEY } from './paintFootprints';
@@ -75,6 +76,7 @@ import { SHORE_GLINT_KEY } from './paintShoreFinds';
 /** The owl, the frog and the boat: three frames each (the crab has more: it also digs). */
 const THREE_FRAME_KEYS: readonly string[] = [
   HARVEST_KEYS.table,
+  DAY_OUT_KEYS.easel,
   SHORE_GLINT_KEY,
   ...Object.values(CRITTER_KEYS).filter((key) => key !== CRITTER_KEYS.crab),
   BOAT_KEYS.side,
@@ -133,7 +135,7 @@ describe('island sprites', () => {
     }
   });
 
-  it("animates only water, flowers, characters, the fire, animals, rabbits, the fox, ducks, butterflies, the cat, the broom, the hammer, the knitting, the washing, the sparkler, the owl, the frogs, the crab, the notice poster, the bakery's oven, dough and bun, the inn's hearth and soup, the cups of tea, the bees, the apple, the hearts, the harvest table, the lake lanterns and footprints, paw prints and skate marks, each with its frame count", () => {
+  it("animates only water, flowers, characters, the fire, animals, rabbits, the fox, ducks, butterflies, the cat, the broom, the hammer, the knitting, the washing, the sparkler, the owl, the frogs, the crab, the notice poster, the bakery's oven, dough and bun, the inn's hearth and soup, the cups of tea, the bees, the apple, the hearts, the harvest table, the easel, the lake lanterns and footprints, paw prints and skate marks, each with its frame count", () => {
     for (const source of paintIslandSprites()) {
       const isWater = /^tile_(deep_sea|shallow_sea|lake_water|lake_shallow)\./.test(source.key);
       const isFlower = /^flower_(red|yellow|blue|white)$/.test(source.key);

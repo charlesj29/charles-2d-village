@@ -19,12 +19,18 @@ import { BAKERY_MAP } from '../world/bakery';
 import { OBJECT_REGISTRY } from '../world/objects';
 import { TileId } from '../world/tiles';
 import { getDoorFrontTile, type World, type WorldObject } from '../world/world';
+import { swimmingNow } from './daysOut';
 import { isAsleep } from './favourRound';
 import { onIsland, peopleHere, playerTile, type GameState } from './gameState';
 import { ISLAND_MAP } from './mapTravel';
 
 const isSame = (a: TilePoint, b: TilePoint): boolean => a.x === b.x && a.y === b.y;
 const islandOf = (state: GameState): World => state.maps.get(ISLAND_MAP) ?? state.world;
+
+/** The tile somebody is on (in for a swim: where they went in, and will come out again). */
+const standsAt = (state: GameState, who: Villager, config: IslandConfig): TilePoint =>
+  (swimmingNow(state, who) ? state.daysOut.places.beach?.swim?.shore.goal : undefined) ??
+  tileOf(who, config.map.tileSizePx);
 
 /** Where somebody is: the tile to walk to, and (out of sight) what place that is. */
 export function whereIs(
@@ -36,7 +42,7 @@ export function whereIs(
   if (role === 'innkeeper') return { tile: inn, place: 'inn' };
   const who = state.villagers.find((v) => v.role === role);
   if (!who) return { tile: null, place: null };
-  if (!who.hidden) return { tile: tileOf(who, config.map.tileSizePx), place: null };
+  if (!who.hidden) return { tile: standsAt(state, who, config), place: null };
   const tile = who.indoorsAt ?? who.door;
   const isAt = (other: TilePoint | null | undefined): boolean =>
     other ? isSame(other, tile) : false;
@@ -157,10 +163,10 @@ function wayOut({ width, terrain }: World): FavourGoal | null {
   return mat < 0 ? null : { kind: 'exit', tile: { x: mat % width, y: Math.floor(mat / width) } };
 }
 
-const personGoal = (who: Villager, tileSizePx: number): FavourGoal => ({
+const personGoal = (state: GameState, who: Villager, config: IslandConfig): FavourGoal => ({
   kind: 'person',
   who,
-  tile: tileOf(who, tileSizePx),
+  tile: standsAt(state, who, config),
 });
 
 /** What to walk up to next for the favour you're on, from where you are (null: none, or nowhere). */
@@ -170,7 +176,7 @@ export function favourGoal(state: GameState, config: IslandConfig): FavourGoal |
   const { to, fetch } = FAVOURS[active.id];
   const toFetch = active.step === 'fetch' ? fetch : undefined;
   const who = toFetch ? undefined : peopleHere(state).find((v) => v.role === to);
-  if (who) return personGoal(who, config.map.tileSizePx);
+  if (who) return personGoal(state, who, config);
   if (onIsland(state)) {
     if (toFetch) return sourceOf(state, toFetch, config);
     return atTheDoor(islandOf(state), whereIs(state, to, config).tile);

@@ -250,6 +250,8 @@ recoloured; festivals unchanged for now.
 - ✅ Poppy and Nell's house (2027-01-02, D130): half jungle, half tidy, and a pot of your own to water.
 - ✅ Bram's cabin (2027-01-02, D131): another carved animal every day, and a stove to feed.
 - ✅ A room upstairs at the inn (2027-01-02, D132): a bed, a guest book and a window over the lake.
+- ✅ Life across the whole island (2027-01-02, D134): painting by the lookout, a day at the beach, picking in the
+  woods and a flock of sheep in the far meadow.
 
 ## Later ideas
 

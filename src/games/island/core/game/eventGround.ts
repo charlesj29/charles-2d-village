@@ -5,6 +5,7 @@
 import { isInBounds, toIndex, type TilePoint } from '@/shared/engine/grid';
 import type { Errand } from '../entities/villager';
 import { BLANKET_TILES } from '../systems/picnic';
+import { dayOutTiles } from '../systems/dayOutPlaces';
 import type { GameState } from './gameState';
 import { ISLAND_MAP } from './mapTravel';
 
@@ -25,6 +26,7 @@ export function eventGround(state: Omit<GameState, 'forestLife'>): Set<number> {
       }
     }
   };
+  for (const tile of dayOutTiles(state.daysOut.places)) clear(tile);
   const goals = (errands: readonly (Errand | null)[]): void =>
     errands.forEach((errand) => errand && clear(errand.goal));
 

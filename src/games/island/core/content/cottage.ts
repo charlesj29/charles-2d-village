@@ -12,7 +12,18 @@ export const NO_CHAIR = 'Somewhere to sit first, then tea.';
 
 /** Where you sit together. */
 export type SeatPlace =
-  'bench' | 'campfire' | 'spring' | 'tea' | 'teaRoom' | 'farmhouse' | 'picnic' | 'harvest' | 'inn';
+  | 'bench'
+  | 'campfire'
+  | 'spring'
+  | 'tea'
+  | 'teaRoom'
+  | 'farmhouse'
+  | 'picnic'
+  | 'harvest'
+  | 'inn'
+  | 'easel'
+  | 'towel'
+  | 'sheep';
 
 /** A villager sitting beside you says one of these now and then (in turn), by place and time. */
 export const SITTING_TOGETHER: Readonly<
@@ -54,6 +65,34 @@ export const SITTING_TOGETHER: Readonly<
       'The ants can have the crusts. Fair is fair.',
     ],
     night: ['Getting dark already? We should do this again tomorrow.'],
+  },
+  // On the rug by the easel, up at the lookout.
+  easel: {
+    day: [
+      'I can’t paint at all. I come for the flask.',
+      'Same sea every time, and every time it is a different colour.',
+      'Shh. This is the tricky bit, where the sky starts.',
+      'It is so quiet up here. You would never know there was a village.',
+    ],
+    night: ['The light has nearly gone. Just one more minute.'],
+  },
+  // On the towel beside theirs.
+  towel: {
+    day: [
+      'I said one hour. That was two hours ago.',
+      'There is sand in the sandwiches. There is always sand in the sandwiches.',
+      'The water is lovely once you are in. Getting in is the hard part.',
+      'Close your eyes and listen. That is the best part of summer.',
+    ],
+    night: ['The sand is still warm. Feel it?'],
+  },
+  // In the grass with the flock.
+  sheep: {
+    day: [
+      'I tried counting them once. Woke up two hours later.',
+      'They follow the one in front. The one in front has no idea either.',
+    ],
+    night: ['They are settling down. So should we.'],
   },
   // At the long table, one autumn afternoon.
   harvest: {

@@ -7,11 +7,12 @@ import { rainyActivity } from './rainyDay';
 
 const STEP = 1 / 30;
 const TILE = ISLAND_CONFIG.map.tileSizePx;
-/** The clock stands still and no shower comes by itself. */
+/** The clock stands still, no shower comes by itself, and he has no day out (see `daysOut.test.ts`). */
 const STILL: IslandConfig = {
   ...ISLAND_CONFIG,
   dayNight: { ...ISLAND_CONFIG.dayNight, dayLengthSeconds: 1e9 },
   weather: { ...ISLAND_CONFIG.weather, startChance: 0, rainingOnArrival: 0 },
+  daysOut: { ...ISLAND_CONFIG.daysOut, enabled: false },
 };
 const SEEDS = [46, 1, 7, ISLAND_CONFIG.generation.authoringSeed];
 

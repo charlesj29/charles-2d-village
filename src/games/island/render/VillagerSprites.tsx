@@ -7,6 +7,7 @@ import type { Villager } from '../core/entities/villager';
 import type { GameState } from '../core/game/gameState';
 import { CharacterSprite } from './CharacterSprite';
 import type { LightingUniforms } from './lighting';
+import { sunkInSea } from './swimming';
 import { villagerOutfitKey } from './villagerOutfit';
 
 interface VillagerSpritesProps {
@@ -24,6 +25,7 @@ function VillagerSprite({
     () => (facing: Direction) => villagerOutfitKey(state, villager, facing),
     [villager, state],
   );
+  const sunkPx = useMemo(() => () => sunkInSea(state, villager), [state, villager]);
   const groupRef = useRef<Group>(null);
   // Indoors: not drawn (nor their shadow); nor on the way out of the door (that is `HomeDoors`').
   useFrame(() => {
@@ -32,7 +34,7 @@ function VillagerSprite({
   });
   return (
     <group ref={groupRef}>
-      <CharacterSprite body={villager} spriteKeyFor={keyFor} {...props} />
+      <CharacterSprite body={villager} spriteKeyFor={keyFor} sunkPx={sunkPx} {...props} />
     </group>
   );
 }

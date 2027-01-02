@@ -111,6 +111,7 @@
   Inside the windmill ✅ (D129) 2027-01-02, pushed.
   Poppy and Nell's house ✅ (D130), Bram's cabin ✅ (D131), a room upstairs at the inn ✅ (D132) and the check of every room ✅ (D133)
   2027-01-02, pushed.
+- **Life across the whole island (agreed 2027-01-02, built directly)** ✅ (D134) 2027-01-02, pushed.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 

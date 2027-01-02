@@ -81,8 +81,9 @@ describe('the round', () => {
 
   it('hands it over from the path when someone stands at their door', () => {
     const { state, post, postman } = roundAt(0.46);
-    // (A day the keeper is not having a cup at the tea house just then.)
+    // (A day the keeper is not having a cup at the tea house just then, nor out at the lookout.)
     state.day = 1;
+    const atHome: IslandConfig = { ...STILL, daysOut: { ...STILL.daysOut, enabled: false } };
     const keeper = state.villagers.find((v) => v.role === 'keeper');
     if (!keeper) throw new Error('no keeper');
     const { door } = keeper;
@@ -91,7 +92,7 @@ describe('the round', () => {
     );
     if (!stop) throw new Error('no such stop');
     const where = new Set<string>();
-    wait(state, 240, STILL, () => {
+    wait(state, 240, atHome, () => {
       if (post.stops[post.next] !== stop || post.posting === 0) return;
       where.add(`${String(Math.floor(postman.x / TILE))},${String(Math.floor(postman.y / TILE))}`);
     });

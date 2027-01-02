@@ -80,6 +80,19 @@ export const CONVERSATIONS: readonly Conversation[] = [
     lines: ['How do you get it so even, May?', 'Fifty years, and nobody counting but me.'],
   },
   {
+    who: ['mother', 'father'],
+    season: 'summer',
+    lines: ['The sea is lovely today.', 'You said that last time.', 'And was I wrong?'],
+  },
+  {
+    who: ['keeper', 'lumberjack'],
+    lines: [
+      'Will you put me in the picture, Bram?',
+      'The sea is easier. It never asks how it looks.',
+      'So how do I look?',
+    ],
+  },
+  {
     who: ['father', 'grandmother'],
     lines: ['Is that bench comfortable enough?', 'It is perfect, Bruno. Stop measuring it.'],
   },

@@ -24,6 +24,9 @@ export function actionLabel(game: GameState): string | null {
   if (interactTarget.kind === 'water') return 'Fish';
   if (interactTarget.kind === 'find') return 'Pick up';
   if (interactTarget.kind === 'picnic' || interactTarget.kind === 'harvest') return 'Sit';
+  if (interactTarget.kind === 'ground') return 'Sit';
+  if (interactTarget.kind === 'patch') return 'Pick';
+  if (interactTarget.kind === 'easel') return 'Look';
   if (interactTarget.kind === 'cocoa') return 'Cocoa';
   const favour = favourThing(game, interactTarget.object, ISLAND_CONFIG);
   if (favour) return favour.kind === 'take' ? 'Take' : 'Knock';

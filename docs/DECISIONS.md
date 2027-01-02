@@ -1641,3 +1641,17 @@ _Superseded by D79._
   you go to the middle of the tile first, then sideways (`stepTowards`). `walkApart.test.ts` covers these three.
 - **A clear moon in the rain:** the window upstairs at the inn now has a view for rain, by day and by night (`paintLakeView.ts`).
 - Found by a made-up visitor who walks, taps and presses at random for days, on 11 islands and in all seasons (a script, not in the repo).
+
+## D134 — Life across the whole island (user: "build life across the whole island")
+
+- **Why:** nobody ever went to the north coast, the western meadow, the southeast woods or the south beach (0 to 5% of late morning and midday).
+  Now somebody is there 10 to 21% of that time, without a single new villager.
+- **Four places, worked out at run time** (`dayOutPlaces`), not on the map: a rug and an easel by the lookout, patches to pick in the woods, towels and a
+  swim at the beach, four sheep in the meadow. Every island finds them, except that a narrow beach has no towels and a rocky one no swim.
+- **A round of four days** (`daysOut.trips`). Only people who have no tea at Hana's and no dinner at Old Tom's that day go, so no other plan is spoiled. They
+  come back early for a meal outdoors, a campfire or a party, and go home in the rain.
+- **Something for you at each:** sit on the rug or the towel, look at the painting, pick what the season has, stroke the sheep.
+- **One in the sea at a time,** sunk to the neck (`uWaterline` cuts the sprite) with rings round them. They wade in and out: nobody appears in the water.
+- **Towels and easel come and go unseen,** like the other things that are set up (`unseenTiles`).
+- **Older bugs found on the way:** on islands without a market stall (about one in five) the morning's shoppers stood at their own door for hours; now they go
+  about. The puppy could sit down on the kid's own tile; now it moves over.
