@@ -782,7 +782,7 @@ export function updateRoutine(
   const step = villager.indoorsAt ?? villager.door;
   const doorstepTaken =
     villager.hidden &&
-    crowd.villagers.some(
+    [...crowd.villagers, ...(crowd.player ? [crowd.player] : [])].some(
       (v) =>
         v !== villager &&
         Math.floor(v.x / tileSizePx) === step.x &&

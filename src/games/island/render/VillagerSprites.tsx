@@ -25,9 +25,10 @@ function VillagerSprite({
     [villager, state],
   );
   const groupRef = useRef<Group>(null);
-  // Indoors for the night: not drawn (nor their shadow).
+  // Indoors: not drawn (nor their shadow); nor on the way out of the door (that is `HomeDoors`').
   useFrame(() => {
-    if (groupRef.current) groupRef.current.visible = !villager.hidden;
+    const through = state.doorways.passing.has(villager);
+    if (groupRef.current) groupRef.current.visible = !villager.hidden && !through;
   });
   return (
     <group ref={groupRef}>

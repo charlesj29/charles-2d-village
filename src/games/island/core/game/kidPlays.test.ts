@@ -6,10 +6,16 @@ import type { PlayMode } from '../systems/playmates';
 import { createGameState, stepGame } from './gameState';
 
 /**
- * Off on purpose: at home, behind a tree or looking there, down at the boat, or waiting while the
- * puppy says hello to somebody.
+ * Off on purpose: at home, behind a tree or looking there, down at the boat, with the kite up (it lands
+ * wherever it lands), or waiting while the puppy says hello to somebody.
  */
-const AWAY_GAMES: ReadonlySet<PlayMode> = new Set<PlayMode>(['home', 'hide', 'boat', 'greet']);
+const AWAY_GAMES: ReadonlySet<PlayMode> = new Set<PlayMode>([
+  'home',
+  'hide',
+  'boat',
+  'kite',
+  'greet',
+]);
 /** Out of doors, the kid may stand still outside the field this long at most (seconds). */
 const MAX_STUCK_SECONDS = 3;
 

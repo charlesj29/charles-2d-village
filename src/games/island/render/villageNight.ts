@@ -3,6 +3,8 @@
 // stall is open, and how much the chimneys smoke (most at mealtimes).
 import { lightsKey } from '../assets/paintLights';
 import type { IslandConfig } from '../core/config';
+import { bakeryOpen } from '../core/game/bakeryRoom';
+import { innOpen } from '../core/systems/innEvening';
 import { OBJECT_REGISTRY } from '../core/world/objects';
 import { VILLAGE_HOUSE_KINDS } from '../core/world/village';
 
@@ -37,17 +39,41 @@ export function isHouseAsleep(
   return t >= bedtime || t < settings.wakeAt;
 }
 
-/** The bakery's windows: lit for as long as its door is open, whoever has gone to bed. */
-export const BAKERY_LIGHTS_KEY = lightsKey(OBJECT_REGISTRY.house_bakery.spriteKey);
-
 export function isStallOpen(time: number, settings: NightSettings): boolean {
   return within(dayFraction(time), [settings.stallOpens, settings.stallCloses]);
 }
 
-/** How many smoke puffs each chimney sends up now (of three): most at meals, a wisp at night. */
-export function smokePuffs(time: number, settings: NightSettings): number {
+/**
+ * Is the lamp still on in there? (`order`: its turn in going to bed, of `count`; null outside the village.)
+ * The inn's for as long as it is open; the bakery's while it is open, long before the sun is up, and in the
+ * evening for those who live above it.
+ */
+export function homeLit(
+  spriteKey: string,
+  time: number,
+  order: number | null,
+  count: number,
+  settings: Pick<IslandConfig, 'villageNight' | 'bakery' | 'inn'>,
+): boolean {
+  if (spriteKey === OBJECT_REGISTRY.inn.spriteKey) return innOpen(time, settings.inn);
+  const up = !isHouseAsleep(time, order ?? count - 1, count, settings.villageNight);
+  const baking =
+    spriteKey === OBJECT_REGISTRY.house_bakery.spriteKey && bakeryOpen(time, settings.bakery);
+  return up || baking;
+}
+
+/**
+ * How many smoke puffs each chimney sends up now (of three): most at meals and while somebody is at home by
+ * day, a wisp at night and over an empty house. `home`: how many are in (null: somewhere a fire always burns).
+ */
+export function smokePuffs(
+  time: number,
+  settings: NightSettings,
+  home: number | null = null,
+): number {
   const t = dayFraction(time);
   if (within(t, settings.breakfast) || within(t, settings.dinner)) return 3;
   if (t >= settings.lightsOutTo || t < settings.wakeAt) return 1;
-  return 2;
+  if (home === null) return 2;
+  return home > 0 ? 3 : 1;
 }

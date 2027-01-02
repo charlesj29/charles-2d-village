@@ -21,6 +21,13 @@ const HEIGHT = 80;
 /** The door is on the footprint's fourth tile, matching the registry's door. */
 const DOOR_X = 56;
 const WALL = { left: 5, right: 106, top: 40, bottom: 73 } as const;
+const DOOR_HEIGHT = 16;
+/** The front door: its middle and its top, and the step below it (sprite pixels). */
+export const STUDIO_DOOR = {
+  x: DOOR_X,
+  top: WALL.bottom + 1 - DOOR_HEIGHT,
+  bottom: WALL.bottom + 1,
+} as const;
 const ROOF = { top: 14, eave: 39 } as const;
 const PORCH = { roofTop: 50, roofBottom: 55, posts: [8, 40, 71, 103] } as const;
 /** Cedar shingles: warm brown, so the lodge stands apart from the village's mossy log cabin. */
@@ -57,7 +64,7 @@ function walls(c: PixelCanvas): void {
   // A shuttered window either side of the door, under the porch.
   for (const x of [19, 84])
     windowAt(c, x, 59, 9, { shutters: LOOK.shutters, curtains: LOOK.curtains }, 8);
-  door(c, DOOR_X, WALL.bottom + 1, LOOK.door, 'glazed', 16);
+  door(c, DOOR_X, WALL.bottom + 1, LOOK.door, 'glazed', DOOR_HEIGHT);
 }
 
 /** The porch: a shingled roof across the front, posts, railings either side and lanterns. */

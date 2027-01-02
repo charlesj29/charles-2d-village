@@ -86,6 +86,7 @@ import {
   stepReveal,
   type DialogReveal,
 } from '../systems/dialogReveal';
+import { createDoorways, type Doorways } from '../systems/doorways';
 import { doorstepTool, gardenTool, type DoorstepTool } from '../systems/doorstepChore';
 import { kiteWeather } from '../systems/kite';
 import {
@@ -122,6 +123,7 @@ import {
   type InnRoom,
 } from './innRoom';
 import { eventGround } from './eventGround';
+import { stepHomeDoors } from './homeDoors';
 import { createForestLife, forestBodies, stepForestLife, type ForestLife } from './forestLife';
 import { keepsakePages } from './keepsakes';
 import {
@@ -330,6 +332,8 @@ export interface GameState {
   readonly maps: ReadonlyMap<string, World>;
   /** A door transition in progress (the player stands still meanwhile). */
   transition: Transition | null;
+  /** The doors of the houses: which stand open, who is stepping through, and how many are at home. */
+  readonly doorways: Doorways;
   /** The island tile in front of the door last walked through: where you come back out. */
   returnPoint: TilePoint | null;
   readonly player: Player;
@@ -906,6 +910,7 @@ export function createGameState(
     mapId: ISLAND_MAP,
     maps,
     transition: null,
+    doorways: createDoorways(),
     returnPoint: null,
     player: createPlayer(world.spawn, config.map.tileSizePx),
     input: createInputState<IslandAction>(),
@@ -1109,6 +1114,7 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
       if (postman) postman.bubble = { kind: 'smile', seconds: config.social.waveSeconds };
     }
   }
+  stepHomeDoors(state, stepSeconds, config);
   stepQuickTour(state, stepSeconds, config);
   stepReveal(state.reveal, state.dialog, stepSeconds);
   state.tapMark = state.dialog

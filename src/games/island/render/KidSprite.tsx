@@ -87,8 +87,10 @@ export function KidSprite({ state, atlas, lighting, child }: KidSpriteProps): JS
     const t = state.interpolation;
     const x = Math.round(kid.previousX + (kid.x - kid.previousX) * t);
     const y = Math.round(kid.previousY + (kid.y - kid.previousY) * t);
-    body.current.visible = !kid.hidden;
-    shadow.current.visible = !kid.hidden;
+    // (On the way through the door they are drawn with it: see `HomeDoors`.)
+    const seen = !kid.hidden && !state.doorways.passing.has(kid);
+    body.current.visible = seen;
+    shadow.current.visible = seen;
     const view = viewOf(kid);
     // (In winter, wrapped up warm.)
     const key = (snowingSeason(state, ISLAND_CONFIG) ? kidWinterKey : kidKey)(view, child);

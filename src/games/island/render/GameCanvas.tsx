@@ -60,6 +60,7 @@ import { Snowman } from './Snowman';
 import { NightOwl } from './NightOwl';
 import { BoatAtDock } from './BoatAtDock';
 import { Pasture } from './Pasture';
+import { HomeDoors } from './HomeDoors';
 import { HotSpring } from './HotSpring';
 import { InteractPrompt } from './InteractPrompt';
 import { Laundry } from './Laundry';
@@ -110,6 +111,7 @@ import { PlayerSprite } from './PlayerSprite';
 import { Tilemap } from './Tilemap';
 import { VillagerSprites } from './VillagerSprites';
 import { useKeyboardInput } from './useKeyboardInput';
+import { WindowShadows } from './WindowShadows';
 import { WorldObjects } from './WorldObjects';
 import { worldYFromMapPx } from './worldSpace';
 
@@ -396,6 +398,9 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
         <DoorstepSeasons state={game} world={world} atlas={atlas} lighting={lighting} />
       )}
       {mapId === ISLAND_MAP && (
+        <HomeDoors state={game} world={world} atlas={atlas} lighting={lighting} />
+      )}
+      {mapId === ISLAND_MAP && (
         <HotSpring
           world={world}
           state={game}
@@ -473,7 +478,22 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
         <Rain world={world} state={game} atlas={atlas} lighting={lighting} windStrength={wind} />
       )}
       {mapId === ISLAND_MAP && (
-        <ChimneySmoke world={world} atlas={atlas} lighting={lighting} sceneTime={sceneTime} />
+        <ChimneySmoke
+          state={game}
+          world={world}
+          atlas={atlas}
+          lighting={lighting}
+          sceneTime={sceneTime}
+        />
+      )}
+      {mapId === ISLAND_MAP && (
+        <WindowShadows
+          state={game}
+          world={world}
+          atlas={atlas}
+          lighting={lighting}
+          sceneTime={sceneTime}
+        />
       )}
       {mapId === ISLAND_MAP && <StudioMarker world={world} atlas={atlas} />}
       {/* (Last: every light has taken its place for this frame.) */}

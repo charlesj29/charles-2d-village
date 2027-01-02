@@ -80,7 +80,7 @@ src/
       #   DayNightLighting, StudioMarker; assets also: paintHouses (+ paintHouseParts, and
       #   paintHouseTouches: wall shading, doors, curtains, doorstep things; paintHouseShapes:
       #   dormer, stovepipe, gable, hayloft, awning; roofing: tiles, slates, shakes; masonry: stone
-      #   walls, brick, chimneys; paintThatch; paintDoorstepSeasons: wreaths and
+      #   walls, brick, chimneys; paintThatch; paintOpenDoors: the front doors ajar and open; paintDoorstepSeasons: wreaths and
       #   pumpkins, drawn by render/DoorstepSeasons), paintLights, paintUi,
       #   paintInterior (floor, walls, doormat), paintFurniture, paintHearths,
       #   paintBookcases, paintStudio, paintStudioFurniture, roomTones (their shared colours); core/world/interiors.ts (rooms: cottage, studio, bakery, inn)
@@ -413,6 +413,13 @@ flowchart LR
   dropping in on somebody who will be at work long enough. `core/systems/overhearing.ts` (`GameState.overhearing`): which conversation
   (`core/content/chatter.ts`) the chat nearest you turns into, line by line; `render/OverheardWords` shows it as a DOM bubble over the
   speaker (`overheardPlace.ts`, `overheardWords.css`).
+- **Homes that are lived in (D124):** `core/systems/doorways.ts` (`GameState.doorways`, stepped by `core/game/homeDoors.ts`) watches who goes
+  out of sight and comes back (`hidden`, `indoorsAt`), so no routine has to say so: which doors stand open, who is stepping through, how many
+  are at home behind each (`atHome`). A door is known by the tile before it. Nobody comes out while you stand on the doorstep. Art:
+  `assets/paintOpenDoors.ts` (`FRONT_DOORS`: one entry per house; the door ajar and open, and its glow after dark). `render/HomeDoors` draws the
+  open door over the house and whoever steps through, cut to the doorway (`doorFigure.ts`); meanwhile their own sprite is hidden.
+  `render/WindowShadows` (`windowShadow.ts`) has as many shadows behind a house's lit windows as people at home, `ChimneySmoke` smokes by
+  who is in, and `homeLit` (`villageNight.ts`) is the one place that says whether a home's windows are lit.
 - **Market morning:** `core/systems/market.ts`: `marketSpots` (`routinePlaces.market`: the counter and the
   line behind it), `MarketState` (`GameState.market`: the queue, who is served today, their way home),
   `updateMarket` (before the routine: the line, serving) and `marketErrand` (handed to `updateRoutine` as

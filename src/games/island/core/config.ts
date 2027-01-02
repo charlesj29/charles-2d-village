@@ -1471,6 +1471,19 @@ export interface IslandConfig {
     readonly dinner: readonly [from: number, to: number];
   };
   /**
+   * The houses as homes. A door opens for whoever comes within `reachTiles` of going in; it stands ajar for
+   * `ajarSeconds` as it opens and shuts, and stepping through it takes `throughSeconds`. In the evening the
+   * shadows of those at home pass behind the lit windows: `shadowPace` is how fast they walk (pixels a second),
+   * and they stay `shadowStays` seconds (at least, at most) wherever they stop.
+   */
+  readonly homeLife: {
+    readonly reachTiles: number;
+    readonly ajarSeconds: number;
+    readonly throughSeconds: number;
+    readonly shadowPace: number;
+    readonly shadowStays: readonly [least: number, most: number];
+  };
+  /**
    * Light on the water: stars and the moon reflected at night (now and then a shooting star),
    * golden sparkles on the lake at sunrise and sunset (times of day: 0.25 = 6 AM).
    */
@@ -2493,14 +2506,16 @@ export const ISLAND_CONFIG: IslandConfig = {
     lakeWithinTiles: 45,
   },
   villagerDay: {
-    // (The neighbours: by turns in the square all day, so it is never long without somebody.)
+    // (The neighbours: by turns in the square all day, so it is never long without somebody. Over
+    // midday they go home for something to eat and a rest, a few at a time.)
     mother: [
       [0.255, 'posy'],
       [0.32, 'shop'],
       [0.365, 'mingle'],
       [0.42, 'mind'],
-      [0.52, 'wander'],
-      [0.58, 'mind'],
+      [0.48, 'home'],
+      [0.56, 'wander'],
+      [0.61, 'mind'],
       [0.66, 'gather'],
       [0.85, 'home'],
     ],
@@ -2508,8 +2523,9 @@ export const ISLAND_CONFIG: IslandConfig = {
       [0.245, 'mend'],
       [0.34, 'mingle'],
       [0.4, 'mend'],
-      [0.48, 'mind'],
-      [0.58, 'mend'],
+      [0.485, 'home'],
+      [0.56, 'mind'],
+      [0.61, 'mend'],
       [0.67, 'gather'],
       [0.885, 'home'],
     ],
@@ -2517,7 +2533,8 @@ export const ISLAND_CONFIG: IslandConfig = {
       [0.27, 'knit'],
       [0.35, 'mingle'],
       [0.39, 'ducks'],
-      [0.54, 'knit'],
+      [0.51, 'home'],
+      [0.6, 'knit'],
       [0.67, 'gather'],
       [0.83, 'home'],
     ],
@@ -2525,8 +2542,9 @@ export const ISLAND_CONFIG: IslandConfig = {
       [0.21, 'tend'],
       [0.35, 'mingle'],
       [0.41, 'tend'],
-      [0.52, 'wander'],
-      [0.58, 'tend'],
+      [0.5, 'wander'],
+      [0.545, 'home'],
+      [0.635, 'tend'],
       [0.66, 'gather'],
       [0.895, 'home'],
     ],
@@ -2553,7 +2571,8 @@ export const ISLAND_CONFIG: IslandConfig = {
       [0.345, 'mingle'],
       [0.385, 'shop'],
       [0.45, 'sweep'],
-      [0.5, 'wander'],
+      [0.51, 'home'],
+      [0.58, 'wander'],
       [0.68, 'gather'],
       [0.9, 'home'],
     ],
@@ -2603,7 +2622,8 @@ export const ISLAND_CONFIG: IslandConfig = {
       [0.42, 'forest'],
       [0.495, 'stack'],
       [0.55, 'lunch'],
-      [0.6, 'wander'],
+      [0.595, 'home'],
+      [0.67, 'wander'],
       [0.7, 'gather'],
       [0.86, 'home'],
     ],
@@ -2691,13 +2711,21 @@ export const ISLAND_CONFIG: IslandConfig = {
   },
   pathLanterns: { spacing: 3, fromLamps: 2 },
   villageNight: {
-    lightsOutFrom: 0.9,
-    lightsOutTo: 0.97,
+    // (Everybody is home by about 0.95, and up for a little while after that.)
+    lightsOutFrom: 0.935,
+    lightsOutTo: 0.985,
     wakeAt: 0.22,
     stallOpens: 0.29,
     stallCloses: 0.8,
     breakfast: [0.26, 0.34],
     dinner: [0.72, 0.8],
+  },
+  homeLife: {
+    reachTiles: 1.1,
+    ajarSeconds: 0.12,
+    throughSeconds: 0.5,
+    shadowPace: 11,
+    shadowStays: [2, 6],
   },
   waterLights: {
     stars: 60,

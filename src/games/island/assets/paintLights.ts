@@ -37,6 +37,8 @@ function lightsFor(building: PixelCanvas): PixelCanvas {
 
 /** Atlas key of a building's window-light overlay. */
 export const lightsKey = (spriteKey: string): string => `${spriteKey}_lights`;
+/** ...and the building it belongs to. */
+export const houseOfLights = (key: string): string => key.replace(/_lights$/, '');
 
 /** A `<key>_lights` overlay for each of the given building sprites. */
 export function paintWindowLights(

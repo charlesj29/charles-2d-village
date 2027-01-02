@@ -90,6 +90,7 @@ import { paintShadowSprites } from './paintShadows';
 import { paintSeasonGroundSprites } from './paintSeasonGround';
 import { paintMeadowSprites } from './paintMeadow';
 import { paintWoodlandSprites } from './paintWoodland';
+import { paintOpenDoors } from './paintOpenDoors';
 import { paintSmokeSprites } from './paintSmoke';
 import { paintStructureSprites } from './paintStructures';
 import { PATH_LANTERN_KEY, paintPathLanternSprites } from './paintPathLantern';
@@ -214,6 +215,7 @@ export function paintIslandSprites(): SpriteSource[] {
     ...paintEaveLights(sprites),
     ...paintObjectSnow(sprites),
     ...paintDoorstepSeasons(sprites),
+    ...paintOpenDoors(sprites),
   ];
 }
 

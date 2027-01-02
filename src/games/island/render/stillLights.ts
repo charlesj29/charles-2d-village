@@ -1,13 +1,11 @@
 // The lamps and lit windows that belong to the map: where their light falls, and whether each is lit now.
 // (Light that moves about, such as a villager's lantern, belongs to whoever draws it: see `useLightSources`.)
 import type { IslandConfig } from '../core/config';
-import { bakeryOpen } from '../core/game/bakeryRoom';
-import { innOpen } from '../core/systems/innEvening';
 import { OBJECT_REGISTRY, type ObjectKind } from '../core/world/objects';
 import { VILLAGE_HOUSE_KINDS } from '../core/world/village';
 import type { World } from '../core/world/world';
 import { lampLightingOrigin, lanternThresholds } from './dawnAndDusk';
-import { isHouseAsleep } from './villageNight';
+import { homeLit } from './villageNight';
 import { worldYFromMapPx } from './worldSpace';
 
 export interface StillLight {
@@ -20,7 +18,7 @@ export interface StillLight {
   /** It comes on when the evening light passes this (0..1). */
   readonly from: number;
   /** Who decides when its windows go dark, if anyone. */
-  readonly keeps: 'bakery' | 'inn' | { readonly order: number } | null;
+  readonly keeps: { readonly house: string; readonly order: number | null } | null;
 }
 
 /** How high above its foot each lamp's light falls from (map px): between the flame and the ground. */
@@ -62,10 +60,10 @@ export function stillLights(
     .filter((o) => VILLAGE_HOUSE_KINDS.includes(o.kind))
     .sort((a, b) => a.x - b.x);
   const keeps = (o: (typeof buildings)[number]): StillLight['keeps'] => {
-    if (o.kind === 'inn') return 'inn';
-    if (o.kind === 'house_bakery') return 'bakery';
+    const house = OBJECT_REGISTRY[o.kind].spriteKey;
+    if (o.kind === 'inn') return { house, order: null };
     const order = houses.indexOf(o);
-    return order >= 0 ? { order } : null;
+    return order >= 0 ? { house, order } : null;
   };
   return [
     ...lamps.map((lamp, i) => ({
@@ -105,10 +103,6 @@ export function stillLightNow(
 ): number {
   if (evening <= 0 || evening < light.from) return 0;
   const { keeps } = light;
-  if (keeps === 'bakery' && !bakeryOpen(time, settings.bakery)) return 0;
-  if (keeps === 'inn' && !innOpen(time, settings.inn)) return 0;
-  if (keeps !== null && typeof keeps === 'object') {
-    if (isHouseAsleep(time, keeps.order, houses, settings.villageNight)) return 0;
-  }
+  if (keeps && !homeLit(keeps.house, time, keeps.order, houses, settings)) return 0;
   return settings.lamplight.strength * light.brightness * evening;
 }

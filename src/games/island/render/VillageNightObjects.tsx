@@ -2,21 +2,14 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, type JSX } from 'react';
 import type { Mesh } from 'three';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
+import { houseOfLights } from '../assets/paintLights';
 import { MARKET_STALL_CLOSED_KEY } from '../assets/paintMarketStall';
 import { roofSnowKey } from '../assets/paintRoofSnow';
 import { ISLAND_CONFIG } from '../core/config';
-import { bakeryOpen } from '../core/game/bakeryRoom';
-import { innOpen } from '../core/systems/innEvening';
 import type { SpriteInstance } from './objectSprites';
 import { createSpriteGeometry } from './spriteGeometry';
 import type { MistMaterial, SpriteMaterial } from './spriteMaterial';
-import {
-  BAKERY_LIGHTS_KEY,
-  INN_LIGHTS_KEY,
-  isHouseAsleep,
-  isStallOpen,
-  MARKET_STALL_KEY,
-} from './villageNight';
+import { homeLit, INN_LIGHTS_KEY, isStallOpen, MARKET_STALL_KEY } from './villageNight';
 
 type Batch = readonly [key: string, instances: readonly SpriteInstance[]];
 
@@ -32,8 +25,8 @@ interface HouseLightsProps {
 
 /**
  * The village houses' windows: lit in the evening like every window, then dark
- * one house after another late at night (left to right), until dawn; the bakery's are lit while its
- * door is open (the baker is up long before the sun), and so are the inn's. One mesh
+ * one house after another late at night (left to right), until dawn; the bakery's are lit again while its
+ * door is open (the baker is up long before the sun), and the inn's for as long as it is open. One mesh
  * per house, so each can go to bed on its own.
  */
 export function HouseLights({
@@ -67,12 +60,7 @@ export function HouseLights({
     houses.forEach(({ key }, order) => {
       const mesh = meshes.current[order];
       if (!mesh) return;
-      mesh.visible =
-        key === BAKERY_LIGHTS_KEY
-          ? bakeryOpen(t, ISLAND_CONFIG.bakery)
-          : key === INN_LIGHTS_KEY
-            ? innOpen(t, ISLAND_CONFIG.inn)
-            : !isHouseAsleep(t, order, homes, ISLAND_CONFIG.villageNight);
+      mesh.visible = homeLit(houseOfLights(key), t, order, homes, ISLAND_CONFIG);
     });
   });
 

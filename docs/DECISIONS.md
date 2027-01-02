@@ -1515,3 +1515,16 @@ _Superseded by D79._
 - **Consequence:** a season is 24 minutes, and the first campfire is four minutes into a first visit instead of two and a half. Sleeping in the
   cottage still skips ahead.
 - **Found on the way:** a chick whose place beside its mother fell outside the fence stood on top of her. It now takes another side.
+
+## D124 — Homes that are lived in
+
+- **Context:** by day nobody was ever indoors, and people went in and out of their houses by vanishing on the doorstep.
+- **Over midday** (11:30 AM to 4 PM, a few at a time) six of the villagers go home for a while. With D123 about three people are walking at any
+  time around noon, where there were six or seven.
+- **Doors** swing open for whoever goes in or comes out, and they are seen stepping through. The doors watch people instead of each routine
+  telling its door, so whatever takes somebody home (rain, bedtime, a visit to a friend) opens it.
+- **Windows:** the shadows of those at home pass behind them after dark. Homes go dark later (10:25 to 11:40 PM): with the longer day people
+  got home just as the lights went out. The bakery's windows are lit in the evening too, since two people live there.
+- **Chimneys** smoke by who is in: most at mealtimes, a little by day, hardly at all from an empty house. Your cottage, the studio and the inn
+  are always warm.
+- **Found on the way:** following a villager you forgot whom you had just gone round, and could get stuck behind them.

@@ -162,6 +162,7 @@ two days ahead. No washing hangs out that day, and there is no tea at the tea ho
 | 5:30 AM to noon     | The washing hangs out to dry (dry days)                                                                                                                                                                 |
 | 9:15 AM to 1 PM     | Villagers queue at the stall and carry bread home                                                                                                                                                       |
 | 10:50 AM to 2:55 PM | The cat naps in a sunny spot                                                                                                                                                                            |
+| 11:30 AM to 4 PM    | Most villagers go home for something to eat and a rest, a few at a time. The chimneys of the homes they are in smoke                                                                                    |
 | Noon and 6 PM       | The village bell rings                                                                                                                                                                                  |
 | 2:50 to 4:20 PM     | The baker is back in the bakery (not on an afternoon out at tea or a picnic)                                                                                                                            |
 | 1:10 to 5:15 PM     | The night owl soaks in the hot spring                                                                                                                                                                   |
@@ -170,13 +171,15 @@ two days ahead. No washing hangs out that day, and there is no tea at the tea ho
 | 10:05 AM to 2:25 AM | The inn is open. In the rain the villagers wait there; late in the evening a few drop in for soup                                                                                                       |
 | 4:20 PM             | The evening begins: campfire, festival, the inn or the lake                                                                                                                                             |
 | 5 PM to 4:50 AM     | The lighthouse is open. Go in and climb up for the view                                                                                                                                                 |
+| Any time            | The front doors swing open for whoever goes in or comes out (yours too), and shut behind them                                                                                                           |
 | Any time            | The sea: waves roll in and break on the beach. The sun glints white on them by day, gold at sunrise and sunset; rain makes them choppier                                                                |
 | Any time            | The lake is a mirror: trees, flowers, ducks and you on its north bank, clouds by day, the colours of sunrise and sunset. Rain and ice make it fainter                                                   |
 | About 6:10 PM       | The owl glides in over the roofs to its tree by the notice board. At about 6 AM it flies off again                                                                                                      |
 | 6 to 7:35 PM        | The lamps light one by one from the well outwards: the lamp posts, and the little stone lanterns along the paths. They go out from about 5 to 6:25 AM                                                   |
 | From about 8 PM     | Night: stars and the moon on the water, lanterns in the villagers' hands, the owl calling, and warm light on everything near a lamp, a lit window or a fire                                             |
 | 8:40 PM to 4:50 AM  | Quiet guitar instead of the day's tune                                                                                                                                                                  |
-| 9:35 to 11:15 PM    | The village's windows go dark one by one                                                                                                                                                                |
+| After dark          | The shadows of whoever is at home pass behind the lit windows                                                                                                                                           |
+| 10:25 to 11:40 PM   | The village's windows go dark one by one                                                                                                                                                                |
 
 **On boat mornings** the kids and the puppy run down to the dock at about 7:10 AM, wave the boat in, and wave
 again when it sails at about 9:35 AM.

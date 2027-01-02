@@ -90,7 +90,8 @@ describe('the village day', () => {
     [0.31, { keeper: 'water', baker: 'bake', owl: 'fish', rancher: 'eggs' }],
     // (What the rain spoils is spent at the inn: a word by the well, a stroll, a book, the gathering.)
     [0.36, { keeper: 'home', baker: 'bake', owl: 'fish', rancher: 'eggRun' }],
-    [0.54, { keeper: 'inn', baker: 'bake', owl: 'inn', rancher: 'brush' }],
+    // (Nell is at home then anyway, for something to eat.)
+    [0.54, { keeper: 'home', baker: 'bake', owl: 'inn', rancher: 'brush' }],
     // (The first day's afternoon tea is the keeper's and the baker's: indoors, in the rain; sooner
     // than other days', as it ends at the campfire.)
     [0.6, { keeper: 'tea', baker: 'tea', owl: 'soak', rancher: 'watch' }],

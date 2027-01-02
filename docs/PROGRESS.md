@@ -102,7 +102,8 @@
   Events for a bigger village: a seat for everybody at the campfire, the harvest table, the picnic and the cocoa stand ✅ (D122)
   2027-01-02, pushed.
 - **A calmer village (agreed 2027-01-02, built directly):** a slower day, 8 minutes instead of 5 ✅ (D123)
-  2027-01-02, pushed.
+  2027-01-02, pushed. Homes that are lived in: doors that swing open, a rest at home over
+  midday, shadows behind the lit windows, smoke where somebody is in ✅ (D124) 2027-01-02, pushed.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 
