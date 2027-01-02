@@ -157,7 +157,8 @@ Deploy: pushing `master` runs `.github/workflows/deploy.yml` (check, then GitHub
 - Keep the camera pixel-perfect (`shared/render/PixelPerfectCamera`): whole-number pixel
   scales, snapped positions. The canvas is `flat` + `linear` (exact palette colours).
 - Dispose what you create by hand (textures, geometries, materials) in effect cleanups.
-- Going through a door rebuilds the scene: the screen stays dark until `render/SceneShown` says it is drawn. Keep what is slow to work out
+- Going through a door or to another island rebuilds the scene: the screen stays dark until `render/SceneShown` says it is drawn
+  (the rule is `render/screenDark.ts`; before the first island the loading screen stays up, `ui/LoadingCover`). Keep what is slow to work out
   from a world with `render/perWorld.ts` (shared results: never change them).
 
 ## Verifying in the browser

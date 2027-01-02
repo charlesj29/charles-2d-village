@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, type JSX } from 'react';
+import { useLayoutEffect, useMemo, type JSX, type ReactNode } from 'react';
 import { createRandomSeed } from '@/shared/engine/random';
 import { CHILL_TUNE } from './assets/chillTune';
 import { DAWN_TUNE } from './assets/dawnTune';
@@ -33,6 +33,7 @@ import { QuickTour } from './ui/QuickTour';
 import { ResumeButton } from './ui/ResumeView';
 import { FishJournalButton, FishJournalView } from './ui/FishJournal';
 import { MomentNote } from './ui/MomentNote';
+import { LoadingCover } from './ui/LoadingCover';
 import { ScreenFade } from './ui/ScreenFade';
 import { SkyView } from './ui/SkyView';
 import { StudioVisitMemory } from './ui/StudioVisitMemory';
@@ -43,12 +44,15 @@ import { ZoomButtons } from './ui/ZoomButtons';
 import { HudMenu } from './ui/HudMenu';
 import { TouchControls } from './ui/TouchControls';
 import { isTouchFirst } from './device';
+import { useShownIsland } from './useShownIsland';
 
 export interface IslandGameProps {
   /** A generated island for this seed; undefined = the baked home island. */
   readonly seed?: number;
   /** What the link asked to open at once: a part of the portfolio, the Résumé or the quick tour. */
   readonly open?: OpenLink | null;
+  /** The page's loading screen: it stays up until the first island is drawn. */
+  readonly loadingScreen?: ReactNode;
   /** Asked for another island (dice button or R); the page picks a seed. */
   readonly onNewIsland: () => void;
   /** Asked to go back to the home island. */
@@ -57,11 +61,13 @@ export interface IslandGameProps {
 
 /** Loads the world, creates the simulation, and composes the render layer (canvas) and UI overlays. */
 export function IslandGame({
-  seed,
-  open = null,
+  seed: addressSeed,
+  open: addressOpen = null,
+  loadingScreen = null,
   onNewIsland,
   onHome,
 }: IslandGameProps): JSX.Element {
+  const { seed, open } = useShownIsland(addressSeed, addressOpen);
   // Loading is synchronous and fast (parse a few ms, generating a seed ~40 ms).
   const result = useMemo(() => loadWorld(seed), [seed]);
   // The simulation lives in a plain mutable object, created once per world and
@@ -96,7 +102,7 @@ export function IslandGame({
   const findPictures = useMemo(() => shorePictures(), []);
   const seenPictures = useMemo(() => momentPictures(), []);
 
-  // A new island starts outdoors with no message, and fades in.
+  // A new island starts outdoors with no message, in the dark, and fades in.
   useLayoutEffect(() => {
     const ui = useIslandUiStore.getState();
     ui.setMap(game?.mapId ?? 'island');
@@ -107,7 +113,8 @@ export function IslandGame({
     ui.setResumeOpen(linkStart(open, ui).resume);
     ui.setQuickTour(null);
     ui.setJournalOpen(false);
-    ui.setScreenDark(false);
+    // (Dark until the new island is drawn, when `GameLoop` lifts it: see `SceneShown`.)
+    ui.setScreenDark(game !== null && ui.isIslandShown);
     ui.setCalmMode(null);
   }, [game, open]);
 
@@ -183,6 +190,7 @@ export function IslandGame({
         momentPictures={seenPictures}
       />
       <PostcardView game={game} seed={seed} />
+      <LoadingCover>{loadingScreen}</LoadingCover>
     </>
   );
 }

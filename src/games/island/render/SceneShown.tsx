@@ -1,26 +1,28 @@
 import { useFrame } from '@react-three/fiber';
 import { useRef, type RefObject } from 'react';
+import type { World } from '../core/world/world';
 
 /** By the second frame the first has been drawn: everything is built and its shaders are ready. */
 const FRAMES_TO_SHOW = 2;
 
 interface SceneShownProps {
-  readonly mapId: string;
-  /** Where to say so: the map that is really on the screen (see `GameLoop`). */
-  readonly shownRef: RefObject<string>;
+  readonly world: World;
+  /** Where to say so: the place that is really on the screen (see `GameLoop`), null before the first. */
+  readonly shownRef: RefObject<World | null>;
 }
 
 /**
- * Says when a place has really been drawn. Building the island again takes a moment, and the black
- * veil of a door must wait for it: lifted before, it showed the room you had just left. Mount it with
- * the map's key, so each place counts its own frames.
+ * Says when a place has really been drawn. Building the island takes a moment, and the black veil (of a
+ * door, or of a journey to another island) must wait for it: lifted before, it showed the place you had
+ * just left. It goes by the world itself, not by its name: every island is called 'island'.
  */
-export function SceneShown({ mapId, shownRef }: SceneShownProps): null {
-  const frames = useRef(0);
+export function SceneShown({ world, shownRef }: SceneShownProps): null {
+  const counted = useRef<{ world: World | null; frames: number }>({ world: null, frames: 0 });
   useFrame(() => {
-    if (frames.current >= FRAMES_TO_SHOW) return;
-    frames.current += 1;
-    if (frames.current === FRAMES_TO_SHOW) shownRef.current = mapId;
+    if (counted.current.world !== world) counted.current = { world, frames: 0 };
+    if (counted.current.frames >= FRAMES_TO_SHOW) return;
+    counted.current.frames += 1;
+    if (counted.current.frames === FRAMES_TO_SHOW) shownRef.current = world;
   });
   return null;
 }

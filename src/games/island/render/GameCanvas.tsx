@@ -1,9 +1,10 @@
 import { Canvas } from '@react-three/fiber';
-import { useCallback, useEffect, useMemo, useRef, type JSX } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, type JSX } from 'react';
 import type { WebGLRenderer } from 'three';
 import { createIslandAtlas } from '../assets/islandSprites';
 import { WATER_FRAME_COUNT } from '../assets/paintTiles';
 import { ISLAND_CONFIG } from '../core/config';
+import type { World } from '../core/world/world';
 import { interpolatedPlayerPosition, seasonOf, type GameState } from '../core/game/gameState';
 import { driftOf, seasonLife, winterAmount } from '../core/systems/seasons';
 import { ISLAND_MAP } from '../core/game/mapTravel';
@@ -150,7 +151,12 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
   const world = game.maps.get(mapId) ?? game.world;
   const background = world.indoor ? INDOOR_BACKGROUND : BACKGROUND_COLOR;
   const { tileSizePx, chunkSizeTiles } = ISLAND_CONFIG.map;
-  const sceneShownRef = useRef(mapId);
+  const sceneShownRef = useRef<World | null>(null);
+  // The newest game: the canvas takes a moment to follow, and runs the old one meanwhile.
+  const newestGameRef = useRef(game);
+  useLayoutEffect(() => {
+    newestGameRef.current = game;
+  }, [game]);
   const atlas = useMemo(() => createIslandAtlas(), []);
   useEffect(() => () => atlas.dispose(), [atlas]);
   // One set of lighting uniforms shared by every world material.
@@ -229,8 +235,13 @@ export function GameCanvas({ game }: GameCanvasProps): JSX.Element {
   return (
     <Canvas flat linear gl={{ antialias: false }} onCreated={exposeRendererInDev}>
       <color attach="background" args={[background]} />
-      <GameLoop state={game} atlas={atlas} sceneShownRef={sceneShownRef} />
-      <SceneShown key={`shown:${mapId}`} mapId={mapId} shownRef={sceneShownRef} />
+      <GameLoop
+        state={game}
+        atlas={atlas}
+        newestGameRef={newestGameRef}
+        sceneShownRef={sceneShownRef}
+      />
+      <SceneShown world={world} shownRef={sceneShownRef} />
       <PhotoCapture />
       <TapToWalk state={game} atlas={atlas} />
       <DayNightLighting

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, type JSX, type MouseEvent } from 'react';
-import { ISLAND_CONFIG } from '../core/config';
 import { useIslandUiStore } from '../state';
 import './islandUi.css';
 
@@ -35,10 +34,10 @@ function HomeIcon(): JSX.Element {
 
 /**
  * Another island (dice button or R, for every visitor) and back to the default
- * one (Home). The screen fades out first; the page then swaps the island.
+ * one (Home). The page changes the address; the screen fades out, and the island is swapped in the
+ * dark (`useShownIsland`).
  */
 export function IslandSwitcher({ isHome, onNewIsland, onHome }: IslandSwitcherProps): JSX.Element {
-  const timer = useRef<number | null>(null);
   // The latest callbacks, so `travel` and the key listener stay stable.
   const actions = useRef({ onNewIsland, onHome });
   useLayoutEffect(() => {
@@ -46,13 +45,12 @@ export function IslandSwitcher({ isHome, onNewIsland, onHome }: IslandSwitcherPr
   });
 
   const travel = useCallback((to: Destination): void => {
-    if (timer.current !== null) return; // already on the way
-    useIslandUiStore.getState().setScreenDark(true);
-    timer.current = window.setTimeout(() => {
-      timer.current = null;
-      if (to === 'new') actions.current.onNewIsland();
-      else actions.current.onHome();
-    }, ISLAND_CONFIG.doors.fadeSeconds * 1000);
+    const { isLeaving, setLeaving } = useIslandUiStore.getState();
+    if (isLeaving) return; // already on the way
+    // (At once: the address takes a moment to come round.)
+    setLeaving(true);
+    if (to === 'new') actions.current.onNewIsland();
+    else actions.current.onHome();
   }, []);
 
   useEffect(() => {
@@ -67,7 +65,6 @@ export function IslandSwitcher({ isHome, onNewIsland, onHome }: IslandSwitcherPr
     window.addEventListener('keydown', onKeyDown);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
-      if (timer.current !== null) window.clearTimeout(timer.current);
     };
   }, [travel]);
 

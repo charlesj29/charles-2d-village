@@ -1473,3 +1473,18 @@ _Superseded by D79._
   heard. No words during a message, a page, the idle tour or the quick tour's question.
 - **Found while testing:** callers often arrived as their friend left. They now choose somebody who will still be there, and a neighbour on
   a round waits for them. A chat in front of a house held up the kid, so nobody stops near a door, in a lane or in the line.
+
+## D121 — No flash on the way to another island (and a look at every other screen change)
+
+- **Context:** the user saw the cottage's flash (D116) again on R. Recorded frame by frame on a slowed computer: the screen went dark, lit
+  up again on the **old** island for over a second, then jumped to the new one. D116 told places apart by their map's name, and every island
+  is called `island`; and the page lifted the veil as soon as the new game existed.
+- **Every change was recorded,** not only R. Also found: the browser's back button jumped with no fade; on a first visit an empty blue
+  screen stood for up to 2.5 s between the loading picture and the island; the old island's message box shone on in the dark; a
+  postcard showed a tiny empty card first. Doors, sleeping, the lookout, the lighthouse and the Résumé were clean.
+- **Decision:** `SceneShown` goes by the world itself. One rule (`render/screenDark.ts`, tested) says when it is dark, and only
+  `GameLoop` lifts the veil. The island follows the address a fade late (`useShownIsland`), so every way there fades alike.
+- **The first visit** keeps the loading picture until the island is drawn, then fades it away (`ui/LoadingCover`). On a slow computer the
+  island is there as soon as before (within 0.3 s). It lies under the portfolio's pages (`isolation` on `.world-page`), so a direct
+  link's page is never covered by it.
+- **Left alone:** widening the browser window shows a strip of sea blue for about 0.1 s until the next picture is drawn.

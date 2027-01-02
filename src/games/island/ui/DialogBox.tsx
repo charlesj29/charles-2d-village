@@ -40,11 +40,13 @@ function More({
  */
 export function DialogBox({ game }: { readonly game: GameState }): JSX.Element | null {
   const view = useIslandUiStore((state) => state.dialog);
+  const isDark = useIslandUiStore((state) => state.isScreenDark);
   const textSize = useIslandUiStore((state) => state.textSize);
   const steady = useIslandUiStore((state) => state.reduceMotion);
   // The page that is all out (each page is a view of its own).
   const [wholeView, setWholeView] = useState<DialogView | null>(null);
-  if (view === null) return null;
+  // (Nothing shines in the dark between two places: the message waits for the light.)
+  if (view === null || isDark) return null;
   const isWhole = wholeView === view;
   const scale = { '--island-text-scale': ISLAND_CONFIG.accessibility.textScale[textSize] };
   const look = `is-${view.look}${isWhole ? '' : ' is-appearing'}${steady ? ' is-steady' : ''}`;

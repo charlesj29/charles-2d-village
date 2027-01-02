@@ -143,6 +143,19 @@
   opacity: 1;
 }
 
+/* The loading screen, over the island and its buttons until the first island is drawn. */
+.island-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  transition: opacity 0.5s ease-in-out;
+}
+
+.island-cover.is-lifting {
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* Top right: the clock, with the F3 readout under it. */
 .island-top-right {
   position: absolute;

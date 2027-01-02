@@ -47,6 +47,8 @@ a {
   height: 100%;
   overflow: hidden;
   background: #1f4e79;
+  /* (What lies over the island stays under the portfolio's pages: a direct link shows those first.) */
+  isolation: isolate;
 }
 
 /*
@@ -103,6 +105,11 @@ a {
   font-weight: 500;
   letter-spacing: 0.03em;
   animation: loading-fade-in 0.8s ease both;
+}
+
+/* (The line that was up already, while the island is being drawn.) */
+.loading-screen__message.is-steady {
+  animation: none;
 }
 
 .loading-cottage {

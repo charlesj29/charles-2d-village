@@ -63,8 +63,12 @@ export interface IslandUiState {
   readonly panel: PanelOpen | null;
   /** Which map is shown (mirrored from the game state); the canvas rebuilds when it changes. */
   readonly mapId: string;
-  /** Darkened for a door transition (the overlay fades by CSS). */
+  /** Darkened for a door transition (the overlay fades by CSS). `GameLoop` decides when it lifts. */
   readonly isScreenDark: boolean;
+  /** Off to another island: the screen goes dark, and the page swaps the island. */
+  readonly isLeaving: boolean;
+  /** Set once the first island has really been drawn: the loading screen makes way for it. */
+  readonly isIslandShown: boolean;
   /** Set the first time the player enters the studio (remembered); its marker then goes away. */
   readonly hasVisitedStudio: boolean;
   /** Zoom steps away from the automatic scale (+ closer); null until the camera sets its default. */
@@ -106,6 +110,8 @@ export interface IslandUiState {
   closePanel: () => void;
   setMap: (mapId: string) => void;
   setScreenDark: (dark: boolean) => void;
+  setLeaving: (leaving: boolean) => void;
+  setIslandShown: () => void;
   setVisitedStudio: (visited: boolean) => void;
   setZoomOffset: (offset: number) => void;
   /** One or more zoom steps (+ closer); ignored until the camera has set a default. */
@@ -134,6 +140,8 @@ export const useIslandUiStore = create<IslandUiState>()((set) => ({
   panel: null,
   mapId: 'island',
   isScreenDark: false,
+  isLeaving: false,
+  isIslandShown: false,
   hasVisitedStudio: false,
   zoomOffset: null,
   isResumeOpen: false,
@@ -177,6 +185,12 @@ export const useIslandUiStore = create<IslandUiState>()((set) => ({
   },
   setScreenDark: (dark) => {
     set({ isScreenDark: dark });
+  },
+  setLeaving: (leaving) => {
+    set({ isLeaving: leaving });
+  },
+  setIslandShown: () => {
+    set({ isIslandShown: true });
   },
   setVisitedStudio: (visited) => {
     set({ hasVisitedStudio: visited });

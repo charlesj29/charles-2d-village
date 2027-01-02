@@ -109,10 +109,17 @@ export function PostcardView({ game, seed }: PostcardViewProps): JSX.Element | n
       season: face.season,
     };
     paintPostcard(shot, caption)
-      .then((blob) => {
+      .then(async (blob) => {
         if (cancelled) return;
-        url = URL.createObjectURL(blob);
-        setCard({ url, file: new File([blob], fileName(), { type: 'image/png' }) });
+        const address = URL.createObjectURL(blob);
+        url = address;
+        // (Ready to draw first: an empty little card flashed up before the picture was in it.)
+        const picture = new Image();
+        picture.src = address;
+        await picture.decode();
+        if (!cancelled) {
+          setCard({ url: address, file: new File([blob], fileName(), { type: 'image/png' }) });
+        }
       })
       .catch(() => {
         if (!cancelled) close(); // nothing to show

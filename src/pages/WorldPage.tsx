@@ -2,6 +2,7 @@ import { useCallback, type JSX } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { IslandGame, parseOpenLink } from '@/games/island';
 import { createRandomSeed, parseSeed } from '@/shared/engine/random';
+import { RouteLoadingPage } from './RouteLoadingPage';
 
 /**
  * The landing page: visitors arrive straight in the island, full screen, with
@@ -24,7 +25,13 @@ export function WorldPage(): JSX.Element {
 
   return (
     <div className="world-page">
-      <IslandGame seed={seed} open={open} onNewIsland={visitNewIsland} onHome={goHome} />
+      <IslandGame
+        seed={seed}
+        open={open}
+        loadingScreen={<RouteLoadingPage carriesOn />}
+        onNewIsland={visitNewIsland}
+        onHome={goHome}
+      />
     </div>
   );
 }
