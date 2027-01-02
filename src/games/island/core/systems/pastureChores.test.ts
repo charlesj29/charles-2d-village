@@ -58,7 +58,7 @@ const grazers = (state: GameState): Animal[] => state.animals.filter((a) => isGr
 
 describe("Old Tom's chores in the pasture", () => {
   it.each(SEEDS)('brings hay, and all three come to the rack (seed %i)', (seed) => {
-    const state = farmAt(seed, 0.41);
+    const state = farmAt(seed, 0.43);
     let opened = false;
     for (let i = 0; i < 150; i++) {
       wait(state, 1);
@@ -77,12 +77,12 @@ describe("Old Tom's chores in the pasture", () => {
   });
 
   it.each(SEEDS)('milks the cow on his stool, then brushes the llama (seed %i)', (seed) => {
-    const state = farmAt(seed, 0.47);
+    const state = farmAt(seed, 0.49);
     wait(state, 150);
     expect(tomOf(state).sitting).not.toBeNull();
     expect(tileOf(tomOf(state))).toEqual(spotsOf(state).milk.tile);
     expect(tileOf(animal(state, 'cow'))).toEqual(spotsOf(state).cow.tile);
-    state.timeOfDay = 0.52;
+    state.timeOfDay = 0.54;
     wait(state, 60);
     expect(tomOf(state).sitting).toBeNull();
     expect(tileOf(tomOf(state))).toEqual(spotsOf(state).brush.tile);
@@ -90,7 +90,7 @@ describe("Old Tom's chores in the pasture", () => {
   });
 
   it.each(SEEDS)('lets himself out, and looks in from the gate at evening (seed %i)', (seed) => {
-    const state = farmAt(seed, 0.52);
+    const state = farmAt(seed, 0.54);
     wait(state, 150);
     state.timeOfDay = 0.64;
     wait(state, 120);
@@ -101,7 +101,7 @@ describe("Old Tom's chores in the pasture", () => {
   it.each(SEEDS)(
     'milks and brushes at the shelter in the rain, then goes back (seed %i)',
     (seed) => {
-      const state = farmAt(seed, 0.47);
+      const state = farmAt(seed, 0.49);
       wait(state, 150);
       expect(state.pasture.tending).toBe('cow');
       Object.assign(state.weather, { raining: true, intensity: 1, timeLeft: 1e9 });
@@ -125,7 +125,7 @@ describe("Old Tom's chores in the pasture", () => {
       const cow = tileOf(animal(state, 'cow'));
       expect(tileOf(tomOf(state))).toEqual({ x: cow.x, y: cow.y + 1 });
       // Then the llama.
-      state.timeOfDay = 0.52;
+      state.timeOfDay = 0.54;
       wait(state, 40);
       expect(state.pasture.tending).toBe('llama');
       const llama = tileOf(animal(state, 'llama'));
@@ -139,7 +139,7 @@ describe("Old Tom's chores in the pasture", () => {
   );
 
   it('only counts as brushing once the llama is there', () => {
-    const state = farmAt(46, 0.52);
+    const state = farmAt(46, 0.54);
     let waited = false;
     for (let i = 0; i < 150 && state.pasture.tending === null; i++) {
       wait(state, 0.2);
@@ -157,7 +157,7 @@ describe("Old Tom's chores in the pasture", () => {
   });
 
   it('keeps the gate shut for everyone else, and the animals in', () => {
-    const state = farmAt(46, 0.41);
+    const state = farmAt(46, 0.43);
     const { gate } = spotsOf(state);
     const i = toIndex(state.world, gate.x, gate.y);
     expect(state.world.blocked[i]).toBe(1);

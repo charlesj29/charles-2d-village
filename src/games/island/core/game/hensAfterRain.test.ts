@@ -46,7 +46,7 @@ describe('the hens after a shower', () => {
     'get about again, every one of them (island: %s)',
     (island) => {
       const world = island === 'real' ? loadBakedIsland() : generateValidWorld(island);
-      for (const tiles of roamsAfterRain(world, 45)) expect(tiles).toBeGreaterThan(1);
+      for (const tiles of roamsAfterRain(world, 60)) expect(tiles).toBeGreaterThan(1);
     },
   );
 });

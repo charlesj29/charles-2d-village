@@ -394,6 +394,11 @@ flowchart LR
   front, the free seat spots) and `core/systems/benchBirds.ts` (`updateBenchBirds`: sparrows fly in
   after a while, hop, peck, sometimes hop up onto the seat, and fly off when you stand up).
   `render/BenchBirds` draws them with the little birds' frames. Config `benchBirds`.
+- **A lively square in the morning (D118):** the schedules meet at the well from about 7 to 10 AM: `mingle` stands them round it
+  (`routinePlaces.mingle`: the evening's places that are in nobody's way by day, nor under the merchant's stall) and they chat;
+  whoever waits at the stall, the well or with the eggs has a word too (`TALKATIVE_ERRANDS`). `core/systems/settleIn.ts` puts
+  everyone at that errand when a visit begins on a dry morning, so the market is under way at once. The postman has the stall on
+  his round (`stallSpots`). Two walkers who keep going round each other pass straight by after three tries (`detours`, `wander.ts`).
 - **Market morning:** `core/systems/market.ts`: `marketSpots` (`routinePlaces.market`: the counter and the
   line behind it), `MarketState` (`GameState.market`: the queue, who is served today, their way home),
   `updateMarket` (before the routine: the line, serving) and `marketErrand` (handed to `updateRoutine` as

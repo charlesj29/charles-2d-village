@@ -45,11 +45,11 @@ describe("the lumberjack's day", () => {
   });
 
   it.each(SEEDS)('works at the forest edge, then has lunch on his stump (seed %i)', (seed) => {
-    const forest = dayAt(0.35, seed);
+    const forest = dayAt(0.45, seed);
     wait(forest.state, 60);
     expect(forest.man.activity).toBe('forest');
     expect(forest.man.atErrand).toBe(true);
-    const lunch = dayAt(0.48, seed);
+    const lunch = dayAt(0.57, seed);
     wait(lunch.state, 60);
     expect(lunch.man.activity).toBe('lunch');
     expect(lunch.man.sitting).not.toBeNull();
@@ -57,7 +57,7 @@ describe("the lumberjack's day", () => {
   });
 
   it('takes firewood to the bakery, and is home at night', () => {
-    const { state, man } = dayAt(0.51);
+    const { state, man } = dayAt(0.3);
     wait(state, 90);
     expect(man.activity).toBe('firewood');
     expect(man.atErrand).toBe(true);

@@ -66,7 +66,7 @@ describe('the washing', () => {
   });
 
   it('when it rains, the keeper takes it in, then goes back to work in the rain', () => {
-    const state = villageAt(0.4);
+    const state = villageAt(0.47);
     expect(state.laundry.length).toBeGreaterThan(0);
     expect(state.laundry.every((l) => l.stage === 2)).toBe(true);
     Object.assign(state.weather, { raining: true, intensity: 1, timeLeft: 1e9 });

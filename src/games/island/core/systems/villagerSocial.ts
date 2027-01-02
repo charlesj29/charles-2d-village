@@ -11,14 +11,27 @@ import type { BubbleKind, Villager } from '../entities/villager';
 type SocialSettings = IslandConfig['social'];
 
 /** Activities during which a villager will stop to chat (not in the middle of a chore). */
-const SOCIAL_ACTIVITIES = new Set(['wander', 'gather', 'owl', 'tea', 'visit', 'trade', 'browse']);
+const SOCIAL_ACTIVITIES = new Set([
+  'wander',
+  'gather',
+  'mingle',
+  'owl',
+  'tea',
+  'visit',
+  'trade',
+  'browse',
+]);
+/** Errands in the square that leave room for a word, once they stand there. */
+const TALKATIVE_ERRANDS = new Set(['water', 'shop', 'eggRun']);
+const sociable = (v: Villager): boolean =>
+  SOCIAL_ACTIVITIES.has(v.activity) || (TALKATIVE_ERRANDS.has(v.activity) && v.atErrand);
 /** Chores that bring out a hum. */
 const HUMMING_CHORES = new Set(['bake', 'sweep', 'fish', 'water', 'read', 'sort', 'chop', 'stack']);
 /**
- * Gathered (the evening by the well, the night owl on its bench, over the merchant's counter): they
+ * Gathered (the morning or the evening by the well, the night owl on its bench, over the merchant's counter): they
  * chat across a wider circle.
  */
-const GATHERED = new Set(['gather', 'owl', 'tea', 'trade', 'browse']);
+const GATHERED = new Set(['gather', 'mingle', 'owl', 'tea', 'trade', 'browse']);
 /** What a speaker shows in turn during a chat. */
 const CHAT_BUBBLES: readonly BubbleKind[] = ['dots', 'smile', 'dots', 'note'];
 /** Over tea, now and then a cup. */
@@ -86,10 +99,10 @@ export function updateSocial(
   // New chats: two free, strolling villagers close to each other.
   for (let i = 0; i < villagers.length; i++) {
     const a = villagers[i];
-    if (!a || !free(a) || a.chatCooldown > 0 || !SOCIAL_ACTIVITIES.has(a.activity)) continue;
+    if (!a || !free(a) || a.chatCooldown > 0 || !sociable(a)) continue;
     for (let j = i + 1; j < villagers.length; j++) {
       const b = villagers[j];
-      if (!b || !free(b) || b.chatCooldown > 0 || !SOCIAL_ACTIVITIES.has(b.activity)) continue;
+      if (!b || !free(b) || b.chatCooldown > 0 || !sociable(b)) continue;
       const gathered = GATHERED.has(a.activity) && GATHERED.has(b.activity);
       const range =
         (gathered ? settings.gatherChatRangeTiles : settings.chatRangeTiles) * tileSizePx;

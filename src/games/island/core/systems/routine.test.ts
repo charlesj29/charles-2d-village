@@ -41,8 +41,9 @@ const byRole = (state: GameState, role: string) => {
 describe('activityAt', () => {
   const schedule = ISLAND_CONFIG.villagerDay.keeper;
   it('follows the schedule and wraps past midnight', () => {
-    expect(activityAt(schedule, 0.25)).toBe('water');
-    expect(activityAt(schedule, 0.4)).toBe('sweep');
+    expect(activityAt(schedule, 0.25)).toBe('sweep');
+    expect(activityAt(schedule, 0.3)).toBe('water');
+    expect(activityAt(schedule, 0.4)).toBe('shop');
     expect(activityAt(schedule, 0.75)).toBe('gather');
     expect(activityAt(schedule, 0.9)).toBe('home');
     expect(activityAt(schedule, 0.05)).toBe('home');
@@ -63,11 +64,11 @@ describe('the village day', () => {
   });
 
   it.each([46, 1, 7])('sends everyone to their morning chores (seed %i)', (seed) => {
-    const state = villageAt(0.3, seed);
+    const state = villageAt(0.24, seed);
     wait(state, 90);
     for (const villager of state.villagers) {
-      // (The baker is in the bakery till mid-morning: see bakeryRoom.test.ts.)
-      const away = villager.role === 'baker' || villager.role === 'merchant';
+      // (The baker is in the bakery till the market opens: see bakeryRoom.test.ts.)
+      const away = villager.role === 'baker' || OFF_THE_BOAT.has(villager.role);
       expect(villager.hidden, villager.role).toBe(away);
       // (The postman goes from door to door: see post.test.ts. The visitor is away: visitor.test.ts, and
       // the merchant: merchant.test.ts.)
@@ -81,11 +82,12 @@ describe('the village day', () => {
   });
 
   it.each([
-    [0.3, { keeper: 'water', baker: 'oven', owl: 'fish', rancher: 'feed' }],
-    [0.42, { keeper: 'sweep', baker: 'bake', owl: 'fish', rancher: 'hay' }],
-    // (What the rain spoils is spent at the inn: a stroll, a book, the gathering.)
-    [0.52, { keeper: 'inn', baker: 'bake', owl: 'inn', rancher: 'brush' }],
-    [0.58, { keeper: 'inn', baker: 'bake', owl: 'soak', rancher: 'eggRun' }],
+    [0.24, { keeper: 'sweep', baker: 'oven', owl: 'fish', rancher: 'coopOpen' }],
+    [0.31, { keeper: 'water', baker: 'bake', owl: 'fish', rancher: 'eggs' }],
+    // (What the rain spoils is spent at the inn: a word by the well, a stroll, a book, the gathering.)
+    [0.36, { keeper: 'home', baker: 'bake', owl: 'fish', rancher: 'eggRun' }],
+    [0.54, { keeper: 'inn', baker: 'bake', owl: 'inn', rancher: 'brush' }],
+    [0.6, { keeper: 'inn', baker: 'bake', owl: 'soak', rancher: 'watch' }],
     // (The first day's afternoon tea is the keeper's and the baker's: indoors, in the rain.)
     [0.65, { keeper: 'tea', baker: 'tea', owl: 'soak', rancher: 'pastureCheck' }],
     [0.74, { keeper: 'inn', baker: 'inn', owl: 'inn', rancher: 'inn' }],

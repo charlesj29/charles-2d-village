@@ -230,7 +230,9 @@ describe('afternoon tea at the tea house', () => {
     const [, second] = state.teaHouse;
     const other = tea?.others[0]?.villager;
     if (!second || !other || !second.right.bench) throw new Error('no table');
-    for (let i = 0; i < (0.24 * 300) / STEP && !other.sitting; i++) stepGame(state, STEP, DRY);
+    // (Not at his lunch, on the stump at home.)
+    const atTea = (): boolean => other.activity === 'tea' && other.sitting !== null;
+    for (let i = 0; i < (0.24 * 300) / STEP && !atTea(); i++) stepGame(state, STEP, DRY);
     expect(other.sitting).not.toBeNull();
     // The player takes the free stool across the table.
     Object.assign(state, { mapId: 'island' });

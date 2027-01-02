@@ -32,6 +32,8 @@ export type Activity =
   | 'eggs'
   | 'watch'
   | 'eggRun'
+  /** Round the well of a morning, with the day's news. */
+  | 'mingle'
   | 'coopClose'
   /** And in the pasture: hay in the rack, milking, brushing, a look in the evening. */
   | 'hay'
@@ -118,6 +120,8 @@ export interface Villager extends Player {
   stuckTime: number;
   /** How long animals (or the kid) have been in the way, and how much longer they squeeze past. */
   jammed: number;
+  /** How often they went round somebody on this walk (two in a tight spot can go round each other for ever). */
+  detours: number;
   squeezing: number;
   /** Seconds to wait before trying a blocked way again. */
   pauseTime: number;
@@ -222,6 +226,7 @@ export function createVillager(
     restTime: 1 + id,
     stuckTime: 0,
     jammed: 0,
+    detours: 0,
     squeezing: 0,
     pauseTime: 0,
     talking: false,

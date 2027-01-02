@@ -194,6 +194,8 @@ const REPLAN_PAUSE_SECONDS = 0.4;
  * before long. Only if that doesn't help (somebody standing there) do they go the long way.
  */
 const LONG_WAY_ROUND_STEPS = 14;
+/** Gone round somebody this often on one walk: squeeze past instead (or the two do it for ever). */
+const DETOURS_BEFORE_SQUEEZING = 3;
 
 function rest(villager: Villager, rng: Rng, settings: WanderSettings): void {
   villager.route = [];
@@ -247,7 +249,15 @@ function detour(
     return;
   }
   if (first && !beside) {
+    villager.detours += 1;
     villager.route = route;
+    if (villager.detours >= DETOURS_BEFORE_SQUEEZING) {
+      villager.detours = 0;
+      villager.squeezing = SQUEEZE_SECONDS;
+      // (Straight on, past them: the way round is what they keep meeting on.)
+      const straight = goal ? planRoute(villager, world, crowd, rng, tileSizePx, goal) : [];
+      if (straight.length > 0) villager.route = straight;
+    }
     villager.stuckTime = 0;
     return;
   }
@@ -326,6 +336,7 @@ export function updateVillager(
     villager.y = target.y;
     villager.route.shift();
     if (villager.route.length === 0) {
+      villager.detours = 0;
       if (villager.errand) villager.stuckTime = 0;
       else {
         rest(villager, rng, settings);

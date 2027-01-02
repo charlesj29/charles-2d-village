@@ -96,6 +96,7 @@
   The views from the lookout and the lighthouse redrawn: sky, sea and railings ✅ (D115) 2027-01-02, pushed.
   No more flash of the room when you leave a house ✅ (D116) 2027-01-02, pushed.
   Better controls on phones: two thumbs, a joystick that comes along, marks, taps that forgive ✅ (D117) 2027-01-02, pushed.
+- **It feels like a village (agreed 2027-01-02, built directly, in this order):** market mornings ✅ (D118), 2027-01-02, pushed.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 

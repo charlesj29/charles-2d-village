@@ -23,6 +23,7 @@ export const ACTIVITY_GREETINGS: Readonly<Record<string, string>> = {
   eggs: 'Let us see what the hens left me this morning...',
   watch: 'I could watch them all day. Some days I do.',
   eggRun: 'Fresh eggs for the market stall!',
+  mingle: 'Everyone is here in the mornings. Have you heard the news?',
   hay: 'Hay time, you three. No pushing.',
   milk: 'Easy, girl. Nearly done.',
   brush: 'Hold still, you. You will thank me later.',

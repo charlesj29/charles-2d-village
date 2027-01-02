@@ -1428,3 +1428,17 @@ _Superseded by D79._
 - **Left alone:** mouse and keys. Clicks have no slack: a mouse points exactly.
 - **Consequences:** `touch.runPx` became `reachPx` and `runFrom`; new: `tapSlackPx`, `waitTiles`. Anything new that can be tapped and isn't an
   object on the map goes into `aimTap`. Tried only with simulated fingers, not on a real phone.
+
+## D118 — Market mornings (user decision)
+
+- **Context:** the island looked lovely, but it felt empty: over four simulated days, fewer than two people were in the village
+  between 6 and 10 AM, and a visit begins just before 8, with the stall still shut and everyone only stepping out of their door.
+- **Decision:** the day now starts in the square. The stall opens at 7, and the keeper's water, the lumberjack's firewood and Old
+  Tom's eggs all fall in the same hours; afterwards they stand round the well and talk (`mingle`). The quiet chores (the forest,
+  the woodpile, hay and milking, sweeping) moved to later. The angler still fishes till 10:20: the cat watches him from the shore.
+- **A visit begins in the middle of it** (`settleIn`): everybody is at their errand already, except in the rain and on the keeper's
+  boat mornings.
+- **Found while testing:** two villagers could circle the campfire's log bench for ever, each going round the other. After three
+  detours on one walk they now pass straight by each other.
+- **Consequences:** `villagerDay`, `laundry.hangOutAt` and `villageNight.stallOpens` changed. The baker leaves the bakery at 6 AM
+  (before: 8:40); the afternoon in there stayed.

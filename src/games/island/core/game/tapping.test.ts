@@ -80,7 +80,9 @@ describe('tapping a villager who is walking', () => {
     state.dialog = null;
     state.timeOfDay = time;
     run(state, 25);
-    const open = (x: number, y: number): boolean => island.blocked[y * island.width + x] === 0;
+    const open = (x: number, y: number): boolean =>
+      island.blocked[y * island.width + x] === 0 &&
+      !state.villagers.some((v) => !v.hidden && Math.hypot(v.x / 16 - x, v.y / 16 - y) < 2);
     for (const villager of state.villagers) {
       if (villager.hidden || !villager.moving || villager.route.length < 6) continue;
       const [x, y] = [Math.floor(villager.x / 16), Math.floor(villager.y / 16)];

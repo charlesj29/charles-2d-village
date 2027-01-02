@@ -2250,7 +2250,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     cratesGoneAt: 0.62,
   },
   farm: { grainSeconds: 25, eggsPerMorning: 3, collectSeconds: 3, haySeconds: 30 },
-  laundry: { hangOutAt: 0.3, takeInAt: 0.5, pieceSeconds: 1.2 },
+  laundry: { hangOutAt: 0.23, takeInAt: 0.5, pieceSeconds: 1.2 },
   meteorShower: {
     everyDays: 4,
     offsetDays: 2,
@@ -2388,15 +2388,18 @@ export const ISLAND_CONFIG: IslandConfig = {
     baker: [
       // (In the bakery, before the sun is up and again in the afternoon; the stall in between.)
       [0.18, 'oven'],
-      [0.36, 'bake'],
+      [0.25, 'bake'],
       [0.62, 'oven'],
       [0.68, 'gather'],
       [0.9, 'home'],
     ],
     keeper: [
-      [0.22, 'water'],
-      [0.36, 'sweep'],
-      [0.44, 'shop'],
+      // (Market morning: to the well, a word with whoever is about, bread from the stall.)
+      [0.22, 'sweep'],
+      [0.285, 'water'],
+      [0.345, 'mingle'],
+      [0.385, 'shop'],
+      [0.45, 'sweep'],
       [0.5, 'wander'],
       [0.68, 'gather'],
       [0.9, 'home'],
@@ -2408,24 +2411,26 @@ export const ISLAND_CONFIG: IslandConfig = {
       [0.55, 'soak'],
       [0.72, 'owl'],
     ],
-    // Old Tom: the hen house at dawn, feeding, water, eggs, the pasture (hay, milking, brushing), eggs to the
-    // stall, a look at the pasture,
+    // Old Tom: the hen house at dawn, feeding, water, eggs to the stall and the news of
+    // the morning, the pasture (hay, milking, brushing), a look at the birds and at the pasture,
     // the gathering, closing the hen house once the birds are in, home.
     rancher: [
       [0.22, 'coopOpen'],
       [0.25, 'feed'],
-      [0.32, 'refill'],
-      [0.36, 'eggs'],
-      [0.4, 'hay'],
-      [0.46, 'milk'],
-      [0.51, 'brush'],
-      [0.56, 'eggRun'],
+      [0.28, 'refill'],
+      [0.3, 'eggs'],
+      [0.325, 'eggRun'],
+      [0.385, 'mingle'],
+      [0.42, 'hay'],
+      [0.48, 'milk'],
+      [0.53, 'brush'],
+      [0.58, 'watch'],
       [0.63, 'pastureCheck'],
       [0.68, 'gather'],
       [0.85, 'coopClose'],
       [0.88, 'home'],
     ],
-    // The postman: sorts the letters, his round, a sandwich on the plaza bench, what is left of the
+    // The postman: sorts the letters, his round (the stall on it), a sandwich on the plaza bench, what is left of the
     // round and the post office letterbox, the gathering, home.
     postman: [
       [0.21, 'sort'],
@@ -2435,15 +2440,16 @@ export const ISLAND_CONFIG: IslandConfig = {
       [0.7, 'gather'],
       [0.88, 'home'],
     ],
-    // The lumberjack: splits logs at his block, works on a fallen log at the forest's edge, stacks
-    // the woodpile, lunch on his stump, then firewood to the bakery, the village, the gathering.
+    // The lumberjack: splits logs at his block, takes firewood to the bakery and stays for the
+    // market, works on a fallen log at the forest's edge, stacks the woodpile, lunch on his stump, the
+    // village, the gathering.
     lumberjack: [
       [0.22, 'chop'],
-      [0.3, 'forest'],
-      [0.37, 'stack'],
-      [0.43, 'lunch'],
-      [0.49, 'firewood'],
-      [0.55, 'shop'],
+      [0.28, 'firewood'],
+      [0.325, 'mingle'],
+      [0.42, 'forest'],
+      [0.495, 'stack'],
+      [0.55, 'lunch'],
       [0.6, 'wander'],
       [0.7, 'gather'],
       [0.86, 'home'],
@@ -2535,7 +2541,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     lightsOutFrom: 0.9,
     lightsOutTo: 0.97,
     wakeAt: 0.22,
-    stallOpens: 0.35,
+    stallOpens: 0.29,
     stallCloses: 0.8,
     breakfast: [0.26, 0.34],
     dinner: [0.72, 0.8],

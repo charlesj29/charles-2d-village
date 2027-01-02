@@ -78,7 +78,7 @@ describe('the round', () => {
   });
 
   it('hands it over from the path when someone stands at their door', () => {
-    const { state, post, postman } = roundAt(0.4);
+    const { state, post, postman } = roundAt(0.46);
     const keeper = state.villagers.find((v) => v.role === 'keeper');
     if (!keeper) throw new Error('no keeper');
     const { door } = keeper;

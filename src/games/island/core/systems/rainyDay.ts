@@ -3,7 +3,7 @@
 // the baker keeps to the stall, under its awning; the night owl carries on in a
 // raincoat, but reads at home; Old Tom sees to his animals in his oilskin (milking
 // and brushing at their shelter); the postman delivers in his hood and the lumberjack
-// works in his rain jacket, but they have their lunch at home. Only the evening gathering is called off (home,
+// works in his rain jacket, but they have their lunch at home. Only the morning's talk round the well and the evening gathering are called off (home,
 // until it stops). Where there is an inn, whatever the rain spoils is spent there instead
 // (innEvening.ts). Bedtime stays bedtime. Pure: the routine asks this instead of
 // the schedule while it rains.
@@ -22,7 +22,7 @@ export function rainyActivity(
   scheduled: Activity,
   hasStall: boolean,
 ): Activity {
-  if (scheduled === 'home' || scheduled === 'gather') return 'home';
+  if (scheduled === 'home' || scheduled === 'gather' || scheduled === 'mingle') return 'home';
   switch (role) {
     case 'baker':
       // Indoors at the oven, or selling, or minding the stall: dry under the awning either way.

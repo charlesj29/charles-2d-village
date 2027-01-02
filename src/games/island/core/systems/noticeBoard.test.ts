@@ -159,7 +159,7 @@ describe('the notice board pages', () => {
     expect(pages[0]).toBe(
       'Village notices. Tonight: the festival! Music and dancing in the plaza after sunset.',
     );
-    expect(pages).toContain('The market stall is open from 8:30 AM till 7:15 PM.');
+    expect(pages).toContain('The market stall is open from 7:00 AM till 7:15 PM.');
     expect(pages).toContain('The lighthouse opens at 5:00 PM, when the lamp is lit.');
     expect(pages.some((page) => page.startsWith('Biting at the dock today: perch, roach'))).toBe(
       true,

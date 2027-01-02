@@ -256,6 +256,7 @@ import {
   workOnLaundry,
   type LaundryLine,
 } from '../systems/laundry';
+import { settleIn } from '../systems/settleIn';
 import { updateSocial } from '../systems/villagerSocial';
 import {
   activityAt,
@@ -789,6 +790,17 @@ export function createGameState(
         ...merchantPlan.stall.fronts.map((e) => e.goal),
       ]
     : [];
+  // Standing round the well of a morning: off everyone's errands, and the merchant's stall.
+  const taken = new Set(
+    [
+      ...dayTiles,
+      ...stallTiles,
+      ...(places.farm ? [places.farm.stall.tile] : []),
+      ...(places.bench ? [{ x: places.bench.x, y: places.bench.y + 1 }] : []),
+      ...(readingSpot(world, config)?.fronts ?? []),
+    ].map((t) => toIndex(world, t.x, t.y)),
+  );
+  const mingle = places.gather.filter((s) => !taken.has(toIndex(world, s.tile.x, s.tile.y)));
   const lakeshore = newYearPlaces(world, roam, places);
   const puddles = [...villagePuddles(world, home, config.afterRain), ...(playmates?.puddles ?? [])];
   // The path lanterns, last of all: off the doorsteps, the games and what is set up on the grass.
@@ -811,6 +823,25 @@ export function createGameState(
   const maps = new Map<string, World>([[ISLAND_MAP, world]]);
   for (const definition of Object.values(INTERIORS)) {
     maps.set(definition.id, buildInteriorWorld(definition));
+  }
+  const routines: RoutinePlaces = { ...places, mingle };
+  const farm = createFarm(config.farm);
+  const { startTime } = config.dayNight;
+  // (Not on a wet morning: then they come out as they do in the rain.)
+  if (!weather.raining) {
+    // (A boat day: the keeper sets off for the dock.)
+    const meeting = boatVisit(0, startTime, boat, config.boat, null) !== null;
+    settleIn(
+      villagers,
+      routines,
+      startTime,
+      config.villagerDay,
+      world.spawn,
+      config.map.tileSizePx,
+      (v) => v.role === 'keeper' && meeting,
+    );
+    // (Old Tom with the eggs at the stall has taken them out of the nesting box.)
+    if (villagers.some((v) => v.activity === 'eggRun')) farm.eggs = 0;
   }
   const state: Omit<GameState, 'forestLife'> = {
     world,
@@ -843,7 +874,7 @@ export function createGameState(
     seasonStart: config.seasons.start,
     newYear: false,
     heldTime: null,
-    routinePlaces: places,
+    routinePlaces: routines,
     lakeIce,
     cocoa,
     bakery: createBakeryRoom(world, maps.get(BAKERY_MAP), villagers, config),
@@ -852,7 +883,7 @@ export function createGameState(
     petting: createPetting(),
     picnic,
     harvest: createHarvest(harvest),
-    farm: createFarm(config.farm),
+    farm,
     pasture: { haySeconds: 0, gateOpen: false, tending: null },
     post,
     visitorPlan: visiting,

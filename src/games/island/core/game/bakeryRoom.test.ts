@@ -15,6 +15,16 @@ const STEP = 1 / 60;
 const TILE = ISLAND_CONFIG.map.tileSizePx;
 const DRY: IslandConfig = {
   ...ISLAND_CONFIG,
+  // (A later market than usual, so there is time to watch a whole round of the work; and the visit
+  // begins before it, with the baker still in the bakery.)
+  dayNight: { ...ISLAND_CONFIG.dayNight, startTime: 0.22 },
+  villagerDay: {
+    ...ISLAND_CONFIG.villagerDay,
+    baker: ISLAND_CONFIG.villagerDay.baker.map(([at, doing]) => [
+      doing === 'bake' ? 0.36 : at,
+      doing,
+    ]),
+  },
   weather: { ...ISLAND_CONFIG.weather, startChance: 0, rainingOnArrival: 0 },
 };
 /** The baker is in the bakery from early on, at the stall by now, back in the afternoon. */

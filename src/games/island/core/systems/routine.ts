@@ -37,6 +37,8 @@ export interface RoutinePlaces {
   readonly bench: WorldObject | null;
   /** Spots round the well to gather on in the evening, nearest first. */
   readonly gather: readonly Spot[];
+  /** The ones of these that are in nobody's way by day, to stand and talk on market mornings. */
+  readonly mingle: readonly Spot[];
   /** The hot spring, and where to stand before stepping in. */
   readonly spring: { readonly object: WorldObject; readonly spot: Spot } | null;
   /** Sitting round the campfire: one errand per seat (walk up in front of it, then sit). */
@@ -100,6 +102,7 @@ const ACTIVITIES: readonly Activity[] = [
   'eggs',
   'watch',
   'eggRun',
+  'mingle',
   'coopClose',
   'hay',
   'milk',
@@ -364,6 +367,7 @@ export function routinePlaces(world: World, roam: ReadonlySet<number>): RoutineP
     dockTiles,
     bench,
     gather,
+    mingle: gather,
     spring: springObject && springSpot ? { object: springObject, spot: springSpot } : null,
     campfireSeats,
     festival: festivalPlaces(world, roam, gather, bench),
@@ -520,6 +524,10 @@ export function errandFor(
       return gatherSpot ? errandAt(gatherSpot) : null;
     case 'gather':
       return gatherSpot ? errandAt(gatherSpot) : null;
+    case 'mingle': {
+      const spot = places.mingle[gatherIndex % Math.max(1, places.mingle.length)];
+      return spot ? errandAt(spot) : null;
+    }
     case 'laundry':
     case 'tea':
     case 'skate':

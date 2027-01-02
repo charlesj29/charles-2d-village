@@ -1,5 +1,5 @@
 // The postman's round: the cottage mailbox first, then door to door (the village,
-// the farm, the workspace), in the order that makes the shortest walk. At a stop he posts
+// the farm, the workspace, the market stall), in the order that makes the shortest walk. At a stop he posts
 // a letter, then goes on. Where someone stands in his place he posts it from beside
 // the door, and what he can't get to he leaves for tomorrow. Nothing here moves
 // him: it says where to go next, and the routine takes him there. Pure.
@@ -14,6 +14,7 @@ import { getDoorFrontTile, type World, type WorldObject } from '../world/world';
 import type { Spot } from './bodies';
 import { headingTo } from './compass';
 import { tellTheWay } from './dialogText';
+import { marketSpots } from './market';
 import { spotsAround } from './routine';
 
 type PostSettings = IslandConfig['post'];
@@ -94,6 +95,18 @@ function mailboxSpots(mailbox: WorldObject, world: World, roam: ReadonlySet<numb
     .map((spot) => errand(spot.tile, spot.facing));
 }
 
+/** Before the stall, but not at the counter, where they queue (the baker's post, while the baker minds it). */
+function stallSpots(stall: WorldObject, world: World, roam: ReadonlySet<number>): Errand[] {
+  const market = marketSpots(world, roam);
+  const queue = market ? [market.counter, ...market.line].map((e) => e.goal) : [];
+  return spotsAround(stall, world, roam)
+    .filter(
+      ({ tile, facing }) =>
+        facing !== 'down' && !queue.some((q) => q.x === tile.x && q.y === tile.y),
+    )
+    .map((spot) => errand(spot.tile, spot.facing));
+}
+
 /** The doors in the order that makes the shortest walk from `from` round them all to `to`. */
 function shortestRound(
   doors: readonly PostStop[],
@@ -150,6 +163,8 @@ export function createPost(
       OBJECT_REGISTRY[object.kind].door
     ) {
       doors.push(stopAt(object, doorSpots(object)));
+    } else if (object.kind === 'market_stall') {
+      doors.push(stopAt(object, stallSpots(object, world, roam)));
     }
   }
   const stops = mailboxes.filter((stop) => stop.spots.length > 0);
