@@ -2,7 +2,8 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, type JSX } from 'react';
 import type { SpriteAtlas } from '@/shared/render/spriteAtlas';
 import { KITCHEN_KEYS } from '../assets/paintKitchen';
-import { WALL_PIECES, WINDOW_NIGHT_KEY } from '../assets/paintInterior';
+import { WINDOW_NIGHT_KEY } from '../assets/paintInterior';
+import { wallPieces } from '../assets/paintRoomWalls';
 import { ISLAND_CONFIG } from '../core/config';
 import type { GameState } from '../core/game/gameState';
 import { OBJECT_REGISTRY } from '../core/world/objects';
@@ -48,7 +49,8 @@ export function Sunbeams({ world, state, atlas, lighting }: SunbeamsProps): JSX.
   const frame = atlas.frame(KITCHEN_KEYS.sunbeam);
   const windows = useMemo(() => {
     const catalog = spriteCatalogFor(atlas);
-    const windowKey = `${WALL_PIECES.upper}.0`;
+    const { upper } = wallPieces(world.walls);
+    const windowKey = `${upper}.0`;
     // (Not a window hidden behind something hung on the wall below it whose picture reaches up
     // over the glass: the studio's timeline board. Nor behind furniture tall enough to cover it all:
     // the bakery's shelves.)
@@ -72,7 +74,7 @@ export function Sunbeams({ world, state, atlas, lighting }: SunbeamsProps): JSX.
       });
     return windowTiles(
       world,
-      (x, y) => catalog.variantAt(WALL_PIECES.upper, x, y) === windowKey && !hidden(x, y),
+      (x, y) => catalog.variantAt(upper, x, y) === windowKey && !hidden(x, y),
     );
   }, [world, atlas, tile]);
   // In the last column there is a wall beside it: the beam ends there.

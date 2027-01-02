@@ -139,6 +139,7 @@ import {
   stepFamilyHouse,
   type FamilyHouse,
 } from './familyHouse';
+import { afterMilling, createMill, millPages, stepMill, type Mill } from './mill';
 import {
   behindWorktable,
   createFarmhouseRoom,
@@ -245,8 +246,6 @@ import {
   SEATS_TAKEN,
   STALL_EGGS,
   ANIMAL_LINES,
-  WINDMILL_BLUSTERY,
-  WINDMILL_LINES,
 } from '../content/guidance';
 import { noticePages } from '../content/notices';
 import { noticesNow, type NoticeFacts } from '../systems/noticeBoard';
@@ -432,6 +431,8 @@ export interface GameState {
   readonly farmhouse: FarmhouseRoom;
   /** Inside the kid's family's house: who is home, the toy on the bench, the guitar. */
   readonly familyHouse: FamilyHouse;
+  /** Inside the windmill: the stones, and the day's flour. */
+  readonly mill: Mill;
   /** Old Tom's orchard, and the apple you picked there. */
   readonly orchard: Orchard;
   /** The cat, the puppy and the ducks: how well they know you, and the hearts over them. */
@@ -1035,6 +1036,7 @@ export function createGameState(
     teaRoom: createTeaRoom(world, maps.get(TEA_HOUSE_MAP), villagers, config),
     postOffice: createPostOfficeRoom(world, maps.get(POST_OFFICE_MAP), villagers, config),
     farmhouse: createFarmhouseRoom(world, maps.get(FARMHOUSE_MAP), villagers, config),
+    mill: createMill(0),
     familyHouse: createFamilyHouse(world, maps.get(FAMILY_HOUSE_MAP), villagers, config),
     orchard: createOrchard(world),
     petting: createPetting(),
@@ -1174,6 +1176,7 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
   stepPostOffice(state, stepSeconds, config);
   stepFarmhouse(state, seasonShown(seasonOf(state, config)), stepSeconds, config);
   stepFamilyHouse(state, stepSeconds, config);
+  stepMill(state.mill, state.day, stepSeconds);
   stepOrchard(state, stepSeconds);
   stepPetting(state, stepSeconds, config);
   stepFavours(state, config);
@@ -2447,11 +2450,6 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
       if (object.kind === 'notice_board') {
         return noticePages(noticesNow(noticeFacts(state, config), config));
       }
-      if (object.kind === 'windmill') {
-        // In a shower the wind picks up, and the sails race.
-        const blustery = state.weather.intensity >= config.rainyDay.shelterAt;
-        return blustery ? [...WINDMILL_LINES, WINDMILL_BLUSTERY] : null;
-      }
       if (object.kind === 'market_stall') {
         // What is on the stall today follows the season (and the eggs, once Old Tom brings them).
         const today = MARKET_STALL_TODAY[seasonShown(seasonOf(state, config))];
@@ -2475,6 +2473,7 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
         postOfficePages(state, object, time, config) ??
         farmhousePages(state, object, time, season, config) ??
         familyPages(state, object, time, config) ??
+        millPages(state, object, config) ??
         keepsakePages(state, object);
       if (here) return here;
       const line = state.laundry.find((l) => l.object === object);
@@ -2594,7 +2593,10 @@ function openDialog(state: GameState, config: IslandConfig): void {
     const { x, y } = target.object;
     loveHearts(state, 'cottageCat', { x: (x + 0.5) * tileSizePx, y: (y + 1) * tileSizePx });
   }
-  if (target.kind === 'object') afterUsing(state, target.object, config);
+  if (target.kind === 'object') {
+    afterUsing(state, target.object, config);
+    afterMilling(state, target.object, config);
+  }
   if (target.kind === 'object' && target.bun) takeBun(state, config);
   if (target.kind === 'object' && target.apple) {
     pickApple(state, seasonShown(seasonOf(state, config)), config);

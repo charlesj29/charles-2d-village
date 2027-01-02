@@ -1182,6 +1182,9 @@ export interface IslandConfig {
     readonly heightWorth: number;
     /** Turns of the sails a second at full wind (the breeze the trees sway to; see render/breeze.ts). */
     readonly sailTurnsPerSecond: number;
+    /** Inside: how long the stones grind for a pull at the rope, and how many sacks the cart holds (a day's). */
+    readonly grindSeconds: number;
+    readonly cartHolds: number;
   };
   /** The orchard and its beehives, by the farm. */
   readonly orchard: {
@@ -2547,6 +2550,8 @@ export const ISLAND_CONFIG: IslandConfig = {
     farmCost: 6,
     heightWorth: 6,
     sailTurnsPerSecond: 0.12,
+    grindSeconds: 12,
+    cartHolds: 3,
   },
   orchard: {
     farmReachTiles: 9,

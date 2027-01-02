@@ -246,6 +246,7 @@ recoloured; festivals unchanged for now.
   basket.
 - ✅ Inside the family's house (2027-01-02, D128): a toy to finish on Bruno's bench, Rosa's flowers, the kid
   at the crayons and a guitar to strum.
+- ✅ Inside the windmill (2027-01-02, D129): gears that turn with the wind, and flour to grind for the bakery.
 
 ## Later ideas
 

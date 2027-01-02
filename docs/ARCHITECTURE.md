@@ -83,7 +83,7 @@ src/
       #   walls, brick, chimneys; paintThatch; paintOpenDoors: the front doors ajar and open; paintDoorstepSeasons: wreaths and
       #   pumpkins, drawn by render/DoorstepSeasons), paintLights, paintUi,
       #   paintInterior (floor, walls, doormat), paintFurniture, paintHearths,
-      #   paintBookcases, paintStudio, paintStudioFurniture, roomTones (their shared colours); core/world/interiors.ts (rooms: cottage, studio, bakery, inn, tea house, post office, farmhouse, the family's house)
+      #   paintBookcases, paintStudio, paintStudioFurniture, roomTones (their shared colours); core/world/interiors.ts (rooms: cottage, studio, bakery, inn, tea house, post office, farmhouse, the family's house, the windmill)
       ui/                   # ControlsHint (fades after first walk), DebugOverlay (F3, top-right),
                             #   DayNightToggle, MusicToggle, AccessibilityMenu (reduce
                             #   motion, text size; accessibilityStorage remembers them),
@@ -708,8 +708,7 @@ flowchart LR
   festival day, a campfire on a campfire day, the board's own boat sheet while the boat is due or in, a
   snowflake in winter, else a plain sheet (`notice_board_poster`, one frame each).
 - **The windmill:** placed by `placeWindmill`; `core/world/windmill.ts` holds its measures (hub, sail
-  reach and frames, `risesTiles`). A `building` with a `door` (only the door answers: `WINDMILL_LINES`, plus
-  `WINDMILL_BLUSTERY` in a shower via `livePages`), `litAtNight` (two windows; a light pool at the door).
+  reach and frames, `risesTiles`). A `building` with a `door` (it leads inside, D129), `litAtNight` (two windows; a light pool at the door).
   `assets/paintWindmill.ts` paints the tower (thatched cap in `ROOF_RAMPS`, so it gathers snow) and
   `assets/paintWindmillSails.ts` the
   sails, one frame per step of a quarter turn (four sails repeat every quarter). `render/WindmillSails`
@@ -974,6 +973,11 @@ flowchart LR
   that door is in the room, each going round a `Workplace` of `core/world/familyHouse.ts` (`roomShift.ts`, which now also minds the others in
   the room); the day's toy, the guitar. Drawn by `render/FamilyHouseLife` (`render/pieceCorner.ts` finds a piece of furniture on
   screen, also for the bakery); words `content/familyHouse.ts`, art `paintFamilyHouse.ts`, `paintFamilyCorners.ts`.
+- **Inside the windmill (D129):** `core/game/mill.ts` (the stones' time, the day's sacks), layout `core/world/millRoom.ts`, words
+  `content/mill.ts`. `render/MillLife` turns the gears with `windStrength()` and moves the rest (timing in `render/millMotion.ts`, pure); art
+  `paintMillWorks.ts` (gears, stones), `paintMillRoom.ts`.
+- **Back walls:** `InteriorDefinition.walls` (`core/world/wallStyle.ts`) picks the wall's sprites (`assets/paintRoomWalls.ts`, `wallPieces`); the
+  window is in the same place in each, so sunbeams and the night sky fit all of them.
 - `GameState` is created by `IslandGame` (one per world) and passed to both `GameCanvas`
   (which drives it) and the UI overlays (which read it).
 - Dev only: `window.__islandRenderer` exposes the WebGL renderer for performance and cleanup

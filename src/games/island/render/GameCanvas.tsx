@@ -51,6 +51,7 @@ import { BakeryLife } from './BakeryLife';
 import { InnLife } from './InnLife';
 import { PostOfficeLife } from './PostOfficeLife';
 import { FamilyHouseLife } from './FamilyHouseLife';
+import { MillLife } from './MillLife';
 import { FarmhouseLife } from './FarmhouseLife';
 import { TeaHouseLife } from './TeaHouseLife';
 import { AnimalLove } from './AnimalLove';
@@ -59,6 +60,7 @@ import { BAKERY_MAP } from '../core/world/bakery';
 import { INN_MAP } from '../core/world/inn';
 import { POST_OFFICE_MAP } from '../core/world/postOffice';
 import { FAMILY_HOUSE_MAP } from '../core/world/familyHouse';
+import { MILL_MAP } from '../core/world/millRoom';
 import { FARMHOUSE_MAP } from '../core/world/farmhouse';
 import { TEA_HOUSE_MAP } from '../core/world/teaHouse';
 import { PathLanterns } from './PathLanterns';
@@ -354,6 +356,15 @@ export function GameCanvas({ game, faces, favourPictures }: GameCanvasProps): JS
       )}
       {mapId === FARMHOUSE_MAP && (
         <FarmhouseLife world={world} state={game} atlas={atlas} lighting={lighting} />
+      )}
+      {mapId === MILL_MAP && (
+        <MillLife
+          world={world}
+          state={game}
+          atlas={atlas}
+          lighting={lighting}
+          windStrength={wind}
+        />
       )}
       {mapId === FAMILY_HOUSE_MAP && (
         <FamilyHouseLife world={world} state={game} atlas={atlas} lighting={lighting} />

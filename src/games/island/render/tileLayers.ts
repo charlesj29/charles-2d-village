@@ -4,6 +4,7 @@
 import { isInBounds, toIndex, type GridSize } from '@/shared/engine/grid';
 import { cliffPieceKey, type CliffSide } from '../assets/paintCliff';
 import { WALL_PIECES } from '../assets/paintInterior';
+import { wallPieces } from '../assets/paintRoomWalls';
 import {
   getTileDefinition,
   isLakeSurface,
@@ -11,12 +12,15 @@ import {
   isSeaTile,
   TileId,
 } from '../core/world/tiles';
+import type { WallStyle } from '../core/world/wallStyle';
 import { GROUND_PART } from './groundShader';
 import { LAKE_PART } from './lakeShader';
 import { SEA_PART } from './seaShader';
 
 export interface TerrainView extends GridSize {
   readonly terrain: Uint8Array;
+  /** Indoors: what the back wall is made of. */
+  readonly walls?: WallStyle;
 }
 
 /** What the tilemap needs from the atlas. */
@@ -55,8 +59,8 @@ function wallSpriteKey(view: TerrainView, x: number, y: number): string {
   const below = tileIdAt(view, x, y + 1);
   const twoBelow = tileIdAt(view, x, y + 2);
   const isFloor = (id: number | undefined): boolean => id !== undefined && id !== TileId.Wall;
-  if (isFloor(below)) return WALL_PIECES.lower;
-  if (below === TileId.Wall && isFloor(twoBelow)) return WALL_PIECES.upper;
+  if (isFloor(below)) return wallPieces(view.walls).lower;
+  if (below === TileId.Wall && isFloor(twoBelow)) return wallPieces(view.walls).upper;
   return WALL_PIECES.top;
 }
 

@@ -1,6 +1,7 @@
 import type { TilePoint } from '@/shared/engine/grid';
 import { OBJECT_REGISTRY, type ObjectKind } from './objects';
 import type { Village } from './village';
+import type { WallStyle } from './wallStyle';
 
 /** Marks a tile with no object in `World.occupancy`. */
 export const NO_OBJECT = -1;
@@ -40,6 +41,8 @@ export interface World {
   readonly village: Village | null;
   /** True for rooms: lit by lamps at night instead of turning blue. */
   readonly indoor?: boolean;
+  /** A room's back wall, where it isn't papered. */
+  readonly walls?: WallStyle;
 }
 
 /** The walkable tile directly in front of (below) a building's door. */

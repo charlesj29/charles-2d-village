@@ -3,6 +3,7 @@
 import { fillRect, setPixel, type PixelCanvas, type Rgba } from '@/shared/render/pixelCanvas';
 import type { Tones } from './paintHouseTouches';
 import { stamp } from './paint';
+import type { HouseDoor } from './paintHouses';
 import { PALETTE } from './palette';
 
 const O = PALETTE.wall.outline;
@@ -47,6 +48,14 @@ export function towerWindow(c: PixelCanvas, x: number, y: number): void {
   });
   setPixel(c, x + 1, y + 1, PALETTE.cabin.shine);
 }
+
+/** The boards of a `stoneDoor`, inside its ring of stones (for the door standing open). */
+export const stoneDoorway = (cx: number, bottom: number): HouseDoor => ({
+  x: cx,
+  top: bottom - 16,
+  bottom: bottom + 1,
+  arch: { radius: 4.9, spring: bottom - 11 },
+});
 
 /** A door standing on `bottom`, 20 tall: arched boards on iron hinges, in a ring of stones, a step before it. */
 export function stoneDoor(c: PixelCanvas, cx: number, bottom: number, boards: Tones): void {

@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { pressKey, releaseKey } from '@/shared/engine/input';
 import { ISLAND_CONFIG } from '../config';
-import { WINDMILL_BLUSTERY, WINDMILL_LINES } from '../content/guidance';
 import type { Direction } from '../entities/player';
 import { createGameState, setHeldTime, stepGame, tapAt, type GameState } from '../game/gameState';
+import { MILL_MAP } from '../world/millRoom';
+import { ISLAND_KEY_BINDINGS } from './controls';
 import { NOON } from './dayNight';
 import { makeTestWorld, TEST_TILE } from './testWorld';
 
@@ -23,12 +25,12 @@ function wait(state: GameState, seconds: number): void {
   for (let i = 0; i < seconds / STEP; i++) stepGame(state, STEP, ISLAND_CONFIG);
 }
 
-/** Standing at a tile, facing some way, at noon; in a shower if `raining`. */
-function at(column: number, row: number, facing: Direction, raining = false): GameState {
+/** Standing at a tile, facing some way, at noon, dry. */
+function at(column: number, row: number, facing: Direction): GameState {
   const state = createGameState(world, ISLAND_CONFIG);
   setHeldTime(state, NOON);
   // (No new rolls of the weather's dice while the test runs.)
-  Object.assign(state.weather, { raining, intensity: raining ? 1 : 0, timeLeft: 1e9 });
+  Object.assign(state.weather, { raining: false, intensity: 0, timeLeft: 1e9 });
   const x = (column + 0.5) * TEST_TILE;
   const y = (row + 0.5) * TEST_TILE;
   Object.assign(state.player, { x, y, previousX: x, previousY: y, facing });
@@ -37,23 +39,21 @@ function at(column: number, row: number, facing: Direction, raining = false): Ga
 }
 
 describe('the windmill', () => {
-  it('tells of Old Tom’s grain and the bakery’s flour at its door', () => {
-    expect(at(3, 6, 'up').interactTarget).toMatchObject({ kind: 'object', pages: WINDMILL_LINES });
+  it('opens for you whenever you walk up to its door', () => {
+    const state = at(3, 6, 'up');
+    pressKey(state.input, ISLAND_KEY_BINDINGS, 'ArrowUp');
+    wait(state, 0.1);
+    releaseKey(state.input, ISLAND_KEY_BINDINGS, 'ArrowUp');
+    wait(state, 1);
+    expect(state.mapId).toBe(MILL_MAP);
   });
 
-  it('adds a line on blustery days', () => {
-    expect(at(3, 6, 'up', true).interactTarget).toMatchObject({
-      kind: 'object',
-      pages: [...WINDMILL_LINES, WINDMILL_BLUSTERY],
-    });
-  });
-
-  it('a tap on its tower walks to the door and reads it', () => {
+  it('a tap on its tower walks to the door and in', () => {
     const state = at(8, 9, 'down');
     // (The tower rises over the tiles behind it.)
     tapAt(state, { x: 3.5 * TEST_TILE, y: 2.5 * TEST_TILE }, ISLAND_CONFIG);
     wait(state, 10);
-    expect(state.dialog?.pages).toEqual(WINDMILL_LINES);
+    expect(state.mapId).toBe(MILL_MAP);
   });
 });
 

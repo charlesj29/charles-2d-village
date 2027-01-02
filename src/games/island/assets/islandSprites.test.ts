@@ -1,3 +1,4 @@
+import { STONE_FRAMES, STONES_TURNING_KEY } from './paintMillWorks';
 import { TOYS } from '../core/content/familyHouse';
 import { TOY_FRAMES, toyKey } from './paintFamilyCorners';
 import { INN_HEARTH_FRAME_COUNT, INN_ROOM_KEYS, SOUP_FRAMES, soupKey } from './paintInnRoom';
@@ -147,6 +148,7 @@ describe('island sprites', () => {
         ...SEASONS.map((s) => [teaCupKey(s), Object.keys(TEA_CUP_FRAMES).length] as const),
         [BAKERY_KEYS.dough, DOUGH_FRAME_COUNT],
         [BAKERY_KEYS.bun, BUN_FRAME_COUNT],
+        [STONES_TURNING_KEY, STONE_FRAMES],
         ...TOYS.map((toy) => [toyKey(toy), TOY_FRAMES] as const),
         [MERCHANT_SETUP_KEY, MERCHANT_SETUP_FRAMES],
         [ORCHARD_KEYS.bee, BEE_FRAME_COUNT],

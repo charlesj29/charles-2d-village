@@ -342,14 +342,6 @@ export const LIGHTHOUSE_LOCKED: readonly string[] = [
   'The lighthouse door is locked. The keeper opens it at dusk, when the lamp is lit.',
 ];
 
-/** Old Tom's windmill, at its door. */
-export const WINDMILL_LINES: readonly string[] = [
-  "Old Tom's windmill. The sails turn with the wind, and the millstones inside grind his grain.",
-  "The flour goes up to the bakery: that's where the village's bread comes from.",
-];
-/** Added on blustery days (in a shower the wind picks up and the sails race). */
-export const WINDMILL_BLUSTERY = 'Blustery today! The sails are fairly racing round.';
-
 /** The places signposts point to. */
 export const SIGN_LABELS = {
   studio: "Charles's Workspace",

@@ -1590,3 +1590,12 @@ _Superseded by D79._
 - **Nobody's day changed for it.** Whoever is at home on the island is in the room: Rosa and Bruno around midday and after
   dark, the kid over the crayons from early evening, Finn if he lives there, and friends who have dropped in.
 - **The door** (5:15 AM to 10:25 PM) shuts when the first lamps in the village go out. Favours are handed over inside while it is open.
+
+## D129 — Inside the windmill (user decision)
+
+- **Context:** suggested together with D128, as the room most unlike the others: something in it always moves, so it needs nobody at home.
+- **The gears turn with the wind**, like the sails outside (the same breeze), teeth meeting teeth. The picture repeats after a sixth of a turn,
+  so `GEAR_FRAMES` small steps are enough.
+- **Something to do:** pull the rope and the stones grind for a while; a sack of flour lands on the bakery's cart. Three a day, then the cart is full.
+- **Always open.** The door's old words moved inside, to the gears.
+- **Walls of its own:** a room can now say what its back wall is made of (`WallStyle`: papered, limewashed stone, logs).

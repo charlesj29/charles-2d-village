@@ -50,6 +50,40 @@ function floor(rng: Rng): PixelCanvas {
   return canvas;
 }
 
+const CURTAINS = {
+  red: ['#8c2f38', '#b8434a', '#d97a6c'],
+  green: ['#2c5a3c', '#3f7d50', '#74ab78'],
+} as const;
+
+/**
+ * A window in an upper wall: oak round the glass, a deep sill, and curtains drawn back either side (or
+ * none). The panes are always in the same place: the night sky is laid over them.
+ */
+export function paintWindow(canvas: PixelCanvas, curtains: keyof typeof CURTAINS | null): void {
+  const wood = ROOM.oak;
+  fillRect(canvas, 3, 4, 10, 10, wood.dark);
+  fillRect(canvas, 3, 4, 10, 1, wood.light);
+  fillRect(canvas, 4, 5, 8, 8, PALETTE.cabin.glass);
+  fillRect(canvas, 7, 5, 2, 8, wood.dark);
+  fillRect(canvas, 7, 5, 1, 8, wood.base);
+  fillRect(canvas, 4, 8, 8, 1, wood.dark);
+  for (const [x, y] of [[5, 6], [4, 7], [10, 6], [9, 7]] as const) setPixel(canvas, x, y, PALETTE.cabin.shine); // prettier-ignore
+  fillRect(canvas, 2, 13, 12, 2, wood.light);
+  fillRect(canvas, 2, 14, 12, 1, wood.dark);
+  const [fold, cloth, sheen] = curtains ? CURTAINS[curtains].map((hex) => hexToRgba(hex)) : [];
+  if (fold && cloth && sheen) {
+    for (let y = 4; y < 13; y++) {
+      const wide = y < 6 ? 3 : y < 9 ? 2 : 1 + (y > 10 ? 1 : 0);
+      fillRect(canvas, 1, y, wide, 1, cloth);
+      fillRect(canvas, 15 - wide, y, wide, 1, cloth);
+      setPixel(canvas, 1, y, sheen);
+      setPixel(canvas, 14, y, fold);
+    }
+    fillRect(canvas, 1, 3, 14, 1, wood.dark); // the rail
+    for (const x of [1, 14]) setPixel(canvas, x, 9, PALETTE.gold.light); // the ties
+  }
+}
+
 /** Papered in soft stripes with a small sprig here and there, under a wooden cornice. */
 function upperWall(withWindow: boolean, sprigAt: number): PixelCanvas {
   const canvas = createPixelCanvas(TILE_PX, TILE_PX);
@@ -75,29 +109,7 @@ function upperWall(withWindow: boolean, sprigAt: number): PixelCanvas {
     }
     return canvas;
   }
-  // The window: oak round the glass, a deep sill, and curtains drawn back either side. (The panes
-  // stay where they are: the night sky is laid over them.)
-  fillRect(canvas, 3, 4, 10, 10, wood.dark);
-  fillRect(canvas, 3, 4, 10, 1, wood.light);
-  fillRect(canvas, 4, 5, 8, 8, PALETTE.cabin.glass);
-  fillRect(canvas, 7, 5, 2, 8, wood.dark);
-  fillRect(canvas, 7, 5, 1, 8, wood.base);
-  fillRect(canvas, 4, 8, 8, 1, wood.dark);
-  for (const [x, y] of [[5, 6], [4, 7], [10, 6], [9, 7]] as const) setPixel(canvas, x, y, PALETTE.cabin.shine); // prettier-ignore
-  fillRect(canvas, 2, 13, 12, 2, wood.light);
-  fillRect(canvas, 2, 14, 12, 1, wood.dark);
-  const [fold, cloth, sheen] = ['#8c2f38', '#b8434a', '#d97a6c'].map((hex) => hexToRgba(hex));
-  if (fold && cloth && sheen) {
-    for (let y = 4; y < 13; y++) {
-      const wide = y < 6 ? 3 : y < 9 ? 2 : 1 + (y > 10 ? 1 : 0);
-      fillRect(canvas, 1, y, wide, 1, cloth);
-      fillRect(canvas, 15 - wide, y, wide, 1, cloth);
-      setPixel(canvas, 1, y, sheen);
-      setPixel(canvas, 14, y, fold);
-    }
-    fillRect(canvas, 1, 3, 14, 1, wood.dark); // the rail
-    for (const x of [1, 14]) setPixel(canvas, x, 9, PALETTE.gold.light); // the ties
-  }
+  paintWindow(canvas, 'red');
   return canvas;
 }
 

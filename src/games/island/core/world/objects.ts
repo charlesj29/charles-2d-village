@@ -8,13 +8,14 @@ import { WINDMILL_DOOR, WINDMILL_FOOTPRINT, WINDMILL_RISES_TILES } from './windm
 import type { TilePoint } from '@/shared/engine/grid';
 import type { Direction } from '../entities/player';
 import type { PanelId } from '../content/portfolio';
-import { WINDMILL_LINES } from '../content/guidance';
+
 import { GARDEN_LOOK } from '../content/gardens';
 import { INN_CLOSED, INN_THINGS } from '../content/inn';
 import { KEEPSAKES_BARE } from '../content/keepsakes';
 import { HIVE_LOOK } from '../content/orchard';
 import { POST_OFFICE_CLOSED, POST_THINGS } from '../content/postOffice';
 import { STUDIO_PANELS, type StudioPiece } from '../content/studio';
+import { MILL_THINGS, ROPE_PULLED, STONES_STILL } from '../content/mill';
 import { CRAYONS, FAMILY_THINGS, guitarWords, rodWords, toyBox } from '../content/familyHouse';
 import { FARM_THINGS, FARMHOUSE_CLOSED } from '../content/farmhouse';
 import { TEA_HOUSE_CLOSED, TEA_THINGS } from '../content/teaHouse';
@@ -195,6 +196,15 @@ export const OBJECT_KINDS = [
   'small_stool',
   'drawing_table',
   'toy_box',
+  // ...and inside the windmill
+  'mill_gears',
+  'millstones',
+  'mill_rope',
+  'mill_ladder',
+  'flour_cart',
+  'sieve_table',
+  'grain_sacks',
+  'flour_spill',
 ] as const;
 
 export type ObjectKind = (typeof OBJECT_KINDS)[number];
@@ -776,7 +786,7 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
     door: WINDMILL_DOOR,
     risesTiles: WINDMILL_RISES_TILES,
     litAtNight: true,
-    interaction: says(...WINDMILL_LINES),
+    interior: 'windmill',
   },
   // The tea house in the village, and its terrace out front: two laid tables, a stool either side
   // of each (villagers drop in for tea in the afternoon; anyone may sit).
@@ -979,6 +989,40 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
   toy_box: {
     ...solid('toy_box', 'Toy box', 'structure', '#4c7690', { width: 2, height: 1 }),
     interaction: says(toyBox(0)),
+  },
+  // Inside the windmill (core/world/millRoom.ts; core/game/mill.ts says more).
+  mill_gears: {
+    ...solid('mill_gears', 'Gears', 'structure', '#a3683a', { width: 4, height: 1 }),
+    interaction: says(...MILL_THINGS.gears),
+  },
+  millstones: {
+    ...solid('millstones', 'Millstones', 'structure', '#b8b4b0', { width: 3, height: 1 }),
+    interaction: says(STONES_STILL),
+  },
+  mill_rope: {
+    ...solid('mill_rope', 'Rope', 'structure', '#d8b450'),
+    wallMounted: true,
+    interaction: says(...ROPE_PULLED),
+  },
+  mill_ladder: {
+    ...solid('mill_ladder', 'Ladder', 'structure', '#c08a52'),
+    interaction: says(MILL_THINGS.ladder),
+  },
+  flour_cart: {
+    ...solid('flour_cart', 'Handcart', 'structure', '#4c7690', { width: 3, height: 1 }),
+    interaction: says(MILL_THINGS.cart),
+  },
+  sieve_table: {
+    ...solid('sieve_table', 'Sieve', 'structure', '#c08a52', { width: 2, height: 1 }),
+    interaction: says(MILL_THINGS.table),
+  },
+  flour_spill: {
+    ...decoration('flour_spill', 'Flour', 'ground', '#ece4d4'),
+    footprint: { width: 3, height: 1 },
+  },
+  grain_sacks: {
+    ...solid('grain_sacks', 'Grain', 'structure', '#c49c62', { width: 2, height: 1 }),
+    interaction: says(...MILL_THINGS.sacks),
   },
   // Inside the post office (core/world/postOffice.ts). The desk opens the contact page.
   pigeonholes: {

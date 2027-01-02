@@ -8,15 +8,19 @@ import { BAKERY } from './bakery';
 import { FAMILY_HOUSE } from './familyHouse';
 import { FARMHOUSE } from './farmhouse';
 import { INN } from './inn';
+import { MILL } from './millRoom';
 import { POST_OFFICE } from './postOffice';
 import { TEA_HOUSE } from './teaHouse';
 import { computeBlockedMask } from './collision';
 import { OBJECT_REGISTRY, type ObjectKind } from './objects';
 import { tileIdForMapChar } from './tiles';
+import type { WallStyle } from './wallStyle';
 import { NO_OBJECT, type World, type WorldObject } from './world';
 
 export interface InteriorDefinition {
   readonly id: string;
+  /** What its back wall is made of (papered, if it doesn't say). */
+  readonly walls?: WallStyle;
   readonly rows: readonly string[];
   readonly furniture: readonly {
     readonly kind: ObjectKind;
@@ -126,6 +130,7 @@ export const INTERIORS: Readonly<Record<string, InteriorDefinition>> = {
   post_office: POST_OFFICE,
   farmhouse: FARMHOUSE,
   family_house: FAMILY_HOUSE,
+  windmill: MILL,
 };
 
 /** Builds a walkable world from an interior's rows and furniture. */
@@ -166,5 +171,6 @@ export function buildInteriorWorld(definition: InteriorDefinition): World {
     spawn: { x: definition.entry.x, y: definition.entry.y },
     village: null,
     indoor: true,
+    ...(definition.walls && { walls: definition.walls }),
   };
 }

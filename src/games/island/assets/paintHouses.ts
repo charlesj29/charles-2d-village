@@ -76,6 +76,8 @@ export interface HouseDoor {
   readonly x: number;
   readonly top: number;
   readonly bottom: number;
+  /** Set in stone: its boards are only this far from the middle, and round from `spring` up. */
+  readonly arch?: { readonly radius: number; readonly spring: number };
 }
 
 interface Painted {

@@ -18,7 +18,7 @@ import { stamp } from './paint';
 import { PALETTE } from './palette';
 import { softenEdge } from './paintHouseParts';
 import { eaveShadow, ivy } from './paintHouseTouches';
-import { roundRow, stoneDoor, towerWindow } from './paintTowerParts';
+import { roundRow, stoneDoor, stoneDoorway, towerWindow } from './paintTowerParts';
 import { paintSailSprites } from './paintWindmillSails';
 import { roofTones } from './roofing';
 import { rngFor } from './roomTones';
@@ -129,6 +129,9 @@ function cap(c: PixelCanvas): void {
     d: WOOD.dark,
   }); // prettier-ignore
 }
+
+/** Its door, for when it stands open (paintOpenDoors.ts). */
+export const WINDMILL_DOORWAY = stoneDoorway(CX, FOOTING.bottom);
 
 function paintTower(): PixelCanvas {
   const c = createPixelCanvas(WINDMILL_SPRITE.width, WINDMILL_SPRITE.height);

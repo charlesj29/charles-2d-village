@@ -108,6 +108,7 @@
   Inside the tea house and the post office ✅ (D126) 2027-01-02, pushed.
   Inside Old Tom's farmhouse, with dinner at midday ✅ (D127) 2027-01-02, pushed.
   Inside the family's house ✅ (D128) 2027-01-02, pushed.
+  Inside the windmill ✅ (D129) 2027-01-02, pushed.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 

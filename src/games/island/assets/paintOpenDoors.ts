@@ -13,6 +13,7 @@ import {
 import { CABIN_DOOR } from './paintCabin';
 import { HOUSE_DOORS, type HouseDoor } from './paintHouses';
 import { STUDIO_DOOR } from './paintStudio';
+import { WINDMILL_DOORWAY } from './paintWindmill';
 import { PALETTE } from './palette';
 
 /** A doorway is this wide, and reaches this far left of its middle (`paintHouseTouches.door`). */
@@ -43,9 +44,12 @@ const FLOOR_ROWS = 3;
 
 /** Every front door that opens, by its building's sprite: the part of it you see (sprite pixels). */
 export const FRONT_DOORS: Readonly<Record<string, HouseDoor>> = Object.fromEntries(
-  Object.entries<HouseDoor>({ ...HOUSE_DOORS, cabin: CABIN_DOOR, studio: STUDIO_DOOR }).map(
-    ([key, door]) => [key, { ...door, top: door.top + (COVERED_ROWS[key] ?? 0) }],
-  ),
+  Object.entries<HouseDoor>({
+    ...HOUSE_DOORS,
+    cabin: CABIN_DOOR,
+    studio: STUDIO_DOOR,
+    windmill: WINDMILL_DOORWAY,
+  }).map(([key, door]) => [key, { ...door, top: door.top + (COVERED_ROWS[key] ?? 0) }]),
 );
 
 const ROOM = {
@@ -75,6 +79,13 @@ function roomTone(tones: typeof ROOM, x: number, y: number, fromFloor: number): 
   return y < 3 ? tones.top : tones.wall;
 }
 
+/** Stone, not door: beyond the round of its arch or the sides under it. */
+const outsideArch = (
+  { radius, spring }: NonNullable<HouseDoor['arch']>,
+  x: number,
+  y: number,
+): boolean => Math.hypot(x + 0.5 - DOORWAY_LEFT, Math.min(0, y + 0.5 - spring)) > radius;
+
 /** The doorway with its door swung back, and the glow in it at night. */
 function openDoor(
   house: PixelCanvas,
@@ -86,15 +97,20 @@ function openDoor(
   const day = createPixelCanvas(DOORWAY_WIDTH, height);
   const glow = createPixelCanvas(DOORWAY_WIDTH, height);
   const leaf = LEAF_WIDTH[stage];
+  const { arch } = door;
+  // (A door in a stone ring is that much narrower: the ring stays as it is.)
+  const inset = arch ? DOORWAY_LEFT - Math.ceil(arch.radius) : 0;
+  const boards = DOORWAY_WIDTH - inset * 2;
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < DOORWAY_WIDTH; x++) {
       const shut = getPixel(house, left + x, door.top + y);
       const fromSide = Math.min(x, DOORWAY_WIDTH - 1 - x);
       const inCorner = ARCH_CORNER.some(([dx, dy]) => dx === fromSide && dy === y);
       if (inCorner && same(shut, O)) continue;
+      if (arch && outsideArch(arch, x, door.top + y)) continue;
       if (x < leaf) {
         // The door seen slantwise: its boards squeezed together, in its own shade.
-        const from = Math.floor(((x + 0.5) * DOORWAY_WIDTH) / leaf);
+        const from = inset + Math.floor(((x - inset + 0.5) * boards) / (leaf - inset));
         setPixel(day, x, y, darker(getPixel(house, left + from, door.top + y)));
       } else if (x === leaf) {
         setPixel(day, x, y, O);
