@@ -20,6 +20,7 @@ export const TEA_HOUSE: InteriorDefinition = {
     'wfffffffffffffw',
     'wfffffffffffffw',
     'wfffffffffffffw',
+    'wfffffffffffffw',
     'wwwwwwwdwwwwwww',
   ],
   furniture: [
@@ -45,9 +46,9 @@ export const TEA_HOUSE: InteriorDefinition = {
     { kind: 'cushion_right', x: 9, y: 7 },
     { kind: 'low_tea_table', x: 10, y: 7 },
     { kind: 'cushion_left', x: 12, y: 7 },
-    { kind: 'plant', x: 13, y: 8 },
+    { kind: 'plant', x: 13, y: 9 },
   ],
-  entry: { x: 7, y: 8, facing: 'up' },
+  entry: { x: 7, y: 9, facing: 'up' },
 };
 
 /** A table's two places: a cushion either side, the cup before it, tea poured from the near side. */
@@ -66,7 +67,7 @@ const placesAt = (table: TilePoint): readonly RoomSeat[] => [
 
 /** Guests take the table by the screen first, then the ones by the door. */
 export const TEA_TABLES: TableRoom = {
-  doormat: { x: 7, y: 9 },
+  doormat: { x: 7, y: 10 },
   seats: [
     { x: 9, y: 4 },
     { x: 3, y: 7 },

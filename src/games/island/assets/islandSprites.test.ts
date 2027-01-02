@@ -1,5 +1,6 @@
 import { INN_HEARTH_FRAME_COUNT, INN_ROOM_KEYS, SOUP_FRAMES, soupKey } from './paintInnRoom';
 import { TEA_CUP_FRAMES, teaCupKey } from './paintTeaCorner';
+import { stewKey } from './paintFarmTable';
 import { MERCHANT_SETUP_FRAMES, MERCHANT_SETUP_KEY } from './paintMerchant';
 import { APPLE_FRAME_COUNT, BEE_FRAME_COUNT, ORCHARD_KEYS } from './paintOrchard';
 import { NEIGHBOUR_KEYS } from './paintNeighbourProps';
@@ -70,6 +71,7 @@ const THREE_FRAME_KEYS: readonly string[] = [
   ...Object.values(CRITTER_KEYS).filter((key) => key !== CRITTER_KEYS.crab),
   BOAT_KEYS.side,
   BOAT_KEYS.end,
+  ...SEASONS.map(stewKey),
 ];
 
 describe('island sprites', () => {

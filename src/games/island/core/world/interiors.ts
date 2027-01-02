@@ -5,6 +5,7 @@
 import { cellCount, toIndex, type TilePoint } from '@/shared/engine/grid';
 import type { Direction } from '../entities/player';
 import { BAKERY } from './bakery';
+import { FARMHOUSE } from './farmhouse';
 import { INN } from './inn';
 import { POST_OFFICE } from './postOffice';
 import { TEA_HOUSE } from './teaHouse';
@@ -122,6 +123,7 @@ export const INTERIORS: Readonly<Record<string, InteriorDefinition>> = {
   inn: INN,
   tea_house: TEA_HOUSE,
   post_office: POST_OFFICE,
+  farmhouse: FARMHOUSE,
 };
 
 /** Builds a walkable world from an interior's rows and furniture. */

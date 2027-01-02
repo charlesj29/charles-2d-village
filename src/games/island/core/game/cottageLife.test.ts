@@ -34,8 +34,8 @@ function useThing(state: GameState, kind: string): void {
   stepGame(state, STEP, DRY);
 }
 
-const waitFor = (state: GameState, seconds: number): void => {
-  for (let i = 0; i < seconds / STEP; i++) stepGame(state, STEP, DRY);
+const waitFor = (state: GameState, seconds: number, config = DRY): void => {
+  for (let i = 0; i < seconds / STEP; i++) stepGame(state, STEP, config);
 };
 
 describe('the cottage bed', () => {
@@ -88,17 +88,17 @@ describe('tea at the cottage table', () => {
 
 describe('sitting together', () => {
   it('a villager sitting beside you says something now and then', () => {
-    const state = createGameState(generateValidWorld(46), {
-      ...DRY,
-      dayNight: { ...DRY.dayNight, dayLengthSeconds: 1e9 },
-    });
-    Object.assign(state, { timeOfDay: 0.5 });
+    // The clock stands still, so they stay and read.
+    const still = { ...DRY, dayNight: { ...DRY.dayNight, dayLengthSeconds: 1e9 } };
+    const state = createGameState(generateValidWorld(46), still);
+    // (Just before they go in to dinner at Old Tom's.)
+    Object.assign(state, { timeOfDay: 0.493 });
     const bench = state.routinePlaces.bench;
     const owl = state.villagers.find((v) => v.role === 'owl');
     if (!bench || !owl) throw new Error('no bench');
     // The night owl reading on the plaza bench, and you sitting down beside them.
     Object.assign(owl, { x: (bench.x + 0.5) * TILE, y: (bench.y + 1.5) * TILE, activity: 'read' });
-    waitFor(state, 0.1);
+    waitFor(state, 0.1, still);
     Object.assign(owl, { x: (bench.x + 0.5) * TILE, y: (bench.y + 1.5) * TILE });
     sitOn(owl, bench, TILE);
     Object.assign(owl, {
@@ -107,17 +107,17 @@ describe('sitting together', () => {
     });
     Object.assign(state.player, { x: (bench.x + 1.5) * TILE, y: (bench.y + 1.5) * TILE });
     expect(sitOn(state.player, bench, TILE, [owl])).toBe(true);
-    waitFor(state, DRY.company.firstAfterSeconds - 1);
+    waitFor(state, DRY.company.firstAfterSeconds - 1, still);
     expect(state.dialog).toBeNull();
-    waitFor(state, 2);
+    waitFor(state, 2, still);
     const line = state.dialog?.pages[0] ?? '';
     expect(SITTING_TOGETHER.bench.day).toContain(line);
     // Close it; later they say another.
     state.input.presses.push('interact');
-    waitFor(state, 0.1);
+    waitFor(state, 0.1, still);
     expect(state.dialog).toBeNull();
     expect(state.player.sitting).not.toBeNull();
-    waitFor(state, DRY.company.everySeconds + 1);
+    waitFor(state, DRY.company.everySeconds + 1, still);
     expect(state.dialog?.pages[0]).not.toBe(line);
   });
 });

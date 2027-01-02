@@ -85,6 +85,7 @@ export function wearsRaincoat(villager: Villager, raining: boolean): boolean {
     villager.activity !== 'home' &&
     villager.activity !== 'oven' &&
     villager.activity !== 'brew' &&
+    villager.activity !== 'cook' &&
     // At the stall they stand under its awning.
     !(villager.activity === 'bake' && villager.atErrand) &&
     // In the hot spring, rain is just part of the soak.

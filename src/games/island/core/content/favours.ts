@@ -379,6 +379,7 @@ export const WHERE_NOW = {
   inn: 'at the inn',
   teaHouse: 'in the tea house',
   postOffice: 'in the post office',
+  farmhouse: 'in the farmhouse',
 } as const;
 export type Whereabouts = keyof typeof WHERE_NOW;
 

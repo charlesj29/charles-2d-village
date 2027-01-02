@@ -82,7 +82,7 @@ describe("Old Tom's chores in the pasture", () => {
     expect(tomOf(state).sitting).not.toBeNull();
     expect(tileOf(tomOf(state))).toEqual(spotsOf(state).milk.tile);
     expect(tileOf(animal(state, 'cow'))).toEqual(spotsOf(state).cow.tile);
-    state.timeOfDay = 0.54;
+    state.timeOfDay = 0.64;
     wait(state, 60);
     expect(tomOf(state).sitting).toBeNull();
     expect(tileOf(tomOf(state))).toEqual(spotsOf(state).brush.tile);
@@ -90,9 +90,11 @@ describe("Old Tom's chores in the pasture", () => {
   });
 
   it.each(SEEDS)('lets himself out, and looks in from the gate at evening (seed %i)', (seed) => {
-    const state = farmAt(seed, 0.54);
+    const state = farmAt(seed, 0.64);
+    // (Not the first day: its evening is the campfire's, and he is on his way there by then.)
+    state.day = 1;
     wait(state, 150);
-    state.timeOfDay = 0.64;
+    state.timeOfDay = 0.69;
     wait(state, 120);
     expect(tileOf(tomOf(state))).toEqual(spotsOf(state).front.tile);
     expect(state.pasture.gateOpen).toBe(false);
@@ -125,7 +127,7 @@ describe("Old Tom's chores in the pasture", () => {
       const cow = tileOf(animal(state, 'cow'));
       expect(tileOf(tomOf(state))).toEqual({ x: cow.x, y: cow.y + 1 });
       // Then the llama.
-      state.timeOfDay = 0.54;
+      state.timeOfDay = 0.64;
       wait(state, 40);
       expect(state.pasture.tending).toBe('llama');
       const llama = tileOf(animal(state, 'llama'));
@@ -138,8 +140,24 @@ describe("Old Tom's chores in the pasture", () => {
     },
   );
 
+  it.each([46, ISLAND_CONFIG.generation.authoringSeed])(
+    'has the time for both on an ordinary day, dinner in between (seed %i)',
+    (seed) => {
+      const running = { ...STILL, dayNight: ISLAND_CONFIG.dayNight };
+      const state = farmAt(seed, 0.37);
+      state.day = 1;
+      const seconds = { cow: 0, llama: 0 };
+      while (state.timeOfDay < 0.69) {
+        stepGame(state, STEP, running);
+        if (state.pasture.tending) seconds[state.pasture.tending] += STEP;
+      }
+      expect(seconds.cow).toBeGreaterThan(8);
+      expect(seconds.llama).toBeGreaterThan(5);
+    },
+  );
+
   it('only counts as brushing once the llama is there', () => {
-    const state = farmAt(46, 0.54);
+    const state = farmAt(46, 0.64);
     let waited = false;
     for (let i = 0; i < 150 && state.pasture.tending === null; i++) {
       wait(state, 0.2);

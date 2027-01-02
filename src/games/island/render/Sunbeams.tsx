@@ -6,11 +6,12 @@ import { WALL_PIECES, WINDOW_NIGHT_KEY } from '../assets/paintInterior';
 import { ISLAND_CONFIG } from '../core/config';
 import type { GameState } from '../core/game/gameState';
 import { OBJECT_REGISTRY } from '../core/world/objects';
+import { TileId } from '../core/world/tiles';
 import type { World } from '../core/world/world';
 import { DAYLIGHT, type LightingUniforms } from './lighting';
 import { objectSpriteKey } from './objectSpriteKeys';
 import { spriteCatalogFor } from './spriteCatalog';
-import { createSpriteGeometry } from './spriteGeometry';
+import { createSpriteGeometry, leftOfFrame } from './spriteGeometry';
 import { createMistMaterial, setMistOpacity } from './spriteMaterial';
 import { windowTiles } from './windowTiles';
 import { GROUND_DECAL_Z, worldYFromMapPx } from './worldSpace';
@@ -74,11 +75,15 @@ export function Sunbeams({ world, state, atlas, lighting }: SunbeamsProps): JSX.
       (x, y) => catalog.variantAt(WALL_PIECES.upper, x, y) === windowKey && !hidden(x, y),
     );
   }, [world, atlas, tile]);
+  // In the last column there is a wall beside it: the beam ends there.
+  const cut = useMemo(() => leftOfFrame(frame, tile - BEAM_SHIFT_PX), [frame, tile]);
   const geometry = useMemo(() => createSpriteGeometry(frame), [frame]);
+  const cutGeometry = useMemo(() => createSpriteGeometry(cut), [cut]);
   const material = useMemo(() => createMistMaterial(atlas.texture, DAYLIGHT), [atlas]);
   const nightGeometry = useMemo(() => createSpriteGeometry(atlas.frame(WINDOW_NIGHT_KEY)), [atlas]);
   const nightMaterial = useMemo(() => createMistMaterial(atlas.texture, DAYLIGHT), [atlas]);
   useEffect(() => () => geometry.dispose(), [geometry]);
+  useEffect(() => () => cutGeometry.dispose(), [cutGeometry]);
   useEffect(() => () => material.dispose(), [material]);
   useEffect(() => () => nightGeometry.dispose(), [nightGeometry]);
   useEffect(() => () => nightMaterial.dispose(), [nightMaterial]);
@@ -91,6 +96,9 @@ export function Sunbeams({ world, state, atlas, lighting }: SunbeamsProps): JSX.
     setMistOpacity(nightMaterial, dark);
   });
 
+  const byTheWall = (w: { x: number; y: number }): boolean =>
+    world.terrain[(w.y + 2) * world.width + w.x + 1] === TileId.Wall;
+
   return (
     <group>
       {windows.map((w, i) => (
@@ -102,10 +110,10 @@ export function Sunbeams({ world, state, atlas, lighting }: SunbeamsProps): JSX.
           />
           {/* From the floor just in front of the wall, under the window (a little to its right). */}
           <mesh
-            geometry={geometry}
+            geometry={byTheWall(w) ? cutGeometry : geometry}
             material={material}
             position={[
-              w.x * tile + BEAM_SHIFT_PX + frame.width / 2,
+              w.x * tile + BEAM_SHIFT_PX + (byTheWall(w) ? cut : frame).width / 2,
               worldYFromMapPx((w.y + 2) * tile) - frame.height / 2,
               BEAM_Z,
             ]}

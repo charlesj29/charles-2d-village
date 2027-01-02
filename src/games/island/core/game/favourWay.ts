@@ -45,6 +45,7 @@ export function whereIs(
   if (isAt(state.bakery.resident?.door)) return { tile, place: 'bakery' };
   if (isAt(state.teaRoom.visit?.goal)) return { tile, place: 'teaHouse' };
   if (isAt(state.postOffice.resident?.door)) return { tile, place: 'postOffice' };
+  if (isAt(state.farmhouse.visit?.goal)) return { tile, place: 'farmhouse' };
   return { tile, place: isAt(who.door) ? 'home' : 'friend' };
 }
 

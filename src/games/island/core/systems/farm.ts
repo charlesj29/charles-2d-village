@@ -31,7 +31,7 @@ const DAYTIME_CHORES: ReadonlySet<Activity> = new Set([
   'milk',
   'brush',
   'pastureCheck',
-  'watch',
+  'cook',
   'eggRun',
   'mingle',
   'gather',

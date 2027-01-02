@@ -7,6 +7,7 @@ import { doorAhead, onDoormat, placePlayer, startTransition } from '../systems/d
 import { OBJECT_REGISTRY } from '../world/objects';
 import { getDoorFrontTile, type WorldObject } from '../world/world';
 import { bakeryOpen } from './bakeryRoom';
+import { farmhouseOpen } from './farmhouseRoom';
 import { villageTime, type GameState } from './gameState';
 import { postOfficeOpen } from './postOfficeRoom';
 import { teaHouseOpen } from './teaHouseRoom';
@@ -27,6 +28,8 @@ export function doorLocked(state: GameState, building: WorldObject, config: Isla
       return !teaHouseOpen(time, config.teaHouse);
     case 'post_office':
       return !postOfficeOpen(time, config.postOffice);
+    case 'farmhouse':
+      return !farmhouseOpen(time, config.farmhouse);
     default:
       return false;
   }

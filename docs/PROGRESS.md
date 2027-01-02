@@ -106,6 +106,7 @@
   midday, shadows behind the lit windows, smoke where somebody is in ✅ (D124) 2027-01-02, pushed.
   You belong here: small favours for the villagers, who become your friends ✅ (D125) 2027-01-02, with help finding them (face, words, tap to walk, marker at the edge), pushed.
   Inside the tea house and the post office ✅ (D126) 2027-01-02, pushed.
+  Inside Old Tom's farmhouse, with dinner at midday ✅ (D127) 2027-01-02, pushed.
 - **Chill places (agreed 2026-11-28):** hot spring ✅, beach campfire ✅, stargazing lookout ✅. **Next:** pick
   new work from `docs/ROADMAP.md` with the user.
 

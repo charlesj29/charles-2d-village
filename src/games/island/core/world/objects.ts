@@ -15,6 +15,7 @@ import { KEEPSAKES_BARE } from '../content/keepsakes';
 import { HIVE_LOOK } from '../content/orchard';
 import { POST_OFFICE_CLOSED, POST_THINGS } from '../content/postOffice';
 import { STUDIO_PANELS, type StudioPiece } from '../content/studio';
+import { FARM_THINGS, FARMHOUSE_CLOSED } from '../content/farmhouse';
 import { TEA_HOUSE_CLOSED, TEA_THINGS } from '../content/teaHouse';
 
 export const OBJECT_KINDS = [
@@ -172,6 +173,17 @@ export const OBJECT_KINDS = [
   'route_map',
   'writing_desk',
   'parcel_pile',
+  'farm_range',
+  'farm_dresser',
+  'farm_worktable',
+  'farm_table',
+  'farm_stool',
+  'farm_clock',
+  'farm_pantry',
+  'farm_crate',
+  'farm_boots',
+  'rag_rug',
+  'hen_basket',
 ] as const;
 
 export type ObjectKind = (typeof OBJECT_KINDS)[number];
@@ -656,12 +668,11 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
   house_log: house('house_log', 'Log cabin', '#7a5230'),
   house_thatch: house('house_thatch', 'Thatched house', '#c8a050'),
   // Old Tom's, by the chicken run (outside the village, so not one of the village houses).
-  farmhouse: house(
-    'farmhouse',
-    "Old Tom's farmhouse",
-    '#a8402e',
-    "Old Tom's farmhouse. It smells of fresh hay.",
-  ),
+  // (You can walk in, but not at night: core/game/farmhouseRoom.ts.)
+  farmhouse: {
+    ...house('farmhouse', "Old Tom's farmhouse", '#a8402e', FARMHOUSE_CLOSED),
+    interior: 'farmhouse',
+  },
   // The postman's, just outside the village.
   // (You can walk in, but not at night: core/game/postOfficeRoom.ts.)
   post_office: {
@@ -869,6 +880,53 @@ export const OBJECT_REGISTRY: Readonly<Record<ObjectKind, ObjectDefinition>> = {
     ...solid('cushion_left', 'Cushion', 'structure', '#3c8a76'),
     spriteKey: 'tea_cushion',
     interaction: { sit: true, faces: 'left' },
+  },
+  // Inside Old Tom's farmhouse (core/world/farmhouse.ts).
+  farm_range: {
+    ...solid('farm_range', 'Range', 'structure', '#4a4852', { width: 3, height: 1 }),
+    litAtNight: true,
+    interaction: says('The big pot bubbles on the range.'),
+  },
+  farm_dresser: {
+    ...solid('farm_dresser', 'Dresser', 'structure', '#4c7690', { width: 3, height: 1 }),
+    interaction: says(...FARM_THINGS.dresser),
+  },
+  farm_worktable: {
+    ...solid('farm_worktable', 'Worktable', 'structure', '#d8b07a', { width: 4, height: 1 }),
+    interaction: says(FARM_THINGS.worktable),
+  },
+  farm_table: {
+    ...solid('farm_table', 'Long table', 'structure', '#c4483c', { width: 5, height: 1 }),
+    interaction: says(FARM_THINGS.table),
+  },
+  farm_stool: {
+    ...solid('farm_stool', 'Stool', 'structure', '#a3683a'),
+    interaction: { sit: true, faces: 'up' },
+  },
+  farm_clock: {
+    ...solid('farm_clock', 'Clock', 'structure', '#77462a'),
+    interaction: says(FARM_THINGS.clock),
+  },
+  farm_pantry: {
+    ...solid('farm_pantry', 'Onions and herbs', 'structure', '#d0924a', { width: 2, height: 1 }),
+    wallMounted: true,
+    interaction: says(FARM_THINGS.pantry),
+  },
+  farm_crate: {
+    ...solid('farm_crate', 'Crate', 'structure', '#d8b07a'),
+    interaction: says(FARM_THINGS.crate),
+  },
+  farm_boots: {
+    ...solid('farm_boots', 'Boots', 'structure', '#4c7690'),
+    interaction: says(FARM_THINGS.boots),
+  },
+  rag_rug: {
+    ...decoration('rag_rug', 'Rag rug', 'ground', '#c4483c'),
+    footprint: { width: 4, height: 2 },
+  },
+  hen_basket: {
+    ...solid('hen_basket', 'Hen', 'structure', '#b0652e'),
+    interaction: says(...FARM_THINGS.hen),
   },
   // Inside the post office (core/world/postOffice.ts). The desk opens the contact page.
   pigeonholes: {

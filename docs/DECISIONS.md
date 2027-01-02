@@ -1563,3 +1563,19 @@ _Superseded by D79._
 - **Found on the way:** if you stood in the doorway, guests (in the inn too) got up and could not leave. Now they keep their seats until you
   move on. On campfire and festival days in winter the neighbours kept their summer day; fixed.
 - **Hana's and the innkeeper's words** over a cup or a bowl now come with their face and name.
+
+## D127 — Dinner at Old Tom's: inside the farmhouse (user decision)
+
+- **Context:** the last of the three homes suggested with D126, "with the family at dinner".
+- **The room** (open 5:15 AM to 10:35 PM): an iron range with the stew on it, a blue dresser, his chair and a hen in a basket, and one long table.
+- **Dinner is at midday.** Most evenings already have an event, and a midday dinner is seen early in a visit. Old Tom comes in from
+  the animals to cook (new activity `cook`), and two tablefuls take turns: Finn and Poppy one day; Rosa, Bruno and Granny May the next
+  (the day she isn't at the tea house). Bram lives too far off to be in time.
+- **His day** was put in order for it: hay and milking in the morning, dinner, then the llama's brushing (its old hour was too short to get any
+  done, which the clock-running test in `pastureChores.test.ts` now watches). The look at the hens in the afternoon made way.
+- **No dinner when everybody eats out:** in the spring picnic's season and on the harvest table's day (people set off for his table and
+  turned round halfway).
+- **While he is out** the pot is warm and you help yourself. In the evening he is in, before bed.
+- **A full table may never shut anybody in:** people sitting take up the tile below their chair. `tableRoom.test.ts` now checks, for the inn, the
+  tea house and the farmhouse, that the door, the work and every table can be reached with every seat taken. The tea house failed it (two of
+  its cushions), so both rooms have a row of floor more by the door.

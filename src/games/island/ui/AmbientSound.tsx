@@ -4,6 +4,7 @@ import { soundAllowed } from '@/shared/audio/soundAllowed';
 import { ISLAND_CONFIG } from '../core/config';
 import { seasonOf, snowingSeason, wetGround, type GameState } from '../core/game/gameState';
 import { innMusician, innVoices } from '../core/game/innRoom';
+import { farmhouseVoices } from '../core/game/farmhouseRoom';
 import { teaRoomVoices } from '../core/game/teaHouseRoom';
 import { seasonLife } from '../core/systems/seasons';
 import { cameraFocus } from '../core/game/idleTour';
@@ -47,7 +48,7 @@ function soundSources(
     axe: chopper && !chopper.talking ? { x: chopper.x, y: chopper.y } : null,
     owl: night >= OWL_FROM_DARK ? owl : null,
     frogs: wetGround(game, ISLAND_CONFIG) >= FROGS_FROM_WET ? frogs : [],
-    voices: Math.max(innVoices(game), teaRoomVoices(game)),
+    voices: Math.max(innVoices(game), teaRoomVoices(game), farmhouseVoices(game)),
   };
 }
 

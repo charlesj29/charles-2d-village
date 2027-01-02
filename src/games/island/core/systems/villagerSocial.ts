@@ -50,7 +50,6 @@ const NO_HURRY: ReadonlySet<string> = new Set([
   'call',
   'hay',
   'forest',
-  'watch',
   'soak',
   'pastureCheck',
 ]);

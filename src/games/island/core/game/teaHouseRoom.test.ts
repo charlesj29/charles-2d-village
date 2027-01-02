@@ -223,7 +223,7 @@ describe('who drops in', () => {
   it('keeps its guests in their seats while you stand in the doorway, then they go', () => {
     const state = started(0.43);
     wait(state, 0.1 * DAY);
-    goIn(state, { x: 7, y: 8 });
+    goIn(state, { x: 7, y: 9 });
     wait(state, 1);
     expect(seated(state)).toBe(2);
     // (Time for them to be off.)

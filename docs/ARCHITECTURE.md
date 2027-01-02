@@ -83,7 +83,7 @@ src/
       #   walls, brick, chimneys; paintThatch; paintOpenDoors: the front doors ajar and open; paintDoorstepSeasons: wreaths and
       #   pumpkins, drawn by render/DoorstepSeasons), paintLights, paintUi,
       #   paintInterior (floor, walls, doormat), paintFurniture, paintHearths,
-      #   paintBookcases, paintStudio, paintStudioFurniture, roomTones (their shared colours); core/world/interiors.ts (rooms: cottage, studio, bakery, inn, tea house, post office)
+      #   paintBookcases, paintStudio, paintStudioFurniture, roomTones (their shared colours); core/world/interiors.ts (rooms: cottage, studio, bakery, inn, tea house, post office, farmhouse)
       ui/                   # ControlsHint (fades after first walk), DebugOverlay (F3, top-right),
                             #   DayNightToggle, MusicToggle, AccessibilityMenu (reduce
                             #   motion, text size; accessibilityStorage remembers them),
@@ -965,6 +965,10 @@ flowchart LR
 - **The post office (D126):** `core/game/postOfficeRoom.ts` has Pip go round the stations of `core/world/postOffice.ts` with
   `core/systems/roomShift.ts` (shared with the baker). On the island the round ends by emptying the letterbox, then indoors (`post.ts`, `inside`). Drawn by
   `render/PostOfficeLife` (with `render/RoomWorker`, also the baker's); words `content/postOffice.ts`, art `paintPostRoom.ts`, `paintPostCorner.ts`.
+- **The farmhouse (D127):** the third room with tables (`core/game/farmhouseRoom.ts`, layout `core/world/farmhouse.ts`): Old Tom cooks when he is at
+  home (activity `'cook'` at midday), `farmCall` sends the day's tableful (activity `'dinner'`). Drawn by `render/FarmhouseLife`
+  (`render/PotSteam` is shared with the tea house's kettle); words `content/farmhouse.ts`, art `paintFarmKitchen.ts`, `paintFarmTable.ts`,
+  colours `farmTones.ts`. `world/tableRoom.test.ts` checks that a full table leaves the way to the door open.
 - `GameState` is created by `IslandGame` (one per world) and passed to both `GameCanvas`
   (which drives it) and the UI overlays (which read it).
 - Dev only: `window.__islandRenderer` exposes the WebGL renderer for performance and cleanup

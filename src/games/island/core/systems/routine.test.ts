@@ -73,7 +73,8 @@ describe('the village day', () => {
     for (const villager of others(state)) {
       // (The baker is in the bakery till the market opens: see bakeryRoom.test.ts.)
       const away = villager.role === 'baker' || OFF_THE_BOAT.has(villager.role);
-      expect(villager.hidden, villager.role).toBe(away);
+      // (The postman's round may be done by now, and Pip back in the post office.)
+      if (villager.role !== 'postman') expect(villager.hidden, villager.role).toBe(away);
       // (The postman goes from door to door: see post.test.ts. The visitor is away: visitor.test.ts, and
       // the merchant: merchant.test.ts.)
       if (villager.role === 'visitor' || villager.role === 'merchant') continue;
@@ -91,11 +92,11 @@ describe('the village day', () => {
     // (What the rain spoils is spent at the inn: a word by the well, a stroll, a book, the gathering.)
     [0.36, { keeper: 'home', baker: 'bake', owl: 'fish', rancher: 'eggRun' }],
     // (Nell is at home then anyway, for something to eat.)
-    [0.54, { keeper: 'home', baker: 'bake', owl: 'inn', rancher: 'brush' }],
+    [0.54, { keeper: 'home', baker: 'bake', owl: 'inn', rancher: 'cook' }],
     // (The first day's afternoon tea is the keeper's and the baker's: indoors, in the rain; sooner
     // than other days', as it ends at the campfire.)
-    [0.6, { keeper: 'tea', baker: 'tea', owl: 'soak', rancher: 'watch' }],
-    [0.65, { keeper: 'tea', baker: 'tea', owl: 'soak', rancher: 'pastureCheck' }],
+    [0.6, { keeper: 'tea', baker: 'tea', owl: 'soak', rancher: 'cook' }],
+    [0.65, { keeper: 'tea', baker: 'tea', owl: 'soak', rancher: 'brush' }],
     [0.74, { keeper: 'inn', baker: 'inn', owl: 'inn', rancher: 'inn' }],
   ] as const)('in the rain everyone is at their work for the time of day (%f)', (time, doing) => {
     for (const seed of [46, 1, 3]) {

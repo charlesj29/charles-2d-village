@@ -746,6 +746,25 @@ export interface IslandConfig {
     readonly open: readonly [from: number, to: number];
     readonly workSeconds: Readonly<Record<'sort' | 'pigeonholes' | 'parcels' | 'counter', number>>;
   };
+  /**
+   * Old Tom's farmhouse, which you can walk into: the door is `open` between these times of day. He works at
+   * `keeperPace`, spending `workSeconds` on each job; a bowl lasts `bowlSeconds`, and whoever stays gets
+   * another `againAfterSeconds` after it. `dinners`: who comes to dinner on a dry day and when, one
+   * tableful a day in turn (not when there is a picnic or the harvest table).
+   */
+  readonly farmhouse: {
+    readonly open: readonly [from: number, to: number];
+    readonly keeperPace: number;
+    readonly workSeconds: Readonly<Record<'counter' | 'stir' | 'ladle' | 'serve', number>>;
+    readonly bowlSeconds: number;
+    readonly againAfterSeconds: number;
+    readonly chatEverySeconds: Range;
+    readonly chatSeconds: number;
+    readonly dinners: readonly (readonly {
+      readonly role: 'mother' | 'father' | 'grandmother' | 'gardener' | 'owl';
+      readonly during: readonly [from: number, to: number];
+    }[])[];
+  };
   readonly cocoa: {
     readonly hours: readonly [from: number, to: number];
     readonly from: number;
@@ -2291,6 +2310,26 @@ export const ISLAND_CONFIG: IslandConfig = {
     open: [0.22, 0.88],
     workSeconds: { sort: 9, pigeonholes: 5, parcels: 4, counter: 10 },
   },
+  farmhouse: {
+    open: [0.22, 0.94],
+    keeperPace: 2.3,
+    workSeconds: { counter: 8, stir: 5, ladle: 1.5, serve: 0.6 },
+    bowlSeconds: 40,
+    againAfterSeconds: 30,
+    chatEverySeconds: { min: 4, max: 9 },
+    chatSeconds: 2.4,
+    dinners: [
+      [
+        { role: 'owl', during: [0.495, 0.612] },
+        { role: 'gardener', during: [0.505, 0.615] },
+      ],
+      [
+        { role: 'mother', during: [0.495, 0.615] },
+        { role: 'father', during: [0.5, 0.61] },
+        { role: 'grandmother', during: [0.505, 0.615] },
+      ],
+    ],
+  },
   cocoa: {
     hours: [0.42, 0.94],
     from: 0.7,
@@ -2613,7 +2652,7 @@ export const ISLAND_CONFIG: IslandConfig = {
     grandmother: [
       [0.27, 'knit'],
       [0.35, 'mingle'],
-      [0.39, 'ducks'],
+      [0.38, 'ducks'],
       [0.51, 'home'],
       [0.6, 'knit'],
       [0.67, 'gather'],
@@ -2667,7 +2706,7 @@ export const ISLAND_CONFIG: IslandConfig = {
       [0.72, 'owl'],
     ],
     // Old Tom: the hen house at dawn, feeding, water, eggs to the stall and the news of
-    // the morning, the pasture (hay, milking, brushing), a look at the birds and at the pasture,
+    // the morning, the pasture (hay, milking), in to cook dinner, back to brush the llama, a look at the pasture,
     // the gathering, closing the hen house once the birds are in, home.
     rancher: [
       [0.22, 'coopOpen'],
@@ -2675,13 +2714,13 @@ export const ISLAND_CONFIG: IslandConfig = {
       [0.28, 'refill'],
       [0.3, 'eggs'],
       [0.325, 'eggRun'],
-      [0.385, 'mingle'],
-      [0.42, 'hay'],
-      [0.48, 'milk'],
-      [0.53, 'brush'],
-      [0.58, 'watch'],
-      [0.63, 'pastureCheck'],
-      [0.68, 'gather'],
+      [0.378, 'mingle'],
+      [0.402, 'hay'],
+      [0.472, 'milk'],
+      [0.524, 'cook'],
+      [0.612, 'brush'],
+      [0.68, 'pastureCheck'],
+      [0.698, 'gather'],
       [0.85, 'coopClose'],
       [0.88, 'home'],
     ],

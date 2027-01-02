@@ -66,6 +66,8 @@ import { paintPostCornerSprites } from './paintPostCorner';
 import { paintPostRoomSprites } from './paintPostRoom';
 import { paintTeaCornerSprites } from './paintTeaCorner';
 import { paintTeaRoomSprites } from './paintTeaRoom';
+import { paintFarmKitchenSprites } from './paintFarmKitchen';
+import { paintFarmTableSprites } from './paintFarmTable';
 import { paintBakerySprites } from './paintBakery';
 import { paintBakeryShopSprites } from './paintBakeryShop';
 import { paintBakeryWallSprites } from './paintBakeryWall';
@@ -185,6 +187,8 @@ export function paintIslandSprites(): SpriteSource[] {
     ...paintInnSeatingSprites(),
     ...paintInnStairsSprites(),
     ...paintTeaRoomSprites(),
+    ...paintFarmKitchenSprites(),
+    ...paintFarmTableSprites(),
     ...paintTeaCornerSprites(),
     ...paintPostRoomSprites(),
     ...paintPostCornerSprites(),

@@ -12,7 +12,7 @@ export const NO_CHAIR = 'Somewhere to sit first, then tea.';
 
 /** Where you sit together. */
 export type SeatPlace =
-  'bench' | 'campfire' | 'spring' | 'tea' | 'teaRoom' | 'picnic' | 'harvest' | 'inn';
+  'bench' | 'campfire' | 'spring' | 'tea' | 'teaRoom' | 'farmhouse' | 'picnic' | 'harvest' | 'inn';
 
 /** A villager sitting beside you says one of these now and then (in turn), by place and time. */
 export const SITTING_TOGETHER: Readonly<
@@ -92,6 +92,19 @@ export const SITTING_TOGETHER: Readonly<
     night: [
       'It is so quiet in here with the lamp on.',
       'One more little cup, and then it is time to go.',
+    ],
+  },
+  // At Old Tom's long table.
+  farmhouse: {
+    day: [
+      'Pass the bread, would you? No, the other bread.',
+      'Nobody talks much for the first bowl. That is how you can tell it is good.',
+      'Is that hen looking at my dinner?',
+      'Everything on this table grew within sight of it. Think about that.',
+    ],
+    night: [
+      'The animals are in, the pot is empty. That is a good day.',
+      'Listen to that clock. It has been eleven minutes late all my life.',
     ],
   },
   // On the tea house terrace (across the table, or at the next one).

@@ -108,6 +108,7 @@ import type { Transition } from '../systems/doors';
 import { BAKERY_MAP } from '../world/bakery';
 import { INN_MAP } from '../world/inn';
 import { POST_OFFICE_MAP } from '../world/postOffice';
+import { FARMHOUSE_MAP } from '../world/farmhouse';
 import { TEA_HOUSE_MAP } from '../world/teaHouse';
 import { buildInteriorWorld, INTERIORS } from '../world/interiors';
 import {
@@ -128,6 +129,16 @@ import {
   stepPostOffice,
   type PostOfficeRoom,
 } from './postOfficeRoom';
+import {
+  behindWorktable,
+  createFarmhouseRoom,
+  farmCall,
+  farmhouseGreeting,
+  farmhousePages,
+  farmhousePeople,
+  stepFarmhouse,
+  type FarmhouseRoom,
+} from './farmhouseRoom';
 import {
   behindTeaCounter,
   createTeaRoom,
@@ -242,7 +253,7 @@ import {
   type CatchTime,
   type DockFishing,
 } from './dockFishing';
-import { NO_CHAIR } from '../content/cottage';
+import { NO_CHAIR, type SeatPlace } from '../content/cottage';
 import { createFarm, updateFarm, type FarmState } from '../systems/farm';
 import {
   callFor,
@@ -407,6 +418,8 @@ export interface GameState {
   readonly teaRoom: TeaRoom;
   /** Inside the post office: Pip at work, once the round is done. */
   readonly postOffice: PostOfficeRoom;
+  /** Inside Old Tom's farmhouse: him at the range, who has come to dinner, the bowls. */
+  readonly farmhouse: FarmhouseRoom;
   /** Old Tom's orchard, and the apple you picked there. */
   readonly orchard: Orchard;
   /** The cat, the puppy and the ducks: how well they know you, and the hearts over them. */
@@ -558,6 +571,11 @@ const BIRD_SEED_SALT = 0xb12d;
 const PLAY_SEED_SALT = 0x9a1d;
 const ANIMAL_SEED_SALT = 0xa41a;
 const FISH_SEED_SALT = 0xf15e;
+/** Where what they say as they sit beside you depends on the room. */
+const TABLE_TALK: Readonly<Partial<Record<string, SeatPlace>>> = {
+  [TEA_HOUSE_MAP]: 'teaRoom',
+  [FARMHOUSE_MAP]: 'farmhouse',
+};
 const THUNDER_SEED_SALT = 0x7d0e;
 const BENCH_BIRD_SEED_SALT = 0xbe4c;
 /** The visitor's (and the merchant's) day when it isn't theirs: away (waiting to leave is where they end up). */
@@ -644,6 +662,7 @@ export function peopleHere(state: GameState): Villager[] {
         ...innPeople(state),
         ...teaRoomPeople(state),
         ...postOfficePeople(state),
+        ...farmhousePeople(state),
       ];
 }
 
@@ -1002,6 +1021,7 @@ export function createGameState(
     inn: createInnRoom(world, maps.get(INN_MAP), villagers, config),
     teaRoom: createTeaRoom(world, maps.get(TEA_HOUSE_MAP), villagers, config),
     postOffice: createPostOfficeRoom(world, maps.get(POST_OFFICE_MAP), villagers, config),
+    farmhouse: createFarmhouseRoom(world, maps.get(FARMHOUSE_MAP), villagers, config),
     orchard: createOrchard(world),
     petting: createPetting(),
     favours: createFavours(),
@@ -1138,6 +1158,7 @@ export function stepGame(state: GameState, stepSeconds: number, config: IslandCo
   stepInn(state, seasonShown(seasonOf(state, config)), stepSeconds, config);
   stepTeaRoom(state, seasonShown(seasonOf(state, config)), stepSeconds, config);
   stepPostOffice(state, stepSeconds, config);
+  stepFarmhouse(state, seasonShown(seasonOf(state, config)), stepSeconds, config);
   stepOrchard(state, stepSeconds);
   stepPetting(state, stepSeconds, config);
   stepFavours(state, config);
@@ -1894,11 +1915,13 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
       picnicUntil(state.day, config),
       config.villagerDay,
     );
+  // Everybody eats together then.
+  const eatingOut = picnic !== null || harvestToday(state, config);
   const byTheFire = campfireEvening(state.day, config.campfire);
   // No tea on the afternoon of a picnic or the harvest table, nor on a festival, New Year or lantern evening: it would run into it
   // (the two would miss the start; the lake is a long walk).
   const tea =
-    festival || lakeside || picnic || harvestToday(state, config)
+    festival || lakeside || eatingOut
       ? null
       : teaToday(state.day, state.villagers, state.teaSpots, state.teaHouse);
   const teaFor = (v: Villager): Errand | null =>
@@ -1953,6 +1976,7 @@ function stepVillagers(state: GameState, stepSeconds: number, config: IslandConf
     return (
       innOuting(state, v, innFacts, config) ??
       teaCall(state, v, time, rain.raining, config.teaHouse) ??
+      (eatingOut ? null : farmCall(state, v, time, rain.raining, config.farmhouse)) ??
       callFor(v)
     );
   };
@@ -2361,6 +2385,7 @@ function greetingOf(state: GameState, villager: Villager, config: IslandConfig):
     innGreeting(state, villager, time, raining, config) ??
     teaRoomGreeting(state, villager, time, raining, config) ??
     pipGreeting(state, villager, time, config) ??
+    farmhouseGreeting(state, villager, time, raining, config) ??
     friendHello(state, villager, config) ??
     villagerGreeting(
       // (With nowhere on this island for it, they are only out for a stroll.)
@@ -2432,6 +2457,7 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
         innPages(object, time, season, config) ??
         teaRoomPages(state, object, time, season, config) ??
         postOfficePages(state, object, time, config) ??
+        farmhousePages(state, object, time, season, config) ??
         keepsakePages(state, object);
       if (here) return here;
       const line = state.laundry.find((l) => l.object === object);
@@ -2440,6 +2466,7 @@ function interactionSettings(state: GameState, config: IslandConfig): Interactio
     behindCounter: (object) =>
       behindBar(state, object) ??
       behindTeaCounter(state, object) ??
+      behindWorktable(state, object) ??
       behindPostCounter(state, object),
     animals: onIsland(state) ? animalsAbout(state).filter((a) => isGrazer(a.kind)) : [],
     findAt: (tile) => (onIsland(state) ? findAt(state.shore, tile) : null),
@@ -2597,14 +2624,7 @@ function sitTogether(state: GameState, stepSeconds: number, config: IslandConfig
   const phase = dayPhase(villageTime(state));
   const night = phase === 'evening' || phase === 'night';
   state.dialog = {
-    pages: [
-      companyLine(
-        mate,
-        state.company.said - 1,
-        night,
-        state.mapId === TEA_HOUSE_MAP ? 'teaRoom' : undefined,
-      ),
-    ],
+    pages: [companyLine(mate, state.company.said - 1, night, TABLE_TALK[state.mapId])],
     page: 0,
     from: { kind: 'villager', villager: mate },
   };

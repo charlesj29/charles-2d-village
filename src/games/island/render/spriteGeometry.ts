@@ -12,6 +12,13 @@ export function createSpriteGeometry(frame: AtlasFrame): PlaneGeometry {
   return geometry;
 }
 
+/** The left `width` pixels of a frame, as a frame of its own (what sticks out past a wall is cut off). */
+export function leftOfFrame(frame: AtlasFrame, width: number): AtlasFrame {
+  const shown = Math.min(width, frame.width);
+  const u1 = frame.u0 + ((frame.u1 - frame.u0) * shown) / frame.width;
+  return { ...frame, width: shown, u1 };
+}
+
 /** Points an existing sprite geometry at another frame of the same size (e.g. a new facing). */
 export function setSpriteGeometryFrame(geometry: PlaneGeometry, frame: AtlasFrame): void {
   const uv = geometry.getAttribute('uv') as BufferAttribute;

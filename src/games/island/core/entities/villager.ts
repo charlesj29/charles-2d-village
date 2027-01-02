@@ -30,7 +30,6 @@ export type Activity =
   | 'feed'
   | 'refill'
   | 'eggs'
-  | 'watch'
   | 'eggRun'
   /** Round the well of a morning, with the day's news. */
   | 'mingle'
@@ -89,6 +88,9 @@ export type Activity =
   | 'serve'
   /** At the kettle inside her tea house (see `game/teaHouseRoom.ts`). */
   | 'brew'
+  /** Old Tom's, at the range in his farmhouse, and his neighbours' at his table (see `game/farmhouseRoom.ts`). */
+  | 'cook'
+  | 'dinner'
   /** In at the inn, out of the rain or late in the evening (see `systems/innEvening.ts`). */
   | 'inn'
   /** Dropping in on a friend at work (see `systems/friends.ts`). */

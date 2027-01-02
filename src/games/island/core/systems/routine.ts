@@ -83,8 +83,6 @@ export interface FarmSpots {
   readonly dish: Spot;
   /** Beside the run by the hen house (the nesting box). */
   readonly nest: Spot;
-  /** Leaning on the fence, watching the birds. */
-  readonly watch: Spot;
   /** In front of the market stall (the eggs for it), else the gate. */
   readonly stall: Spot;
 }
@@ -109,7 +107,6 @@ const ACTIVITIES: readonly Activity[] = [
   'feed',
   'refill',
   'eggs',
-  'watch',
   'eggRun',
   'mingle',
   'coopClose',
@@ -147,6 +144,8 @@ const ACTIVITIES: readonly Activity[] = [
   'ducks',
   'serve',
   'brew',
+  'cook',
+  'dinner',
   'inn',
   'call',
 ];
@@ -459,7 +458,6 @@ function farmSpots(
     trough: spot(trough.x + 2, trough.y, 'left'),
     dish: spot(dish.x + 2, dish.y, 'left'),
     nest: spot(coop.x - 2, coop.y + 1, 'right'),
-    watch: spot(trough.x + 2, trough.y + 1, 'left'),
     stall: stallFront ?? gate,
   };
 }
@@ -554,6 +552,7 @@ export function errandFor(
     case 'trade':
     case 'browse':
     case 'inn':
+    case 'dinner':
     case 'call':
       // (the line to see to, the table, the bank by the rink, the cocoa stand, the blanket, the harvest table, the shore by the dock, the
       // visitor's next sight and the shore to wait on, the merchant's stall, the inn's door, beside a friend: handed in by the game)
@@ -567,8 +566,6 @@ export function errandFor(
       return places.farm ? errandAt(places.farm.dish) : null;
     case 'eggs':
       return places.farm ? errandAt(places.farm.nest) : null;
-    case 'watch':
-      return places.farm ? errandAt(places.farm.watch) : null;
     case 'eggRun':
       return places.farm ? errandAt(places.farm.stall) : null;
     case 'hay':
@@ -627,6 +624,7 @@ export function errandFor(
     case 'home':
     case 'oven':
     case 'brew':
+    case 'cook':
       return { goal: villager.door, facing: 'up', bench: null, goInside: true };
     case 'wander':
       return null;
@@ -821,6 +819,7 @@ export function updateRoutine(
     villager.activity === 'home' ||
     villager.activity === 'oven' ||
     villager.activity === 'brew' ||
+    villager.activity === 'cook' ||
     villager.activity === 'shelter' ||
     villager.activity === 'inn' ||
     villager.activity === 'laundry';

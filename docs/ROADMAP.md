@@ -242,6 +242,8 @@ recoloured; festivals unchanged for now.
   tables; afternoon tea is there (inside in the rain), and you can sit down with whoever dropped in.
 - ✅ Inside the tea house and the post office (2027-01-02, D126): two rooms to walk into, Hana at her
   counter and Pip at the sorting table.
+- ✅ Inside Old Tom's farmhouse (2027-01-02, D127): dinner at midday round one long table, and a hen in a
+  basket.
 
 ## Later ideas
 
